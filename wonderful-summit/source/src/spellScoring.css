@@ -2,10 +2,12 @@
  position: relative;
  z-index: 8;
  display: flex;
+ flex-shrink: 0;
  align-items: center;
  justify-content: center;
  gap: 5px;
- margin: 2px 0 4px;
+ padding: 4px 8px;
+ background: #1d2d28;
  font-size: 11px;
 }
 .spell-scoring-tools button,.spell-scoring-tools summary {
@@ -49,11 +51,12 @@
 .spell-scoring-legend .near { color: #805004; }
 .spell-scoring-legend .far { color: #9a2634; }
 .spell-scoring-legend .reference { color: #674597; }
+.spell-scoring-active > canvas { filter: opacity(.18); }
 .spell-scoring-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .spell-scoring-ink path,.spell-scoring-ink line,.spell-scoring-ink rect,.spell-scoring-selection circle { vector-effect: non-scaling-stroke; }
 .spell-scoring-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .spell-scoring-live { stroke: #235c86; stroke-width: 3; }
-.spell-scoring-drawing { stroke: #393641; stroke-opacity: .52; stroke-width: 2.5; }
+.spell-scoring-drawing { stroke: #393641; stroke-opacity: .18; stroke-width: 2.5; }
 .spell-scoring-reference { stroke: #674597; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-opacity: .8; }
 .spell-scoring-missing { fill: none; stroke: #674597; stroke-width: 1.35; }
 .spell-scoring-ink .close { fill: #277447; }
