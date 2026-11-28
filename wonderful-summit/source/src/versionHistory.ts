@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.32-alpha',publishedAt:'2026-11-28T23:24:31Z',model:'GPT-6.2 Sol',changes:['Tap the crystal ball on the win or loss screen to compare your best and worst spells with their 100% traces. A legend explains the scoring colors.']},
  {version:'0.4.31-alpha',publishedAt:'2026-11-28T18:50:24Z',model:'GPT-6.2 Sol',changes:['Spell Scoring fades the ink so dots stand out and places its controls at the top of combat and Practice.']},
  {version:'0.4.30-alpha',publishedAt:'2026-11-28T17:58:36Z',model:'GPT-6.2 Sol',changes:['Spell Scoring in the developer panel shows scored ink points, overlays the matching reference, and explains each cast’s score. While Drawing shows captured ink points live.']},
  {version:'0.4.21-alpha',publishedAt:'2026-11-22T23:20:01Z',model:'GPT-6.1 Terra',changes:['The home title displays Witch of above Wonder, with a space between the first two words.']},

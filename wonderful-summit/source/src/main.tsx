@@ -264,7 +264,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  const outcome=block||(cooldown?'The spell is on cooldown':match.reason);
  const snapshot=()=>{
   const bounds=canvas.current!.getBoundingClientRect();
-  return snapshotDrawing(match.spell?.id??null,rawQuality,strokes.current,bounds.width,bounds.height);
+  return snapshotDrawing(match.spell?.id??null,rawQuality,strokes.current,bounds.width,bounds.height,rawMatch.candidates[0]?.spell.id);
  };
  const scoringDrawing=scoringEnabled?snapshot():undefined;
  if(scoringDrawing)scoring.record(analysis,scoringDrawing,recognized.quality,match.quality,outcome);

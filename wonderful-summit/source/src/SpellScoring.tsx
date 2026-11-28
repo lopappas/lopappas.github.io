@@ -10,7 +10,8 @@ type ScoringReview={
  finalQuality:number;
  message:string;
 };
-type PointMatch=NonNullable<ReturnType<typeof spellScoringOverlay>>['ink'][number];
+type ScoringGeometry=ReturnType<typeof spellScoringOverlay>;
+type PointMatch=NonNullable<ScoringGeometry>['ink'][number];
 const CLOSE=.015;
 const NEAR=.045;
 const inkBand=(gap:number)=>gap<CLOSE?'close':gap<NEAR?'near':'far';
@@ -100,14 +101,20 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      </>}
     </>}</>:<span>Cast a spell to review its scored points.</span>}
     {selected?<span>Selected point gap: {percent(selected.distance)} of drawing size</span>:match&&<span>Tap a dot on the drawing to see its nearest match.</span>}
-    <div className="spell-scoring-legend">
-     <span className="close">● Close</span><span className="near">● Near</span><span className="far">● Far</span>
-     {showReference&&<span className="reference">◇ Missed reference</span>}
-    </div>
+    <SpellScoringLegend showReference={showReference}/>
     {whileDrawing&&<span>Blue dots show captured ink while drawing.</span>}
    </div>
   </details>
  </aside>;
+}
+
+export function SpellScoringLegend({showReference}:{showReference:boolean}){
+ return <div className="spell-scoring-legend" aria-label="Spell scoring legend">
+  <span><b className="close">●</b> Close match</span>
+  <span><b className="near">●</b> Slight offset</span>
+  <span><b className="far">●</b> Large offset</span>
+  {showReference&&<><span><b className="reference">┄</b> 100% trace</span><span><b className="reference">◇</b> Missed trace</span></>}
+ </div>;
 }
 
 export function SpellScoringInk({view}:{view:ScoringView}){
@@ -115,7 +122,14 @@ export function SpellScoringInk({view}:{view:ScoringView}){
  return <>
   {whileDrawing&&!review&&<svg className="spell-scoring-ink" aria-hidden="true"><path className="spell-scoring-live" ref={liveDots}/></svg>}
   {review&&<svg className="spell-scoring-ink" viewBox={`0 0 ${review.drawing.width} ${review.drawing.height}`} aria-hidden="true">
-   <path d={strokePath(review.drawing.strokes)} className="spell-scoring-drawing"/>
+   <SpellScoringMarks strokes={review.drawing.strokes} geometry={geometry} showReference={showReference} selected={selected}/>
+  </svg>}
+ </>;
+}
+
+export function SpellScoringMarks({strokes,geometry,showReference,selected}:{strokes:Strokes;geometry:ScoringGeometry;showReference:boolean;selected?:PointMatch}){
+ return <>
+   <path d={strokePath(strokes)} className="spell-scoring-drawing"/>
    {showReference&&geometry&&<>
     <path d={strokePath(geometry.trace)} className="spell-scoring-reference"/>
     {geometry.reference.map(({point,distance},i)=>distance>=NEAR&&
@@ -128,6 +142,5 @@ export function SpellScoringInk({view}:{view:ScoringView}){
     <circle cx={selected.point.x} cy={selected.point.y} r="4"/>
     <circle cx={selected.nearest.x} cy={selected.nearest.y} r="3"/>
    </g>}
-  </svg>}
  </>;
 }

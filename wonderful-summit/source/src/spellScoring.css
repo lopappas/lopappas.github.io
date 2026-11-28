@@ -52,7 +52,7 @@
 .spell-scoring-legend .far { color: #9a2634; }
 .spell-scoring-legend .reference { color: #674597; }
 .spell-scoring-active > canvas { filter: opacity(.18); }
-.spell-scoring-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.paper > .spell-scoring-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .spell-scoring-ink path,.spell-scoring-ink line,.spell-scoring-ink rect,.spell-scoring-selection circle { vector-effect: non-scaling-stroke; }
 .spell-scoring-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .spell-scoring-live { stroke: #235c86; stroke-width: 3; }
@@ -63,3 +63,26 @@
 .spell-scoring-ink .near { fill: #ad6908; }
 .spell-scoring-ink .far { fill: #b42642; }
 .spell-scoring-selection { stroke: #202836; stroke-width: 1.35; fill: none; }
+.ending-drawing-review { display: grid; gap: 10px; }
+.ending-scoring-toggle {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ justify-self: center;
+ min-height: 44px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: #eee0ba;
+ font-size: 14px;
+}
+.ending-scoring-toggle[aria-expanded="true"] .theodora-reveal { background: #456451; }
+.ending-drawing-review .spell-scoring-legend {
+ justify-content: center;
+ column-gap: 12px;
+ padding: 6px 9px;
+ border-radius: 6px;
+ background: #eee2c5;
+ color: #383d35;
+ font-size: 12px;
+}

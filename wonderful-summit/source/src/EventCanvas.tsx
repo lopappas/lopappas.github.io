@@ -50,7 +50,7 @@ export function EventCanvas(props:EventCanvasProps){
    let finish:()=>void;
    if(heart)finish=()=>props.onHeartCast(quality);
    else{
-    const drawing=snapshotDrawing(spell?.id??null,rawQuality,strokes.current,width,height);
+    const drawing=snapshotDrawing(spell?.id??null,rawQuality,strokes.current,width,height,match?.candidates[0]?.spell.id);
     finish=()=>props.onCast(spell?.id??null,quality,drawing);
    }
    setReleased(true);

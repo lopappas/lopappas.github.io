@@ -11,6 +11,14 @@ test('best drawing saves the actual uneven player strokes, preserving position, 
 test('higher quality wins across battles, ties preserve the earlier drawing, failed attempts never replace a valid spell',()=>{
  const a=snapshotDrawing('nature',63,strokes,320,240),b=snapshotDrawing('water',81,[[{x:4,y:7},{x:55,y:84}]],180,200);assert.equal(bestDrawing(a,a),a);assert.equal(bestDrawing(b,a),b);assert.deepEqual(bestDrawing(a,b)?.strokes,b.strokes);assert.equal(bestDrawing(b,snapshotDrawing(null,99,strokes,320,240)),b);assert.equal(bestDrawing(null,null),null);
 });
+test('the saved fallback drawing retains the reference used for a fizzle',()=>{
+ const fizzle=snapshotDrawing(null,41,strokes,320,240,'water');
+ const run={...newRun(),screen:'battle' as const};
+ const lost=finishBattle(run,{...battleForRun(run),bestDrawing:bestDrawing(null,fizzle),phase:'defeat',playerHP:0});
+ assert.equal(lost.bestDrawing?.spellId,null);
+ assert.equal(lost.bestDrawing?.referenceSpellId,'water');
+ assert.equal(lost.worstDrawing,null);
+});
 test('the full-run drawing survives victory, future battles and defeat, then resets with a new run',()=>{
  const drawing=snapshotDrawing('nature',84,strokes,320,240),r={...newRun(),screen:'battle' as const};const won=finishBattle(r,{...battleForRun(r),bestDrawing:drawing,phase:'victory'},()=>.99);assert.deepEqual(won.bestDrawing?.strokes,strokes);
  const next={...won,screen:'battle' as const,node:1};const b=battleForRun(next);assert.deepEqual(b.bestDrawing?.strokes,strokes);const lost=finishBattle(next,{...b,phase:'defeat',playerHP:0});assert.equal(lost.screen,'defeat');assert.equal(lost.bestDrawing?.quality,84);assert.deepEqual(lost.bestDrawing?.strokes,strokes);assert.equal(newRun().bestDrawing,null);
