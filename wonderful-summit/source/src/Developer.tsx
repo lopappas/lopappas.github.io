@@ -24,10 +24,11 @@ const successMessages:Record<DeveloperCommand['type'],string>={
  gold:'+1000 gold',maxHealth:'Health set to 999 / 999',upgradeSpells:'Owned spells upgraded',
  grantAllSpells:'All spells learned',spell:'Spell learned',potion:'Potion collected',travel:'Encounter selected',relic:'Relic acquired',
 };
-const Context=createContext<{allowed:boolean;open:()=>void;targets:Map<number,DeveloperTarget>;spellDetailsEnabled:boolean}|null>(null);
+const Context=createContext<{allowed:boolean;open:()=>void;targets:Map<number,DeveloperTarget>;spellDetailsEnabled:boolean;spellScoringEnabled:boolean}|null>(null);
 export function DeveloperProvider({children}:{children:ReactNode}){
  const allowed=true;
  const [spellDetailsEnabled,setSpellDetailsEnabled]=useState(false);
+ const [spellScoringEnabled,setSpellScoringEnabled]=useState(false);
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [trail,setTrail]=useState<{act:(typeof TRAIL_ACTS)[number]['number'];eventId?:TrailEventId}|null>(null);
  const targets=useRef(new Map<number,DeveloperTarget>()),dialog=useRef<HTMLElement>(null);
@@ -43,7 +44,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
   setMessage('');
   setOpen(true);
  }
- return <Context.Provider value={{allowed,open:show,targets:targets.current,spellDetailsEnabled}}>
+ return <Context.Provider value={{allowed,open:show,targets:targets.current,spellDetailsEnabled,spellScoringEnabled}}>
   {children}<PerformanceMonitor/>
   {open&&allowed&&createPortal(<div className="modal-backdrop developer-backdrop" onClick={()=>setOpen(false)}>
    <section className="help-modal developer-panel" ref={dialog} role="dialog" aria-modal="true" aria-label="Developer panel" onClick={e=>e.stopPropagation()}>
@@ -56,6 +57,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
      <div className="developer-quick-actions developer-spell-actions">
       <button type="button" className="primary-small" disabled={busy} onClick={()=>void grant({type:'grantAllSpells'})}>Grant all spells</button>
       <button type="button" className="primary-small" aria-pressed={spellDetailsEnabled} onClick={()=>setSpellDetailsEnabled(enabled=>!enabled)}>Spell details</button>
+      <button type="button" className="primary-small" aria-pressed={spellScoringEnabled} onClick={()=>setSpellScoringEnabled(enabled=>!enabled)}>Spell Scoring</button>
      </div>
      <p className="developer-status" role="status">{message}</p>
      {trail&&<>
@@ -83,6 +85,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
  </Context.Provider>;
 }
 export function useSpellDetailsEnabled(){return useContext(Context)?.spellDetailsEnabled??false;}
+export function useSpellScoringEnabled(){return useContext(Context)?.spellScoringEnabled??false;}
 export function useDeveloperTarget(handler:(command:DeveloperCommand)=>string|void,priority=0,options?:DeveloperTrail){const context=useContext(Context),ref=useRef(handler),optionsRef=useRef(options);ref.current=handler;optionsRef.current=options;const targets=context?.targets;useEffect(()=>{if(!targets)return;const target:DeveloperTarget={execute:c=>ref.current(c),trail:()=>optionsRef.current};targets.set(priority,target);return()=>{if(targets.get(priority)===target)targets.delete(priority);};},[targets,priority]);}
 export function useDeveloperHold(onClick:()=>void){
  const context=useContext(Context),hold=useRef(new HoldGesture()),start=useRef({x:0,y:0});

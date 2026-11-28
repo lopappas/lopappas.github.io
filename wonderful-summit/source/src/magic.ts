@@ -131,11 +131,15 @@ for(const spell of SPELLS){
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function strokeLength(strokes:Strokes){let sum=0;for(const stroke of strokes){let length=0;for(let i=1;i<stroke.length;i++)length+=distance(stroke[i-1],stroke[i]);sum+=length;}return sum;}
 export function inkCost(a:Point,b:Point,shortSide:number){return distance(a,b)/Math.max(1,shortSide)*(22/1.25/1.4);}
-function normalize(strokes:Strokes):Strokes{
+function normalize(strokes:Strokes){
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,count=0;
  for(const stroke of strokes)for(const p of stroke){count++;minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);}
- if(!count)return[];const w=maxX-minX,h=maxY-minY,s=Math.max(w,h,0.001);
- return strokes.map(st=>st.map(p=>({x:(p.x-minX-w/2)/s,y:(p.y-minY-h/2)/s})));
+ if(!count)return {strokes:[],left:0,top:0,width:0,height:0,scale:1};
+ const width=maxX-minX,height=maxY-minY,scale=Math.max(width,height,0.001);
+ return {
+  strokes:strokes.map(st=>st.map(p=>({x:(p.x-minX-width/2)/scale,y:(p.y-minY-height/2)/scale}))),
+  left:minX,top:minY,width,height,scale,
+ };
 }
 // A multiple of three keeps the sampling grid aligned when a triangle is drawn edge by edge.
 const SAMPLE_COUNT=141;
@@ -175,12 +179,13 @@ function sampleStroke(points:Point[],stroke:Point[],length:number,count:number){
 }
 
 function prepareShape(strokes:Strokes){
+ const normalized=normalize(strokes);
  // Canonical order and direction make both the sample allocation and sums deterministic.
- const ordered=normalize(strokes).filter(stroke=>stroke.length>=2).map(canonicalStroke).sort(compareStrokes);
+ const ordered=normalized.strokes.filter(stroke=>stroke.length>=2).map(canonicalStroke).sort(compareStrokes);
  const lengths=ordered.map(stroke=>strokeLength([stroke]));
  const length=lengths.reduce((sum,value)=>sum+value,0);
  const points:Point[]=[];
- if(length<.001)return {points,length};
+ if(length<.001)return {points,length,normalized};
 
  let travel=0;
  for(let i=0;i<ordered.length;i++){
@@ -189,7 +194,7 @@ function prepareShape(strokes:Strokes){
   const quota=Math.round(SAMPLE_COUNT*travel/length)-points.length;
   sampleStroke(points,ordered[i],lengths[i],quota);
  }
- return {points,length};
+ return {points,length,normalized};
 }
 
 // Heart Rock uses its original scoring so the event's reward cutoffs keep their meaning.
@@ -198,25 +203,37 @@ function sampleEventDrawing(strokes:Strokes,count=140):Point[]{
  for(const stroke of strokes)for(let i=1;i<stroke.length;i++){const a=stroke[i-1],b=stroke[i],len=distance(a,b);if(len===0)continue;while(next<=travel+len&&result.length<count){const t=(next-travel)/len;result.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});next+=step;}travel+=len;}
  return result;
 }
+function nearestDistance(point:Point,reference:Point[],onNearest?:(point:Point)=>void){
+ let index=0,nearest=Infinity;
+ for(let i=0;i<reference.length;i++){
+  const gap=distance(point,reference[i]);
+  if(gap<nearest){nearest=gap;index=i;}
+ }
+ onNearest?.(reference[index]);
+ return nearest;
+}
 function meanNearest(a:Point[],b:Point[]){
  let sum=0;
- for(const p of a){let nearest=Infinity;for(const q of b)nearest=Math.min(nearest,distance(p,q));sum+=nearest;}
+ for(const point of a)sum+=nearestDistance(point,b);
  return sum/a.length;
 }
 function prepareEventDrawing(strokes:Strokes){
- const normalized=normalize(strokes);
+ const {strokes:normalized}=normalize(strokes);
  return {points:sampleEventDrawing(normalized),length:strokeLength(normalized)};
 }
 
-function compareShapes(drawing:ReturnType<typeof prepareShape>,template:ReturnType<typeof prepareShape>,penalty=1,placementTolerance=0){
+type ShapeSamples={points:Point[];length:number};
+function compareShapes(drawing:ShapeSamples,template:ShapeSamples,penalty=1,placementTolerance=0){
  const {points,length}=drawing;
  const error=(meanNearest(points,template.points)+meanNearest(template.points,points))/2;
  const ratio=length/template.length;
  const lengthPenalty=Math.exp(-Math.abs(Math.log(Math.max(.001,ratio)))*1.8);
- const quality=100*Math.exp(-error*13)*lengthPenalty*penalty;
+ const shapeFactor=Math.exp(-error*13);
+ const quality=100*shapeFactor*lengthPenalty*penalty;
  // Ease placement and curvature errors on close matches while preserving the ink-length penalty.
  const closeMatch=Math.min(1,Math.max(0,(quality-55)/10));
- return {quality:Math.round(quality*Math.exp(error*placementTolerance*closeMatch)),error};
+ const placementFactor=Math.exp(error*placementTolerance*closeMatch);
+ return {quality:Math.round(quality*placementFactor),error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty,placementFactor};
 }
 
 export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
@@ -231,6 +248,8 @@ const RECOGNITION_TEMPLATES=SPELLS.map(spell=>({
  placementTolerance:spell.id==='toxicTwig'?4:0,
 }));
 export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string};
+type ScoringMatch={spell:Spell;variant:number;template:ReturnType<typeof prepareShape>;score:ReturnType<typeof compareShapes>};
+export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[]};
 const RECOGNITION_MARGIN=7;
 
 export function ambiguousSpells(result:RecognitionResult):Spell[]{
@@ -241,24 +260,53 @@ export function ambiguousSpells(result:RecognitionResult):Spell[]{
   .sort((a,b)=>b.quality-a.quality||a.error-b.error).map(candidate=>candidate.spell);
 }
 
-export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),accuracyBonus=0):RecognitionResult{
- const drawing=prepareShape(strokes),{points}=drawing;if(points.length<5)return{spell:null,quality:0,candidates:[],reason:'Draw a complete sigil first.'};
+export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),accuracyBonus=0,onScored?:(analysis:SpellScoringAnalysis)=>void):RecognitionResult{
+ const drawing=prepareShape(strokes),{points}=drawing;
+ if(points.length<5){
+  onScored?.({drawing,matches:[]});
+  return {spell:null,quality:0,candidates:[],reason:'Draw a complete sigil first.'};
+ }
  const candidates:RecognitionResult['candidates']=[];
+ const scoringMatches:ScoringMatch[]=[];
  for(const prepared of RECOGNITION_TEMPLATES){
   const {spell}=prepared;if(!known.includes(spell.id))continue;
   let handPenalty=1;
   if(spell.id==='chronos'){let radius=Infinity;for(const p of points)radius=Math.min(radius,Math.hypot(p.x,p.y));handPenalty=Math.exp(-Math.max(0,radius-.1)*9);}
   let best:RecognitionResult['candidates'][number]|undefined;
   // Collapse variations before ambiguity checks, retaining the original tie order.
-  for(const template of prepared.variants){
-   const {quality,error}=compareShapes(drawing,template,handPenalty,prepared.placementTolerance);
-   if(!best||quality>best.quality)best={spell,quality,error};
+  let scoringMatch:ScoringMatch|undefined;
+  for(let variant=0;variant<prepared.variants.length;variant++){
+   const template=prepared.variants[variant];
+   const score=compareShapes(drawing,template,handPenalty,prepared.placementTolerance);
+   if(!best||score.quality>best.quality){
+    best={spell,quality:score.quality,error:score.error};
+    if(onScored)scoringMatch={spell,variant,template,score};
+   }
   }
   if(best)candidates.push(best);
+  if(scoringMatch)scoringMatches.push(scoringMatch);
  }
  candidates.sort((a,b)=>b.quality-a.quality);
+ if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.quality-a.score.quality)});
  if(!candidates.length)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
  return applyRecognitionBonus({spell:null,quality:0,candidates,reason:''},accuracyBonus);
+}
+
+export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spellId?:SpellId){
+ const match=(spellId&&matches.find(candidate=>candidate.spell.id===spellId))||matches[0];
+ if(!match)return null;
+ const {left,top,width,height,scale}=drawing.normalized;
+ const project=(point:Point):Point=>({x:point.x*scale+width/2+left,y:point.y*scale+height/2+top});
+ const samples=(points:Point[],reference:Point[])=>points.map(point=>{
+  let nearest=point;
+  const distance=nearestDistance(point,reference,sample=>{nearest=sample;});
+  return {point:project(point),nearest:project(nearest),distance};
+ });
+ return {
+  ink:samples(drawing.points,match.template.points),
+  reference:samples(match.template.points,drawing.points),
+  trace:match.template.normalized.strokes.map(stroke=>stroke.map(project)),
+ };
 }
 /** Reuse geometric scores: bonuses affect acceptance and accuracy, never shape identity or margin. */
 export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):RecognitionResult{

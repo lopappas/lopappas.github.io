@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,SPELL_VARIATIONS,recognize,applyRecognitionBonus,gradeDrawnCast,type Strokes} from '../src/magic.ts';
+import {SPELLS,SPELL_VARIATIONS,recognize,applyRecognitionBonus,gradeDrawnCast,spellScoringOverlay,type Strokes} from '../src/magic.ts';
 import {launchGradedSpell,launchSpell,newBattle,relicAccuracyBonus,robesBonus} from '../src/battle.ts';
 import {guardianStats} from '../src/guardian.ts';
 
@@ -70,6 +70,41 @@ test('recognition handles empty ink, learned spell limits and accuracy bonuses',
 test('cache reuse does not mutate input or leak mutable candidate results into later attempts',()=>{
  const shapes=structuredClone(SPELLS),input=structuredClone(SPELLS[0].strokes),before=structuredClone(input),expected=recognize(input);
  const first=recognize(input);first.candidates[0].quality=0;first.candidates.reverse();assert.deepEqual(recognize(input),expected);assert.deepEqual(input,before);assert.deepEqual(SPELLS,shapes);
+});
+
+test('scoring diagnostics preserve recognition and overlay the exact winning variant',()=>{
+ const variant=SPELL_VARIATIONS.toxicTwig![0];
+ const drawing=variant.map(stroke=>stroke.map(({x,y})=>({x:x*2+10,y:y*2+30})));
+ const baseline=recognize(drawing);
+ const observed=recognize(drawing,undefined,0,analysis=>{
+  assert.equal(analysis.matches[0].variant,1);
+  assert.equal(analysis.matches[0].spell.id,'toxicTwig');
+  assert.deepEqual(analysis.matches.map(({spell,score})=>({spell,quality:score.quality,error:score.error})),baseline.candidates);
+  const overlay=spellScoringOverlay(analysis)!;
+  assert.equal(overlay.ink.length,141);
+  assert.deepEqual(overlay.trace,drawing);
+  assert.ok(overlay.ink.every(sample=>sample.distance<1e-12));
+  assert.ok(overlay.reference.every(sample=>sample.distance<1e-12));
+  assert.notDeepEqual(spellScoringOverlay(analysis,'fire')?.trace,overlay.trace);
+ });
+ assert.deepEqual(observed,baseline);
+});
+
+test('scoring overlay explains errors in both directions on a fizzle',()=>{
+ const twig=SPELLS.find(spell=>spell.id==='toxicTwig')!;
+ const [stem,upper,lower]=twig.strokes;
+ const rough=[stem,...[upper,lower].map(stroke=>stroke.map(({x,y})=>({x:x+24,y:y-6})))];
+ const result=recognize(rough,['toxicTwig'],0,analysis=>{
+  const overlay=spellScoringOverlay(analysis)!;
+  const distances=[overlay.ink,overlay.reference].map(points=>
+   points.reduce((sum,{distance})=>sum+distance,0)/points.length,
+  );
+  assert.ok(distances.every(gap=>gap>0));
+  assert.equal((distances[0]+distances[1])/2,analysis.matches[0].score.error);
+  assert.ok(analysis.matches[0].score.lengthPenalty>0);
+ });
+ assert.equal(result.spell,null);
+ assert.deepEqual(result,recognize(rough,['toxicTwig']));
 });
 
 test('only the six selected spells earn the tapered grade boost, and fizzles keep their recognition score',()=>{

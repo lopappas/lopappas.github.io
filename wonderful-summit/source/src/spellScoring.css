@@ -1,0 +1,62 @@
+.spell-scoring-tools {
+ position: relative;
+ z-index: 8;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 5px;
+ margin: 2px 0 4px;
+ font-size: 11px;
+}
+.spell-scoring-tools button,.spell-scoring-tools summary {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ min-height: 28px;
+ padding: 3px 7px;
+ border: 1px solid #a69d83;
+ border-radius: 5px;
+ background: #eee2c5;
+ color: #383d35;
+ cursor: pointer;
+}
+.spell-scoring-tools button[aria-pressed="true"],.spell-scoring-tools details[open] summary {
+ background: #405b4b;
+ color: #fff4d8;
+}
+.spell-scoring-tools summary::after { content: ' ▾'; margin-left: 4px; }
+.spell-scoring-breakdown {
+ position: absolute;
+ top: calc(100% + 4px);
+ right: 5px;
+ width: max-content;
+ max-width: calc(100% - 10px);
+ max-height: min(42vh, 300px);
+ overflow: auto;
+ display: grid;
+ gap: 4px;
+ padding: 9px 11px;
+ border: 1px solid #ab987b;
+ border-radius: 6px;
+ box-shadow: 0 3px 12px #161c1b44;
+ background: #f3e8cc;
+ color: #33382e;
+}
+.spell-scoring-breakdown label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.spell-scoring-breakdown select { max-width: 100%; color: #33382e; background: #fff5dd; }
+.spell-scoring-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.spell-scoring-legend .close { color: #256642; }
+.spell-scoring-legend .near { color: #805004; }
+.spell-scoring-legend .far { color: #9a2634; }
+.spell-scoring-legend .reference { color: #674597; }
+.spell-scoring-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.spell-scoring-ink path,.spell-scoring-ink line,.spell-scoring-ink rect,.spell-scoring-selection circle { vector-effect: non-scaling-stroke; }
+.spell-scoring-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.spell-scoring-live { stroke: #235c86; stroke-width: 3; }
+.spell-scoring-drawing { stroke: #393641; stroke-opacity: .52; stroke-width: 2.5; }
+.spell-scoring-reference { stroke: #674597; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-opacity: .8; }
+.spell-scoring-missing { fill: none; stroke: #674597; stroke-width: 1.35; }
+.spell-scoring-ink .close { fill: #277447; }
+.spell-scoring-ink .near { fill: #ad6908; }
+.spell-scoring-ink .far { fill: #b42642; }
+.spell-scoring-selection { stroke: #202836; stroke-width: 1.35; fill: none; }
