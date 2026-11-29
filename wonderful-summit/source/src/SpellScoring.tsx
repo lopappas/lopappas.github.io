@@ -1,5 +1,5 @@
-import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject} from 'react';
-import {distance,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
+import React,{useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type RefObject} from 'react';
+import {distance,recognize,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
 import type {PlayerDrawing} from './drawings';
 import './spellScoring.css';
 
@@ -25,12 +25,14 @@ function strokePath(strokes:Strokes){
 }
 
 export function useSpellScoring(enabled:boolean,strokes:RefObject<Strokes>,visible:boolean){
- const [review,setReview]=useState<ScoringReview|null>(null);
+ const [latestReview,setLatestReview]=useState<ScoringReview|null>(null);
+ const [reviewDismissed,setReviewDismissed]=useState(false);
  const [intended,setIntended]=useState<SpellId>();
  const [selected,setSelected]=useState<PointMatch>();
  const [showReference,setShowReference]=useState(true);
  const [whileDrawing,setWhileDrawing]=useState(false);
  const liveDots=useRef<SVGPathElement>(null);
+ const review=reviewDismissed?null:latestReview;
  const geometry=useMemo(()=>enabled&&review?spellScoringOverlay(review.analysis,intended):null,[enabled,review,intended]);
  const match=review?.analysis.matches.find(({spell})=>spell.id===intended)??review?.analysis.matches[0];
 
@@ -40,11 +42,12 @@ export function useSpellScoring(enabled:boolean,strokes:RefObject<Strokes>,visib
   }
  }
  useLayoutEffect(()=>{if(enabled&&visible&&whileDrawing&&!review)paintLive();},[enabled,visible,whileDrawing,review]);
- useEffect(()=>{if(!enabled)setReview(null);},[enabled]);
+ useEffect(()=>{if(!enabled)setLatestReview(null);},[enabled]);
 
  function record(analysis:SpellScoringAnalysis|undefined,drawing:PlayerDrawing,recognizedQuality:number,finalQuality:number,message:string,boostLabel:string){
   if(!analysis)return;
-  setReview({analysis,drawing,recognizedQuality,finalQuality,message,boostLabel});
+  setLatestReview({analysis,drawing,recognizedQuality,finalQuality,message,boostLabel});
+  setReviewDismissed(false);
   setIntended(undefined);
   setSelected(undefined);
  }
@@ -65,8 +68,8 @@ export function useSpellScoring(enabled:boolean,strokes:RefObject<Strokes>,visib
  }
 
  return {
-  review,geometry,match,selected,showReference,whileDrawing,liveDots,paintLive,record,inspect,
-  dismiss:()=>{if(review)setReview(null);},
+  latestReview,review,geometry,match,selected,showReference,whileDrawing,liveDots,paintLive,record,inspect,
+  dismiss:()=>{if(review)setReviewDismissed(true);},
   selectSpell:(spellId:SpellId)=>{setIntended(spellId);setSelected(undefined);},
   toggleReference:()=>{setShowReference(!showReference);setSelected(undefined);},
   toggleWhileDrawing:()=>setWhileDrawing(!whileDrawing),
@@ -75,12 +78,23 @@ export function useSpellScoring(enabled:boolean,strokes:RefObject<Strokes>,visib
 type ScoringView=ReturnType<typeof useSpellScoring>;
 
 export function SpellScoringControls({view}:{view:ScoringView}){
- const {review,match,selected,showReference,whileDrawing}=view;
+ const {latestReview,review,match,selected,showReference,whileDrawing}=view;
+ const [showComparison,setShowComparison]=useState(false);
+ const comparisonId=useId();
+ const scores=useMemo(()=>{
+  const best=latestReview?.analysis.matches[0];
+  if(!showComparison||!latestReview||!best)return null;
+  const mode=latestReview.analysis.mode;
+  // Score the same spell for both methods, allowing each method to match its best variant.
+  const alternate=recognize(latestReview.drawing.strokes,[best.spell.id],0,undefined,mode==='lines'?'points':'lines').quality;
+  return {spell:best.spell.name,points:mode==='points'?best.score.quality:alternate,lines:mode==='lines'?best.score.quality:alternate};
+ },[latestReview,showComparison]);
  const best=review?.analysis.matches[0];
  const comparison=!!match&&match!==best;
  return <aside className="spell-scoring-tools" aria-label="Spell scoring controls">
   <button type="button" aria-pressed={whileDrawing} onClick={view.toggleWhileDrawing}>While Drawing</button>
   <button type="button" aria-pressed={showReference} onClick={view.toggleReference}>100% Reference</button>
+  <div className="spell-scoring-score-actions">
   <details className="spell-scoring-details">
    <summary>{review?review.message?(best?`Closest ${best.score.quality}%`:'No match'):`Score ${review.finalQuality}%`:'Scoring'}</summary>
    <div className="spell-scoring-breakdown">
@@ -107,6 +121,11 @@ export function SpellScoringControls({view}:{view:ScoringView}){
     {whileDrawing&&<span>Blue dots show captured ink while drawing.</span>}
    </div>
   </details>
+  <button type="button" aria-expanded={showComparison} aria-controls={comparisonId} onClick={()=>setShowComparison(!showComparison)}>Compare Scores</button>
+  </div>
+  <output id={comparisonId} className="spell-scoring-comparison" aria-live="polite" hidden={!showComparison}>
+   {scores?<><strong>{scores.spell}</strong> · <span>Nearest dot <b>{scores.points}%</b></span> · <span>Line-based <b>{scores.lines}%</b></span><small>Before bonuses</small></>:latestReview?'No scores for this cast.':'Cast a spell to compare scores.'}
+  </output>
  </aside>;
 }
 
