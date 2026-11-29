@@ -39,7 +39,7 @@ test('shop charges exact prices, cannot overspend or buy sold stock twice',()=>{
 });
 test('camp allows one heal OR one upgrade, and only for a known spell',()=>{const r={...start(),screen:'camp' as const,health:45};assert.equal(camp(r).health,100);assert.deepEqual(camp(camp(r),'fire'),camp(r));assert.equal(camp(r,'fire').upgrades.fire,1);assert.deepEqual(camp(r,'bolt'),r);assert.deepEqual(leaveNode(r),r);});
 test('battle carries health, potions, upgrades and relics without refilling inventory',()=>{
- const r={...start(),screen:'battle' as const,health:44,potions:{heal:0,freeze:1,ink:0},upgrades:{fire:1}};const b=battleForRun(r,rng);assert.equal(b.playerHP,44);assert.deepEqual(b.potions,r.potions);assert.equal(b.upgrades.fire,1);assert.equal(b.damageBonus,1.05);const hit=hitWithSpell(b,100,'fire');assert.ok(hit.enemies[0].hp<100-32);
+ const r={...start(),screen:'battle' as const,health:44,potions:{heal:0,freeze:1,ink:0},upgrades:{fire:1}};const b=battleForRun(r,rng);assert.equal(b.playerHP,44);assert.deepEqual(b.potions,r.potions);assert.equal(b.upgrades.fire,1);assert.equal(b.damageBonus,1.05);const hit=hitWithSpell(b,100,'fire');assert.ok(hit.enemies[0].hp<b.enemies[0].maxHP-32);
 });
 test('defeat ends run, restart clears all run power, elite relic excludes owned relics',()=>{
  const r=enterNode(start(),rng);const dead=finishBattle(r,{...battleForRun(r),phase:'defeat',playerHP:0});assert.equal(dead.screen,'defeat');assert.deepEqual(enterNode(dead),dead);assert.equal(newRun().gold,0);assert.deepEqual(newRun().relics,['filadoraRobes']);
@@ -92,14 +92,14 @@ test('only the first two-slime encounter delays its second enemy until combat se
  const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,10);assert.equal(presentEnemies(b).length,1);
  for(let i=0;i<999;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].x,back);assert.equal(b.enemies[1].clock,0);
- assert.ok(Math.abs(b.enemies[0].x-(580-18*4.99))<1e-6); // Hidden slime does not slow the first.
+ assert.ok(Math.abs(b.enemies[0].x-(580-21.6*4.99))<1e-6); // Hidden slime does not slow the first.
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[1].x,back);
- const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-18*.8*.02)<1e-6);
+ const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-21.6*.8*.02)<1e-6);
  const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,5);assert.equal(final.enemies[1].spawnAt,7);assert.ok(final.enemies[1].shield);
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
  let b=battleForRun({...start(),node:1},rng);
- b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,100);assert.ok(b.enemies[0].hp<100); // Explicit hidden ID falls back to present target.
+ b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,110);assert.ok(b.enemies[0].hp<110); // Explicit hidden ID falls back to present target.
  b=hitWithSpell(b,100,'water');assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');assert.equal(nearestEnemy(b),undefined);assert.equal(targetedEnemy(b),undefined);
  assert.deepEqual(launchSpell(b,100,'#abc'),b);assert.equal(drinkPotion({...b,potions:{...b.potions,freeze:1}},'freeze').potionFlights[0].toX,640);
  for(let i=0;i<999;i++)b=stepBattle(b,.01);

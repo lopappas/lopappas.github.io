@@ -47,7 +47,7 @@ test('Scorchy fires at 40 units every 1.4 seconds with Fire damage and a small p
   assert.equal(battle.scorchy?.shot?.targetId,field.enemies[0].id);
   assert.equal(battle.scorchy?.x,CONTACT_X);
   battle=advance(battle,.28);
-  assert.equal(battle.enemies[0].hp,100-damage);
+  assert.equal(battle.enemies[0].hp,110-damage);
   const push=battle.enemies[0].push!;
   assert.ok(Math.abs(push.to-push.from-spellKnockback(80,'scorchy',1,element))<1e-8);
   battle=advance(battle,1.11);
@@ -74,7 +74,7 @@ test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 se
  const first=advance(summon(field),.01);
  assert.ok(Math.abs(first.scorchy!.nextShotAt-first.time-expectedInterval)<1e-9);
  const hit=advance(first,.28);
- assert.equal(hit.enemies[0].hp,100-20);
+ assert.equal(hit.enemies[0].hp,110-20);
  const push=hit.enemies[0].push!;
  assert.ok(Math.abs(push.to-push.from-knockback(80,1))<1e-8);
  const before=advance(hit,.91);
@@ -147,7 +147,7 @@ test('Scorchy inherits half of the Fire-specific amulet bonus and upgrades like 
  field.upgrades.scorchy=1;
  const battle=advance(summon(field),.29);
  assert.equal(battle.scorchy?.hp,120);
- assert.equal(battle.enemies[0].hp,100-21.5);
+ assert.equal(battle.enemies[0].hp,110-21.5);
  assert.deepEqual(spellUpgradePreview('scorchy')?.guardianHealth,{current:75,next:90});
 });
 
@@ -161,7 +161,7 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
 
  const impact=advance(flying,.01);
  const burning=impact.enemies[0];
- assert.equal(burning.hp,100-4.5);
+ assert.equal(burning.hp,110-4.5);
  assert.equal(burning.shield?.burnUntil,impact.time+SHIELD_BURN_SECONDS);
  assert.equal(burning.burn,null);
  const push=burning.push!;
@@ -169,13 +169,13 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
 
  const next=advance(impact,1.4);
  assert.equal(next.enemies[0].shield?.burnUntil,burning.shield?.burnUntil);
- assert.ok(Math.abs(next.enemies[0].hp-(100-9))<1e-8);
+ assert.ok(Math.abs(next.enemies[0].hp-(110-9))<1e-8);
  assert.equal(next.enemies[0].clock,burning.clock);
  assert.equal(advance(next,.6).enemies[0].shield,null);
 
  const unarmored=advance(next,1.4);
  assert.equal(unarmored.enemies[0].shield,null);
- assert.ok(Math.abs(unarmored.enemies[0].hp-(100-18))<1e-8);
+ assert.ok(Math.abs(unarmored.enemies[0].hp-(110-18))<1e-8);
 });
 
 test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of damage and stuns nearby foes once',()=>{

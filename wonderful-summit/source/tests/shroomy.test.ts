@@ -134,7 +134,7 @@ test('spore slows stack on impact, expire independently and stay independent of 
   assert.ok(Math.abs(spellSlow(both,brambled,both.time)-(.35+2*slow))<1e-9);
   const mobile={...at({...both,shroomy:null},both.enemies[0].sporeStunUntil!),approachAt:0};
   const moved=stepBattle(mobile,.05);
-  assert.ok(Math.abs(mobile.enemies[0].x-moved.enemies[0].x-18*.05*(1-2*slow))<1e-9);
+  assert.ok(Math.abs(mobile.enemies[0].x-moved.enemies[0].x-21.6*.05*(1-2*slow))<1e-9);
   const oneLeft=at({...both,shroomy:null},10.33);
   assert.equal(spellSlow(oneLeft,oneLeft.enemies[0],oneLeft.time),slow);
   const lastSpore=oneLeft.enemies[0].spores![0];

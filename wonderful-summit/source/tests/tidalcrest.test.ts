@@ -98,7 +98,7 @@ test('waves can overlap and run alongside an orb without cancelling either or du
 test('wave kills resolve ordinary victory and the Mother split normally; defeat cancels travelling waves',()=>{
  let b=setup();b.enemies=b.enemies.slice(0,1);b.enemies[0].hp=1;b=advance(launchSpell(b,70,'#fff','tidalcrest'),.2);assert.equal(b.phase,'victory');assert.equal(b.tidalWaves.length,0);
  b=newBattle('active','mother',()=>0);b.approachAt=1000;b.enemies[0]={...b.enemies[0],x:360,hp:1};b=advance(launchSpell(b,70,'#fff','tidalcrest'),.2);assert.equal(b.phase,'active');assert.ok(b.motherSplit);
- b=advance(b,2);assert.equal(b.enemies.length,4);assert.ok(b.enemies.slice(1).every(e=>e.hp===100));
+ b=advance(b,2);assert.equal(b.enemies.length,4);assert.ok(b.enemies.slice(1).every(e=>e.hp===110));
  b=setup();b.approachAt=0;b.playerHP=1;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0};b=stepBattle(launchSpell(b,45,'#fff','tidalcrest'),.01);assert.equal(b.phase,'defeat');assert.equal(b.tidalWaves.length,0);
 });
 test('swept collisions work at different frame rates, hit moving foes, preserve input states and expire even on an empty field',()=>{

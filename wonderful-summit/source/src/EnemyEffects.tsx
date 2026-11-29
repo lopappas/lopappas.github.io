@@ -1,14 +1,14 @@
 import React,{memo} from 'react';
 import {decorativeTime} from './visualCadence';
 import {PaletteGroup} from './PaletteGroup';
-import type {Enemy} from './battle';
+import {twilightRootDuration,type Enemy} from './battle';
 
 const FLAMES=Array.from({length:5},(_,i)=>({i,phase:i/5,x:-25+i*12,shape:<><path d="M0 5h-4V0h-2v-5h3v-6h3v4h3v4h2v6H0z" fill={i%2?'#f4a452':'#ee7547'}/><path d="M-2 3v-5h3v5z" fill="#ffe2a0"/></>}));
 
 /** Follow combat time so effects stop naturally while the game is paused. */
 export function EnemyEffects({enemy,time}:{enemy:Enemy;time:number}){
  const poisoned=!!enemy.toxicTwig?.length;
- const rooted=enemy.rootUntil>time,growth=Math.min(1,Math.max(0,(1.5-enemy.rootUntil+time)/.25));
+ const rooted=enemy.rootUntil>time,growth=Math.min(1,Math.max(0,(twilightRootDuration(enemy)-enemy.rootUntil+time)/.25));
  return <EnemyEffectsFrame cursed={enemy.curseTick!==null} burning={!!enemy.burn} rooted={rooted} growth={rooted?growth:0} poisoned={poisoned} time={enemy.burn||poisoned?decorativeTime(time):0}/>;
 }
 export const EnemyEffectsFrame=memo(function EnemyEffectsFrame({cursed,burning,rooted,growth,time,poisoned=false}:{cursed:boolean;burning:boolean;rooted:boolean;growth:number;time:number;poisoned?:boolean}){

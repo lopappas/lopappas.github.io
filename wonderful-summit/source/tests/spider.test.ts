@@ -1,24 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BATTLEFIELD_BOTTOM_Y} from '../src/combatLanes.ts';
-import {createSpider,newBattle,stepBattle,presentEnemies,hitWithSpell,enemyY,CONTACT_X,SLIME_SPEED,spellDamage,type Battle} from '../src/battle.ts';
+import {createSpider,newBattle,stepBattle,presentEnemies,hitWithSpell,enemyY,CONTACT_X,spellDamage,type Battle} from '../src/battle.ts';
 import {ROUTE,newRun,battleForRun,finishBattle,claimGold,leaveNode,enterNode,learnReward,claimRelic} from '../src/run.ts';
 function advance(b:Battle,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
 test('Spider has 100 HP and is neutral by default, with explicit elemental support',()=>{
  assert.equal(createSpider().element,'Neutral');
  for(const element of ['Neutral','Water','Fire','Nature'] as const){const e=createSpider(7,500,element);assert.equal(e.hp,100);assert.equal(e.maxHP,100);assert.equal(e.kind,'spider');assert.equal(e.element,element);assert.equal(e.initialElement,element);assert.equal(e.rocky,false);assert.equal(e.id,7);}
 });
-test('Spider moves twice as fast as a slime under the same encounter modifiers',()=>{
+test('Spider moves at 30.6 units per second and slime at 21.6 under the same encounter modifiers',()=>{
  for(const difficulty of [1,1.2]){
   const b=newBattle('active','pack');b.approachAt=0;b.difficulty=difficulty;b.enemies=[{...b.enemies[0],x:500},createSpider(2,500)];
-  const n=advance(b,1);assert.ok(Math.abs(500-n.enemies[0].x-SLIME_SPEED*.8*difficulty)<1e-8);assert.ok(Math.abs(500-n.enemies[1].x-2*(500-n.enemies[0].x))<1e-8);
+  const n=advance(b,1);assert.ok(Math.abs(500-n.enemies[0].x-21.6*.8*difficulty)<1e-8);assert.ok(Math.abs(500-n.enemies[1].x-30.6*.8*difficulty)<1e-8);
  }
 });
 test('Spider contact deals 10 damage, respects rejection, and retains normal contact knockback',()=>{
  for(const rejection of [false,true]){const b=newBattle('active');b.difficulty=1.2;b.approachAt=0;b.enemies=[{...createSpider(1,CONTACT_X),attackAt:0}];b.rejectionUntil=rejection?10:0;const n=stepBattle(b,.01);assert.equal(n.playerHP,rejection?95:90);assert.ok(n.enemies[0].push);assert.equal(n.playerHits,1);}
 });
 test('rock slime opens the encounter and Spider arrives at six seconds, even if the slime lives',()=>{
- let b=newBattle('active','rockSpider');assert.equal(b.enemies[0].rocky,true);assert.equal(b.enemies[0].hp,150);assert.equal(b.enemies[1].kind,'spider');assert.equal(b.enemies[1].spawnAt,6);assert.equal(presentEnemies(b).length,1);
+ let b=newBattle('active','rockSpider');assert.equal(b.enemies[0].rocky,true);assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[1].kind,'spider');assert.equal(b.enemies[1].spawnAt,6);assert.equal(presentEnemies(b).length,1);
  b=advance(b,5.99);assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].clock,0);
  const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,10),paused);
  b=advance(b,.01);assert.equal(presentEnemies(b).length,2);assert.ok(b.enemies[0].hp>0);
@@ -38,7 +38,7 @@ test('post-boss route leads through Rock and web and Rockweb nest before complet
 
 test('Rockweb nest starts with three full-health rock slimes and adds a neutral Spider exactly at ten seconds',()=>{
  let b=newBattle('active','rockWebNest');assert.equal(presentEnemies(b).length,3);
- assert.ok(b.enemies.slice(0,3).every(e=>e.kind==='slime'&&e.rocky&&e.hp===150&&e.spawnAt===0));
+ assert.ok(b.enemies.slice(0,3).every(e=>e.kind==='slime'&&e.rocky&&e.hp===165&&e.spawnAt===0));
  assert.equal(b.enemies[3].kind,'spider');assert.equal(b.enemies[3].element,'Neutral');assert.equal(b.enemies[3].hp,100);assert.equal(b.enemies[3].spawnAt,10);
  b=advance(b,9.99);assert.equal(presentEnemies(b).length,3);assert.equal(b.enemies[3].clock,0);b=advance(b,.01);assert.equal(presentEnemies(b).length,4);
  assert.ok(b.enemies.every(e=>enemyY(e.id,b.encounter,e.lane)+7<=BATTLEFIELD_BOTTOM_Y));

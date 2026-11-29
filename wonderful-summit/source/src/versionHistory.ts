@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.67-alpha',publishedAt:'2026-11-29T20:59:39Z',model:'GPT-6.2 Sol',changes:['Slimes move 20% faster and have 10% more health. Spiders move 15% slower. Goblins take 15% less knockback outside a rush.','Nature enemies receive half the usual slow, and Twilight Amulet roots last half as long on bosses.','The Difficult Spell Forgiveness list uses the settings notebook background.']},
  {version:'0.4.66-alpha',publishedAt:'2026-11-29T20:32:29Z',model:'GPT-6.2 Sol',changes:['Alchemize now uses a single-stroke flask outline with a straight neck and flat top.']},
  {version:'0.4.65-alpha',publishedAt:'2026-11-29T20:09:56Z',model:'GPT-6.2 Sol',changes:['Constellation is now called Wish. Draw a centered plus sign to cast it.']},
  {version:'0.4.64-alpha',publishedAt:'2026-11-29T19:47:35Z',model:'GPT-6.2 Sol',changes:['Constellation has a new two-stroke sigil shaped like an upside-down T.']},

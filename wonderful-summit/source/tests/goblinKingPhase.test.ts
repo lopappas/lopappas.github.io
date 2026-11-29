@@ -19,7 +19,7 @@ test('uncrowned King takes Faint damage and full knockback and loses flat slow r
   assert.equal(bogTickDamage(e,q),bogTickDamage({element:'Neutral'},q));
  }
  assert.equal(resistedSlow(e,.5),.5);
- const kingHit=hitWithSpell(b,59,'water');const normal=field(500);normal.enemies[0].goblinKing=false;
+ const kingHit=hitWithSpell(b,59,'water');const normal=field(500);normal.enemies[0].goblinKing=false;normal.enemies[0].clock=7;
  const normalHit=hitWithSpell(normal,59,'water');assert.equal(kingHit.enemies[0].push!.to,normalHit.enemies[0].push!.to);
  const burn=advance(hitWithSpell(b,59,'bolt'),2);assert.ok(burn.enemies[0].hp<b.enemies[0].hp-spellDamage(e,59,'bolt'));
 });

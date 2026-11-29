@@ -20,8 +20,8 @@ test('all thrown potions emit a break cue only on impact, including simultaneous
 function newBattle(phase:BattlePhase='ready',encounter:Encounter='slime'){return{...makeBattle(phase,encounter,()=>.4),approachAt:0};}
 function advance(state:Battle,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)state=stepBattle(state,.01);return state;}
 function firstEnemy(state:Battle,patch:Partial<Enemy>):Battle{return{...state,enemies:state.enemies.map((e,i)=>i===0?{...e,...patch}:e)};}
-test('slime has 100 health and contact attack warns before damage with cooldown',()=>{
- let s=firstEnemy(newBattle('active'),{x:CONTACT_X});assert.equal(s.enemies[0].hp,100);s=stepBattle(s,.01);
+test('slime has 110 health and contact attack warns before damage with cooldown',()=>{
+ let s=firstEnemy(newBattle('active'),{x:CONTACT_X});assert.equal(s.enemies[0].hp,110);s=stepBattle(s,.01);
  assert.ok(s.enemies[0].attackAt!==null);assert.equal(s.playerHP,100);
  s=advance(s,.5);assert.equal(s.playerHP,100-CONTACT_DAMAGE);
  s=advance(s,1.4);assert.equal(s.playerHP,100-CONTACT_DAMAGE);
@@ -56,7 +56,7 @@ test('element triangle grants 50% extra damage, with neutral unchanged and resis
  assert.equal(spellDamage({...base,element:'Water'},100,'fire'),38.625);
 });
 test('nearest living enemy is targeted, including after knockback changes ordering',()=>{
- let s=newBattle('active','pack');s.enemies[0].x=650;assert.equal(nearestEnemy(s)?.id,2);s=launchSpell(s,100,'#abc','nature');assert.equal(s.projectile?.targetId,2);s=advance(s,.4);assert.ok(s.enemies[1].hp<s.enemies[1].maxHP);assert.equal(s.enemies[0].hp,100);
+ let s=newBattle('active','pack');s.enemies[0].x=650;assert.equal(nearestEnemy(s)?.id,2);s=launchSpell(s,100,'#abc','nature');assert.equal(s.projectile?.targetId,2);s=advance(s,.4);assert.ok(s.enemies[1].hp<s.enemies[1].maxHP);assert.equal(s.enemies[0].hp,110);
 });
 test('dead enemies are skipped, and killing one pack member does not end combat',()=>{
  let s=newBattle('active','pack');s.enemies[0].hp=1;s=hitWithSpell(s,100);assert.equal(s.phase,'active');assert.equal(s.enemies[0].hp,0);assert.equal(nearestEnemy(s)?.id,2);s=launchSpell(s,100,'#abc');assert.equal(s.projectile?.targetId,2);
@@ -71,7 +71,7 @@ test('healing applies on bottle impact, is single-use, and cannot exceed max hea
 test('freeze applies on impact, pauses enemy action clocks, and resumes without instant attack',()=>{
  let s=drinkPotion(newBattle('active'),'freeze');assert.equal(s.freezeUntil,0);s=advance(s,.66);assert.ok(s.freezeUntil>s.time);const clock=s.enemies[0].clock,x=s.enemies[0].x;s=advance(s,5.8);assert.equal(s.enemies[0].clock,clock);assert.equal(s.enemies[0].x,x);s=advance(s,.5);assert.ok(s.enemies[0].clock>clock);
 });
-test('projectiles can hit while enemies are frozen',()=>{let s=advance(drinkPotion(newBattle('active'),'freeze'),.66);const clock=s.enemies[0].clock;s=launchSpell(s,100,'#abc');s=advance(s,.4);assert.equal(s.enemies[0].hp,74.25);assert.equal(s.enemies[0].clock,clock);});
+test('projectiles can hit while enemies are frozen',()=>{let s=advance(drinkPotion(newBattle('active'),'freeze'),.66);const clock=s.enemies[0].clock;s=launchSpell(s,100,'#abc');s=advance(s,.4);assert.equal(s.enemies[0].hp,84.25);assert.equal(s.enemies[0].clock,clock);});
 test('unlimited ink starts on impact and lasts fifteen seconds, without double use',()=>{let s=drinkPotion(newBattle('active'),'ink');assert.equal(s.unlimitedUntil,0);assert.equal(s.potions.ink,0);assert.deepEqual(drinkPotion(s,'ink'),s);s=advance(s,.66);assert.ok(Math.abs(s.unlimitedUntil-s.time-15)<.02);assert.ok(advance(s,14.9).time<s.unlimitedUntil);assert.ok(advance(s,15.1).time>s.unlimitedUntil);});
 test('potions do nothing outside active combat',()=>{for(const phase of ['ready','victory','defeat'] as const){const s=newBattle(phase);assert.deepEqual(drinkPotion(s,'heal'),s);assert.deepEqual(drinkPotion(s,'freeze'),s);}});
 test('elite goblin warns before rushing and deals heavier contact damage',()=>{
@@ -90,12 +90,12 @@ test('elemental pack is winnable using counter-elements and potions',()=>{
 
 test('meadow slime elemental rolls divide equally into fire, water and nature',()=>{
  const counts={Fire:0,Water:0,Nature:0};
- for(let i=0;i<300;i++){const e=makeBattle('active','slime',()=>(i+.5)/300).enemies[0];assert.equal(e.hp,100);assert.equal(e.maxHP,100);assert.ok(e.element in counts);counts[e.element as keyof typeof counts]++;}
+ for(let i=0;i<300;i++){const e=makeBattle('active','slime',()=>(i+.5)/300).enemies[0];assert.equal(e.hp,110);assert.equal(e.maxHP,110);assert.ok(e.element in counts);counts[e.element as keyof typeof counts]++;}
  assert.deepEqual(counts,{Fire:100,Water:100,Nature:100});
 });
 test('elemental pack always has exactly two different elements, with all six ordered pairs possible',()=>{
  const pairs=new Set<string>();
- for(let a=0;a<3;a++)for(let b=0;b<2;b++){const rolls=[(a+.5)/3,(b+.5)/2];const s=makeBattle('active','pack',()=>rolls.shift()!);assert.equal(s.enemies.length,2);assert.notEqual(s.enemies[0].element,s.enemies[1].element);assert.ok(s.enemies.every(e=>e.hp===100&&e.maxHP===100));pairs.add(s.enemies.map(e=>e.element).join(','));}
+ for(let a=0;a<3;a++)for(let b=0;b<2;b++){const rolls=[(a+.5)/3,(b+.5)/2];const s=makeBattle('active','pack',()=>rolls.shift()!);assert.equal(s.enemies.length,2);assert.notEqual(s.enemies[0].element,s.enemies[1].element);assert.ok(s.enemies.every(e=>e.hp===110&&e.maxHP===110));pairs.add(s.enemies.map(e=>e.element).join(','));}
  assert.equal(pairs.size,6);
 });
 test('target marker follows the orb target in flight, then the nearest living enemy',()=>{
@@ -156,11 +156,11 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
  assert.equal(spellDamage({...base.enemies[0],element:'Nature'},100,'bolt',1.15,2),172);
 });
 
-test('contact push covers one-third of the runway for every enemy and only the first hit gets bell bonus',()=>{
+test('contact push accounts for goblin resistance and only the first hit gets bell bonus',()=>{
  assert.equal(ENEMY_RUNWAY_SIZE,ENEMY_BACK_X-CONTACT_X);assert.equal(PLAYER_HIT_PUSH,ENEMY_RUNWAY_SIZE/3);
  for(const encounter of ['slime','pack','elite'] as const){
   let s=firstEnemy(newBattle('active',encounter),{x:CONTACT_X,attackAt:0});
-  s=stepBattle(s,.01);assert.equal(s.enemies[0].push!.to-CONTACT_X,ENEMY_RUNWAY_SIZE/3);
+  s=stepBattle(s,.01);assert.equal(s.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH*(encounter==='elite'?.85:1));
   assert.ok(s.playerHP<100);assert.equal(s.enemies[0].x,CONTACT_X);
  }
  let s={...firstEnemy(newBattle('active'),{x:CONTACT_X,attackAt:0}),firstHitPush:80};
@@ -178,7 +178,7 @@ test('all encounters hold position and action clocks for five seconds before app
 });
 test('a frame crossing the opening deadline advances only the time after five seconds',()=>{
  const start={...makeBattle('active','slime',()=>.4),time:4.98};
- const moved=stepBattle(start,.05);assert.ok(Math.abs(start.enemies[0].x-moved.enemies[0].x-18*.03)<1e-8);assert.ok(Math.abs(moved.enemies[0].clock-.03)<1e-8);
+ const moved=stepBattle(start,.05);assert.ok(Math.abs(start.enemies[0].x-moved.enemies[0].x-21.6*.03)<1e-8);assert.ok(Math.abs(moved.enemies[0].clock-.03)<1e-8);
 });
 test('player spells and potions work during the opening pause',()=>{
  let s=makeBattle('active','slime',()=>.4);s=launchSpell(s,70,'#abc','water');s=advance(s,.4);

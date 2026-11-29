@@ -242,7 +242,8 @@
 .settings-toggle span{min-width:3em;padding:4px 8px;border:1px solid #b5a078;border-radius:20px;color:#65566c;text-align:center;font-size:13px}
 .settings-toggle[aria-checked=true] span{color:#fff8ea;background:#6b5477;border-color:#6b5477}
 .settings-toggle-description{margin:8px 0 0;font-size:13px;line-height:1.45}
-#difficult-spell-list{padding:6px 10px;border-radius:5px;background:#1d2d28;color:#eae7d8}
+#difficult-spell-list{padding:6px 10px}
+#difficult-spell-list .spell-name{-webkit-text-stroke:1px #514a3d;paint-order:stroke fill}
 
 /* The menu gets the rainbow title; the checkmark screen keeps its original lettering. */
 .menu-scene .menu-title{animation:menuTitleWobble 18s ease-in-out infinite;transform-origin:50% 60%}.menu-title.grade-wonderful .grade-letter{font-family:inherit;font-weight:inherit;animation:menuRainbowColor 12s linear infinite;animation-delay:calc(var(--letter) * -.7s)}@keyframes menuTitleWobble{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1deg) translateY(-2px)}}@keyframes menuRainbowColor{0%,100%{color:#ff9aa9}16.67%{color:#ffc57d}33.33%{color:#f5ed8d}50%{color:#a2efb2}66.67%{color:#90dfff}83.33%{color:#d1adff}}

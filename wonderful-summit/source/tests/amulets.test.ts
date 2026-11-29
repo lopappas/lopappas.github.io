@@ -17,7 +17,7 @@ test('Sun adds 15 percent fire damage but grants bonus burn only to Hearthspark'
  }}
 });
 test('Moon boosts both water spells before elemental resistance and preserves knockback resistance',()=>{
- for(const id of ['water','wave'] as const)for(const element of ['Neutral','Water','Nature','Fire'] as const){const b=setup(element);b.enemies[0].x=350;const hit=hitWithSpell(b,60,id);assert.equal(hit.enemies[0].hp,1000-spellDamage(b.enemies[0],60,id,1.15));assert.equal(hit.enemies[0].push?.to,Math.min(640,b.enemies[0].x+spellKnockback(60,id,id==='water'?1.15:1,element)));}
+ for(const id of ['water','wave'] as const)for(const element of ['Neutral','Water','Nature','Fire'] as const){const b=setup(element);b.enemies[0].x=350;const hit=hitWithSpell(b,60,id);assert.equal(hit.enemies[0].hp,1000-spellDamage(b.enemies[0],60,id,1.15));assert.equal(hit.enemies[0].push?.to,Math.min(640,b.enemies[0].x+spellKnockback(60,id,id==='water'?1.15:1,element)*.85));}
 });
 test('Twilight rolls once at 50 percent, roots for 1.5 seconds, and Nature resists roots but takes bonus damage',()=>{
  for(const id of ['nature'] as const){const b=setup(),hit=hitWithSpell(b,60,id,1,()=>.499);assert.equal(hit.enemies[0].rootUntil,1.5);
@@ -25,6 +25,15 @@ test('Twilight rolls once at 50 percent, roots for 1.5 seconds, and Nature resis
  assert.equal(hitWithSpell(b,60,id,1,()=>.5).enemies[0].rootUntil,0);
  const nature=hitWithSpell(setup('Nature'),60,id,1,()=>0);assert.equal(nature.enemies[0].rootUntil,0);assert.equal(nature.enemies[0].hp,1000-spellDamage({element:'Nature'},60,id,1.15));
  const fire=hitWithSpell(setup('Fire'),60,id,1,()=>0);assert.equal(fire.enemies[0].rootUntil,1.5);
+ }
+});
+test('Twilight roots Slime Mother and Goblin King for half the usual duration',()=>{
+ for(const encounter of ['mother','goblinKing'] as const){
+  const battle=newBattle('active',encounter,()=>0);
+  battle.time=2;
+  battle.amulets.twilight=true;
+  const hit=hitWithSpell(battle,80,'nature',1,()=>0);
+  assert.equal(hit.enemies[0].rootUntil,2.75);
  }
 });
 test('new amulets carry into combat and can be offered by shops and elite rewards',()=>{
@@ -44,10 +53,10 @@ test('advanced spells keep the matching 15 percent damage bonus without inheriti
   assert.equal(hit.enemies[0].rootUntil,0);
   if(id!=='bolt')assert.equal(hit.enemies[0].burn,null);
   else assert.equal(hit.enemies[0].burn!.damage,burnDamage(60,'Neutral')*1.15);
-  if(['wave','tidalcrest'].includes(id))assert.ok(Math.abs(hit.enemies[0].push!.to-350-spellKnockback(60,id))<1e-8);
+  if(['wave','tidalcrest'].includes(id))assert.ok(Math.abs(hit.enemies[0].push!.to-350-spellKnockback(60,id)*.85)<1e-8);
  }
  const b=setup();b.enemies[0].x=355;const guard=advance(launchSpell(b,60,'#fff','puddleGuard'),.01);
- assert.equal(guard.enemies[0].hp,997.7);assert.ok(Math.abs(guard.enemies[0].push!.to-guard.enemies[0].push!.from-98.532)<1e-8);
+ assert.equal(guard.enemies[0].hp,997.7);assert.ok(Math.abs(guard.enemies[0].push!.to-guard.enemies[0].push!.from-98.532*.85)<1e-8);
 });
 test('Firestorm, Drudge Bog and Thistle snapshot their elemental damage bonus without amulet burn or roots',()=>{
  const oldRandom=Math.random;Math.random=()=>0;

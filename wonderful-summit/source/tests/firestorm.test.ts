@@ -88,7 +88,7 @@ test('bottled recasts append durations during cooldown and preserve per-cast tic
 });
 test('rain resolves boss death, split children, ordinary victory and stops on defeat',()=>{
  let b=setup('mother');b.enemies[0].hp=1;b=launchSpell(b,100,'#f0a068','firestorm');b=advance(b,2.5);assert.equal(b.enemies[0].hp,0);assert.ok(b.motherSplit);assert.equal(b.phase,'active');
- b=advance(b,2);assert.equal(b.enemies.length,4);assert.ok(b.enemies.slice(1).every(e=>e.hp<100));
+ b=advance(b,2);assert.equal(b.enemies.length,4);assert.ok(b.enemies.slice(1).every(e=>e.hp<e.maxHP));
  b.enemies.slice(1).forEach(e=>e.hp=1);b=advance(b,.5);assert.equal(b.phase,'victory');
  b=setup();b.enemies[0].hp=1;b=advance(launchSpell(b,45,'#f0a068','firestorm'),2.5);assert.equal(b.phase,'victory');
  const defeated={...b,phase:'defeat' as const};assert.equal(stepBattle(defeated,.1),defeated);

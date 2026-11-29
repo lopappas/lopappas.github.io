@@ -20,11 +20,11 @@ test('boss choice is exactly 50/50 at run start and never rerolls on entering or
  const legacy={...newRun(),node:11};assert.equal(battleForRun(legacy,()=>.999).encounter,'mother');
  assert.equal(encounterGold(11),54);
 });
-test('Goblin King has 1000 health, is neutral, moves at rock-slime speed and never charges',()=>{
+test('Goblin King has 1000 health, is neutral, moves at 16.2 units per second and never charges',()=>{
  const b=field(),king=b.enemies[0];assert.equal(king.hp,1000);assert.equal(king.maxHP,1000);assert.equal(king.element,'Neutral');assert.equal(king.rocky,false);
  for(const clock of [0,6,7,8,9,17])assert.equal(eliteRush({...king,clock}),'none');
- const rock=newBattle('active','rock',()=>0);b.approachAt=rock.approachAt=0;b.enemies[0].x=rock.enemies[0].x=600;
- assert.ok(Math.abs(advance(b,2).enemies[0].x-advance(rock,2).enemies[0].x)<1e-8);
+ b.approachAt=0;b.enemies[0].x=600;
+ assert.ok(Math.abs(600-advance(b,2).enemies[0].x-16.2*2)<1e-8);
 });
 test('crowned defenses reduce damage and variable knockback according to cast quality',()=>{
  const b=field(),king=b.enemies[0];

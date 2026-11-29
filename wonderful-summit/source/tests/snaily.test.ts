@@ -21,7 +21,7 @@ test('Bramble Leaf gains five points at every quality and upgrade, without exten
   near(e.leafSlows[0].until,brambleEffect(q,upgrade).duration);
   near(spellSlow({...hit,snaily:false},e,hit.time),brambleEffect(q,upgrade).amount);
   assert.equal(spellSlow(hit,e,e.leafSlows[0].until),0);
-  e.push=null;const moved=stepBattle(hit,.1);near(e.x-moved.enemies[0].x,18*(1-spellSlow(hit,e,0))*.1);
+  e.push=null;const moved=stepBattle(hit,.1);near(e.x-moved.enemies[0].x,21.6*(1-spellSlow(hit,e,0))*.1);
  }
 });
 test('Bog gains five points, overlaps use the strongest slow once, and movement never reverses',()=>{

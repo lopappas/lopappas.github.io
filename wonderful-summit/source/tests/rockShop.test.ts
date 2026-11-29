@@ -27,9 +27,9 @@ test('both merchants charge rarity-based spell and relic prices, keep potion pri
   }
  }
 });
-test('new trail encounter spawns one neutral rocky slime with 150 HP and opening grace',()=>{
+test('new trail encounter spawns one neutral rocky slime with 165 HP and opening grace',()=>{
  const node=ROUTE.findIndex(n=>n.kind==='battle'&&n.encounter==='rock');assert.ok(node>=0);
- const b=battleForRun({...newRun(),node},()=>0);assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Neutral');assert.equal(b.enemies[0].hp,150);assert.equal(b.enemies[0].maxHP,150);assert.equal(b.enemies[0].rocky,true);assert.equal(b.approachAt,5);
+ const b=battleForRun({...newRun(),node},()=>0);assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Neutral');assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[0].maxHP,165);assert.equal(b.enemies[0].rocky,true);assert.equal(b.approachAt,5);
  for(const spell of SPELLS)assert.equal(spellDamage(b.enemies[0],80,spell.id),spellDamage({element:'Neutral'},80,spell.id));
 });
 test('rocky trait halves Faint direct damage and removes all Faint knockback, even with bonuses, except fixed Eruption push',()=>{
@@ -79,7 +79,7 @@ test('rocky Faint immunity never applies or refreshes statuses, and does not cle
 });
 test('rock slimes move 10 percent slower than regular slimes at the same difficulty, including while slowed',()=>{
  for(const slow of [false,true])for(const difficulty of [1,1.2]){
-  const rock=newBattle('active','rock'),regular=newBattle('active','slime');
+  const rock=newBattle('active','rock'),regular=newBattle('active','slime',()=>0);
   for(const b of [rock,regular]){b.approachAt=0;b.difficulty=difficulty;if(slow)b.enemies[0].slowUntil=4;}
   const rockTravel=rock.enemies[0].x-stepBattle(rock,.1).enemies[0].x,regularTravel=regular.enemies[0].x-stepBattle(regular,.1).enemies[0].x;
   assert.ok(Math.abs(rockTravel-regularTravel*.9)<1e-8);

@@ -51,7 +51,7 @@ test('a faster same-lane enemy can overtake and moves 10 units ahead',()=>{
  battle.approachAt=0;
  battle.enemies=[
   {...battle.enemies[0],x:400,lane:1},
-  {...createSpider(2,411),lane:1},
+  {...createSpider(2,410.5),lane:1},
  ];
  const next=stepBattle(battle,.1);
  assert.ok(next.enemies[0].x<400);

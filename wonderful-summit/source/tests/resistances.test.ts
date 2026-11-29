@@ -2,7 +2,7 @@ import {isGuardianSpell} from '../src/guardian.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,PLAYER_SPELLS} from '../src/magic.ts';
-import {newBattle,hitWithSpell,launchSpell,stepBattle,spellDamage,spellKnockback,burnDamage,drinkPotion} from '../src/battle.ts';
+import {newBattle,hitWithSpell,launchSpell,stepBattle,spellDamage,spellKnockback,burnDamage,drinkPotion,spellSlow} from '../src/battle.ts';
 
 test('direct spells respect the complete elemental damage and knockback matrix, including neutral enemies',()=>{
  const beats={Water:'Fire',Fire:'Nature',Nature:'Water'} as const;
@@ -44,10 +44,10 @@ test('same-element spells cannot burn or slow; normal resistance preserves full 
 test('projectile impacts apply resistance and same-element immunity',()=>{
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire',x:400};
  let next=launchSpell(b,100,'#f0a068','bolt');for(let i=0;i<40;i++)next=stepBattle(next,.01);
- assert.equal(next.enemies[0].hp,100-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn,null);
+ assert.equal(next.enemies[0].hp,110-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn,null);
 });
 
-test('goblin elites are neutral and receive full damage, knockback, burn and slow',()=>{
+test('goblin elites are neutral and take 15% less knockback while walking and retain normal damage, burn and slow',()=>{
  for(const roll of [0,.4,.8]){
   const battle=newBattle('active','elite',()=>roll),goblin=battle.enemies[0];
   assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,200);
@@ -57,7 +57,7 @@ test('goblin elites are neutral and receive full damage, knockback, burn and slo
    if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);
    const enemy=hit.enemies[0];
    assert.ok(Math.abs(goblin.hp-enemy.hp-spellDamage({element:'Neutral'},60,spell.id))<1e-8);
-   assert.ok(Math.abs(enemy.push!.to-330-spellKnockback(60,spell.id))<1e-8);
+   assert.ok(Math.abs(enemy.push!.to-330-spellKnockback(60,spell.id)*.85)<1e-8);
    if(spell.id==='bolt')assert.equal(enemy.burn!.damage,burnDamage(60,'Neutral'));
    if(spell.id==='leaf')assert.equal(enemy.slowUntil,4.1);
   }
@@ -67,16 +67,34 @@ test('goblin elites are neutral and receive full damage, knockback, burn and slo
 test('normal resistance reduces direct damage and push but preserves full slow and burn effects',()=>{
  const fire=newBattle('active','slime',()=>0);fire.approachAt=0;fire.enemies[0].x=400;
  let slowed=hitWithSpell(fire,100,'leaf');
- assert.equal(slowed.enemies[0].hp,64); // 48 base leaf damage, reduced to 36.
+ assert.equal(slowed.enemies[0].hp,74); // 48 base leaf damage, reduced to 36.
  assert.equal(slowed.enemies[0].slowUntil,8);
  assert.ok(Math.abs(slowed.enemies[0].push!.to-400-160*.85)<1e-8);
  // Once the push ends, movement still uses the full 75% speed reduction.
  for(let i=0;i<30;i++)slowed=stepBattle(slowed,.01);
  const start=slowed.enemies[0].x;slowed=stepBattle(slowed,.1);
- assert.ok(Math.abs(start-slowed.enemies[0].x-18*.25*.1)<1e-8);
+ assert.ok(Math.abs(start-slowed.enemies[0].x-21.6*.25*.1)<1e-8);
  const water=newBattle('active','slime',()=>.4);water.enemies[0].hp=1000;water.enemies[0].maxHP=1000;
  let burning=hitWithSpell(water,100,'bolt');assert.equal(burning.enemies[0].burn!.ticks,3);assert.equal(burning.enemies[0].burn!.damage,16);
  const afterDirect=burning.enemies[0].hp;for(let i=0;i<310;i++)burning=stepBattle(burning,.01);
  assert.equal(afterDirect-burning.enemies[0].hp,48);assert.equal(burning.enemies[0].burn,null);
 });
 
+
+test('goblin knockback resistance turns off only during the rush',()=>{
+ const battle=newBattle('active','elite');
+ for(const [clock,multiplier] of [[0,.85],[6,.85],[7,1],[8,1],[9,.85]]){
+  const goblin={...battle.enemies[0],x:350,clock};
+  const hit=hitWithSpell({...battle,enemies:[goblin]},60,'water');
+  assert.ok(Math.abs(hit.enemies[0].push!.to-350-spellKnockback(60,'water')*multiplier)<1e-8);
+ }
+});
+
+test('Nature slows are halved after the strongest slow and modifiers are combined',()=>{
+ const battle=newBattle('active','slime',()=>0);
+ const enemy={...battle.enemies[0],x:350,leafSlows:[{until:2,amount:.4}]};
+ assert.equal(spellSlow({...battle,snaily:true},enemy,0),.45);
+ assert.equal(spellSlow({...battle,snaily:true},{...enemy,element:'Nature'},0),.225);
+ const thistles=launchSpell(battle,80,'#000','thistleBush');
+ assert.equal(spellSlow(thistles,{...enemy,leafSlows:[],element:'Nature'},0),.075);
+});
