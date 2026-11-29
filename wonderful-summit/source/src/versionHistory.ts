@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.34-alpha',publishedAt:'2026-11-29T12:44:09Z',model:'GPT-6.2 Sol',changes:['Tidalcrest has a 12-second cooldown. Thistle Bush slows enemies by 15%. Drudge Bog slows less below 100% quality.']},
  {version:'0.4.33-alpha',publishedAt:'2026-11-28T23:41:20Z',model:'GPT-6.2 Sol',changes:['The win and loss screens now open directly on the spell review.']},
  {version:'0.4.32-alpha',publishedAt:'2026-11-28T23:24:31Z',model:'GPT-6.2 Sol',changes:['Tap the crystal ball on the win or loss screen to compare your best and worst spells with their 100% traces. A legend explains the scoring colors.']},
  {version:'0.4.31-alpha',publishedAt:'2026-11-28T18:50:24Z',model:'GPT-6.2 Sol',changes:['Spell Scoring fades the ink so dots stand out and places its controls at the top of combat and Practice.']},

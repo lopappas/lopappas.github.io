@@ -39,7 +39,7 @@ test('stale ground spells keep per-cast damage multipliers and switching spells 
 });
 test('stale Tidalcrest snapshots reduced damage and push without applying that penalty to other spells',()=>{
  let b=field();for(let i=0;i<4;i++){
-  if(i)b=advance(b,8);b=cast(b,'tidalcrest');
+  if(i)b=advance(b,12);b=cast(b,'tidalcrest');
   assert.equal(b.tidalWaves.at(-1)!.damageMultiplier,i<3?1:.75);assert.equal(b.tidalWaves.at(-1)!.bonuses.pushBonus,i<3?1:.75);
  }
  b=cast(b,'fire');assert.equal(b.projectile?.damageMultiplier,1);assert.equal(b.projectile?.knockbackMultiplier,1);

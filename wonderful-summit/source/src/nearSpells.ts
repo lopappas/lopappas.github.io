@@ -1,6 +1,6 @@
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {knockback,type SpellId} from './magic.ts';
-export const THISTLE_SLOW=.1;
+export const THISTLE_SLOW=.15;
 export type NearSpell='flameBlade'|'puddleGuard'|'thistleBush';
 export function isNearSpell(id:SpellId):id is NearSpell{return ['flameBlade','puddleGuard','thistleBush'].includes(id);}
 function tierValue(q:number,ranges:number[][]){if(!Number.isFinite(q)||q<MIN_CAST_QUALITY)return 0;const quality=balanceQuality(q),tier=quality<60?0:quality<70?1:quality<80?2:3,[lo,hi]=[[48,59],[60,69],[70,79],[80,100]][tier],[min,max]=ranges[tier];return min+(max-min)*(quality-lo)/(hi-lo);}

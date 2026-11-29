@@ -17,13 +17,15 @@ Spell Scoring sits beside Spell Details in the developer panel. Combat and Pract
 
 The win and loss screens have a shared crystal ball that reveals scoring dots, the matching 100% traces, and a legend for the best and worst cast.
 
+Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus. Tidalcrest’s approved description still lists 8 seconds and requires permission to revise.
+
 The spell catalog uses the user’s approved wording verbatim. Changes to spell descriptions require permission. Separate upgrade descriptions may follow balance changes.
 
 Torrent drops one orb per second. One randomly chosen slot per group of four can aim at a random present enemy and track it until impact. Other orbs land at random points on walkable enemy lanes. Each elliptical splash damages and knocks back nearby foes.
 
 Constellation’s sky hat is 20% smaller and its popup finishes fading when the hat reaches 20% opacity. Alchemize uses its original Ancient cast sound.
 
-Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 10%. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
+Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 15%. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
 
 Cursed Twig bypasses wooden shields. Spell Details ranks ambiguous matches from most to least likely. Snowman’s trace has 30% longer arms, and Eruption’s trace is 30% thinner. Eruption sizzles while smoke rises and rumbles on impact. Shroomy’s spores make a soft sand shake on impact.
 

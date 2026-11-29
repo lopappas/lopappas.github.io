@@ -161,7 +161,7 @@ test('Puddle Guard deals low damage that rises with quality, and its upgrade add
 test('Thistle Bush slows enemies within its range by 10% at every grade and never slows outside',()=>{
  for(const q of [45,60,70,80,100]){
   const battle=launchSpell(field([370,570]),q,'#fff','thistleBush');
-  assert.equal(spellSlow(battle,battle.enemies[0],battle.time),.1);
+  assert.equal(spellSlow(battle,battle.enemies[0],battle.time),.15);
   assert.equal(spellSlow(battle,battle.enemies[1],battle.time),0);
   assert.equal(spellSlow({...battle,thistle:null},battle.enemies[0],battle.time),0);
  }
