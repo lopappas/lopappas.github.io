@@ -17,7 +17,7 @@ Spell Scoring sits beside Spell Details in the developer panel. Combat and Pract
 
 The win and loss screens have a shared crystal ball that reveals scoring dots, the matching 100% traces, and a legend for the best and worst cast.
 
-Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus. Tidalcrest’s approved description still lists 8 seconds and requires permission to revise.
+Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.
 
 The spell catalog uses the user’s approved wording verbatim. Changes to spell descriptions require permission. Separate upgrade descriptions may follow balance changes.
 
