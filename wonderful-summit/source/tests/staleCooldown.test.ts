@@ -2,9 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,launchSpell,stepBattle,fizzleSpell,drinkPotion,staleMultiplier,spellCooldownRemaining,hitWithSpell,chronosEffect,type Battle} from '../src/battle.ts';
 import {newRun,battleForRun} from '../src/run.ts';
-function field():Battle{const b=newBattle('active');return {...b,approachAt:1000,enemies:[{...b.enemies[0],element:'Neutral',x:350,hp:100000,maxHP:100000}]};}
+function field():Battle{const b=newBattle('active');return {...b,staleSpellsEnabled:true,approachAt:1000,enemies:[{...b.enemies[0],element:'Neutral',x:350,hp:100000,maxHP:100000}]};}
 function advance(b:Battle,seconds:number){for(let t=0;t<Math.round(seconds*100);t++)b=stepBattle(b,.01);return b;}
 function cast(b:Battle,id:'water'|'fire'|'bolt'|'wave'|'tidalcrest'|'bog'|'firestorm'='water'){return launchSpell(b,60,'#fff',id);}
+test('default combat never starts a stale streak or reduces repeated casts',()=>{
+ let battle={...newBattle('active'),approachAt:1000};
+ for(let i=0;i<5;i++){
+  battle=cast(battle);
+  assert.equal(battle.projectile?.damageMultiplier,1);
+  assert.equal(battle.projectile?.knockbackMultiplier,1);
+  assert.deepEqual(battle.stale,{spellId:null,count:0});
+  battle={...battle,projectile:null};
+ }
+});
 test('first three casts are full power; fourth and later lose exactly 25 percent damage and knockback',()=>{
  let b=field();const powers:number[]=[],pushes:number[]=[];
  for(let i=0;i<5;i++){

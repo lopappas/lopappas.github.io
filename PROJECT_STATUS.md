@@ -15,6 +15,8 @@ Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the gobli
 
 Spell Scoring sits beside Spell Details in the developer panel. Combat and Practice can show the latest cast’s scoring samples, its matching template and variant, distance and ink length, and bonuses. While Drawing shows captured input points. In 0.4.31-alpha, its controls sit above the battlefield and the ink fades while Spell Scoring is active. The inspector uses the normal recognition results.
 
+Stale Spell Casts starts off and can be enabled in Game Settings. The choice persists between sessions.
+
 The win and loss screens have a shared crystal ball that reveals scoring dots, the matching 100% traces, and a legend for the best and worst cast.
 
 Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.

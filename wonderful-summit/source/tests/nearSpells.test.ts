@@ -50,7 +50,7 @@ test('Thistle has no timeout, replaces a better bush with a worse one, and canno
  assert.equal(b.enemies[1].hp,9997.375);
 });
 test('ground spells snapshot upgrades/relic multipliers and stale casts, and pause/end states stop ticks',()=>{
- let b=field([350]);b.damageBonus=2;b.upgrades.thistleBush=1;
+ let b=field([350]);b.staleSpellsEnabled=true;b.damageBonus=2;b.upgrades.thistleBush=1;
  for(let i=0;i<4;i++){if(i)b=advance(b,15);b=launchSpell(b,60,'#fff','thistleBush');}
  b.damageBonus=1;b.upgrades={};const hp=b.enemies[0].hp;b=advance(b,.5);
  assert.ok(Math.abs(hp-b.enemies[0].hp-3.975)<1e-8);assert.equal(b.thistle!.spent,3.975);

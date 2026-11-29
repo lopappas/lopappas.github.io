@@ -248,6 +248,7 @@ test('Snowman inherits half the combined cast-time damage bonus, including Fury 
   field.potions.fury=1;
   field.damageBonus=1.1;
   field.upgrades.snowman=upgrade;
+  field.staleSpellsEnabled=true;
   field.stale={spellId:'snowman',count:stale};
   const ready=advance(drinkPotion(field,'fury'),.66);
   assert.equal(ready.furyReady,true);

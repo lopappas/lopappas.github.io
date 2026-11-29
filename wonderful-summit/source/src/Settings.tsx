@@ -4,6 +4,7 @@ import {Credits} from './Credits';
 import {VersionHistory} from './VersionHistory';
 import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type AudioPreferences} from './audioPreferences';
 import {DEFAULT_SPELL_SCORING_BOOST,spellScoringBoost} from './spellScoringBoost';
+import {staleSpellCasts} from './staleSpellCasts';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 
 type SettingsPage='settings'|'game'|'audio'|'history'|'credits';
@@ -15,6 +16,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null);
  const preferences=useSyncExternalStore(audioPreferences.subscribe,audioPreferences.getSnapshot,()=>DEFAULT_AUDIO_PREFERENCES);
  const boost=useSyncExternalStore(spellScoringBoost.subscribe,spellScoringBoost.getSnapshot,()=>DEFAULT_SPELL_SCORING_BOOST);
+ const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
  useEffect(()=>{
@@ -38,19 +40,24 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <button className="close-modal" aria-label="Close settings" onClick={close}>×</button>
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
-     {page==='game'&&<>
+     {page==='game'&&<div className="game-settings-options"><div>
       <button type="button" className="settings-toggle" role="switch" aria-label="Spell Scoring Boost" aria-checked={boost} aria-describedby="spell-scoring-boost-description" onClick={()=>spellScoringBoost.setEnabled(!boost)}>
        Spell Scoring Boost <span aria-hidden="true">{boost?'On':'Off'}</span>
       </button>
       <p id="spell-scoring-boost-description" className="settings-toggle-description">Recover 15% of missed quality points, up to 5, on successful casts of {boostedSpellNames}.</p>
-     </>}
+     </div><div>
+      <button type="button" className="settings-toggle" role="switch" aria-label="Stale Spell Casts" aria-checked={stale} aria-describedby="stale-spell-casts-description" onClick={()=>staleSpellCasts.setEnabled(!stale)}>
+       Stale Spell Casts <span aria-hidden="true">{stale?'On':'Off'}</span>
+      </button>
+      <p id="stale-spell-casts-description" className="settings-toggle-description">From the fourth consecutive cast of the same spell, damage and knockback drop by 25% until you cast a different spell successfully.</p>
+     </div></div>}
      {page==='audio'&&<div className="audio-sliders">{([['master','Master volume'],['music','Music'],['effects','Sound effects']] as [keyof AudioPreferences,string][]).map(([key,label])=><label className="audio-slider" key={key}><span>{label}<output>{Math.round(preferences[key]*100)}%</output></span><input type="range" min="0" max="100" step="1" value={Math.round(preferences[key]*100)} aria-label={label} onChange={e=>audioPreferences.set(key,Number(e.currentTarget.value)/100)}/></label>)}</div>}
-     {page==='settings'&&<>
-      <button type="button" className="settings-audio-tab" onClick={()=>setPage('game')}>Game Settings</button>
-      <button className="settings-audio-tab" onClick={()=>setPage('audio')}><span aria-hidden="true">♫</span> Audio <span aria-hidden="true">›</span></button>
-      <button className="settings-audio-tab settings-history-tab" onClick={()=>setPage('history')}><span aria-hidden="true">◷</span> Version History <span aria-hidden="true">›</span></button>
-      <button className="settings-audio-tab settings-credits-tab" onClick={()=>setPage('credits')}><span aria-hidden="true">✧</span> Credits <span aria-hidden="true">›</span></button>
-     </>}
+     {page==='settings'&&<div className="settings-menu">
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('game')}><span className="settings-menu-icon settings-rook" aria-hidden="true"/><span>Game</span><span aria-hidden="true">›</span></button>
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('audio')}><span className="settings-menu-icon" aria-hidden="true">♫</span><span>Audio</span><span aria-hidden="true">›</span></button>
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('history')}><span className="settings-menu-icon" aria-hidden="true">◷</span><span>Version History</span><span aria-hidden="true">›</span></button>
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('credits')}><span className="settings-menu-icon" aria-hidden="true">✧</span><span>Credits</span><span aria-hidden="true">›</span></button>
+     </div>}
     </section>
    </div>,document.body)}
  </>;
