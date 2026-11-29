@@ -618,8 +618,8 @@ export function spellCastBlockReason(state:Battle,id?:SpellId|null,fromBottle=fa
  if(id==='eruption'&&!nearestEnemy(state))return 'No enemy to erupt beneath';
  if(id==='toxicTwig'&&!spellTarget(state,id))return 'No uncursed enemy to target';
  if(id!=='constellation')return null;
- if(state.constellation)return 'Constellation has already been used this battle';
- if(state.potionFlights.some(f=>!f.applied&&f.spell?.spellId==='constellation'))return 'Constellation is already being cast';
+ if(state.constellation)return 'Wish has already been used this battle';
+ if(state.potionFlights.some(f=>!f.applied&&f.spell?.spellId==='constellation'))return 'Wish is already being cast';
  return null;
 }
 

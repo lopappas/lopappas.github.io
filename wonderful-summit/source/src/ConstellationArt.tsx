@@ -31,7 +31,7 @@ export function ConstellationArt({castAt,time,skyY}:{castAt:number;time:number;s
  if(age<CONSTELLATION_FLIGHT_SECONDS){
   const progress=age/CONSTELLATION_FLIGHT_SECONDS;
   const tip=flightPoint(progress,skyY);
-  return <g pointerEvents="none" aria-label="Constellation firework rising">
+  return <g pointerEvents="none" aria-label="Wish firework rising">
    {Array.from({length:11},(_,index)=>{
     const p=flightPoint(Math.max(0,progress-(index+1)*.026),skyY);
     return <circle key={index} cx={p.x} cy={p.y} r={4.7-index*.32} fill={index%2===0?GOLD:PURPLE} opacity={(1-index/11)*.82}/>;

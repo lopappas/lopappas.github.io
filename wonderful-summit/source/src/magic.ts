@@ -50,7 +50,7 @@ const flameBladePath=`${flameBladeCenterline.map(({x,y},i)=>`${i?'L':'M'}${x} ${
 
 const constellationStrokes:Strokes=[
  [{x:50,y:10},{x:50,y:90}],
- [{x:10,y:90},{x:90,y:90}],
+ [{x:10,y:50},{x:90,y:50}],
 ];
 const constellationPath=constellationStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
 const cursedTwigStroke:Point[]=[{x:39.4,y:90},{x:39.4,y:40.4},{x:60.6,y:20.8},{x:49.7,y:10}];
@@ -80,7 +80,7 @@ export const SPELLS:Spell[]=[
  {id:'snowman',rarity:'Legendary',name:'Snowman',element:'Water',color:ELEMENT_COLORS.Water,description:'Summon a sturdy snowman to launch snowballs at foes. 30s cooldown.',path:snowmanPath,strokes:snowmanStrokes},
  {id:'scorchy',rarity:'Legendary',name:'Scorchy',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Summon Scorchy, a mischievous pumpkin spirit to battle enemies. If defeated, Scorchy gets the last laugh... 30s cooldown.',path:scorchyPath,strokes:scorchyStrokes},
  {id:'shroomy',rarity:'Legendary',name:'Shroomy',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon Shroomy, a fragile nature guardian that fires long range spores to damage and disrupt enemies. Spore Spore stacks up to 2 times. Spore damage ignores elemental matchups. 30s cooldown.',path:shroomyPath,strokes:shroomyStrokes},
- {id:'constellation',rarity:'Legendary',name:'Constellation',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
+ {id:'constellation',rarity:'Legendary',name:'Wish',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):id==='bolt'||id==='toxicTwig'||id==='eruption'?.2:id==='tidalcrest'||id==='flameBlade'?.15:.25;}

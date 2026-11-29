@@ -16,15 +16,16 @@ function summon(battle:Battle,quality=80){
  return launchSpell(battle,quality,'#ad8bda','constellation');
 }
 
-test('Constellation is a Legendary Ancient spell whose symmetric two-stroke lesson scores 100%',()=>{
+test('Wish is a Legendary Ancient spell whose two-stroke plus lesson scores 100%',()=>{
  const spell=PLAYER_SPELLS.find(spell=>spell.id==='constellation')!;
  const lesson=practiceLesson(spell.id)!;
+ assert.equal(spell.name,'Wish');
  assert.equal(spell.element,'Ancient');
  assert.equal(spell.rarity,'Legendary');
- assert.equal(spell.path,'M50 10 L50 90 M10 90 L90 90');
+ assert.equal(spell.path,'M50 10 L50 90 M10 50 L90 50');
  assert.deepEqual(spell.strokes,[
   [{x:50,y:10},{x:50,y:90}],
-  [{x:10,y:90},{x:90,y:90}],
+  [{x:10,y:50},{x:90,y:50}],
  ]);
  assert.deepEqual(lesson.paths,spell.strokes);
  const drawing=lesson.paths.map(path=>path.map(({x,y})=>({x:2*x+17,y:2*y-9})));
@@ -35,12 +36,13 @@ test('Constellation is a Legendary Ancient spell whose symmetric two-stroke less
  }
 });
 
-test('Constellation uses standard line scoring and has no old shape or Difficult Spell Forgiveness bonus',()=>{
+test('Wish uses standard line scoring and has no old shape or Difficult Spell Forgiveness bonus',()=>{
  const spell=PLAYER_SPELLS.find(spell=>spell.id==='constellation')!;
  const cursiveL=[shape([46,10],[[47,29,50,56,43,74],[39,84,30,90,23,86],[16,82,17,71,25,72],[32,71,40,77,49,82],[62,90,76,91,84,82]])];
  const omega=[[{x:12,y:90},...shape([36.5,90],[[22,78,15.6,63,15.6,49.6],[15.6,27,29.5,10,50,10],[70.5,10,84.4,27,84.4,49.6],[84.4,63,78,78,63.5,90]]),{x:88,y:90}]];
  assert.equal(SPELL_VARIATIONS.constellation,undefined);
- for(const old of [cursiveL,omega])assert.equal(recognize(old,['constellation']).spell,null);
+ const invertedT=[spell.strokes[0],[{x:10,y:90},{x:90,y:90}]];
+ for(const old of [cursiveL,omega,invertedT])assert.equal(recognize(old,['constellation']).spell,null);
  const narrow=spell.strokes.map(stroke=>stroke.map(({x,y})=>({x:x*.9,y})));
  const result=recognize(narrow);
  assert.equal(result.spell,spell);
@@ -50,12 +52,13 @@ test('Constellation uses standard line scoring and has no old shape or Difficult
  assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
 
-test('Constellation scales between the selected anchors and the upgrade adds fixed points',()=>{
+test('Wish scales between the selected anchors and Wish+ adds fixed points',()=>{
  for(const [quality,armor,damage,knockback] of [[45,3,5,5],[49,3,5,5],[50,5,8,7],[59,5,8,7],[60,6,11,9],[65,7,13,10],[70,8,15,11],[75,10,19,13],[80,11,22,15],[85,13,25,18],[90,15,28,20],[95,18,31,22],[100,20,34,24]]){
   assert.deepEqual(constellationBonus(quality),{armor,damage,knockback});
   assert.deepEqual(constellationBonus(quality,1),{armor:armor+3,damage:damage+5,knockback:knockback+3});
  }
  assert.deepEqual(constellationBonus(44,1),{armor:0,damage:0,knockback:0});
+ assert.equal(spellUpgradePreview('constellation')?.nextName,'Wish+');
  assert.deepEqual(spellUpgradePreview('constellation')?.constellation,{
   current:{armor:6,damage:11,knockback:9},next:{armor:9,damage:16,knockback:12},
  });
@@ -70,7 +73,7 @@ test('the boost notice fades with the hat and disappears when the hat reaches 20
  assert.ok(constellationNoticeOpacity(CONSTELLATION_FLIGHT_SECONDS+3.99)>0);
  assert.equal(constellationNoticeOpacity(CONSTELLATION_FLIGHT_SECONDS+4),0);
 });
-test('Constellation pops on the firework burst, Alchemize uses its original cast sound, and Snowman uses its water cast sound',()=>{
+test('Wish pops on the firework burst, Alchemize uses its original cast sound, and Snowman uses its water cast sound',()=>{
  const battle=summon(newBattle('active'),80);
  const justBefore={...battle,time:CONSTELLATION_FLIGHT_SECONDS-.01};
  const burst={...battle,time:CONSTELLATION_FLIGHT_SECONDS};
@@ -94,7 +97,7 @@ test('the hat assembles, dims to 20% at four seconds and remains there',()=>{
  }
 });
 
-test('drawn Constellation applies additive buffs once even when no enemy is present',()=>{
+test('drawn Wish applies additive buffs once even when no enemy is present',()=>{
  const field=newBattle('active');field.enemies[0].spawnAt=10;
  field.damageBonus=1.2;field.pushBonus=1.15;field.playerHP=72;
  field.lotus=true;field.lotusReady=true;
@@ -107,7 +110,7 @@ test('drawn Constellation applies additive buffs once even when no enemy is pres
  assert.equal(cast.lotusReady,true);
  assert.equal(cast.casts,1);
  assert.equal(cast.projectile,null);
- assert.match(spellCastBlockReason(cast,'constellation')!,/already been used/);
+ assert.equal(spellCastBlockReason(cast,'constellation'),'Wish has already been used this battle');
  assert.strictEqual(summon(cast,100),cast);
  const ongoing=advance(cast,15);
  assert.equal(ongoing.constellation?.armor,11);
@@ -136,13 +139,13 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  assert.equal(shielded.enemies[0].hp-spell.enemies[0].hp,spellDamage(baseEnemy,80,'water',1.28,0,shielded.time));
 });
 
-test('a Constellation bottle reserves the cast and a spent cast blocks subsequent bottles',()=>{
+test('a Wish bottle reserves the cast and a spent cast blocks subsequent bottles',()=>{
  const field=newBattle('active');field.upgrades.constellation=1;
  field.potions.spellBottle=2;
  field.bottledSpells=[{spellId:'constellation',quality:80},{spellId:'constellation',quality:100}];
  const flight=drinkPotion(field,'spellBottle');
  assert.equal(flight.constellation,null);
- assert.match(spellCastBlockReason(flight,'constellation')!,/already being cast/);
+ assert.equal(spellCastBlockReason(flight,'constellation'),'Wish is already being cast');
  assert.strictEqual(summon(flight),flight);
  assert.strictEqual(drinkPotion(flight,'spellBottle'),flight);
  const cast=advance(flight,.66);

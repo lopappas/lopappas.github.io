@@ -42,7 +42,7 @@ The home menu opens a single-page field journal with Spells, Relics, and Potions
 
 ## Apprentice traces
 
-Successful casts of Constellation and Alchemize dismiss their selected traces in either combat mode. When its spell comes off cooldown, the selected Apprentice trace brightens and glows as it reaches 150% saturation, then eases back to normal over one second.
+Successful casts of Wish and Alchemize dismiss their selected traces in either combat mode. When its spell comes off cooldown, the selected Apprentice trace brightens and glows as it reaches 150% saturation, then eases back to normal over one second.
 
 ## Practice
 
@@ -91,9 +91,9 @@ Existing review links remain supported and start fresh sessions:
 
 Milestone 6's full-sequence coverage and user-confirmed browser/device verification are recorded in `docs/tutorial2-verification.md`. Milestone 7 removes the retired implementation while preserving the verified Tutorial 2.0 sequence.
 
-## Constellation
+## Wish
 
-Draw a single cursive L with a descending stem, a low left loop and a rightward tail. This Legendary Ancient spell can be activated once per battle, including through a spell bottle. It grants armor and adds percentage points to battle damage and knockback. Armor absorbs damage before health and is spent first on each contact. Constellation+ adds 3 armor, 5 damage percentage points and 3 knockback percentage points.
+Draw a plus sign with two equal-length lines crossing at their midpoints. This Legendary Ancient spell can be activated once per battle, including through a spell bottle. It grants armor and adds percentage points to battle damage and knockback. Armor absorbs damage before health and is spent first on each contact. Wish+ adds 3 armor, 5 damage percentage points and 3 knockback percentage points.
 
 At 45–49%, casts grant 3 armor, +5% damage and +5% knockback. At 50–59%, they grant 5 armor, +8% damage and +7% knockback. At 60%, the values are 6, +11% and +9%. They rise at 80% to 11, +22% and +15%, and at 100% to 20, +34% and +24%. Values between those anchors are interpolated and rounded to whole points. The firework spirals upward and bursts into stars that form a purple and gold pixel witch hat. Four seconds after the burst, the hat settles at 20% opacity for the rest of combat. The damage and knockback notice stays fully visible for eight seconds, then fades over two seconds.
 
