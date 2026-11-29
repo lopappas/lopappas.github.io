@@ -46,7 +46,7 @@ test('Rejection applies on impact for 15 seconds: half contact damage and 100 ex
 });
 test('Freeze lasts six seconds and caret colors follow elemental identity',()=>{
  assert.equal(FREEZE_SECONDS,6);let b=advance(drinkPotion(newBattle('active'),'freeze'),.66);assert.ok(Math.abs(b.freezeUntil-b.time-6)<.02);const x=b.enemies[0].x;b=advance(b,5.98);assert.equal(b.enemies[0].x,x);b=advance(b,.1);assert.ok(b.enemies[0].x<x);
- assert.equal(enemyElementColor('Fire'),'#ef9c70');assert.equal(enemyElementColor('Water'),'#7ccbd6');assert.equal(enemyElementColor('Nature'),'#99bf76');assert.equal(enemyElementColor('Neutral'),'#45474c');
+ assert.equal(enemyElementColor('Fire'),'#f0a068');assert.equal(enemyElementColor('Water'),'#69c2d6');assert.equal(enemyElementColor('Nature'),'#9bbe72');assert.equal(enemyElementColor('Neutral'),'#45474c');
 });
 test('offspring spread around the death location without leaving the runway, keeping a clear nearest target',()=>{
  for(const x of [CONTACT_X,401,640]){let b=newBattle('active','mother');b.enemies[0]={...b.enemies[0],hp:0,x};b=advance(b,2.01);const children=presentEnemies(b);assert.equal(children.length,3);assert.equal(new Set(children.map(e=>e.x)).size,3);assert.ok(children.every(e=>e.x>=CONTACT_X&&e.x<=640));assert.equal(children[1].x-children[0].x,36);assert.equal(children[2].x-children[1].x,36);}

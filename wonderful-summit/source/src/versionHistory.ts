@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.41-alpha',publishedAt:'2026-11-29T14:37:58Z',model:'GPT-6.2 Sol',changes:['Enemy tints, target markers, and the Difficult Spell Forgiveness list use the same elemental colors as player spells.']},
  {version:'0.4.40-alpha',publishedAt:'2026-11-29T14:06:18Z',model:'GPT-6.2 Sol',changes:['Spell Scoring Boost and Difficult Spell Forgiveness are separate settings. Scorchy rolls 70% less distance and explodes after 1.2 seconds of rolling.']},
  {version:'0.4.39-alpha',publishedAt:'2026-11-29T13:48:32Z',model:'GPT-6.2 Sol',changes:['Shroomy’s spore stun lasts 0.3 seconds and hides the overhead stun label. Defeated Scorchy drops straight down and rolls for 1.5 seconds before exploding. Difficult Spell Forgiveness is off by default.']},
  {version:'0.4.38-alpha',publishedAt:'2026-11-29T13:29:39Z',model:'GPT-6.2 Sol',changes:['Stale Spell Casts is off by default and can be enabled in Game Settings. The Settings menu has aligned rows and a rook icon beside Game.']},

@@ -16,7 +16,7 @@ import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SL
 import {bogEffect,extendBog,type Bog} from './bog.ts';
 import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestorm} from './firestorm.ts';
 import type {PlayerDrawing} from './drawings.ts';
-import {spellPower,power,knockback,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
+import {spellPower,power,knockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
 export const PLAYER_MAX_HP=100,SLIME_MAX_HP=100;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=18;
@@ -38,7 +38,7 @@ export function potionRarity(potion:Potion):'Keepsake'|'Rare'|'Common'{return po
 export const SHOP_POTIONS:Potion[]=[...COMMON_POTIONS,...RARE_POTIONS];
 export function potionPrice(potion:Potion){return RARE_POTIONS.includes(potion)?36:18;}
 export function rollRewardPotion(random:()=>number=Math.random):Potion{const pool=random()<.7?COMMON_POTIONS:RARE_POTIONS;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];}
-export function enemyElementColor(element:Enemy['element']){return element==='Fire'?'#ef9c70':element==='Water'?'#7ccbd6':element==='Nature'?'#99bf76':'#45474c';}
+export function enemyElementColor(element:Enemy['element']){return element==='Neutral'?'#45474c':ELEMENT_COLORS[element];}
 export const ENCOUNTERS:Record<Encounter,string>={goblinKing:'Goblin King',slime:'Meadow slime',pack:'Elemental pack',elite:'Elite goblin',rock:'Rock slime',shieldPack:'Woodland barricade',mother:'Slime Mother',rockSpider:'Rock and web',rockWebNest:'Rockweb nest',spiderGoblinElite:'Webbed ambush',upperMeadow:'The upper meadow'};
 export const FREEZE_SECONDS=6,UNLIMITED_INK_SECONDS=15;
 export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma',icon:'☠',detail:'A forgotten evil potion that curses all present enemies for 3 damage per second for 12 seconds. Repeated doses refresh the duration without stacking damage.'},stellar:{name:'Stellar',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s healing",icon:'💗',detail:'Restore 35 health. A homemade gift from Theodora.'},heal:{name:'Healing',icon:'♥',detail:'Restore 30 health'},freeze:{name:'Freeze',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless ink',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection',icon:'✧',detail:'Imbue your skin with a powerful repelling magic for 15 seconds. During this time, attackers get sent soaring on contact and deal reduced damage.'},spellBottle:{name:'Spell in a bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};

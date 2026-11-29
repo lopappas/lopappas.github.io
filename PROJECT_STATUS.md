@@ -17,6 +17,8 @@ Spell Scoring sits beside Spell Details in the developer panel. Combat and Pract
 
 Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies to six named spells. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
 
+Enemy tints, target markers, and the Difficult Spell Forgiveness list use the player spell palette.
+
 The win and loss screens have a shared crystal ball that reveals scoring dots, the matching 100% traces, and a legend for the best and worst cast.
 
 Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.

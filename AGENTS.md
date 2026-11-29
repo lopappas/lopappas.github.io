@@ -32,6 +32,7 @@ These instructions apply to Witch of Wonder in this repository.
 - Distinguish committed, deployment pending, and verified live. Never claim a change is live based only on a commit or build success.
 
 ## Project decisions
+- When the user asks for elemental colors, default to the player spell palette defined by `ELEMENT_COLORS` in `wonderful-summit/source/src/magic.ts`. Reuse the shared palette wherever possible.
 - Player-facing tutorial labels use "Tutorial". Internal Tutorial 2.0 module names remain unchanged.
 - The current tutorial is the main tutorial. Milestone 7 removed the old tutorial and its exclusive tests; retain shared game coverage.
 - The user has explicitly approved the unrestricted developer panel for the live game.
