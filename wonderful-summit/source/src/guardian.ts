@@ -52,9 +52,10 @@ export function guardianStats(spell: GuardianSpell, quality: number, upgrade = 0
  const hp = spell === 'snowman' ? baseHP * 3 / 2 : baseHP;
  const upgradeHP = upgrade >= 1 ? hp * GUARDIAN_UPGRADE_HEALTH_BONUS : 0;
  const flatHP = spell === 'snowman' && normalizedQuality > 0 ? 5 : 0;
+ const totalHP = hp + upgradeHP + flatHP;
  const damage = Math.floor(normalizedQuality / 5);
  return {
-  hp: hp + upgradeHP + flatHP,
+  hp: spell === 'snowman' ? totalHP * 115 / 100 : totalHP,
   baseDamage: spell === 'scorchy' ? damage * 9 / 8 : damage,
  };
 }
@@ -88,7 +89,7 @@ export function guardianAttackInterval(spell: GuardianSpell, upgrade = 0) {
 export function guardianKnockback(spell: GuardianSpell, quality: number, upgrade = 0) {
  if (spell === 'shroomy' || !Number.isFinite(quality) || quality < MIN_CAST_QUALITY) return 0;
  const progress = (Math.min(100, quality) - MIN_CAST_QUALITY) / (100 - MIN_CAST_QUALITY);
- if (spell === 'snowman') return upgrade >= 1 ? 16 + progress * 12 : 13 + progress * 13;
+ if (spell === 'snowman') return .75 * (upgrade >= 1 ? 16 + progress * 12 : 13 + progress * 13);
  return 2 + progress;
 }
 

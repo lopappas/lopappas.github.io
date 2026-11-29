@@ -128,7 +128,7 @@ test('Snowman and Scorchy can coexist and the leading guardian takes the contact
  const struck=advance(summoned,.01);
  assert.equal(struck.scorchy?.hp,82);
  assert.equal(struck.scorchy?.x,CONTACT_X+60);
- assert.equal(struck.snowman?.hp,155);
+ assert.equal(struck.snowman?.hp,178.25);
  assert.ok(struck.scorchy?.shot&&struck.snowman?.shot);
  const push=hitWithSpell(struck,80,'water');
  assert.ok(push.enemies[0].push);

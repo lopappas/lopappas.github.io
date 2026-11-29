@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.36-alpha',publishedAt:'2026-11-29T13:18:05Z',model:'GPT-6.2 Sol',changes:['Snowman and Snowman+ have 15% more health and deal 25% less knockback per snowball.']},
  {version:'0.4.35-alpha',publishedAt:'2026-11-29T12:48:11Z',model:'GPT-6.2 Sol',changes:['Tidalcrest’s description now shows its 12-second cooldown.']},
  {version:'0.4.34-alpha',publishedAt:'2026-11-29T12:44:09Z',model:'GPT-6.2 Sol',changes:['Tidalcrest has a 12-second cooldown. Thistle Bush slows enemies by 15%. Drudge Bog slows less below 100% quality.']},
  {version:'0.4.33-alpha',publishedAt:'2026-11-28T23:41:20Z',model:'GPT-6.2 Sol',changes:['The win and loss screens now open directly on the spell review.']},

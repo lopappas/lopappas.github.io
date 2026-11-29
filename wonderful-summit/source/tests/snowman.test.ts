@@ -31,7 +31,7 @@ test('the Snowman lesson casts the new spell against the full recognition roster
 });
 
 test('Snowman advances at 15.5 units per second and stops 250 units ahead',()=>{
- for(const [quality,hp] of [[60,117.5],[70,132.5],[80,155],[100,185]]){
+ for(const [quality,hp] of [[60,135.125],[70,152.375],[80,178.25],[100,212.75]]){
   const field=newBattle('active');field.enemies[0].spawnAt=100;
   let battle=summon(field,quality);
   assert.equal(battle.snowman?.hp,hp);
@@ -46,11 +46,11 @@ test('Faint Snowman stays indefinitely and a recast replaces the existing summon
  const field=newBattle('active');field.enemies[0].spawnAt=100;
  const faint=summon(field,59);
  const first=advance(faint,30);
- assert.equal(first.snowman?.hp,117.5);
+ assert.equal(first.snowman?.hp,135.125);
 
  const replacement=summon(first,60);
  assert.notEqual(replacement.snowman,first.snowman);
- assert.equal(replacement.snowman?.hp,117.5);
+ assert.equal(replacement.snowman?.hp,135.125);
  assert.equal(replacement.snowman?.x,CONTACT_X);
  assert.equal(replacement.casts,2);
 });
@@ -109,23 +109,23 @@ test('enemies hit Snowman immediately on contact and every 1.5 seconds without s
  // Keep the enemy at contact to measure its cooldown independently of snowball push.
  battle.snowman={...battle.snowman!,shot:null,nextShotAt:Infinity};
  const guardianX=battle.snowman!.x,enemyX=battle.enemies[0].x;
- assert.equal(battle.snowman?.hp,137);
+ assert.equal(battle.snowman?.hp,160.25);
  assert.equal(battle.enemies[0].guardianHitAt,.01);
  battle=advance(battle,1.49);
- assert.equal(battle.snowman?.hp,137);
+ assert.equal(battle.snowman?.hp,160.25);
  assert.equal(battle.enemies[0].x,enemyX);
  battle=advance(battle,.01);
- assert.equal(battle.snowman?.hp,119);
+ assert.equal(battle.snowman?.hp,142.25);
  assert.equal(battle.snowman?.x,guardianX);
  battle=advance(battle,1.5);
- assert.equal(battle.snowman?.hp,101);
+ assert.equal(battle.snowman?.hp,124.25);
  assert.equal(battle.snowman?.x,guardianX);
 });
 
 test('enemies can attack Snowman from separate lanes and resume marching when it falls',()=>{
  let battle=atContact(newBattle('active','pack',()=>.5));
  const guardianX=battle.snowman!.x;
- assert.equal(battle.snowman?.hp,119);
+ assert.equal(battle.snowman?.hp,142.25);
  assert.equal(battle.snowman?.x,guardianX);
  battle=advance(battle,8.3);
  assert.equal(battle.snowman,null);
@@ -168,23 +168,23 @@ test('knockback breaks contact and an enemy cannot hit again until it reaches Sn
  const pushed=hitWithSpell(boosted,80,'water',enemy.id);
  const waiting=advance({...pushed,pushBonus:strike.pushBonus},1.5);
  assert.ok(waiting.enemies[0].x>waiting.snowman!.x+8);
- assert.equal(waiting.snowman?.hp,137);
+ assert.equal(waiting.snowman?.hp,160.25);
  const resumed=advance(waiting,10);
- assert.ok((resumed.snowman?.hp??0)<137);
+ assert.ok((resumed.snowman?.hp??0)<160.25);
 });
 
 test('freeze pauses the enemy cooldown and a recast starts with full health',()=>{
  const strike=atContact();
  strike.snowman={...strike.snowman!,shot:null,nextShotAt:Infinity};
  const stopped=advance({...strike,freezeUntil:2},1.5);
- assert.equal(stopped.snowman?.hp,137);
+ assert.equal(stopped.snowman?.hp,160.25);
  assert.equal(stopped.enemies[0].clock,strike.enemies[0].clock);
- assert.equal(advance(stopped,1.98).snowman?.hp,137);
- assert.equal(advance(stopped,1.99).snowman?.hp,119);
+ assert.equal(advance(stopped,1.98).snowman?.hp,160.25);
+ assert.equal(advance(stopped,1.99).snowman?.hp,142.25);
 
  const replaced=summon({...strike,cooldownsDisabled:true});
- assert.equal(replaced.snowman?.hp,155);
- assert.equal(advance(replaced,1).snowman?.hp,155);
+ assert.equal(replaced.snowman?.hp,178.25);
+ assert.equal(advance(replaced,1).snowman?.hp,178.25);
 });
 
 test('snowballs apply Water matchups and rocky defenses to damage and knockback',()=>{
@@ -209,11 +209,11 @@ test('snowballs apply Water matchups and rocky defenses to damage and knockback'
 
 test('snowball knockback grows mildly with quality and preserves a stronger active push',()=>{
  assert.equal(spellKnockback(44,'snowman'),0);
- assert.equal(spellKnockback(45,'snowman'),13);
- assert.equal(spellKnockback(100,'snowman'),26);
- assert.equal(spellKnockback(45,'snowman',1,'Neutral',false,null,0,1),16);
- assert.equal(spellKnockback(100,'snowman',1,'Neutral',false,null,0,1),28);
- assert.deepEqual(spellUpgradePreview('snowman')?.guardianKnockback,{current:'13–26',next:'16–28'});
+ assert.equal(spellKnockback(45,'snowman'),9.75);
+ assert.equal(spellKnockback(100,'snowman'),19.5);
+ assert.equal(spellKnockback(45,'snowman',1,'Neutral',false,null,0,1),12);
+ assert.equal(spellKnockback(100,'snowman',1,'Neutral',false,null,0,1),21);
+ assert.deepEqual(spellUpgradePreview('snowman')?.guardianKnockback,{current:'9.75–19.5',next:'12–21'});
  assert.ok(spellKnockback(80,'snowman')>spellKnockback(60,'snowman'));
  const field=newBattle('active');
  Object.assign(field.enemies[0],{element:'Neutral',x:CONTACT_X+25,hp:1000});
@@ -226,7 +226,7 @@ test('snowball knockback grows mildly with quality and preserves a stronger acti
  assert.strictEqual(impact.enemies[0].push,stronger.enemies[0].push);
 });
 
-test('Snowman and Snowman+ get exactly five extra health at every successful quality',()=>{
+test('Snowman and Snowman+ gain 15% total health at every successful quality',()=>{
  const samples=[
   [44.99,0,0],[45,55,9],[49.99,60,9],[50,60,10],[50.01,65,10],
   [59,75,11],[60,75,12],[69,85,13],[70,85,14],[75,90,15],
@@ -234,11 +234,11 @@ test('Snowman and Snowman+ get exactly five extra health at every successful qua
  ];
  for(const [quality,hp,baseDamage] of samples){
   const flatHealth=hp>0?5:0;
-  assert.deepEqual(guardianStats('snowman',quality),{hp:hp*3/2+flatHealth,baseDamage});
-  assert.equal(guardianStats('snowman',quality,1).hp,hp*3/2*6/5+flatHealth);
+  assert.deepEqual(guardianStats('snowman',quality),{hp:(hp*3/2+flatHealth)*115/100,baseDamage});
+  assert.equal(guardianStats('snowman',quality,1).hp,(hp*3/2*6/5+flatHealth)*115/100);
   assert.equal(spellDamage({element:'Neutral'},quality,'snowman',1,1),baseDamage*11/10);
  }
- assert.deepEqual(spellUpgradePreview('snowman')?.guardianHealth,{current:117.5,next:140});
+ assert.deepEqual(spellUpgradePreview('snowman')?.guardianHealth,{current:135.125,next:161});
 });
 
 test('Snowman inherits half the combined cast-time damage bonus, including Fury and relics',()=>{
@@ -253,7 +253,7 @@ test('Snowman inherits half the combined cast-time damage bonus, including Fury 
   assert.equal(ready.furyReady,true);
   const cast=summon(ready);
   assert.equal(cast.furyReady,false);
-  assert.equal(cast.snowman?.hp,upgrade?185:155);
+  assert.equal(cast.snowman?.hp,upgrade?212.75:178.25);
   const hit=advance(cast,.29);
   assert.ok(Math.abs(100-hit.enemies[0].hp-damage)<1e-8);
  }
