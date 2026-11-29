@@ -19,7 +19,7 @@ The win and loss screens have a shared crystal ball that reveals scoring dots, t
 
 Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.
 
-The spell catalog uses the user’s approved wording verbatim. Changes to spell descriptions require permission. Separate upgrade descriptions may follow balance changes.
+Spell and upgrade descriptions may be updated directly to reflect changed stat values. New spells, effects, and behaviors require approval of the proposed description before implementation. See AGENTS.md.
 
 Torrent drops one orb per second. One randomly chosen slot per group of four can aim at a random present enemy and track it until impact. Other orbs land at random points on walkable enemy lanes. Each elliptical splash damages and knocks back nearby foes.
 

@@ -37,7 +37,8 @@ These instructions apply to Witch of Wonder in this repository.
 - The user has explicitly approved the unrestricted developer panel for the live game.
 - Preserve existing spell balance and behavior outside the requested change.
 - Keep each spell trace aligned with its scoring reference. When a trace changes, update its scoring variants and Practice demonstration and verify the exact demonstration scores 100% against the full spell catalog.
-- Use the approved spell descriptions in `src/magic.ts` verbatim throughout the game. Ask the user for permission before changing this wording. Update separate upgrade descriptions to reflect changed upgrade values without asking.
+- Keep spell and upgrade descriptions consistent throughout the game. When an existing stat changes, update its numeric value in both descriptions wherever it appears. These value-only edits do not require separate approval. Preserve the rest of the approved wording.
+- For a new spell or a new effect or behavior on an existing spell, suggest the exact in-game description and any affected upgrade wording before implementation. Wait for the user to approve the proposed wording before implementing the new spell, effect, or behavior. Ask before making other wording changes to approved descriptions.
 
 ## Release versions
 - Current scheme: 0.3.72-alpha, displaying the last numeric segment with two digits and preserving the suffix. Older release labels keep their original format. package.json remains the source for the home label.
