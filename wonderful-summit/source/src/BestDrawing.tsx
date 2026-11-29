@@ -37,21 +37,21 @@ function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
   return review;
  },[drawing,known,showScoring]);
  const label=`Your ${kind==='best'?'highest':'lowest successful'} quality spell drawing`;
- const title=`Your ${kind} spell${scope==='act'?' this act':''}`;
+ const title=`Your ${kind} spell${!showScoring&&scope==='act'?' this act':''}`;
  if(!drawing)return <section className="best-drawing" aria-label={label}><h2>{title}</h2><p>No {kind==='worst'?'successful ':''}spells cast this {scope}.</p></section>;
  const spell=SPELLS.find(s=>s.id===drawing.spellId);
  const viewBox=showScoring?reviewViewBox(drawing,review?.geometry?.trace):`0 0 ${drawing.width} ${drawing.height}`;
  return <section className="best-drawing" aria-label={label}>
-  <h2>{title}</h2>
+  <h2>{title}{showScoring&&<>: {spell?<LessonText text={spell.name}/>:<span>Fizzle</span>} <span className="drawing-quality">{drawing.quality}%</span></>}</h2>
   <svg viewBox={viewBox} className={review?'spell-scoring-ink':undefined} role="img" aria-label={review?`Your ink compared with the 100% ${review.name} trace`:'Your original hand-drawn spell'}>
    {review?<SpellScoringMarks strokes={drawing.strokes} geometry={review.geometry} showReference/>:
     drawing.strokes.map((stroke,i)=><polyline key={i} points={stroke.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#3d4253" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>)}
   </svg>
-  <div className="drawing-grade">
+  {!showScoring&&<div className="drawing-grade">
    {spell&&<strong><LessonText text={spell.name}/></strong>}
    <SpellGrade label={spell?grade(drawing.quality):'Fizzle'}/>
    <span className="drawing-quality">{drawing.quality}%</span>
-  </div>
+  </div>}
  </section>;
 }
 

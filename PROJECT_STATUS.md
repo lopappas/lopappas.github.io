@@ -19,7 +19,7 @@ Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start of
 
 Enemy tints, target markers, and the Difficult Spell Forgiveness list use the player spell palette.
 
-The win and loss screens have a shared crystal ball that opens a full-screen review. Enlarged casts are stacked best first, then worst, with scoring dots, matching 100% traces, and a shared legend. The footer and tap-to-close behavior match Version History.
+The win and loss screens have a shared crystal ball that opens a full-screen review. Enlarged casts are stacked best first, then worst, with scoring dots, matching 100% traces, and a shared legend. Each compact heading includes the spell’s elemental name color and score so the canvases fill the available space. The footer and tap-to-close behavior match Version History.
 
 Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.
 

@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.43-alpha',publishedAt:'2026-11-29T15:15:00Z',model:'GPT-6.2 Sol',changes:['The ending spell review puts the spell name and score in each heading, leaving more room for the drawings.']},
  {version:'0.4.42-alpha',publishedAt:'2026-11-29T14:43:39Z',model:'GPT-6.2 Sol',changes:['The ending crystal ball opens a full-screen spell review with larger drawings. Tap anywhere to close it.']},
  {version:'0.4.41-alpha',publishedAt:'2026-11-29T14:37:58Z',model:'GPT-6.2 Sol',changes:['Enemy tints, target markers, and the Difficult Spell Forgiveness list use the same elemental colors as player spells.']},
  {version:'0.4.40-alpha',publishedAt:'2026-11-29T14:06:18Z',model:'GPT-6.2 Sol',changes:['Spell Scoring Boost and Difficult Spell Forgiveness are separate settings. Scorchy rolls 70% less distance and explodes after 1.2 seconds of rolling.']},
