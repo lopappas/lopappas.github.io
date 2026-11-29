@@ -51,12 +51,12 @@ test('cache reuse does not mutate input or leak mutable candidate results into l
 });
 
 test('scoring diagnostics preserve recognition and overlay the exact winning variant',()=>{
- const variant=SPELL_VARIATIONS.flameBlade![0];
+ const variant=SPELL_VARIATIONS.firestorm![0];
  const drawing=variant.map(stroke=>stroke.map(({x,y})=>({x:x*2+10,y:y*2+30})));
  const baseline=recognize(drawing);
  const observed=recognize(drawing,undefined,0,analysis=>{
   assert.equal(analysis.matches[0].variant,1);
-  assert.equal(analysis.matches[0].spell.id,'flameBlade');
+  assert.equal(analysis.matches[0].spell.id,'firestorm');
   assert.deepEqual(analysis.matches.map(({spell,score})=>({spell,quality:score.quality,error:score.error})),baseline.candidates);
   const overlay=spellScoringOverlay(analysis)!;
   assert.equal(overlay.ink.length,141);
@@ -89,7 +89,7 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
 });
 
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
- const eligible=['Drudge Bog','Firestorm','Flame Blade','Snowman'];
+ const eligible=['Drudge Bog','Firestorm','Snowman'];
  for(const spell of SPELLS){
   for(const [raw,expected] of [[45,50],[55,60],[65,70],[77,80],[90,92],[99,99],[100,100]]){
    const rawMatch={spell:null,quality:0,candidates:[{spell,quality:raw,error:0}],reason:''};

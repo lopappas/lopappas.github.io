@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.63-alpha',publishedAt:'2026-11-29T19:36:52Z',model:'GPT-6.2 Sol',changes:['Flame Blade has a new sigil with a straight blade and a symmetrical curved guard. It uses standard line-based scoring.']},
  {version:'0.4.62-alpha',publishedAt:'2026-11-29T19:23:12Z',model:'GPT-6.2 Sol',changes:['Constellation now uses a single-stroke omega sigil and standard line-based scoring.']},
  {version:'0.4.61-alpha',publishedAt:'2026-11-29T19:12:03Z',model:'GPT-6.2 Sol',changes:['Cursed Twig has a new single-stroke sigil and uses standard line-based scoring.']},
  {version:'0.4.60-alpha',publishedAt:'2026-11-29T18:04:56Z',model:'GPT-6.2 Sol',changes:['All spell drawings now use line-based scoring, including Heart Rock. The scoring toggle and Compare Scores have been removed.']},

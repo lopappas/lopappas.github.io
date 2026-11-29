@@ -42,18 +42,11 @@ const eruptionSlope=shape([8,68],[[25,57,36,46,43,32]]);
 const eruptionStrokes:Strokes=[[...eruptionSlope,...eruptionSlope.slice().reverse().map(({x,y})=>({x:100-x,y})),{x:8,y:68}]];
 const eruptionPath='M8 68 C25 57 36 46 43 32 H57 C64 46 75 57 92 68 Z';
 
-const flameBladeStrokes:Strokes=[
- [{x:50,y:10},{x:57,y:62},{x:43,y:62},{x:50,y:10}],
- [{x:28,y:62},{x:72,y:62}],
- [{x:50,y:62},{x:50,y:88}],
-];
-const expandedFlameBlade=flameBladeStrokes.map((stroke,i)=>stroke.map(p=>({
- x:i===1?50+(p.x-50)*1.2:p.x,y:i===2?62+(p.y-62)*1.2:p.y,
-})));
-const flameBladePath=flameBladeStrokes.map((stroke,i)=>{
- const points=i===0?stroke.slice(0,-1):stroke;
- return points.map(({x,y},j)=>`${j?'L':'M'}${x} ${y}`).join(' ')+(i===0?' Z':'');
-}).join(' ');
+const flameBladeCenterline=[{x:50,y:10},{x:50,y:90}];
+const flameBladeGuardStart=[27,57.5];
+const flameBladeGuardCurve=[41,73.5,59,73.5,73,57.5];
+const flameBladeStrokes:Strokes=[flameBladeCenterline,shape(flameBladeGuardStart,[flameBladeGuardCurve])];
+const flameBladePath=`${flameBladeCenterline.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')} M${flameBladeGuardStart.join(' ')} C${flameBladeGuardCurve.join(' ')}`;
 
 const constellationLeftFoot=[12,90];
 const constellationArcStart=[36.5,90];
@@ -103,7 +96,6 @@ export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===
 export const SPELL_VARIATIONS:Partial<Record<SpellId,Strokes[]>>={
  bog:[SPELLS.find(s=>s.id==='bog')!.strokes.map((stroke,i)=>stroke.map(p=>i===1?{x:50+(p.x-50)*.8,y:50+(p.y-50)*.8}:{...p}))],
  bolt:[[[{x:65,y:10},{x:25,y:50},{x:55,y:50},{x:35,y:90}]]],
- flameBlade:[expandedFlameBlade],
  fire:[[[{x:50,y:12},{x:85,y:12+35*Math.sqrt(3)},{x:15,y:12+35*Math.sqrt(3)},{x:50,y:12}]]],
  firestorm:[[[{x:10,y:18},{x:90,y:18}],[{x:12,y:30},{x:44,y:30},{x:28,y:62},{x:12,y:30}],[{x:56,y:30},{x:88,y:30},{x:72,y:62},{x:56,y:30}]]],
  nature:[[[{x:25,y:15},{x:50,y:50},{x:75,y:15}],[{x:50,y:50},{x:50,y:88}]]],
@@ -120,15 +112,14 @@ function startClosedStrokeAt(stroke:Point[],x:number,y:number){
 }
 
 function practiceScoringVariant(spell:Spell):Strokes|undefined{
- const [first,second,third]=spell.strokes;
+ const [first,second]=spell.strokes;
  switch(spell.id){
   case 'torrent': return [[...first.slice().reverse(),...second.slice(1)]];
   case 'leaf': return [startClosedStrokeAt(first,15,50)];
   case 'chronos': return [first.slice().reverse(),second.slice().reverse()];
   case 'bog': return [first.slice().reverse(),startClosedStrokeAt(second,32.5,50)];
-  // The bottle neck and sword guard already draw the closing edges.
+  // The bottle neck already draws the closing edge.
   case 'alchemize': return [first.slice().reverse(),[second[3],...second.slice(0,3)]];
-  case 'flameBlade': return [second,third,[first[2],first[0],first[1]]];
  }
 }
 
@@ -326,7 +317,7 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
  return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.'};
 }
 
-export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','flameBlade','snowman'];
+export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','snowman'];
 
 export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
  if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;

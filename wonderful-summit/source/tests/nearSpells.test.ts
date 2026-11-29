@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,SPELL_VARIATIONS,recognize,knockback,type SpellId} from '../src/magic.ts';
+import {SPELLS,SPELL_VARIATIONS,recognize,gradeDrawnCast,scoreDrawingAgainst,knockback,type SpellId} from '../src/magic.ts';
 import {nearDamage,nearKnockback,thistleStats} from '../src/nearSpells.ts';
 import {newBattle,launchSpell,stepBattle,spellDamage,spellKnockback,spellSlow,hitWithSpell,drinkPotion,CONTACT_X,ENEMY_BACK_X,type Battle} from '../src/battle.ts';
 import {rollSpellOffers,newRun,enterNode,finishBattle,battleForRun,camp,spellPrice} from '../src/run.ts';
 import {newPracticeBattle,practiceJourney,restoreScarecrow,stepPracticeBattle,practiceDamage} from '../src/practice.ts';
 import {spellbookColumns,spellUpgradePreview} from '../src/spellbook.ts';
+import {practiceLesson} from '../src/practiceLessons.ts';
 import {woodenShield} from '../src/shields.ts';
 const ids=['flameBlade','puddleGuard','thistleBush'] as const;
 function field(xs=[350,370,400]):Battle{const b=newBattle('active','pack');return{...b,approachAt:1000,enemies:xs.map((x,i)=>({...b.enemies[0],id:i+1,x,hp:10000,maxHP:10000,element:'Neutral'}))};}
@@ -91,30 +92,47 @@ test('near-distance practice makes melee and placed spells reachable without cha
  }
 });
 
-test('Flame Blade trace and scoring references are upright, including the wider guard and longer hilt variant',()=>{
- const spell=SPELLS.find(s=>s.id==='flameBlade')!,variant=SPELL_VARIATIONS.flameBlade![0];
- const length=([a,b]:typeof variant[number])=>Math.hypot(b.x-a.x,b.y-a.y);
- assert.deepEqual(variant[0],spell.strokes[0]);
- assert.equal(spell.path,'M50 10 L57 62 L43 62 Z M28 62 L72 62 M50 62 L50 88');
- assert.equal(SPELL_VARIATIONS.flameBlade!.length,2);
+test('Flame Blade uses one straight centerline and a smooth, mirrored guard',()=>{
+ const spell=SPELLS.find(s=>s.id==='flameBlade')!;
+ assert.equal(spell.path,'M50 10 L50 90 M27 57.5 C41 73.5 59 73.5 73 57.5');
+ assert.equal(spell.strokes.length,2);
+ const [centerline,guard]=spell.strokes;
+ assert.deepEqual(centerline,[{x:50,y:10},{x:50,y:90}]);
+ for(const [i,point] of guard.entries()){
+  const opposite=guard[guard.length-1-i];
+  assert.ok(Math.abs(point.x+opposite.x-100)<1e-10);
+  assert.ok(Math.abs(point.y-opposite.y)<1e-10);
+ }
+ assert.deepEqual(guard[(guard.length-1)/2],{x:50,y:69.5});
+ const lesson=practiceLesson(spell.id)!;
+ assert.deepEqual(lesson.paths,spell.strokes);
+ const result=recognize(lesson.paths);
+ assert.equal(result.spell,spell);
+ assert.equal(result.quality,100);
+});
+test('Flame Blade drops its former templates and uses the standard scorer',()=>{
+ const spell=SPELLS.find(s=>s.id==='flameBlade')!;
+ assert.equal(SPELL_VARIATIONS.flameBlade,undefined);
  for(const width of [1,1.2]){
-  const upright=[
-   [{x:50,y:10},{x:57,y:62},{x:43,y:62},{x:50,y:10}],
-   [{x:50-22*width,y:62},{x:50+22*width,y:62}],
-   [{x:50,y:62},{x:50,y:62+26*width}],
-  ];
-  const match=recognize(upright);
-  assert.equal(match.spell,spell);
-  assert.equal(match.quality,100);
-  const previous=upright.map(stroke=>stroke.map(({x,y})=>({
+  const blade=[{x:50,y:10},{x:57,y:62},{x:43,y:62},{x:50,y:10}];
+  const guard=[{x:50-22*width,y:62},{x:50+22*width,y:62}];
+  const hilt=[{x:50,y:62},{x:50,y:62+26*width}];
+  const upright=[blade,guard,hilt];
+  const angled=upright.map(stroke=>stroke.map(({x,y})=>({
    x:50+((x-50)-(y-49))*Math.SQRT1_2,
    y:49+((x-50)+(y-49))*Math.SQRT1_2,
   })));
-  assert.notEqual(recognize(previous).spell,spell);
+  for(const old of [upright,angled,[guard,hilt,[blade[2],blade[0],blade[1]]]]){
+   assert.equal(recognize(old,['flameBlade']).spell,null);
+  }
  }
- assert.ok(Math.abs(length(variant[1])-44*1.2)<1e-8);
- assert.ok(Math.abs(length(variant[2])-26*1.2)<1e-8);
- for(const scale of [.2,1,4]){const strokes=variant.slice().reverse().map(s=>s.slice().reverse().map(p=>({x:90+p.x*scale,y:-15+p.y*scale})));const match=recognize(strokes);assert.equal(match.spell?.id,'flameBlade');assert.equal(match.quality,100);}
+ const narrow=spell.strokes.map(stroke=>stroke.map(({x,y})=>({x:x*.9,y})));
+ const result=recognize(narrow);
+ assert.equal(result.spell,spell);
+ assert.ok(result.quality<95);
+ assert.equal(result.quality,scoreDrawingAgainst(narrow,spell.strokes));
+ assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
+ assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
 test('Puddle Guard uses the approved symmetric one-stroke wave while its reduced push respects the far edge',()=>{
  const spell=SPELLS.find(s=>s.id==='puddleGuard')!;
