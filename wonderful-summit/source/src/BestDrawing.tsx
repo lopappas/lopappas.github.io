@@ -1,9 +1,11 @@
-import React,{useId,useMemo,useState} from 'react';
-import {grade,recognize,SPELLS,spellScoringOverlay,type SpellId} from './magic';
+import React,{useCallback,useId,useMemo,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
+import {grade,recognize,SPELLS,spellScoringOverlay,type SpellId,type Strokes} from './magic';
 import type {PlayerDrawing} from './drawings';
 import {SpellGrade} from './SpellGrade';
 import {LessonText} from './LessonText';
 import {SpellScoringLegend,SpellScoringMarks} from './SpellScoring';
+import {SummitWindow} from './SummitWindow';
 
 type DrawingCardProps={
  drawing:PlayerDrawing|null;
@@ -12,6 +14,16 @@ type DrawingCardProps={
  known:SpellId[];
  showScoring:boolean;
 };
+
+function reviewViewBox(drawing:PlayerDrawing,trace:Strokes=[]){
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ for(const strokes of [drawing.strokes,trace])for(const stroke of strokes)for(const {x,y} of stroke){
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ if(!Number.isFinite(left))return `0 0 ${drawing.width} ${drawing.height}`;
+ const padding=Math.max(12,Math.max(right-left,bottom-top)*.12);
+ return `${left-padding} ${top-padding} ${right-left+2*padding} ${bottom-top+2*padding}`;
+}
 
 function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
  const review=useMemo<{geometry:ReturnType<typeof spellScoringOverlay>;name:string}|null>(()=>{
@@ -28,30 +40,47 @@ function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
  const title=`Your ${kind} spell${scope==='act'?' this act':''}`;
  if(!drawing)return <section className="best-drawing" aria-label={label}><h2>{title}</h2><p>No {kind==='worst'?'successful ':''}spells cast this {scope}.</p></section>;
  const spell=SPELLS.find(s=>s.id===drawing.spellId);
+ const viewBox=showScoring?reviewViewBox(drawing,review?.geometry?.trace):`0 0 ${drawing.width} ${drawing.height}`;
  return <section className="best-drawing" aria-label={label}>
   <h2>{title}</h2>
-  <svg viewBox={`0 0 ${drawing.width} ${drawing.height}`} className={review?'spell-scoring-ink':undefined} role="img" aria-label={review?`Your ink compared with the 100% ${review.name} trace`:'Your original hand-drawn spell'}>
+  <svg viewBox={viewBox} className={review?'spell-scoring-ink':undefined} role="img" aria-label={review?`Your ink compared with the 100% ${review.name} trace`:'Your original hand-drawn spell'}>
    {review?<SpellScoringMarks strokes={drawing.strokes} geometry={review.geometry} showReference/>:
     drawing.strokes.map((stroke,i)=><polyline key={i} points={stroke.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#3d4253" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>)}
   </svg>
-  {spell&&<strong><LessonText text={spell.name}/></strong>}
-  <SpellGrade label={spell?grade(drawing.quality):'Fizzle'}/>
-  <span>{drawing.quality}%</span>
+  <div className="drawing-grade">
+   {spell&&<strong><LessonText text={spell.name}/></strong>}
+   <SpellGrade label={spell?grade(drawing.quality):'Fizzle'}/>
+   <span className="drawing-quality">{drawing.quality}%</span>
+  </div>
  </section>;
 }
 
 export function EndingDrawingReview({best,worst,known,scope}:{best:PlayerDrawing|null;worst:PlayerDrawing|null;known:SpellId[];scope:'run'|'act'}){
  const [showScoring,setShowScoring]=useState(false);
- const pairId=useId();
+ const titleId=useId();
+ const trigger=useRef<HTMLButtonElement>(null);
+ const close=useCallback(()=>{
+  setShowScoring(false);
+  requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
+ },[]);
  return <div className="ending-drawing-review">
-  {(best||worst)&&<button type="button" className="ending-scoring-toggle" aria-expanded={showScoring} aria-controls={pairId} onClick={()=>setShowScoring(show=>!show)}>
+  {(best||worst)&&<button ref={trigger} type="button" className="ending-scoring-toggle" aria-haspopup="dialog" aria-expanded={showScoring} onClick={()=>setShowScoring(true)}>
    <span className="theodora-reveal" aria-hidden="true">🔮</span>
    <span>Tap to review spells</span>
   </button>}
-  <div id={pairId} className="drawing-pair">
-   <DrawingCard drawing={best} kind="best" scope={scope} known={known} showScoring={showScoring}/>
-   <DrawingCard drawing={worst} kind="worst" scope={scope} known={known} showScoring={showScoring}/>
+  <div className="drawing-pair">
+   <DrawingCard drawing={best} kind="best" scope={scope} known={known} showScoring={false}/>
+   <DrawingCard drawing={worst} kind="worst" scope={scope} known={known} showScoring={false}/>
   </div>
-  {showScoring&&<SpellScoringLegend showReference/>}
+  {showScoring&&createPortal(
+   <SummitWindow title="Spell review" titleId={titleId} className="ending-spell-review" scrollable onExit={close}>
+    <div className="expanded-drawing-pair">
+     <DrawingCard drawing={best} kind="best" scope={scope} known={known} showScoring/>
+     <DrawingCard drawing={worst} kind="worst" scope={scope} known={known} showScoring/>
+     <SpellScoringLegend showReference/>
+    </div>
+   </SummitWindow>,
+   document.body,
+  )}
  </div>;
 }
