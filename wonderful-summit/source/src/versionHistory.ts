@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.39-alpha',publishedAt:'2026-11-29T13:48:32Z',model:'GPT-6.2 Sol',changes:['Shroomy’s spore stun lasts 0.3 seconds and hides the overhead stun label. Defeated Scorchy drops straight down and rolls for 1.5 seconds before exploding. Difficult Spell Forgiveness is off by default.']},
  {version:'0.4.38-alpha',publishedAt:'2026-11-29T13:29:39Z',model:'GPT-6.2 Sol',changes:['Stale Spell Casts is off by default and can be enabled in Game Settings. The Settings menu has aligned rows and a rook icon beside Game.']},
  {version:'0.4.37-alpha',publishedAt:'2026-11-29T13:24:51Z',model:'GPT-6.2 Sol',changes:['Shroomy briefly stuns enemies when a spore lands. Defeated Scorchy falls and explodes after a short pause, damaging and stunning nearby enemies.']},
  {version:'0.4.36-alpha',publishedAt:'2026-11-29T13:18:05Z',model:'GPT-6.2 Sol',changes:['Snowman and Snowman+ have 15% more health and deal 25% less knockback per snowball.']},

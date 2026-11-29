@@ -15,7 +15,7 @@ Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the gobli
 
 Spell Scoring sits beside Spell Details in the developer panel. Combat and Practice can show the latest cast’s scoring samples, its matching template and variant, distance and ink length, and bonuses. While Drawing shows captured input points. In 0.4.31-alpha, its controls sit above the battlefield and the ink fades while Spell Scoring is active. The inspector uses the normal recognition results.
 
-Stale Spell Casts starts off and can be enabled in Game Settings. The choice persists between sessions.
+Stale Spell Casts and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Both choices persist between sessions.
 
 The win and loss screens have a shared crystal ball that reveals scoring dots, the matching 100% traces, and a legend for the best and worst cast.
 
@@ -65,7 +65,7 @@ Snowman uses the approved C1 sprite with a short blue-banded hat, blue scarf, fi
 
 Combat uses three fixed lanes with ground anchors at y=447, 475, and 503. Solo enemies start in the center and pairs use the outer tracks. Nearby same-lane health bars stack, enemies maintain at least 10 units between them, and faster enemies can overtake. Enemies in a compact group can attack without waiting for the front enemy to leave. Enemy names and HP numbers appear with Spell Details enabled. Reinforcements in Rockweb nest and Webbed ambush prefer open entrance lanes and enter on schedule. Both guardians are anchored to the center lane and can intercept enemies across all three lanes. Enemies engage the foremost guardian they have not passed.
 
-Shroomy stuns for 0.2 seconds on each successful spore application. Defeated Scorchy falls for 0.3 seconds, pauses for 1 second, and explodes. The 65-unit blast deals the equivalent of two fireballs and stuns for 1 second.
+Shroomy stuns for 0.3 seconds on each successful spore application without an overhead stun label. Defeated Scorchy falls straight down for 0.3 seconds, then rolls for 1.5 seconds before exploding. The 65-unit blast deals the equivalent of two fireballs and stuns for 1 second.
 
 At 80% cast quality, Snowman has 178.25 HP and 16 base Water damage per snowball, and Scorchy has 100 HP and 18 base Fire damage per fireball. The upgrades grant 212.75 HP and 17.6 base damage for Snowman+ and 120 HP and 20 base damage for Scorchy+ at 80% quality. Both summons move at 15.5 units per second, last at every cast quality until defeated, replaced, or combat ends, and inherit half the player's combined damage boost at cast time. Each has a 30-second cooldown and 250-unit travel limit. Both hold position and fire as soon as an enemy comes into their attack range. Snowman shoots every two seconds, and Scorchy shoots every 1.4 seconds, or every 1.2 seconds when upgraded, with 2–3 base knockback. Enemies hit guardians instantly on contact for 1.5× damage with a 1.5-second cooldown. The guardians stay in place when hit, and enemies can still take knockback.
 

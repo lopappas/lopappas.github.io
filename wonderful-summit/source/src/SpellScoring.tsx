@@ -96,7 +96,7 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      {match.score.placementFactor!==1&&<span>Placement tolerance: ×{match.score.placementFactor.toFixed(2)}</span>}
      {comparison?<span>Comparison score: {match.score.quality}%</span>:<>
       {review.recognizedQuality>review.drawing.quality&&<span>Relic bonus: +{review.recognizedQuality-review.drawing.quality} points</span>}
-      {review.finalQuality>review.recognizedQuality&&<span>Spell Scoring Boost: +{review.finalQuality-review.recognizedQuality} points</span>}
+      {review.finalQuality>review.recognizedQuality&&<span>Difficult Spell Forgiveness: +{review.finalQuality-review.recognizedQuality} points</span>}
       <span>{review.message?'Score after bonuses':'Final quality'}: {review.finalQuality}%</span>
      </>}
     </>}</>:<span>Cast a spell to review its scored points.</span>}

@@ -19,9 +19,9 @@ export const GUARDIAN_SHOT_FLIGHT_SECONDS = .28;
 export const GUARDIAN_UPGRADE_HEALTH_BONUS = .2;
 export const SHROOMY_SPORE_TICKS = 10;
 export const SHROOMY_MAX_STACKS = 2;
-export const SHROOMY_SPORE_STUN_SECONDS = .2;
+export const SHROOMY_SPORE_STUN_SECONDS = .3;
 export const SCORCHY_FALL_SECONDS = .3;
-export const SCORCHY_FUSE_SECONDS = 1;
+export const SCORCHY_ROLL_SECONDS = 1.5;
 export const SCORCHY_BLAST_RADIUS = 65;
 export const SCORCHY_BLAST_VISUAL_SECONDS = .45;
 

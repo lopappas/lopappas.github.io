@@ -178,7 +178,7 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
  assert.ok(Math.abs(unarmored.enemies[0].hp-(100-18))<1e-8);
 });
 
-test('defeated Scorchy falls, pauses, then deals two fireballs of damage and stuns nearby foes once',()=>{
+test('defeated Scorchy falls, rolls for 1.5 seconds, then deals two fireballs of damage and stuns nearby foes once',()=>{
  const field=newBattle('active','pack',()=>0);
  field.upgrades.scorchy=1;
  field.approachAt=0;
@@ -190,12 +190,12 @@ test('defeated Scorchy falls, pauses, then deals two fireballs of damage and stu
  battle=advance(battle,.01);
  assert.equal(battle.scorchy,null);
  assert.equal(battle.scorchyDeaths?.length,1);
- battle=advance({...battle,approachAt:Infinity},1.29);
+ battle=advance({...battle,approachAt:Infinity},1.79);
  assert.deepEqual(battle.enemies.map(enemy=>enemy.hp),[200,200,200]);
  const blast=advance(battle,.01);
  assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),[160,160,200]);
- assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.31)<1e-9);
- assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.31)<1e-9);
+ assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.81)<1e-9);
+ assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.81)<1e-9);
  assert.equal(blast.enemies[2].impactStunUntil,undefined);
  assert.deepEqual(guardianAttackCues(battle,blast),['scorchyExplosion']);
  const later=advance(blast,.5);

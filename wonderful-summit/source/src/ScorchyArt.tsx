@@ -1,7 +1,7 @@
 import React,{memo} from 'react';
 import {enemyArtY,MOTHER_SPLIT_SECONDS,type Battle} from './battle';
 import {CENTER_LANE,COMBAT_LANE_Y} from './combatLanes';
-import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats} from './guardian';
+import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats} from './guardian';
 
 const GROUND_Y=COMBAT_LANE_Y[CENTER_LANE];
 const BODY_SCALE=3.5;
@@ -96,12 +96,17 @@ export function ScorchyDeathArt({battle}:{battle:Battle}){
   </g>;
   const age=battle.time-death.started;
   const fall=Math.min(1,age/SCORCHY_FALL_SECONDS)**2;
+  const roll=Math.max(0,Math.min(1,(age-SCORCHY_FALL_SECONDS)/SCORCHY_ROLL_SECONDS));
   const separation=death.snowmanX===undefined?0:Math.max(0,1-Math.abs(death.x-death.snowmanX)/75);
-  const x=death.x+(-59+36*separation)*(1-fall);
+  const rollDistance=59-36*separation;
+  const traveled=rollDistance*(1-(1-roll)**1.5);
+  const x=death.x-rollDistance+traveled;
   const y=GROUND_Y+(-17-55*separation+bob(death.started,battle.motherSplit))*(1-fall);
+  const rollRadius=8*BODY_SCALE;
+  const rotation=traveled/rollRadius*180/Math.PI;
   return <g key={death.started} transform={`translate(${x} ${y})`} pointerEvents="none" aria-label="Defeated Scorchy">
    <ellipse cy={GROUND_Y-y-1} rx="25" ry="4" fill="#203d32" opacity=".3"/>
-   <g transform={`rotate(${16*fall}) scale(${BODY_SCALE})`} opacity=".8"><ScorchyBody spitting={false}/></g>
+   <g transform={`rotate(${rotation} 0 ${-rollRadius}) scale(${BODY_SCALE})`} opacity=".8"><ScorchyBody spitting={false}/></g>
   </g>;
  })}</>;
 }

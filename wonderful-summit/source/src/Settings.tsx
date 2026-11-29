@@ -5,11 +5,9 @@ import {VersionHistory} from './VersionHistory';
 import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type AudioPreferences} from './audioPreferences';
 import {DEFAULT_SPELL_SCORING_BOOST,spellScoringBoost} from './spellScoringBoost';
 import {staleSpellCasts} from './staleSpellCasts';
-import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 
 type SettingsPage='settings'|'game'|'audio'|'history'|'credits';
 const pageTitles={settings:'Settings',game:'Game Settings',audio:'Audio'};
-const boostedSpellNames=BOOSTED_SPELL_IDS.map(id=>SPELLS.find(spell=>spell.id===id)!.name).join(', ');
 
 export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;onClose?:()=>void;combat?:boolean}){
  const [open,setOpen]=useState(false),[page,setPage]=useState<SettingsPage>('settings');
@@ -41,10 +39,9 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
-      <button type="button" className="settings-toggle" role="switch" aria-label="Spell Scoring Boost" aria-checked={boost} aria-describedby="spell-scoring-boost-description" onClick={()=>spellScoringBoost.setEnabled(!boost)}>
-       Spell Scoring Boost <span aria-hidden="true">{boost?'On':'Off'}</span>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={boost} onClick={()=>spellScoringBoost.setEnabled(!boost)}>
+       Difficult Spell Forgiveness <span aria-hidden="true">{boost?'On':'Off'}</span>
       </button>
-      <p id="spell-scoring-boost-description" className="settings-toggle-description">Recover 15% of missed quality points, up to 5, on successful casts of {boostedSpellNames}.</p>
      </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-label="Stale Spell Casts" aria-checked={stale} aria-describedby="stale-spell-casts-description" onClick={()=>staleSpellCasts.setEnabled(!stale)}>
        Stale Spell Casts <span aria-hidden="true">{stale?'On':'Off'}</span>
