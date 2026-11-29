@@ -5,8 +5,8 @@ import {woodenShield,igniteShield,shieldProtection} from '../src/shields.ts';
 import {SPELLS} from '../src/magic.ts';
 import {newRun,battleForRun,ROUTE} from '../src/run.ts';
 function advance(b:ReturnType<typeof newBattle>,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
-test('shield encounter starts two 110 HP elemental shield slimes and reveals a 165 HP rock slime at 13.5 seconds',()=>{
- const seen=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){let i=0;const b=newBattle('active','shieldPack',()=>i++?c:a);seen.add(b.enemies.slice(0,2).map(e=>e.element).join('/'));assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[0].hp,110);assert.equal(b.enemies[1].hp,110);assert.ok(b.enemies[0].shield&&b.enemies[1].shield);assert.equal(b.enemies[2].hp,165);assert.equal(b.enemies[2].rocky,true);assert.equal(b.enemies[2].shield,null);assert.equal(b.enemies[2].spawnAt,13.5);b.time=13.5;assert.equal(presentEnemies(b).length,3);}
+test('shield encounter starts two 120 HP elemental shield slimes and reveals a 165 HP rock slime at 13.5 seconds',()=>{
+ const seen=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){let i=0;const b=newBattle('active','shieldPack',()=>i++?c:a);seen.add(b.enemies.slice(0,2).map(e=>e.element).join('/'));assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[0].hp,120);assert.equal(b.enemies[1].hp,120);assert.ok(b.enemies[0].shield&&b.enemies[1].shield);assert.equal(b.enemies[2].hp,165);assert.equal(b.enemies[2].rocky,true);assert.equal(b.enemies[2].shield,null);assert.equal(b.enemies[2].spawnAt,13.5);b.time=13.5;assert.equal(presentEnemies(b).length,3);}
  assert.equal(seen.size,9);const node=ROUTE.findIndex(n=>n.kind==='battle'&&n.encounter==='shieldPack');assert.ok(node>=0);assert.equal(battleForRun({...newRun(),node}).encounter,'shieldPack');
 });
 test('wooden shields halve damage and variable knockback before rounding across enemy elements',()=>{

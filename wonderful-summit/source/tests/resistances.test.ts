@@ -44,13 +44,13 @@ test('same-element spells cannot burn or slow; normal resistance preserves full 
 test('projectile impacts apply resistance and same-element immunity',()=>{
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire',x:400};
  let next=launchSpell(b,100,'#f0a068','bolt');for(let i=0;i<40;i++)next=stepBattle(next,.01);
- assert.equal(next.enemies[0].hp,110-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn,null);
+ assert.equal(next.enemies[0].hp,120-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn,null);
 });
 
 test('goblin elites are neutral and take 15% less knockback while walking and retain normal damage, burn and slow',()=>{
  for(const roll of [0,.4,.8]){
   const battle=newBattle('active','elite',()=>roll),goblin=battle.enemies[0];
-  assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,200);
+  assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,240);
   for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id))){
    const b={...battle,enemies:[{...goblin,x:330}]};
    let hit=hitWithSpell(b,60,spell.id);
@@ -67,7 +67,7 @@ test('goblin elites are neutral and take 15% less knockback while walking and re
 test('normal resistance reduces direct damage and push but preserves full slow and burn effects',()=>{
  const fire=newBattle('active','slime',()=>0);fire.approachAt=0;fire.enemies[0].x=400;
  let slowed=hitWithSpell(fire,100,'leaf');
- assert.equal(slowed.enemies[0].hp,74); // 48 base leaf damage, reduced to 36.
+ assert.equal(slowed.enemies[0].hp,84); // 48 base leaf damage, reduced to 36.
  assert.equal(slowed.enemies[0].slowUntil,8);
  assert.ok(Math.abs(slowed.enemies[0].push!.to-400-160*.85)<1e-8);
  // Once the push ends, movement still uses the full 75% speed reduction.

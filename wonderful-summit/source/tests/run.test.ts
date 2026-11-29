@@ -99,7 +99,7 @@ test('only the first two-slime encounter delays its second enemy until combat se
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
  let b=battleForRun({...start(),node:1},rng);
- b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,110);assert.ok(b.enemies[0].hp<110); // Explicit hidden ID falls back to present target.
+ b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,120);assert.ok(b.enemies[0].hp<120); // Explicit hidden ID falls back to present target.
  b=hitWithSpell(b,100,'water');assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');assert.equal(nearestEnemy(b),undefined);assert.equal(targetedEnemy(b),undefined);
  assert.deepEqual(launchSpell(b,100,'#abc'),b);assert.equal(drinkPotion({...b,potions:{...b.potions,freeze:1}},'freeze').potionFlights[0].toX,640);
  for(let i=0;i<999;i++)b=stepBattle(b,.01);

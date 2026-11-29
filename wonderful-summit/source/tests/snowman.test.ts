@@ -67,9 +67,9 @@ test('Snowman throws at 50 units, deals 16 neutral damage at 80% and waits two s
 
  battle=advance(battle,.01);
  assert.equal(battle.snowman?.shot?.targetId,enemy.id);
- assert.equal(battle.enemies[0].hp,110);
+ assert.equal(battle.enemies[0].hp,120);
  battle=advance(battle,.28);
- assert.equal(battle.enemies[0].hp,94);
+ assert.equal(battle.enemies[0].hp,104);
  const push=battle.enemies[0].push!;
  assert.equal(push.from,CONTACT_X+300);
  assert.equal(push.to,Math.min(ENEMY_BACK_X,push.from+spellKnockback(80,'snowman')));
@@ -80,7 +80,7 @@ test('Snowman throws at 50 units, deals 16 neutral damage at 80% and waits two s
  assert.equal(battle.snowman?.shot,null);
  battle=advance(battle,.01);
  assert.equal(battle.snowman?.shot?.targetId,enemy.id);
- assert.equal(advance(battle,.28).enemies[0].hp,78);
+ assert.equal(advance(battle,.28).enemies[0].hp,88);
 });
 
 test('Snowman stops at the range boundary and advances when its target is pushed out of range',()=>{
@@ -256,6 +256,6 @@ test('Snowman inherits half the combined cast-time damage bonus, including Fury 
   assert.equal(cast.furyReady,false);
   assert.equal(cast.snowman?.hp,upgrade?212.75:178.25);
   const hit=advance(cast,.29);
-  assert.ok(Math.abs(110-hit.enemies[0].hp-damage)<1e-8);
+  assert.ok(Math.abs(120-hit.enemies[0].hp-damage)<1e-8);
  }
 });

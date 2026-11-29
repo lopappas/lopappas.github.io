@@ -20,12 +20,12 @@ test('Midnight multiplies final direct damage without changing burns or knockbac
  }
 });
 test('Chronos remains non-damaging while preserving time control',()=>{
- const b=newBattle('active','pack');b.midnightStone=true;const hit=hitWithSpell(b,70,'chronos',undefined,()=>0,2,55);assert.ok(hit.enemies.every(e=>e.hp===110&&e.stunUntil===5.1));
+ const b=newBattle('active','pack');b.midnightStone=true;const hit=hitWithSpell(b,70,'chronos',undefined,()=>0,2,55);assert.ok(hit.enemies.every(e=>e.hp===120&&e.stunUntil===5.1));
 });
 test('ink is retained by projectiles and bottled spells',()=>{
  let b=newBattle('active');b.midnightStone=true;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','water',45);assert.equal(b.projectile?.inkUsed,45);b=advance(b,.33);assert.ok(Math.abs(1000-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.12)<1e-8);
  let r={...newRun(),pendingBottle:true,potions:{heal:0,freeze:0,ink:0,spellBottle:1},relics:['midnightStone' as const]};const sealed=sealBottle(r,{spellId:'water',quality:60,inkUsed:50});assert.equal(sealed.bottledSpells[0].inkUsed,50);
- b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(110-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.15)<1e-8);
+ b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(120-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.15)<1e-8);
 });
 test('Firestorm snapshots its percentage per cast and floors boosted ticks without causing burns',()=>{
  let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,994);assert.equal(b.enemies[0].burn,null);
@@ -48,7 +48,7 @@ test('both camps restore 60 HP capped at 100 and the cozy rest jingle is bounded
  const samples=soundSamples('rest');assert.equal(samples.length,Math.ceil(SOUND_RATE*1.25));assert.equal(Math.abs(samples[0]),0);assert.ok(Math.abs(samples.at(-1)!)<.002);assert.ok(samples.every(s=>Number.isFinite(s)&&Math.abs(s)<=.901));assert.ok(samples.some(s=>Math.abs(s)>.1));
 });
 test('upper meadow has one random slime plus a separately rolled shield slime arriving at seven seconds',()=>{
- const combinations=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){let roll=0;let b=battleForRun({...newRun(),node:5},()=>roll++?c:a);combinations.add(b.enemies.map(e=>e.element).join('/'));assert.equal(b.encounter,'upperMeadow');assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[0].shield,null);assert.ok(b.enemies[1].shield);assert.equal(b.enemies[1].spawnAt,7);assert.ok(b.enemies.every(e=>e.hp===110));b.enemies[0].hp=0;b=advance(b,6.99);assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);b=advance(b,.02);assert.equal(presentEnemies(b).length,1);assert.equal(presentEnemies(b)[0].id,2);}
+ const combinations=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){let roll=0;let b=battleForRun({...newRun(),node:5},()=>roll++?c:a);combinations.add(b.enemies.map(e=>e.element).join('/'));assert.equal(b.encounter,'upperMeadow');assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[0].shield,null);assert.ok(b.enemies[1].shield);assert.equal(b.enemies[1].spawnAt,7);assert.ok(b.enemies.every(e=>e.hp===120));b.enemies[0].hp=0;b=advance(b,6.99);assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);b=advance(b,.02);assert.equal(presentEnemies(b).length,1);assert.equal(presentEnemies(b)[0].id,2);}
  assert.equal(combinations.size,9);
 });
 test('target caret is thicker, non-elemental dark gray, and retains its palette boundary',()=>{

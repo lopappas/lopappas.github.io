@@ -18,9 +18,9 @@ import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestor
 import type {PlayerDrawing} from './drawings.ts';
 import {spellPower,power,knockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
-export const PLAYER_MAX_HP=100,SLIME_MAX_HP=110;
+export const PLAYER_MAX_HP=100,SLIME_MAX_HP=120;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=21.6;
-const MOTHER_SPEED=18,GOBLIN_KING_SPEED=16.2,SPIDER_SPEED=30.6;
+const MOTHER_SPEED=18,GOBLIN_KING_SPEED=16.2,GOBLIN_SPEED=25.3,SPIDER_SPEED=30.6;
 export const CONTACT_DAMAGE=12,ATTACK_COOLDOWN=1.5,ATTACK_WINDUP=.45,PUSH_DURATION=.28;
 export const ENEMY_BACK_X=640;
 export const MOTHER_SPLIT_SECONDS=2;
@@ -56,7 +56,7 @@ export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
 type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultiplier:number;bonuses:TidalWave['bonuses'];amulets:Battle['amulets']};
 export type Battle={staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;contactPushMultiplier?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{
- const maxHP=rocky?165:kind==='goblin'?200:kind==='mother'?300:kind==='spider'?100:SLIME_MAX_HP;
+ const maxHP=rocky?165:kind==='goblin'?240:kind==='mother'?300:kind==='spider'?100:SLIME_MAX_HP;
  return{id,offspring:false,potionCurseTick:null,potionCurseUntil:0,curseTick:null,kind,initialElement:element,readyAt:0,rocky,shield:null,chronosStartedAt:0,stunStartedAt:0,spawnAt:0,element,hp:maxHP,maxHP,x,clock:0,attackAt:null,nextAttackAt:0,hurtUntil:0,push:null,leafSlows:[],slowUntil:0,rootUntil:0,chronosSlowUntil:0,stunUntil:0,burn:null};}
 export function createGoblinKing():Enemy{return{...enemy(1,'Neutral',580,'goblin'),goblinKing:true,hp:1000,maxHP:1000};}
 export function kingDamageMultiplier(target:KingState,quality:number){return kingHasCrown(target)?kingSpellMultiplier(quality):1;}
@@ -268,12 +268,16 @@ export function prepareRelicCast(state:Battle,quality:number,id:SpellId,rawQuali
  return {...state,stellarReady:false,castingRelics:{...state.castingRelics,steadyCasts:cloverReady(state)||quality<60?0:state.castingRelics.steadyCasts+1},robes:{...state.robes,spells:add?[...state.robes.spells,id]:state.robes.spells}};
 }
 function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push{
- const resistance=enemy.kind==='goblin'&&!enemy.goblinKing&&eliteRush(enemy)!=='rush'?.85:1;
- return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*resistance),started:state.time,ends:state.time+duration};
+ return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance),started:state.time,ends:state.time+duration};
+}
+
+function spellEnemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push{
+ const resisting=enemy.kind==='goblin'&&!enemy.goblinKing&&eliteRush(enemy)!=='rush';
+ return enemyKnockback(state,enemy,distance*(resisting?.85:1),duration);
 }
 
 function extendEnemyKnockback(state:Battle,enemy:Enemy,distance:number){
- const push=distance>0?enemyKnockback(state,enemy,distance):null;
+ const push=distance>0?spellEnemyKnockback(state,enemy,distance):null;
  return push&&push.to>(enemy.push?.to??enemy.x)?push:enemy.push;
 }
 
@@ -359,7 +363,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
     if(spellId!=='flameBlade')push=null;
    }else if(!rockyFaint){
     const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*flash.multiplier*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level,kingHasCrown({...e,hp}))*(e.kind==='mother'?.8:1);
-    push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):enemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
+    push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
    }
   }
   return{...e,shield,hp,push,attackAt:spellId==='ender'||spellId==='thistleBush'||!shieldBurning&&rockyFaint?e.attackAt:null,hurtUntil:state.time+.25,leafSlows:spellId==='leaf'&&!immuneEffects?[...e.leafSlows.filter(f=>f.until>state.time),{until:state.time+brambleEffect(q,level).duration,amount:brambleEffect(q,level).amount}]:e.leafSlows,slowUntil:spellId==='leaf'&&!immuneEffects?Math.max(e.slowUntil,state.time+brambleEffect(q,level).duration):e.slowUntil,rootUntil:rooted?state.time+twilightRootDuration(e):e.rootUntil,burn:burnTick>0?{quality:burnTick>=(e.burn?.damage??0)?q:e.burn?.quality??q,damage:Math.max(e.burn?.damage??0,burnTick),nextTick:state.time+1,ticks:3}:e.burn};
@@ -540,7 +544,7 @@ export function stepBattle(state:Battle,delta:number):Battle{
    return e;
   }
   if(frozen||actionDelta<=1e-9)return e;
-  const rush=eliteRush(e);const speed=e.goblinKing?GOBLIN_KING_SPEED*(kingHasCrown(e)?1:1.8):e.kind==='goblin'?(rush==='warning'?0:rush==='rush'?52:22):e.kind==='spider'?SPIDER_SPEED:e.kind==='mother'?MOTHER_SPEED:SLIME_SPEED*(e.rocky?.9:1);
+  const rush=eliteRush(e);const speed=e.goblinKing?GOBLIN_KING_SPEED*(kingHasCrown(e)?1:1.8):e.kind==='goblin'?(rush==='warning'?0:rush==='rush'?52:GOBLIN_SPEED):e.kind==='spider'?SPIDER_SPEED:e.kind==='mother'?MOTHER_SPEED:SLIME_SPEED*(e.rocky?.9:1);
   // Enemies engage the furthest-forward guardian they have not passed.
   const guardianSpell=frontGuardian(next,e.x);
   const guardian=guardianSpell?next[guardianSpell]:null;
@@ -683,7 +687,7 @@ function advanceTorrent(state:Battle):Battle{
     const hp=Math.max(0,Math.round((e.hp-damage)*1e6)/1e6);
     const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*flash.multiplier,e.element,e.rocky,e.shield,next.time,0,kingHasCrown({...e,hp}))*(e.kind==='mother'?.8:1);
     const blocked=e.rocky&&torrent.quality<60;
-    return{...e,hp,hurtUntil:damage>0?next.time+.25:e.hurtUntil,attackAt:blocked?e.attackAt:null,push:hp<=0?null:blocked?e.push:enemyKnockback(next,e,push)};
+    return{...e,hp,hurtUntil:damage>0?next.time+.25:e.hurtUntil,attackAt:blocked?e.attackAt:null,push:hp<=0?null:blocked?e.push:spellEnemyKnockback(next,e,push)};
    })};
    next=resolveMother(next);
   }

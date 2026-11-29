@@ -43,7 +43,7 @@ test('Chronos upgrades once for a 12 percent duration bonus with no damage or kn
  for(const q of [45,59,60,69,70,79,80,100]){
   const b=newBattle('active','pack');b.upgrades={...upgraded.upgrades};const effect=chronosEffect(q,1),base=chronosEffect(q);
   assert.equal(effect.duration,Math.round(base.duration*1.12*1000)/1000);assert.deepEqual(chronosEffect(q,2),effect);
-  for(const e of hitWithSpell(b,q,'chronos').enemies){assert.equal(effect.kind==='slow'?e.slowUntil:e.stunUntil,effect.duration);assert.equal(e.hp,110);assert.equal(e.push,null);}
+  for(const e of hitWithSpell(b,q,'chronos').enemies){assert.equal(effect.kind==='slow'?e.slowUntil:e.stunUntil,effect.duration);assert.equal(e.hp,120);assert.equal(e.push,null);}
   const rock=newBattle('active','rock');rock.upgrades={...upgraded.upgrades};const e=hitWithSpell(rock,q,'chronos').enemies[0];assert.equal(effect.kind==='slow'?e.slowUntil:e.stunUntil,effect.duration);
  }
  assert.equal(chronosEffect(100,1).duration,20.16);
