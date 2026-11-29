@@ -55,7 +55,7 @@ export function relicAwarded(s:Tutorial2FireState){return s.phase==='complete'||
 export function goblinDrawing(perfect:boolean,progress=1):Strokes{
  let path:Strokes[number];
  if(perfect)path=SPELLS.find(s=>s.id==='fire')!.strokes[0];
- else{path=[];const v=[[50,12],[85,82],[15,82],[50,12]];for(let e=0;e<3;e++)for(let j=0;j<8;j++){const t=j/8,a=v[e],b=v[e+1];path.push({x:a[0]+(b[0]-a[0])*t+Math.sin(j*2.7+e*1.8+11)*6.3,y:a[1]+(b[1]-a[1])*t+Math.cos(j*1.9+e+11)*3.78});}path.push(path[0]);}
+ else{path=[];const v=[[50,12],[85,82],[15,82],[50,12]];for(let e=0;e<3;e++)for(let j=0;j<8;j++){const t=j/8,a=v[e],b=v[e+1];path.push({x:a[0]+(b[0]-a[0])*t+Math.sin(j*2.7+e*1.8+11)*6.5,y:a[1]+(b[1]-a[1])*t+Math.cos(j*1.9+e+11)*3.9});}path.push(path[0]);}
  const lengths=path.slice(1).map((b,i)=>Math.hypot(b.x-path[i].x,b.y-path[i].y));let left=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,progress));const partial=[path[0]];
  for(let i=0;i<lengths.length;i++){const a=path[i],b=path[i+1];if(left>=lengths[i]){partial.push(b);left-=lengths[i];}else{const t=left/lengths[i];partial.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});break;}}
  return[partial];

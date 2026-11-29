@@ -6,7 +6,6 @@ import React,{useEffect,useRef,useState} from 'react';
 import {HOLD_MS,chargeColor,recognize,gradeDrawnCast,type SpellId,type Strokes} from './magic';
 import {snapshotDrawing,type PlayerDrawing} from './drawings';
 import {spellScoringOptions} from './spellScoringBoost';
-import {useLineBasedScoring} from './lineBasedScoring';
 import {playSpellSound,unlockSpellAudio,spellCastSound} from './sound';
 
 type EventCanvasProps=
@@ -18,8 +17,6 @@ const HEART_INK='#cc759d';
 /** Preparing and clearing are free; only a completed hold spends the event attempt. */
 export function EventCanvas(props:EventCanvasProps){
  const heart='onHeartCast' in props;
- const lineScoring=useLineBasedScoring()&&!heart;
- const scoringMode=lineScoring?'lines':'points';
  const canvas=useRef<HTMLCanvasElement>(null),strokes=useRef<Strokes>([]),pointer=useRef<number|null>(null),committed=useRef(false),hold=useRef<{frame:number}|null>(null);
  const finishTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [released,setReleased]=useState(false),[ready,setReady]=useState(!heart);
@@ -31,7 +28,7 @@ export function EventCanvas(props:EventCanvasProps){
  function start(){
   if(!ready||committed.current||hold.current||pointer.current!==null||!hasDrawing)return;
   unlockSpellAudio();
-  const match=heart?null:recognize(strokes.current,props.known,0,undefined,scoringMode);
+  const match=heart?null:recognize(strokes.current,props.known);
   const rawQuality=match?.quality??heartRockQuality(strokes.current);
   const quality=match?gradeDrawnCast(match,spellScoringOptions()).quality:rawQuality;
   setColor(heart?HEART_INK:match?.spell?.color);
@@ -53,7 +50,7 @@ export function EventCanvas(props:EventCanvasProps){
    let finish:()=>void;
    if(heart)finish=()=>props.onHeartCast(quality);
    else{
-    const drawing=snapshotDrawing(spell?.id??null,rawQuality,strokes.current,width,height,match?.candidates[0]?.spell.id,scoringMode);
+    const drawing=snapshotDrawing(spell?.id??null,rawQuality,strokes.current,width,height,match?.candidates[0]?.spell.id);
     finish=()=>props.onCast(spell?.id??null,quality,drawing);
    }
    setReleased(true);
@@ -113,7 +110,7 @@ export function EventCanvas(props:EventCanvasProps){
     onPointerUp={cancel} onPointerCancel={cancel} onLostPointerCapture={cancel}
     onKeyDown={e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start();}}}
     onKeyUp={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cancel();}}}
-    onBlur={cancel}>{lineScoring?'Cast! (line)':'Cast!'}</button>
+    onBlur={cancel}>Cast!</button>
   </div>
  </div>;
 }

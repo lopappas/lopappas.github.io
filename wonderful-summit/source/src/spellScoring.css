@@ -2,7 +2,6 @@
  position: relative;
  z-index: 8;
  display: flex;
- flex-wrap: wrap;
  flex-shrink: 0;
  align-items: center;
  justify-content: center;
@@ -24,23 +23,10 @@
  cursor: pointer;
  white-space: nowrap;
 }
-.spell-scoring-tools button[aria-pressed="true"],.spell-scoring-tools button[aria-expanded="true"],.spell-scoring-tools details[open] summary {
+.spell-scoring-tools button[aria-pressed="true"],.spell-scoring-tools details[open] summary {
  background: #405b4b;
  color: #fff4d8;
 }
-.spell-scoring-score-actions { display: flex; align-items: center; gap: inherit; }
-@media (max-width: 370px) {
- .spell-scoring-tools { column-gap: 4px; padding-inline: 4px; }
- .spell-scoring-tools button,.spell-scoring-tools summary { padding-inline: 5px; }
-}
-.spell-scoring-comparison {
- flex-basis: 100%;
- text-align: center;
- line-height: 1.4;
- color: #eee2c5;
-}
-.spell-scoring-comparison span { white-space: nowrap; }
-.spell-scoring-comparison small { margin-left: 5px; color: #d7cdb6; font-size: inherit; white-space: nowrap; }
 .spell-scoring-tools summary::after { content: ' ▾'; margin-left: 4px; }
 .spell-scoring-breakdown {
  position: absolute;

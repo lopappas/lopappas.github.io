@@ -101,7 +101,9 @@ test('Heart Rock can be skipped and a cast adds to any existing cap for the rest
 test('Heart Rock scores the heart by geometry, independent of starting point, size and draw direction',()=>{
  const outline=[[50,29],[44,22],[36,18],[28,18],[21,21],[15,28],[13,36],[16,46],[22,53],[34,67],[50,82],[67,67],[78,53],[84,46],[87,36],[85,28],[79,21],[72,18],[64,18],[56,22],[50,29]].map(([x,y])=>({x,y}));
  const [start,...curves]=HEART_TRACE_PATH.slice(1).split(' C').map(segment=>segment.split(' ').map(Number));
- assert.equal(heartRockQuality([shape(start,curves)]),100);
+ const exact=shape(start,curves);
+ assert.equal(heartRockQuality([exact]),100);
+ assert.equal(heartRockQuality([[...exact.slice(7,-1),...exact.slice(0,8)]]),100);
  const shifted=[...outline.slice(9),...outline.slice(1,10)];
  assert.ok(Math.abs(heartRockQuality([shifted])-heartRockQuality([outline]))<=1);
  const scaled=outline.map(p=>({x:1.4*p.x+17,y:1.4*p.y+29}));

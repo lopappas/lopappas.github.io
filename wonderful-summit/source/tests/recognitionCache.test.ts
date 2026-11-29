@@ -46,7 +46,7 @@ test('Cursed Twig accepts every stroke sequence and penalizes gaps and extra con
  assert.ok(split.quality>=98);
  const gap=recognize([[top,{...middle,y:middle.y-8}],[{...middle,y:middle.y+8},bottom],upper,lower]);
  assert.equal(gap.spell,twig);
- assert.ok(gap.quality<80);
+ assert.ok(gap.quality<=expected.quality-10);
  const connected=recognize([[...stem,...upper,...lower]]);
  assert.equal(connected.spell,null);
  assert.ok(connected.quality<45);

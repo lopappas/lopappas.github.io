@@ -26,14 +26,14 @@ function reviewViewBox(drawing:PlayerDrawing,trace:Strokes=[]){
 }
 
 function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
- const review=useMemo<{geometry:ReturnType<typeof spellScoringOverlay>;name:string}|null>(()=>{
+ const review=useMemo<{geometry:ReturnType<typeof spellScoringOverlay>;name:string;quality:number}|null>(()=>{
   if(!showScoring||!drawing)return null;
-  let review:{geometry:ReturnType<typeof spellScoringOverlay>;name:string}|null=null;
+  let review:{geometry:ReturnType<typeof spellScoringOverlay>;name:string;quality:number}|null=null;
   const reference=drawing.spellId??drawing.referenceSpellId;
   recognize(drawing.strokes,reference?[reference]:known,0,analysis=>{
    const closest=analysis.matches[0];
-   if(closest)review={geometry:spellScoringOverlay(analysis),name:closest.spell.name};
-  },drawing.scoringMode);
+   if(closest)review={geometry:spellScoringOverlay(analysis),name:closest.spell.name,quality:closest.score.quality};
+  });
   return review;
  },[drawing,known,showScoring]);
  const label=`Your ${kind==='best'?'highest':'lowest successful'} quality spell drawing`;
@@ -42,7 +42,7 @@ function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
  const spell=SPELLS.find(s=>s.id===drawing.spellId);
  const viewBox=showScoring?reviewViewBox(drawing,review?.geometry?.trace):`0 0 ${drawing.width} ${drawing.height}`;
  return <section className="best-drawing" aria-label={label}>
-  <h2>{title}{showScoring&&<>: {spell?<LessonText text={spell.name}/>:<span>Fizzle</span>} <span className="drawing-quality">{drawing.quality}%</span></>}</h2>
+  <h2>{title}{showScoring&&<>: {spell?<LessonText text={spell.name}/>:<span>Fizzle</span>} <span className="drawing-quality">{review?.quality??drawing.quality}%</span></>}</h2>
   <svg viewBox={viewBox} className={review?'spell-scoring-ink':undefined} role="img" aria-label={review?`Your ink compared with the 100% ${review.name} trace`:'Your original hand-drawn spell'}>
    {review?<SpellScoringMarks strokes={drawing.strokes} geometry={review.geometry} showReference/>:
     drawing.strokes.map((stroke,i)=><polyline key={i} points={stroke.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#3d4253" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>)}

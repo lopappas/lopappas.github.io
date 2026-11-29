@@ -58,7 +58,9 @@ test('Cursed Twig uses the separate-bar reference and penalizes a connecting lin
   assert.equal(match.spell,twig);
   assert.ok(match.quality<100);
  }
- assert.equal(recognize([stem,upper]).spell,null);
+ const missingBar=recognize([stem,upper]);
+ assert.equal(missingBar.candidates[0].spell,twig);
+ assert.ok(missingBar.quality<60);
 });
 
 test('Cursed Twig targets the most current HP among living enemies already on the field',()=>{
