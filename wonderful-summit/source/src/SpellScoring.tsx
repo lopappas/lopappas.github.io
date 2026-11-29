@@ -8,6 +8,7 @@ type ScoringReview={
  analysis:SpellScoringAnalysis;
  recognizedQuality:number;
  finalQuality:number;
+ boostLabel:string;
  message:string;
 };
 type ScoringGeometry=ReturnType<typeof spellScoringOverlay>;
@@ -41,9 +42,9 @@ export function useSpellScoring(enabled:boolean,strokes:RefObject<Strokes>,visib
  useLayoutEffect(()=>{if(enabled&&visible&&whileDrawing&&!review)paintLive();},[enabled,visible,whileDrawing,review]);
  useEffect(()=>{if(!enabled)setReview(null);},[enabled]);
 
- function record(analysis:SpellScoringAnalysis|undefined,drawing:PlayerDrawing,recognizedQuality:number,finalQuality:number,message:string){
+ function record(analysis:SpellScoringAnalysis|undefined,drawing:PlayerDrawing,recognizedQuality:number,finalQuality:number,message:string,boostLabel:string){
   if(!analysis)return;
-  setReview({analysis,drawing,recognizedQuality,finalQuality,message});
+  setReview({analysis,drawing,recognizedQuality,finalQuality,message,boostLabel});
   setIntended(undefined);
   setSelected(undefined);
  }
@@ -96,7 +97,7 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      {match.score.placementFactor!==1&&<span>Placement tolerance: ×{match.score.placementFactor.toFixed(2)}</span>}
      {comparison?<span>Comparison score: {match.score.quality}%</span>:<>
       {review.recognizedQuality>review.drawing.quality&&<span>Relic bonus: +{review.recognizedQuality-review.drawing.quality} points</span>}
-      {review.finalQuality>review.recognizedQuality&&<span>Difficult Spell Forgiveness: +{review.finalQuality-review.recognizedQuality} points</span>}
+      {review.finalQuality>review.recognizedQuality&&<span>{review.boostLabel}: +{review.finalQuality-review.recognizedQuality} points</span>}
       <span>{review.message?'Score after bonuses':'Final quality'}: {review.finalQuality}%</span>
      </>}
     </>}</>:<span>Cast a spell to review its scored points.</span>}

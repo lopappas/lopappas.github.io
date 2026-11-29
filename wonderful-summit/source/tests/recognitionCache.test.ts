@@ -107,7 +107,7 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
  assert.deepEqual(result,recognize(rough,['toxicTwig']));
 });
 
-test('only the six selected spells earn the tapered grade boost, and fizzles keep their recognition score',()=>{
+test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
  const eligible=['Drudge Bog','Firestorm','Constellation','Flame Blade','Cursed Twig','Snowman'];
  for(const spell of SPELLS){
   for(const [raw,expected] of [[45,50],[55,60],[65,70],[77,80],[90,92],[99,99],[100,100]]){
@@ -115,7 +115,9 @@ test('only the six selected spells earn the tapered grade boost, and fizzles kee
    const recognized=applyRecognitionBonus(rawMatch);
    assert.strictEqual(gradeDrawnCast(recognized),recognized);
    const quality=eligible.includes(spell.name)?expected:raw;
-   assert.deepEqual(gradeDrawnCast(recognized,true),{...recognized,spell,quality});
+   assert.deepEqual(gradeDrawnCast(recognized,{difficultSpells:true}),{...recognized,spell,quality});
+   assert.deepEqual(gradeDrawnCast(recognized,{allSpells:true}),{...recognized,spell,quality:expected});
+   assert.deepEqual(gradeDrawnCast(recognized,{allSpells:true,difficultSpells:true}),{...recognized,spell,quality:expected});
   }
  }
  const spell=SPELLS.find(s=>s.id==='snowman')!,other=SPELLS[0];
@@ -123,7 +125,7 @@ test('only the six selected spells earn the tapered grade boost, and fizzles kee
   const rawMatch={spell:null,quality:0,candidates:[{spell,quality:score,error:0},{spell:other,quality:runnerUp,error:0}],reason:''};
   const recognized=applyRecognitionBonus(rawMatch);
   assert.equal(recognized.spell,null);
-  assert.strictEqual(gradeDrawnCast(recognized,true),recognized);
+  assert.strictEqual(gradeDrawnCast(recognized,{allSpells:true,difficultSpells:true}),recognized);
  }
 });
 
@@ -135,7 +137,7 @@ test('boosted Snowman uses the displayed quality while both robes count True Won
   for(const [rawQuality,expected] of [[77,83],[80,86]]){
    const rawMatch={spell,quality:rawQuality,candidates:[{spell,quality:rawQuality,error:0}],reason:''};
    const recognized=applyRecognitionBonus(rawMatch,relicAccuracyBonus(state,rawQuality));
-   const match=gradeDrawnCast(recognized,true);
+   const match=gradeDrawnCast(recognized,{difficultSpells:true});
    assert.equal(match.quality,expected);
    const cast=launchGradedSpell(state,{rawQuality,quality:match.quality},spell.color,spell.id);
    assert.equal(cast.snowman?.quality,expected);

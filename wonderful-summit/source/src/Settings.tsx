@@ -3,17 +3,21 @@ import {createPortal} from 'react-dom';
 import {Credits} from './Credits';
 import {VersionHistory} from './VersionHistory';
 import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type AudioPreferences} from './audioPreferences';
-import {DEFAULT_SPELL_SCORING_BOOST,spellScoringBoost} from './spellScoringBoost';
+import {DEFAULT_SPELL_SCORING_BOOST,difficultSpellForgiveness,spellScoringBoost} from './spellScoringBoost';
 import {staleSpellCasts} from './staleSpellCasts';
+import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
+import {LessonText} from './LessonText';
 
 type SettingsPage='settings'|'game'|'audio'|'history'|'credits';
 const pageTitles={settings:'Settings',game:'Game Settings',audio:'Audio'};
+const difficultSpellNames=BOOSTED_SPELL_IDS.map(id=>SPELLS.find(spell=>spell.id===id)!.name).join(', ');
 
 export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;onClose?:()=>void;combat?:boolean}){
  const [open,setOpen]=useState(false),[page,setPage]=useState<SettingsPage>('settings');
  const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null);
  const preferences=useSyncExternalStore(audioPreferences.subscribe,audioPreferences.getSnapshot,()=>DEFAULT_AUDIO_PREFERENCES);
  const boost=useSyncExternalStore(spellScoringBoost.subscribe,spellScoringBoost.getSnapshot,()=>DEFAULT_SPELL_SCORING_BOOST);
+ const forgiveness=useSyncExternalStore(difficultSpellForgiveness.subscribe,difficultSpellForgiveness.getSnapshot,()=>false);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
@@ -40,8 +44,14 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
       <button type="button" className="settings-toggle" role="switch" aria-checked={boost} onClick={()=>spellScoringBoost.setEnabled(!boost)}>
-       Difficult Spell Forgiveness <span aria-hidden="true">{boost?'On':'Off'}</span>
+       Spell Scoring Boost <span aria-hidden="true">{boost?'On':'Off'}</span>
       </button>
+      <p className="settings-toggle-description">Applies to all successful drawn spells.</p>
+     </div><div>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={forgiveness} aria-describedby="difficult-spell-list" onClick={()=>difficultSpellForgiveness.setEnabled(!forgiveness)}>
+       Difficult Spell Forgiveness <span aria-hidden="true">{forgiveness?'On':'Off'}</span>
+      </button>
+      <p id="difficult-spell-list" className="settings-toggle-description"><LessonText text={difficultSpellNames}/></p>
      </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-label="Stale Spell Casts" aria-checked={stale} aria-describedby="stale-spell-casts-description" onClick={()=>staleSpellCasts.setEnabled(!stale)}>
        Stale Spell Casts <span aria-hidden="true">{stale?'On':'Off'}</span>

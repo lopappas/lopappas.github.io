@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createSpellScoringBoost,SPELL_SCORING_BOOST_KEY} from '../src/spellScoringBoost.ts';
+import {createDifficultSpellForgiveness,createSpellScoringBoost,DIFFICULT_SPELL_FORGIVENESS_KEY,SPELL_SCORING_BOOST_KEY} from '../src/spellScoringBoost.ts';
 
-test('Difficult Spell Forgiveness starts off and persists each choice across reloads',()=>{
+test('Spell Scoring Boost starts off and persists each choice across reloads',()=>{
  const values=new Map<string,string>();
  const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}};
  const initial=createSpellScoringBoost(storage);
@@ -14,6 +14,19 @@ test('Difficult Spell Forgiveness starts off and persists each choice across rel
  reloaded.setEnabled(false);
  assert.equal(values.get(SPELL_SCORING_BOOST_KEY),'false');
  assert.equal(createSpellScoringBoost(storage).getSnapshot(),false);
+});
+
+test('Difficult Spell Forgiveness preserves its prior choice separately from the all-spell boost',()=>{
+ const values=new Map([[DIFFICULT_SPELL_FORGIVENESS_KEY,'true']]);
+ const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}};
+ assert.equal(createDifficultSpellForgiveness().getSnapshot(),false);
+ assert.equal(createSpellScoringBoost(storage).getSnapshot(),false);
+ const difficult=createDifficultSpellForgiveness(storage);
+ assert.equal(difficult.getSnapshot(),true);
+ createSpellScoringBoost(storage).setEnabled(true);
+ difficult.setEnabled(false);
+ assert.equal(createDifficultSpellForgiveness(storage).getSnapshot(),false);
+ assert.equal(createSpellScoringBoost(storage).getSnapshot(),true);
 });
 
 test('spell scoring boost works for the session if storage is blocked',()=>{

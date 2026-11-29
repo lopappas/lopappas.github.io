@@ -1,7 +1,7 @@
 import React,{memo} from 'react';
 import {enemyArtY,MOTHER_SPLIT_SECONDS,type Battle} from './battle';
 import {CENTER_LANE,COMBAT_LANE_Y} from './combatLanes';
-import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats} from './guardian';
+import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats,scorchyHoverSeparation,scorchyRollPath} from './guardian';
 
 const GROUND_Y=COMBAT_LANE_Y[CENTER_LANE];
 const BODY_SCALE=3.5;
@@ -32,7 +32,7 @@ function scorchyLayout(battle:Battle,guardian:NonNullable<Battle['scorchy']>){
  const shot=guardian.shot;
  const target=shot&&battle.enemies.find(enemy=>enemy.id===shot.targetId&&enemy.hp>0);
  const snowmanX=motherSplit&&!motherSplit.spawned?motherSplit.snowmanX:battle.snowman?.x;
- const separation=snowmanX==null?0:Math.max(0,1-Math.abs(guardian.x-snowmanX)/75);
+ const separation=scorchyHoverSeparation(guardian.x,snowmanX??undefined);
  // Give Scorchy room to hover beside Snowman when both reach the same line.
  const offsetX=-59+36*separation;
  const hoverY=GROUND_Y-17-55*separation;
@@ -86,7 +86,8 @@ export function ScorchyFireballArt({battle}:{battle:Battle}){
 const blastAngles=Array.from({length:16},(_,i)=>i*Math.PI/8);
 export function ScorchyDeathArt({battle}:{battle:Battle}){
  return <>{battle.scorchyDeaths?.map(death=>{
-  if(death.exploded)return <g key={death.started} transform={`translate(${death.x} ${GROUND_Y})`} pointerEvents="none" aria-label="Scorchy explosion">
+  const {startX,distance,endX}=scorchyRollPath(death);
+  if(death.exploded)return <g key={death.started} transform={`translate(${endX} ${GROUND_Y})`} pointerEvents="none" aria-label="Scorchy explosion">
    <g className="scorchy-blast" style={{animationDuration:`${SCORCHY_BLAST_VISUAL_SECONDS}s`}}>
     <circle r={SCORCHY_BLAST_RADIUS} fill="#ff911c" opacity=".32"/>
     <circle r={SCORCHY_BLAST_RADIUS-7} fill="none" stroke="#ffbc4f" strokeWidth="7"/>
@@ -97,10 +98,9 @@ export function ScorchyDeathArt({battle}:{battle:Battle}){
   const age=battle.time-death.started;
   const fall=Math.min(1,age/SCORCHY_FALL_SECONDS)**2;
   const roll=Math.max(0,Math.min(1,(age-SCORCHY_FALL_SECONDS)/SCORCHY_ROLL_SECONDS));
-  const separation=death.snowmanX===undefined?0:Math.max(0,1-Math.abs(death.x-death.snowmanX)/75);
-  const rollDistance=59-36*separation;
-  const traveled=rollDistance*(1-(1-roll)**1.5);
-  const x=death.x-rollDistance+traveled;
+  const separation=scorchyHoverSeparation(death.x,death.snowmanX);
+  const traveled=distance*(1-(1-roll)**1.5);
+  const x=startX+traveled;
   const y=GROUND_Y+(-17-55*separation+bob(death.started,battle.motherSplit))*(1-fall);
   const rollRadius=8*BODY_SCALE;
   const rotation=traveled/rollRadius*180/Math.PI;

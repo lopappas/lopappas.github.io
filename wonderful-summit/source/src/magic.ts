@@ -319,8 +319,8 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
 
 export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','constellation','flameBlade','toxicTwig','snowman'];
 
-export function gradeDrawnCast(match:RecognitionResult,boostEnabled=false):RecognitionResult{
- if(!boostEnabled||!match.spell||!BOOSTED_SPELL_IDS.includes(match.spell.id))return match;
+export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
+ if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;
  const bonus=Math.min(5,Math.round((100-match.quality)*.15));
  return {...match,quality:match.quality+bonus};
 }

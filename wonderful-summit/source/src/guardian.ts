@@ -21,7 +21,7 @@ export const SHROOMY_SPORE_TICKS = 10;
 export const SHROOMY_MAX_STACKS = 2;
 export const SHROOMY_SPORE_STUN_SECONDS = .3;
 export const SCORCHY_FALL_SECONDS = .3;
-export const SCORCHY_ROLL_SECONDS = 1.5;
+export const SCORCHY_ROLL_SECONDS = 1.2;
 export const SCORCHY_BLAST_RADIUS = 65;
 export const SCORCHY_BLAST_VISUAL_SECONDS = .45;
 
@@ -34,6 +34,17 @@ export type ScorchyDeath = {
  snowmanX?:number;
  exploded:boolean;
 };
+
+export function scorchyHoverSeparation(x:number,snowmanX?:number){
+ return snowmanX===undefined?0:Math.max(0,1-Math.abs(x-snowmanX)/75);
+}
+
+export function scorchyRollPath(death:Pick<ScorchyDeath,'x'|'snowmanX'>){
+ const hoverOffset=-59+36*scorchyHoverSeparation(death.x,death.snowmanX);
+ const startX=death.x+hoverOffset;
+ const distance=-hoverOffset*.3;
+ return {startX,distance,endX:startX+distance};
+}
 
 export type ShroomySpore = {
  quality: number;

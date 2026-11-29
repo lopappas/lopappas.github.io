@@ -40,7 +40,7 @@ import '@fontsource/fredoka/latin-400.css';
 import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
 import {ambiguousSpells,applyRecognitionBonus,SPELLS,recognize,grade,gradeDrawnCast,power,inkCost,castHoldMs,REFILL_MS,refillDurationMs,refillInk,type Point,type Strokes,type Spell,type SpellId,type SpellScoringAnalysis} from './magic';
-import {spellScoringBoost} from './spellScoringBoost';
+import {spellScoringOptions} from './spellScoringBoost';
 import {staleSpellCasts} from './staleSpellCasts';
 import {Tutorial2Trace} from './Tutorial2Trace';
 import {AnimatedWorld} from './AnimatedWorld';
@@ -271,7 +271,8 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  function cast(){if(pausedRef.current||!canAct('cast')||battleRef.current.phase!=='active'){cancelCharge();return;}hold.current=null;setCharge(0);const t2=tutorial2Ref.current;const castToken=t2?.token;
  let analysis:SpellScoringAnalysis|undefined;
  const rawMatch=recognize(strokes.current,journey.spells,0,scoringEnabled?value=>{analysis=value;}:undefined);const rawQuality=rawMatch.quality;const recognized=applyRecognitionBonus(rawMatch,relicAccuracyBonus(battleRef.current,rawQuality));
- const match=gradeDrawnCast(recognized,!t2?.scriptedDrawing&&spellScoringBoost.getSnapshot());
+ const scoringOptions=t2?.scriptedDrawing?undefined:spellScoringOptions();
+ const match=gradeDrawnCast(recognized,scoringOptions);
  const block=spellCastBlockReason(battleRef.current,match.spell?.id);
  const cooldown=!!match.spell&&spellCooldownRemaining(battleRef.current,match.spell.id)>0;
  const outcome=block||(cooldown?'The spell is on cooldown':match.reason);
@@ -280,7 +281,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   return snapshotDrawing(match.spell?.id??null,rawQuality,strokes.current,bounds.width,bounds.height,rawMatch.candidates[0]?.spell.id);
  };
  const scoringDrawing=scoringEnabled?snapshot():undefined;
- if(scoringDrawing)scoring.record(analysis,scoringDrawing,recognized.quality,match.quality,outcome);
+ if(scoringDrawing)scoring.record(analysis,scoringDrawing,recognized.quality,match.quality,outcome,scoringOptions?.allSpells?'Spell Scoring Boost':'Difficult Spell Forgiveness');
  if(block){if(block==='Your purse is full')notifyPotionsFull();setCastBlockMessage(block);setCooldownNotice(n=>n+1);return;}
  if(cooldown&&match.spell){const spellId=match.spell.id;const serial=++cooldownFeedbackSerial.current;setCooldownFeedback({spellId,serial});setCastBlockMessage(outcome);setCooldownNotice(n=>n+1);return;}
  setCooldownFeedback(null);setCooldownNotice(0);setStaleCast(false);setStaleNotice(0);

@@ -43,7 +43,7 @@ test('a slightly misplaced and wobbly Cursed Twig drawing earns Wonderful with t
   [{x:31,y:38},{x:47,y:40},{x:68,y:41}],
   [{x:32,y:55},{x:48,y:54},{x:69,y:56}],
  ];
- const match=gradeDrawnCast(recognize(rough),true);
+ const match=gradeDrawnCast(recognize(rough),{difficultSpells:true});
  assert.equal(match.spell?.id,'toxicTwig');
  assert.ok(match.quality>=80&&match.quality<100);
 });
