@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.64-alpha',publishedAt:'2026-11-29T19:47:35Z',model:'GPT-6.2 Sol',changes:['Constellation has a new two-stroke sigil shaped like an upside-down T.']},
  {version:'0.4.63-alpha',publishedAt:'2026-11-29T19:36:52Z',model:'GPT-6.2 Sol',changes:['Flame Blade has a new sigil with a straight blade and a symmetrical curved guard. It uses standard line-based scoring.']},
  {version:'0.4.62-alpha',publishedAt:'2026-11-29T19:23:12Z',model:'GPT-6.2 Sol',changes:['Constellation now uses a single-stroke omega sigil and standard line-based scoring.']},
  {version:'0.4.61-alpha',publishedAt:'2026-11-29T19:12:03Z',model:'GPT-6.2 Sol',changes:['Cursed Twig has a new single-stroke sigil and uses standard line-based scoring.']},

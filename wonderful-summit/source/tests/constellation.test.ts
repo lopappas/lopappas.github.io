@@ -16,15 +16,19 @@ function summon(battle:Battle,quality=80){
  return launchSpell(battle,quality,'#ad8bda','constellation');
 }
 
-test('Constellation is a Legendary Ancient spell whose one-stroke omega lesson scores 100%',()=>{
+test('Constellation is a Legendary Ancient spell whose symmetric two-stroke lesson scores 100%',()=>{
  const spell=PLAYER_SPELLS.find(spell=>spell.id==='constellation')!;
  const lesson=practiceLesson(spell.id)!;
  assert.equal(spell.element,'Ancient');
  assert.equal(spell.rarity,'Legendary');
- assert.equal(lesson.paths.length,1);
+ assert.equal(spell.path,'M50 10 L50 90 M10 90 L90 90');
+ assert.deepEqual(spell.strokes,[
+  [{x:50,y:10},{x:50,y:90}],
+  [{x:10,y:90},{x:90,y:90}],
+ ]);
  assert.deepEqual(lesson.paths,spell.strokes);
  const drawing=lesson.paths.map(path=>path.map(({x,y})=>({x:2*x+17,y:2*y-9})));
- for(const strokes of [drawing,[drawing[0].toReversed()]]){
+ for(const strokes of [drawing,drawing.toReversed().map(stroke=>stroke.toReversed())]){
   const result=recognize(strokes);
   assert.equal(result.spell,spell);
   assert.equal(result.quality,100);
@@ -33,9 +37,10 @@ test('Constellation is a Legendary Ancient spell whose one-stroke omega lesson s
 
 test('Constellation uses standard line scoring and has no old shape or Difficult Spell Forgiveness bonus',()=>{
  const spell=PLAYER_SPELLS.find(spell=>spell.id==='constellation')!;
- const old=[shape([46,10],[[47,29,50,56,43,74],[39,84,30,90,23,86],[16,82,17,71,25,72],[32,71,40,77,49,82],[62,90,76,91,84,82]])];
+ const cursiveL=[shape([46,10],[[47,29,50,56,43,74],[39,84,30,90,23,86],[16,82,17,71,25,72],[32,71,40,77,49,82],[62,90,76,91,84,82]])];
+ const omega=[[{x:12,y:90},...shape([36.5,90],[[22,78,15.6,63,15.6,49.6],[15.6,27,29.5,10,50,10],[70.5,10,84.4,27,84.4,49.6],[84.4,63,78,78,63.5,90]]),{x:88,y:90}]];
  assert.equal(SPELL_VARIATIONS.constellation,undefined);
- assert.equal(recognize(old,['constellation']).spell,null);
+ for(const old of [cursiveL,omega])assert.equal(recognize(old,['constellation']).spell,null);
  const narrow=spell.strokes.map(stroke=>stroke.map(({x,y})=>({x:x*.9,y})));
  const result=recognize(narrow);
  assert.equal(result.spell,spell);

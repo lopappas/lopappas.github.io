@@ -48,17 +48,11 @@ const flameBladeGuardCurve=[41,73.5,59,73.5,73,57.5];
 const flameBladeStrokes:Strokes=[flameBladeCenterline,shape(flameBladeGuardStart,[flameBladeGuardCurve])];
 const flameBladePath=`${flameBladeCenterline.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')} M${flameBladeGuardStart.join(' ')} C${flameBladeGuardCurve.join(' ')}`;
 
-const constellationLeftFoot=[12,90];
-const constellationArcStart=[36.5,90];
-const constellationArc=[
- [22,78,15.6,63,15.6,49.6],
- [15.6,27,29.5,10,50,10],
- [70.5,10,84.4,27,84.4,49.6],
- [84.4,63,78,78,63.5,90],
+const constellationStrokes:Strokes=[
+ [{x:50,y:10},{x:50,y:90}],
+ [{x:10,y:90},{x:90,y:90}],
 ];
-const constellationRightFoot=[88,90];
-const constellationPath=`M${constellationLeftFoot.join(' ')} L${constellationArcStart.join(' ')} ${constellationArc.map(segment=>`C${segment.join(' ')}`).join(' ')} L${constellationRightFoot.join(' ')}`;
-const constellationStroke=[{x:constellationLeftFoot[0],y:constellationLeftFoot[1]},...shape(constellationArcStart,constellationArc),{x:constellationRightFoot[0],y:constellationRightFoot[1]}];
+const constellationPath=constellationStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
 const cursedTwigStroke:Point[]=[{x:39.4,y:90},{x:39.4,y:40.4},{x:60.6,y:20.8},{x:49.7,y:10}];
 const cursedTwigPath=cursedTwigStroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
 
@@ -86,7 +80,7 @@ export const SPELLS:Spell[]=[
  {id:'snowman',rarity:'Legendary',name:'Snowman',element:'Water',color:ELEMENT_COLORS.Water,description:'Summon a sturdy snowman to launch snowballs at foes. 30s cooldown.',path:snowmanPath,strokes:snowmanStrokes},
  {id:'scorchy',rarity:'Legendary',name:'Scorchy',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Summon Scorchy, a mischievous pumpkin spirit to battle enemies. If defeated, Scorchy gets the last laugh... 30s cooldown.',path:scorchyPath,strokes:scorchyStrokes},
  {id:'shroomy',rarity:'Legendary',name:'Shroomy',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon Shroomy, a fragile nature guardian that fires long range spores to damage and disrupt enemies. Spore Spore stacks up to 2 times. Spore damage ignores elemental matchups. 30s cooldown.',path:shroomyPath,strokes:shroomyStrokes},
- {id:'constellation',rarity:'Legendary',name:'Constellation',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:[constellationStroke]},
+ {id:'constellation',rarity:'Legendary',name:'Constellation',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):id==='bolt'||id==='toxicTwig'||id==='eruption'?.2:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
