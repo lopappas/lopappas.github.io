@@ -2,7 +2,7 @@ import {woodenShield} from '../src/shields.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSpider,drinkPotion,launchSpell,newBattle,spellCooldownRemaining,spellDamage,spellKnockback,spellTarget,stepBattle,toxicTwigCastPreview,toxicTwigTotalDamage,type Battle} from '../src/battle.ts';
-import {gradeDrawnCast,recognize,SPELLS,SPELL_VARIATIONS,type Strokes} from '../src/magic.ts';
+import {gradeDrawnCast,recognize,scoreDrawingAgainst,SPELLS,SPELL_VARIATIONS,type Strokes} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 
 function field(upgrade=0){
@@ -15,52 +15,45 @@ function at(battle:Battle,time:number){
 }
 const cast=(battle:Battle)=>launchSpell(battle,80,'#9bbe72','toxicTwig');
 
-test('Cursed Twig is an Uncommon Nature spell recognized as a stem crossed by two short lines',()=>{
+test('the single-stroke Cursed Twig lesson and trace match its full-catalog scoring reference',()=>{
  const spell=SPELLS.find(s=>s.id==='toxicTwig')!;
  const lesson=practiceLesson(spell.id)!;
  assert.equal(spell.name,'Cursed Twig');
  assert.equal(spell.element,'Nature');
  assert.equal(spell.rarity,'Uncommon');
- assert.equal(lesson.paths.length,3);
- const result=recognize(lesson.paths.map(path=>path.map(({x,y})=>({x:x*1.4+7,y:y*1.4+9}))));
- assert.equal(result.spell?.id,spell.id);
- assert.ok(result.quality>=98);
-});
-
-test('Cursed Twig has one scoring variant with both bars shifted 5 units up',()=>{
- const twig=SPELLS.find(spell=>spell.id==='toxicTwig')!;
- const [stem,...bars]=twig.strokes;
- const highBars=[stem,...bars.map(stroke=>stroke.map(p=>({...p,y:p.y-5})))];
- assert.deepEqual(SPELL_VARIATIONS.toxicTwig,[highBars]);
- const match=recognize(highBars);
- assert.equal(match.spell,twig);
- assert.equal(match.quality,100);
-});
-
-test('a slightly misplaced and wobbly Cursed Twig drawing earns Wonderful with the scoring boost',()=>{
- const rough:Strokes=[
-  [{x:50,y:10},{x:52,y:32},{x:49,y:50},{x:52,y:70},{x:53,y:90}],
-  [{x:31,y:38},{x:47,y:40},{x:68,y:41}],
-  [{x:32,y:55},{x:48,y:54},{x:69,y:56}],
- ];
- const match=gradeDrawnCast(recognize(rough),{difficultSpells:true});
- assert.equal(match.spell?.id,'toxicTwig');
- assert.ok(match.quality>=80&&match.quality<100);
-});
-
-test('Cursed Twig uses the separate-bar reference and penalizes a connecting line',()=>{
- const twig=SPELLS.find(spell=>spell.id==='toxicTwig')!;
- const [stem,upper,lower]=twig.strokes;
- const right=[upper[0],upper[1],lower[1],lower[0]];
- const left=[upper[1],upper[0],lower[0],lower[1]];
- for(const bars of [left,right]){
-  const match=recognize([bars,stem]);
-  assert.equal(match.spell,twig);
-  assert.ok(match.quality<100);
+ assert.equal(lesson.paths.length,1);
+ assert.deepEqual(lesson.paths,spell.strokes);
+ assert.equal(spell.path,'M39.4 90 L39.4 40.4 L60.6 20.8 L49.7 10');
+ for(const stroke of [lesson.paths[0],lesson.paths[0].toReversed()]){
+  const result=recognize([stroke.map(({x,y})=>({x:x*1.4+7,y:y*1.4+9}))]);
+  assert.equal(result.spell,spell);
+  assert.equal(result.quality,100);
  }
- const missingBar=recognize([stem,upper]);
- assert.equal(missingBar.candidates[0].spell,twig);
- assert.ok(missingBar.quality<60);
+});
+
+test('the former Cursed Twig designs no longer cast it',()=>{
+ assert.equal(SPELL_VARIATIONS.toxicTwig,undefined);
+ for(const offset of [0,5]){
+  const old:Strokes=[
+   [{x:50,y:10},{x:50,y:90}],
+   [{x:30,y:43-offset},{x:70,y:43-offset}],
+   [{x:30,y:57-offset},{x:70,y:57-offset}],
+  ];
+  assert.equal(recognize(old,['toxicTwig']).spell,null);
+  assert.notEqual(recognize(old).spell?.id,'toxicTwig');
+ }
+});
+
+test('Cursed Twig uses standard line scoring with no Difficult Spell Forgiveness bonus',()=>{
+ const twig=SPELLS.find(spell=>spell.id==='toxicTwig')!;
+ const [bottom,joint,corner,tip]=twig.strokes[0];
+ const rough=[[bottom,joint,{x:corner.x+2,y:corner.y+3},tip]];
+ const result=recognize(rough);
+ assert.equal(result.spell,twig);
+ assert.ok(result.quality<95);
+ assert.equal(result.quality,scoreDrawingAgainst(rough,twig.strokes));
+ assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
+ assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
 
 test('Cursed Twig targets the most current HP among living enemies already on the field',()=>{

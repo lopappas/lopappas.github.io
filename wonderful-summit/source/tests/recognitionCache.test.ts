@@ -30,28 +30,6 @@ test('reordering and reversing rough strokes preserves candidate scores and spel
  }
 });
 
-test('Cursed Twig accepts every stroke sequence and penalizes gaps and extra connecting ink',()=>{
- const twig=SPELLS.find(s=>s.id==='toxicTwig')!;
- const [stem,upper,lower]=twig.strokes;
- const expected=recognize(twig.strokes);
- const orders=[[stem,upper,lower],[stem,lower,upper],[upper,stem,lower],[upper,lower,stem],[lower,stem,upper],[lower,upper,stem]];
- for(const order of orders)for(let mask=0;mask<8;mask++){
-  const strokes=order.map((stroke,i)=>mask&(1<<i)?stroke.toReversed():stroke);
-  assert.deepEqual(recognize(strokes),expected);
- }
- const [top,bottom]=stem;
- const middle={x:top.x,y:(top.y+bottom.y)/2};
- const split=recognize([[top,middle],[middle,bottom],upper,lower]);
- assert.equal(split.spell,twig);
- assert.ok(split.quality>=98);
- const gap=recognize([[top,{...middle,y:middle.y-8}],[{...middle,y:middle.y+8},bottom],upper,lower]);
- assert.equal(gap.spell,twig);
- assert.ok(gap.quality<=expected.quality-10);
- const connected=recognize([[...stem,...upper,...lower]]);
- assert.equal(connected.spell,null);
- assert.ok(connected.quality<45);
-});
-
 test('recognition handles empty ink, learned spell limits and accuracy bonuses',()=>{
  const water=SPELLS.find(s=>s.id==='water')!;
  for(const stretch of [.35,.45,.55,.65,.75,.85]){
@@ -73,16 +51,19 @@ test('cache reuse does not mutate input or leak mutable candidate results into l
 });
 
 test('scoring diagnostics preserve recognition and overlay the exact winning variant',()=>{
- const variant=SPELL_VARIATIONS.toxicTwig![0];
+ const variant=SPELL_VARIATIONS.flameBlade![0];
  const drawing=variant.map(stroke=>stroke.map(({x,y})=>({x:x*2+10,y:y*2+30})));
  const baseline=recognize(drawing);
  const observed=recognize(drawing,undefined,0,analysis=>{
   assert.equal(analysis.matches[0].variant,1);
-  assert.equal(analysis.matches[0].spell.id,'toxicTwig');
+  assert.equal(analysis.matches[0].spell.id,'flameBlade');
   assert.deepEqual(analysis.matches.map(({spell,score})=>({spell,quality:score.quality,error:score.error})),baseline.candidates);
   const overlay=spellScoringOverlay(analysis)!;
   assert.equal(overlay.ink.length,141);
-  assert.deepEqual(overlay.trace,drawing);
+  assert.deepEqual(overlay.trace.map(stroke=>stroke.length),drawing.map(stroke=>stroke.length));
+  for(const [i,stroke] of overlay.trace.entries())for(const [j,{x,y}] of stroke.entries()){
+   assert.ok(Math.hypot(x-drawing[i][j].x,y-drawing[i][j].y)<1e-12);
+  }
   assert.ok(overlay.ink.every(sample=>sample.distance<1e-12));
   assert.ok(overlay.reference.every(sample=>sample.distance<1e-12));
   assert.notDeepEqual(spellScoringOverlay(analysis,'fire')?.trace,overlay.trace);
@@ -92,8 +73,8 @@ test('scoring diagnostics preserve recognition and overlay the exact winning var
 
 test('scoring overlay explains errors in both directions on a fizzle',()=>{
  const twig=SPELLS.find(spell=>spell.id==='toxicTwig')!;
- const [stem,upper,lower]=twig.strokes;
- const rough=[stem,...[upper,lower].map(stroke=>stroke.map(({x,y})=>({x:x+24,y:y-6})))];
+ const [bottom,joint,,tip]=twig.strokes[0];
+ const rough=[[bottom,joint,{x:joint.x-24,y:20},tip]];
  const result=recognize(rough,['toxicTwig'],0,analysis=>{
   const overlay=spellScoringOverlay(analysis)!;
   const distances=[overlay.ink,overlay.reference].map(points=>
@@ -108,7 +89,7 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
 });
 
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
- const eligible=['Drudge Bog','Firestorm','Constellation','Flame Blade','Cursed Twig','Snowman'];
+ const eligible=['Drudge Bog','Firestorm','Constellation','Flame Blade','Snowman'];
  for(const spell of SPELLS){
   for(const [raw,expected] of [[45,50],[55,60],[65,70],[77,80],[90,92],[99,99],[100,100]]){
    const rawMatch={spell:null,quality:0,candidates:[{spell,quality:raw,error:0}],reason:''};

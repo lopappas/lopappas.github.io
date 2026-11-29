@@ -94,7 +94,6 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      <span>Shape only: {percent(match.score.shapeFactor)}</span>
      <span>Ink length: {percent(match.score.lengthRatio)} of reference (×{match.score.lengthPenalty.toFixed(2)})</span>
      {match.score.specialFactor!==1&&<span>Spell-specific penalty: ×{match.score.specialFactor.toFixed(2)}</span>}
-     {match.score.placementFactor!==1&&<span>Placement tolerance: ×{match.score.placementFactor.toFixed(2)}</span>}
      {comparison?<span>Reference match: {match.score.quality}%</span>:<>
       {review.recognizedQuality>review.drawing.quality&&<span>Relic bonus: +{review.recognizedQuality-review.drawing.quality} points</span>}
       {review.finalQuality>review.recognizedQuality&&<span>{review.boostLabel}: +{review.finalQuality-review.recognizedQuality} points</span>}

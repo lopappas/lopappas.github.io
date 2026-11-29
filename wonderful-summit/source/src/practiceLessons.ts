@@ -15,7 +15,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  constellation:'Draw one continuous stroke from the top down. Loop left, cross the stem, then sweep out to the right.',
  alchemize:'Draw the bottle from the top left counterclockwise. For the cork, start at the bottom left, draw up the left side, across the top, then down the right side. Do not draw the bottom.',
  puddleGuard:'Draw it from left to right.',flameBlade:'Draw a horizontal guard from left to right. Draw the handle straight down from the guard’s center. Start at the left end of the blade’s base, draw up to the tip, then down to the right end.',
- toxicTwig:'Draw the long line from top to bottom. Cross the middle with two short horizontal strokes, one above the other.',
+ toxicTwig:'Start at the bottom. Draw straight up, angle up to the right, then finish with a short diagonal up to the left. Keep it all in one stroke.',
  thistleBush:'Draw it from left to right.',sneakyVine:'Start at the bottom right of the shape and finish drawing it.',
 };
 export function practiceLesson(id:SpellId){

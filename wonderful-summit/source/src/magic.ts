@@ -56,6 +56,8 @@ const flameBladePath=flameBladeStrokes.map((stroke,i)=>{
 }).join(' ');
 
 const constellationSegments=[[47,29,50,56,43,74],[39,84,30,90,23,86],[16,82,17,71,25,72],[32,71,40,77,49,82],[62,90,76,91,84,82]];
+const cursedTwigStroke:Point[]=[{x:39.4,y:90},{x:39.4,y:40.4},{x:60.6,y:20.8},{x:49.7,y:10}];
+const cursedTwigPath=cursedTwigStroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
 
 export const SPELLS:Spell[]=[
 
@@ -74,7 +76,7 @@ export const SPELLS:Spell[]=[
  {id:'flameBlade',rarity:'Uncommon',name:'Flame Blade',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Swing a fierce fiery blade that deals strong damage to all enemies in melee range. 8s cooldown.',path:flameBladePath,strokes:flameBladeStrokes},
  {id:'puddleGuard',rarity:'Uncommon',name:'Puddle Guard',element:'Water',color:ELEMENT_COLORS.Water,description:'Place a bubbling puddle trap. The first enemy to step on it takes low damage and is launched back. 10s cooldown.',path:'M6 55 C12 53 14 44 25 44 C37 44 37 56 50 56 C63 56 63 44 75 44 C86 44 88 53 94 55',strokes:[shape([6,55],[[12,53,14,44,25,44],[37,44,37,56,50,56],[63,56,63,44,75,44],[86,44,88,53,94,55]])]},
  {id:'thistleBush',rarity:'Uncommon',name:'Thistle Bush',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Grow a nearby thicket of thorns that damage and slow all enemies that walk on it. The thicket remains until it is sufficently stepped on. 12s cooldown.',path:'M10 60 L23.333333 40 L36.666667 60 L50 40 L63.333333 60 L76.666667 40 L90 60',strokes:[[{x:10,y:60},{x:23.333333,y:40},{x:36.666667,y:60},{x:50,y:40},{x:63.333333,y:60},{x:76.666667,y:40},{x:90,y:60}]]},
- {id:'toxicTwig',rarity:'Uncommon',name:'Cursed Twig',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Place a powerful curse on the enemy with the highest HP. Subsequent casts curse the next uncursed enemy. Curse damage increases overtime for 15s total. Ignores elemental matchups.',path:'M50 10 V90 M30 43 H70 M30 57 H70',strokes:[[{x:50,y:10},{x:50,y:90}],[{x:30,y:43},{x:70,y:43}],[{x:30,y:57},{x:70,y:57}]]},
+ {id:'toxicTwig',rarity:'Uncommon',name:'Cursed Twig',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Place a powerful curse on the enemy with the highest HP. Subsequent casts curse the next uncursed enemy. Curse damage increases overtime for 15s total. Ignores elemental matchups.',path:cursedTwigPath,strokes:[cursedTwigStroke]},
  {id:'sneakyVine',rarity:'Uncommon',name:'Sneaky Vine',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon a vine to deal high damage and drag away the farthest enemy. 12s cooldown.',path:'M70 90 L70 30 C70 18.954 61.046 10 50 10 C38.954 10 30 18.954 30 30 L30 42',strokes:[[{x:70,y:90},{x:70,y:30},...shape([70,30],[[70,18.954,61.046,10,50,10],[38.954,10,30,18.954,30,30]]).slice(1),{x:30,y:42}]]},
  {id:'alchemize',rarity:'Legendary',name:'Alchemize',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Use expert conjuration to create a random potion once per battle. Better casts improve the odds to create rare potions.',path:'M41 14 L59 14 L59 35.6 C77 41 86 52.7 84.2 66.2 C82.4 82.4 70.7 89.6 50 89.6 C29.3 89.6 17.6 82.4 15.8 66.2 C14 52.7 23 41 41 35.6 L41 14 Z M39.2 5 L60.8 5 L59 14 L41 14 L39.2 5 Z',strokes:[[{x:41,y:14},{x:59,y:14},...shape([59,35.6],[[77,41,86,52.7,84.2,66.2],[82.4,82.4,70.7,89.6,50,89.6],[29.3,89.6,17.6,82.4,15.8,66.2],[14,52.7,23,41,41,35.6]]),{x:41,y:14}],[{x:39.2,y:5},{x:60.8,y:5},{x:59,y:14},{x:41,y:14},{x:39.2,y:5}]]},
  {id:'torrent',rarity:'Uncommon',name:'Torrent',element:'Water',color:ELEMENT_COLORS.Water,description:'Rain water orbs all over the battlefield, dealing damage and knockback. 10s cooldown.',path:'M50 90 C39 40 23 32 10 48 M50 90 C61 40 77 32 90 48',strokes:[shape([50,90],[[39,40,23,32,10,48]]),shape([50,90],[[61,40,77,32,90,48]])]},
@@ -95,7 +97,6 @@ export const SPELL_VARIATIONS:Partial<Record<SpellId,Strokes[]>>={
  fire:[[[{x:50,y:12},{x:85,y:12+35*Math.sqrt(3)},{x:15,y:12+35*Math.sqrt(3)},{x:50,y:12}]]],
  firestorm:[[[{x:10,y:18},{x:90,y:18}],[{x:12,y:30},{x:44,y:30},{x:28,y:62},{x:12,y:30}],[{x:56,y:30},{x:88,y:30},{x:72,y:62},{x:56,y:30}]]],
  nature:[[[{x:25,y:15},{x:50,y:50},{x:75,y:15}],[{x:50,y:50},{x:50,y:88}]]],
- toxicTwig:[SPELLS.find(s=>s.id==='toxicTwig')!.strokes.map((stroke,i)=>i===0?stroke:stroke.map(({x,y})=>({x,y:y-5})))],
  tidalcrest:[.8,1.2].map(width=>SPELLS.find(s=>s.id==='tidalcrest')!.strokes.map(stroke=>stroke.map(p=>({x:50+(p.x-50)*width,y:p.y}))))
 };
 
@@ -225,16 +226,13 @@ function meanNearestLine(points:Point[],segments:ScoringSegment[]){
  for(const point of points)sum+=nearestLineDistance(point,segments);
  return sum/points.length;
 }
-function compareShapes(drawing:ReturnType<typeof prepareShape>,template:ReturnType<typeof prepareShape>,penalty=1,placementTolerance=0){
+function compareShapes(drawing:ReturnType<typeof prepareShape>,template:ReturnType<typeof prepareShape>,penalty=1){
  const error=(meanNearestLine(drawing.points,template.segments)+meanNearestLine(template.points,drawing.segments))/2;
  const ratio=drawing.length/template.length;
  const lengthPenalty=Math.exp(-Math.abs(Math.log(Math.max(.001,ratio)))*1.8);
  const shapeFactor=Math.exp(-error*13);
- const quality=100*shapeFactor*lengthPenalty*penalty;
- // Ease placement and curvature errors on close matches while preserving the ink-length penalty.
- const closeMatch=Math.min(1,Math.max(0,(quality-55)/10));
- const placementFactor=Math.exp(error*placementTolerance*closeMatch);
- return {quality:Math.round(quality*placementFactor),error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty,placementFactor};
+ const quality=Math.round(100*shapeFactor*lengthPenalty*penalty);
+ return {quality,error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty};
 }
 
 export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
@@ -246,7 +244,6 @@ export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
 const RECOGNITION_TEMPLATES=SPELLS.map(spell=>({
  spell,
  variants:[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(prepareShape),
- placementTolerance:spell.id==='toxicTwig'?4:0,
 }));
 export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string};
 type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>};
@@ -278,7 +275,7 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
   let scoringMatch:ScoringMatch|undefined;
   for(let variant=0;variant<prepared.variants.length;variant++){
    const template=prepared.variants[variant];
-   const score=compareShapes(drawing,template,handPenalty,prepared.placementTolerance);
+   const score=compareShapes(drawing,template,handPenalty);
    if(!best||score.quality>best.quality){
     best={spell,quality:score.quality,error:score.error};
     if(onScored)scoringMatch={spell,variant,template,score};
@@ -319,7 +316,7 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
  return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.'};
 }
 
-export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','constellation','flameBlade','toxicTwig','snowman'];
+export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','constellation','flameBlade','snowman'];
 
 export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
  if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;

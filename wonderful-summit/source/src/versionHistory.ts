@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.61-alpha',publishedAt:'2026-11-29T19:12:03Z',model:'GPT-6.2 Sol',changes:['Cursed Twig has a new single-stroke sigil and uses standard line-based scoring.']},
  {version:'0.4.60-alpha',publishedAt:'2026-11-29T18:04:56Z',model:'GPT-6.2 Sol',changes:['All spell drawings now use line-based scoring, including Heart Rock. The scoring toggle and Compare Scores have been removed.']},
  {version:'0.4.51-alpha',publishedAt:'2026-11-29T16:03:11Z',model:'GPT-6.2 Sol',changes:['Compare Scores in Spell Scoring shows nearest-dot and line-based grades for the same cast. The comparison stays visible and updates on the next cast.']},
  {version:'0.4.50-alpha',publishedAt:'2026-11-29T15:45:45Z',model:'GPT-6.2 Sol',changes:['Try Line-Based Scoring in Game Settings. The cast button and scoring visuals follow the selected method.']},
