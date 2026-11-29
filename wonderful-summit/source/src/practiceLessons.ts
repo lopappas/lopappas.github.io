@@ -13,7 +13,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  tidalcrest:'Start the draw from the bottom left then draw it clockwise.',firestorm:'Draw the horizontal line from left to right. Then draw the left triangle from top left clockwise. Repeat for the right triangle.',
  bog:'From the top, draw a circle counterclockwise. Draw a bramble leaf in the center from the left corner clockwise.',
  constellation:'Draw a vertical line from top to bottom, then cross its midpoint with a horizontal line of the same length.',
- alchemize:'Draw the bottle from the top left counterclockwise. For the cork, start at the bottom left, draw up the left side, across the top, then down the right side. Do not draw the bottom.',
+ alchemize:'Start at the top left of the neck. Draw down and out to the base, across the bottom, then back up the other side. Close the flat top in the same stroke.',
  puddleGuard:'Draw it from left to right.',flameBlade:'Draw one straight line from top to bottom. Then draw the curved guard from left to right, dipping across the blade and rising to the same height on the other side.',
  toxicTwig:'Start at the bottom. Draw straight up, angle up to the right, then finish with a short diagonal up to the left. Keep it all in one stroke.',
  thistleBush:'Draw it from left to right.',sneakyVine:'Start at the bottom right of the shape and finish drawing it.',

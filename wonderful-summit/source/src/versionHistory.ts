@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.66-alpha',publishedAt:'2026-11-29T20:32:29Z',model:'GPT-6.2 Sol',changes:['Alchemize now uses a single-stroke flask outline with a straight neck and flat top.']},
  {version:'0.4.65-alpha',publishedAt:'2026-11-29T20:09:56Z',model:'GPT-6.2 Sol',changes:['Constellation is now called Wish. Draw a centered plus sign to cast it.']},
  {version:'0.4.64-alpha',publishedAt:'2026-11-29T19:47:35Z',model:'GPT-6.2 Sol',changes:['Constellation has a new two-stroke sigil shaped like an upside-down T.']},
  {version:'0.4.63-alpha',publishedAt:'2026-11-29T19:36:52Z',model:'GPT-6.2 Sol',changes:['Flame Blade has a new sigil with a straight blade and a symmetrical curved guard. It uses standard line-based scoring.']},

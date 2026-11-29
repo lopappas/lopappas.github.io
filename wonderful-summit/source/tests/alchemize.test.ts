@@ -1,14 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,PLAYER_SPELLS,recognize,isUpgradableSpell} from '../src/magic.ts';
+import {SPELLS,SPELL_VARIATIONS,PLAYER_SPELLS,recognize,isUpgradableSpell,gradeDrawnCast,scoreDrawingAgainst,shape} from '../src/magic.ts';
 import {newBattle,launchSpell,stepBattle,hitWithSpell,rollAlchemizePotion,alchemizeBlockReason,spellDamage,spellKnockback,drinkPotion,COMMON_POTIONS,RARE_POTIONS,type Battle} from '../src/battle.ts';
 import {newRun,battleForRun,rollSpellOffers,buy,enterNode,finishBattle} from '../src/run.ts';
+import {practiceLesson} from '../src/practiceLessons.ts';
 const spell=SPELLS.find(s=>s.id==='alchemize')!;
 function field(){const b=newBattle('active');b.approachAt=1000;b.potions={heal:0,freeze:0,ink:0};return b;}
 function advance(b:Battle,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
-test('Alchemize is a Legendary Ancient spell using the approved two-stroke capped bottle and a two-potion upgrade',()=>{
- assert.equal(spell.rarity,'Legendary');assert.equal(spell.element,'Ancient');assert.equal(isUpgradableSpell('alchemize'),true);assert.equal(spell.strokes.length,2);
- for(const scale of [.2,1,4]){const strokes=spell.strokes.slice().reverse().map(s=>s.slice().reverse().map(p=>({x:70+p.x*scale,y:-13+p.y*scale})));const match=recognize(strokes);assert.equal(match.spell?.id,'alchemize');assert.equal(match.quality,100);}
+test('Alchemize uses one symmetrical outline in Practice and full-catalog scoring',()=>{
+ assert.equal(spell.rarity,'Legendary');
+ assert.equal(spell.element,'Ancient');
+ assert.equal(isUpgradableSpell('alchemize'),true);
+ assert.equal(spell.path,'M40 10 L40 41 L11 90 L89 90 L60 41 L60 10 Z');
+ const [outline]=spell.strokes;
+ assert.equal(spell.strokes.length,1);
+ assert.deepEqual(outline.at(-1),outline[0]);
+ for(let i=0;i<outline.length-1;i++){
+  const mirrored=outline[outline.length-2-i];
+  assert.equal(outline[i].x+mirrored.x,100);
+  assert.equal(outline[i].y,mirrored.y);
+ }
+ const lesson=practiceLesson(spell.id)!;
+ assert.deepEqual(lesson.paths,spell.strokes);
+ for(const scale of [.2,1,4])for(const stroke of [lesson.paths[0],outline.toReversed()]){
+  const drawing=[stroke.map(({x,y})=>({x:70+x*scale,y:-13+y*scale}))];
+  const match=recognize(drawing);
+  assert.equal(match.spell,spell);
+  assert.equal(match.quality,100);
+ }
 });
 test('every tier rolls the exact common/higher-tier odds, with healing only from Beautiful upwards',()=>{
  for(const [q,rare] of [[45,0],[59,0],[60,100],[69,100],[70,250],[79,250],[80,1000],[100,1000]]){
@@ -40,12 +59,21 @@ test('Alchemize can appear in rewards and Random spell purchases, and an owned s
  assert.deepEqual(finishBattle({...run,screen:'battle',combats:4},{...battleForRun(run),phase:'victory'},()=>0).reward?.offers,['alchemize']);assert.deepEqual(rollSpellOffers({...run,spells:[...run.spells,'alchemize']},()=>0),[]);
 });
 
-test('restored capped Alchemize is accepted across sizes, stroke order and direction',()=>{
- assert.ok(spell.path.includes('M39.2'));
- for(const scale of [.2,1,4])for(const reverse of [false,true]){
-  let paths=spell.strokes;
-  if(reverse)paths=paths.slice().reverse().map(s=>s.slice().reverse());
-  paths=paths.map(s=>s.map(p=>({x:120+p.x*scale,y:70+p.y*scale})));
-  assert.equal(recognize(paths).spell?.id,'alchemize');
+test('Alchemize only has its new template and uses standard line scoring',()=>{
+ assert.equal(SPELL_VARIATIONS.alchemize,undefined);
+ const bottle=[{x:41,y:14},{x:59,y:14},...shape([59,35.6],[
+  [77,41,86,52.7,84.2,66.2],[82.4,82.4,70.7,89.6,50,89.6],
+  [29.3,89.6,17.6,82.4,15.8,66.2],[14,52.7,23,41,41,35.6],
+ ]),{x:41,y:14}];
+ const cork=[{x:39.2,y:5},{x:60.8,y:5},{x:59,y:14},{x:41,y:14}];
+ for(const old of [[bottle,[...cork,cork[0]]],[bottle.toReversed(),[cork[3],...cork.slice(0,3)]]]){
+  assert.notEqual(recognize(old).spell,spell);
  }
+ const narrow=spell.strokes.map(stroke=>stroke.map(({x,y})=>({x:x*.9,y})));
+ const result=recognize(narrow);
+ assert.equal(result.spell,spell);
+ assert.ok(result.quality<95);
+ assert.equal(result.quality,scoreDrawingAgainst(narrow,spell.strokes));
+ assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
+ assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
