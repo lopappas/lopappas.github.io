@@ -54,6 +54,10 @@ test('at 240 units a spore lands without damage or knockback and ticks exactly t
  assert.equal(spellDamage(enemy,80,'shroomy'),0);
  assert.equal(spellKnockback(80,'shroomy'),0);
  assert.equal(enemy.spores?.length,1);
+ assert.ok(Math.abs(enemy.impactStunUntil!-.53)<1e-9);
+ const readyToMarch={...planted,approachAt:0};
+ assert.equal(at(readyToMarch,.53).enemies[0].x,enemy.x);
+ assert.ok(at(readyToMarch,.54).enemies[0].x<enemy.x);
  const alone={...planted,shroomy:null};
  assert.equal(at(alone,1.329).enemies[0].hp,200);
  assert.equal(at(alone,1.33).enemies[0].hp,196.864717);
@@ -125,7 +129,7 @@ test('spore slows stack on impact, expire independently and stay independent of 
   assert.equal(spellSlow({...both,snaily:false},both.enemies[0],both.time),2*slow);
   const brambled={...both.enemies[0],leafSlows:[{until:20,amount:.3}]};
   assert.ok(Math.abs(spellSlow(both,brambled,both.time)-(.35+2*slow))<1e-9);
-  const mobile={...both,shroomy:null,approachAt:0};
+  const mobile={...at({...both,shroomy:null},both.enemies[0].impactStunUntil!),approachAt:0};
   const moved=stepBattle(mobile,.05);
   assert.ok(Math.abs(mobile.enemies[0].x-moved.enemies[0].x-18*.05*(1-2*slow))<1e-9);
   const oneLeft=at({...both,shroomy:null},10.33);

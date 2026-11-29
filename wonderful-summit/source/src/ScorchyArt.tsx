@@ -1,7 +1,7 @@
 import React,{memo} from 'react';
 import {enemyArtY,MOTHER_SPLIT_SECONDS,type Battle} from './battle';
 import {CENTER_LANE,COMBAT_LANE_Y} from './combatLanes';
-import {GUARDIAN_SHOT_FLIGHT_SECONDS,guardianStats} from './guardian';
+import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats} from './guardian';
 
 const GROUND_Y=COMBAT_LANE_Y[CENTER_LANE];
 const BODY_SCALE=3.5;
@@ -81,4 +81,27 @@ export function ScorchyFireballArt({battle}:{battle:Battle}){
   <path d="M-7 0h5v-2h3v-2h4v2h3v4H6v2H0V2h-7z" fill="#ff9e21"/>
   <path d="M-2 0h3v-2h4v2h2v2H2V1h-4z" fill="#ffeb82"/>
  </g>;
+}
+
+const blastAngles=Array.from({length:16},(_,i)=>i*Math.PI/8);
+export function ScorchyDeathArt({battle}:{battle:Battle}){
+ return <>{battle.scorchyDeaths?.map(death=>{
+  if(death.exploded)return <g key={death.started} transform={`translate(${death.x} ${GROUND_Y})`} pointerEvents="none" aria-label="Scorchy explosion">
+   <g className="scorchy-blast" style={{animationDuration:`${SCORCHY_BLAST_VISUAL_SECONDS}s`}}>
+    <circle r={SCORCHY_BLAST_RADIUS} fill="#ff911c" opacity=".32"/>
+    <circle r={SCORCHY_BLAST_RADIUS-7} fill="none" stroke="#ffbc4f" strokeWidth="7"/>
+    <circle r="30" fill="#ffe190" opacity=".8"/>
+    {blastAngles.map((angle,i)=><rect key={i} x={Math.cos(angle)*(i%2?52:39)-3} y={Math.sin(angle)*(i%2?52:39)-3} width="6" height="6" fill={i%2?'#ffda72':'#f46a21'} />)}
+   </g>
+  </g>;
+  const age=battle.time-death.started;
+  const fall=Math.min(1,age/SCORCHY_FALL_SECONDS)**2;
+  const separation=death.snowmanX===undefined?0:Math.max(0,1-Math.abs(death.x-death.snowmanX)/75);
+  const x=death.x+(-59+36*separation)*(1-fall);
+  const y=GROUND_Y+(-17-55*separation+bob(death.started,battle.motherSplit))*(1-fall);
+  return <g key={death.started} transform={`translate(${x} ${y})`} pointerEvents="none" aria-label="Defeated Scorchy">
+   <ellipse cy={GROUND_Y-y-1} rx="25" ry="4" fill="#203d32" opacity=".3"/>
+   <g transform={`rotate(${16*fall}) scale(${BODY_SCALE})`} opacity=".8"><ScorchyBody spitting={false}/></g>
+  </g>;
+ })}</>;
 }

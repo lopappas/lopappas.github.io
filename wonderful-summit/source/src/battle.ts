@@ -2,6 +2,7 @@ import {COMBAT_LANE_Y,FILA_FOOT_Y,combatLane,enemyFootOffset,laneContactReach,pl
 import {
  GUARDIAN_SHOT_FLIGHT_SECONDS,GUARDIAN_CONTACT_DISTANCE,GUARDIAN_COOLDOWN,
  GUARDIAN_DAMAGE_TAKEN,GUARDIAN_ENEMY_COOLDOWN,GUARDIAN_MAX_CONTACT_REACH,
+ SCORCHY_FALL_SECONDS,SCORCHY_FUSE_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,SHROOMY_SPORE_STUN_SECONDS,type ScorchyDeath,
  GUARDIAN_MAX_DISTANCE,GUARDIAN_SPEED,GUARDIAN_SPELLS,SHROOMY_MAX_STACKS,SHROOMY_SPORE_TICKS,shroomySporePower,shroomySporeSlow,type ShroomySpore,guardianAttackInterval,guardianAttackRange,guardianBoostMultiplier,guardianKnockback,guardianStats,isGuardianSpell,type Guardian,type GuardianSpell,
 } from './guardian.ts';
 import {constellationBonus,type Constellation} from './constellation.ts';
@@ -47,12 +48,12 @@ export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
 export type Push={from:number;to:number;started:number;ends:number};
 type ToxicTwigPoison={started:number;ticks:number;quality:number;scale:number};
 const TOXIC_TWIG_INTERVAL=1.5,TOXIC_TWIG_TICKS=10;
-export type Enemy={eruptionStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingEnragedAt?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
+export type Enemy={impactStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingEnragedAt?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
 export type Projectile={knockbackMultiplier?:number;inkUsed:number;damageMultiplier:number;started:number;duration:number;quality:number;color:string;spellId:SpellId;targetId:number};
 export type TidalWave={blackFlashMultiplier?:number;id:number;started:number;duration:number;quality:number;damageMultiplier:number;inkUsed:number;hitIds:number[];bonuses:{damageBonus:number;pushBonus:number;upgrade:number;midnightStone:boolean;moon:boolean}};
 export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
 type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultiplier:number;bonuses:TidalWave['bonuses'];amulets:Battle['amulets']};
-export type Battle={eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;contactPushMultiplier?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
+export type Battle={scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;contactPushMultiplier?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{return{id,offspring:false,potionCurseTick:null,potionCurseUntil:0,curseTick:null,kind,initialElement:element,readyAt:0,rocky,shield:null,chronosStartedAt:0,stunStartedAt:0,spawnAt:0,element,hp:rocky?150:kind==='goblin'?200:kind==='mother'?300:SLIME_MAX_HP,maxHP:rocky?150:kind==='goblin'?200:kind==='mother'?300:SLIME_MAX_HP,x,clock:0,attackAt:null,nextAttackAt:0,hurtUntil:0,push:null,leafSlows:[],slowUntil:0,rootUntil:0,chronosSlowUntil:0,stunUntil:0,burn:null};}
 export function createGoblinKing():Enemy{return{...enemy(1,'Neutral',580,'goblin'),goblinKing:true,hp:1000,maxHP:1000};}
 export function kingDamageMultiplier(target:KingState,quality:number){return kingHasCrown(target)?kingSpellMultiplier(quality):1;}
@@ -199,7 +200,7 @@ function advanceEruptions(state:Battle):Battle{
    const hp=Math.max(0,target.hp-damage);
    const push=hp>0?extendEnemyKnockback(state,target,spellKnockback(quality,'eruption')):null;
    const hit={...target,hp,push,hurtUntil:started+.25,attackAt:null,shield:igniteShield(shield,'Fire',quality,started)};
-   const knocked=hp===0?hit:{...hit,eruptionStunUntil:Math.max(target.eruptionStunUntil??0,state.time+eruptionStunSeconds(quality))};
+   const knocked=hp===0?hit:{...hit,impactStunUntil:Math.max(target.impactStunUntil??0,state.time+eruptionStunSeconds(quality))};
    enemies=enemies.map(e=>e.id===target.id?knocked:e);
   }
   const {radiusX,radiusY,duration,damage}=magmaSize(quality,upgrade);
@@ -507,7 +508,7 @@ export function stepBattle(state:Battle,delta:number):Battle{
   if(old.spawnAt>time+1e-9)return old;
   if(old.kind==='mother'){const index=ELEMENTS.indexOf(old.initialElement as Element);old={...old,element:ELEMENTS[(index+Math.floor((time+1e-9)/15))%3]};}
   // Only advance actions after arrival, status holds and crown-loss dialogue.
-  const actionDelta=Math.max(0,time-Math.max(state.time,state.approachAt,old.spawnAt,old.readyAt,old.goblinKing&&old.kingEnragedAt!==undefined?old.kingEnragedAt+GOBLIN_KING_DIALOGUE_MS/1000:0,old.rootUntil,old.stunUntil,old.eruptionStunUntil??0,old.shield?.burnUntil??0));
+  const actionDelta=Math.max(0,time-Math.max(state.time,state.approachAt,old.spawnAt,old.readyAt,old.goblinKing&&old.kingEnragedAt!==undefined?old.kingEnragedAt+GOBLIN_KING_DIALOGUE_MS/1000:0,old.rootUntil,old.stunUntil,old.impactStunUntil??0,old.shield?.burnUntil??0));
   let e:Enemy={...old,leafSlows:old.leafSlows.filter(f=>f.until>time),shield:updateShield(old.shield,time),clock:old.clock+(frozen?0:actionDelta)};
   if(e.potionCurseTick!=null){while(e.potionCurseTick<=Math.min(time,e.potionCurseUntil)+1e-9&&e.hp>0){e.hp=Math.max(0,e.hp-3);e.hurtUntil=time+.15;e.potionCurseTick+=1;}if(time+1e-9>=e.potionCurseUntil)e.potionCurseTick=null;if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
   if(e.curseTick!==null){while(e.curseTick<=time+1e-9&&e.hp>0){e.hp=Math.max(0,e.hp-5);e.hurtUntil=time+.15;e.curseTick+=1;}if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
@@ -548,6 +549,12 @@ export function stepBattle(state:Battle,delta:number):Battle{
    e.attackAt=null;
    if(e.clock+1e-9>=(e.nextGuardianAttackAt??0)){
     const hp=guardian.hp-enemyContactDamage(e,state.difficulty)*GUARDIAN_DAMAGE_TAKEN;
+    if(guardianSpell==='scorchy'&&hp<=0){
+     next.scorchyDeaths=[...(next.scorchyDeaths??[]),{
+      x:guardian.x,started:time,quality:guardian.quality,upgrade:guardian.upgrade,
+      damageBonus:guardian.damageBonus,snowmanX:next.snowman?.x,exploded:false,
+     }];
+    }
     next[guardianSpell]=hp>0?{...guardian,hp,hurtUntil:time+.25}:null;
     e.nextGuardianAttackAt=e.clock+GUARDIAN_ENEMY_COOLDOWN;
     e.guardianHitAt=time;
@@ -581,7 +588,7 @@ export function stepBattle(state:Battle,delta:number):Battle{
  }
  const moved=next.enemies.map(advanceEnemy);
  next.enemies=spaceLaneEnemies(next.enemies,moved,next.encounter,time,CONTACT_X,ENEMY_BACK_X);
- next=resolveMother(advanceEruptions(advanceMagma(next,time)));
+ next=resolveMother(advanceScorchyDeaths(advanceEruptions(advanceMagma(next,time))));
  if(next.phase==='victory')return next;
  if(next.playerHP===0){next.phase='defeat';next.projectile=null;next.tidalWaves=[];next.torrent=null;for(const id of GUARDIAN_SPELLS)next[id]=null;return next;}
  if(next.projectile&&time-next.projectile.started>=next.projectile.duration){const p=next.projectile;next.projectile=null;next=hitWithSpell(next,p.quality,p.spellId,p.targetId,Math.random,p.damageMultiplier??1,p.inkUsed??0,undefined,p.knockbackMultiplier??1);}
@@ -721,6 +728,28 @@ function advanceSpores(enemy:Enemy,time:number):Enemy{
  return {...enemy,hp,hurtUntil:time+.15,spores:hp>0?spores.filter(spore=>spore.ticks>0):[]};
 }
 
+function advanceScorchyDeaths(state:Battle):Battle{
+ if(!state.scorchyDeaths?.length)return state;
+ let enemies=state.enemies;
+ const scorchyDeaths=state.scorchyDeaths.flatMap(death=>{
+  const burstAt=death.started+SCORCHY_FALL_SECONDS+SCORCHY_FUSE_SECONDS;
+  if(state.time+1e-9<burstAt)return [death];
+  if(!death.exploded){
+   enemies=enemies.map(enemy=>{
+    if(enemy.hp<=0||enemy.spawnAt>burstAt+1e-9)return enemy;
+    if(Math.hypot(enemy.x-death.x,enemyY(enemy.id,state.encounter,enemy.lane)-FILA_FOOT_Y)>SCORCHY_BLAST_RADIUS)return enemy;
+    const damage=2*spellDamage(enemy,death.quality,'scorchy',death.damageBonus,death.upgrade,burstAt);
+    const hp=Math.max(0,enemy.hp-damage);
+    return {...enemy,hp,attackAt:null,push:hp===0?null:enemy.push,hurtUntil:burstAt+.25,
+     impactStunUntil:Math.max(enemy.impactStunUntil??0,burstAt+1)};
+   });
+   return [{...death,exploded:true}];
+  }
+  return state.time<burstAt+SCORCHY_BLAST_VISUAL_SECONDS?[death]:[];
+ });
+ return {...state,enemies,scorchyDeaths};
+}
+
 function frontGuardian(state:Battle,enemyX:number):GuardianSpell|null{
  let best:GuardianSpell|null=null;
  let frontX=-Infinity;
@@ -781,7 +810,7 @@ function advanceGuardian(state:Battle,spellId:GuardianSpell):Battle{
      slow:shroomySporeSlow(guardian.upgrade),
      nextTick,ticks:SHROOMY_SPORE_TICKS,
     };
-    return {...e,spores:[...(e.spores??[]),spore]};
+    return {...e,spores:[...(e.spores??[]),spore],attackAt:null,impactStunUntil:Math.max(e.impactStunUntil??0,time+SHROOMY_SPORE_STUN_SECONDS)};
    }
    const damage=spellDamage(e,guardian.quality,spellId,guardian.damageBonus,guardian.upgrade,time);
    if(damage<=0)return e;

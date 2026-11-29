@@ -12,15 +12,19 @@ const LOOP_VOLUME={rain:.05,swamp:.08,sizzle:.065};
 type LoopKind=keyof typeof LOOP_VOLUME;
 const LOOP_KINDS=Object.keys(LOOP_VOLUME) as LoopKind[];
 type SpellAmbienceLevels={rain:number;swamp:number;sizzle?:number};
-const GUARDIAN_CUE_VOLUME={sporeShake:.13,lighterStrike:.23,snowballServe:.26};
+const GUARDIAN_CUE_VOLUME={sporeShake:.13,lighterStrike:.23,snowballServe:.26,scorchyExplosion:.6};
 type GuardianCue=keyof typeof GUARDIAN_CUE_VOLUME;
 type SoundKind=CastSound|UISound|GuardianCue;
-type SynthSound=Exclude<SoundKind,'coin'>;
+type RecordedSound='coin'|'scorchyExplosion';
+type SynthSound=Exclude<SoundKind,RecordedSound>;
 
 export function guardianAttackCues(before:Battle,after:Battle):GuardianCue[]{
  const cues:GuardianCue[]=[];
  if(after.scorchy?.shot&&after.scorchy.shot!==before.scorchy?.shot)cues.push('lighterStrike');
  if(after.snowman?.shot&&after.snowman.shot!==before.snowman?.shot)cues.push('snowballServe');
+ for(const death of after.scorchyDeaths??[]){
+  if(death.exploded&&!before.scorchyDeaths?.some(old=>old.started===death.started&&old.exploded))cues.push('scorchyExplosion');
+ }
  const spore=before.shroomy?.shot;
  if(spore&&after.shroomy?.shot!==spore){
   const tick=spore.started+GUARDIAN_SHOT_FLIGHT_SECONDS+1;
@@ -208,14 +212,20 @@ export function soundSamples(kind:SynthSound):Float32Array{
  return samples;
 }
 
-const COIN_SOUND_URL=new URL('./audio/coin-sound.wav',import.meta.url).href;
-let coinSoundBytes:Promise<ArrayBuffer>|undefined;
-function loadCoinSound(){
- coinSoundBytes??=fetch(COIN_SOUND_URL).then(response=>{
-  if(!response.ok)throw new Error('Coin sound could not load');
+const RECORDED_SOUND_URLS={
+ coin:new URL('./audio/coin-sound.wav',import.meta.url).href,
+ scorchyExplosion:new URL('./audio/scorchy-explosion.wav',import.meta.url).href,
+};
+const recordedBytes=new Map<RecordedSound,Promise<ArrayBuffer>>();
+function loadRecordedSound(kind:RecordedSound){
+ const cached=recordedBytes.get(kind);
+ if(cached)return cached;
+ const loading=fetch(RECORDED_SOUND_URLS[kind]).then(response=>{
+  if(!response.ok)throw new Error(`Could not load ${kind} sound`);
   return response.arrayBuffer();
- }).catch(error=>{coinSoundBytes=undefined;throw error;});
- return coinSoundBytes;
+ }).catch(error=>{recordedBytes.delete(kind);throw error;});
+ recordedBytes.set(kind,loading);
+ return loading;
 }
 
 type AudioEnvironment={createContext:()=>AudioContext|null;isVisible:()=>boolean;now:()=>number;loadCoinSound?:()=>Promise<ArrayBuffer>};
@@ -230,7 +240,7 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
  let context:AudioContext|null=null,primed:AudioContext|null=null;
  let recycleOnGesture=false,needsWakeCycle=false,waking:AudioContext|null=null;
  const buffers=new Map<SoundKind,AudioBuffer>();
- let coinBuffer:Promise<AudioBuffer>|undefined;
+ const recordedBuffers=new Map<RecordedSound,Promise<AudioBuffer>>();
  const activeGains=new Map<GainNode,number>();
  const loops=new Map<LoopKind,{source:AudioBufferSourceNode;gain:GainNode;expiresAt:number;renewedAt:number;base:number}>();
  const ambienceLeaseSeconds=.5;
@@ -305,7 +315,7 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
     const previous=context,next=environment.createContext();
     if(next){
      stopAmbience();
-     context=next;primed=null;buffers.clear();coinBuffer=undefined;activeGains.clear();loops.clear();recycleOnGesture=false;needsWakeCycle=false;waking=null;
+     context=next;primed=null;buffers.clear();recordedBuffers.clear();activeGains.clear();loops.clear();recycleOnGesture=false;needsWakeCycle=false;waking=null;
      next.onstatechange=()=>{if(next!==context)return;if(String(next.state)==='interrupted')recycleOnGesture=true;wake();};
      if(previous){previous.onstatechange=null;try{if(previous.state!=='closed')void previous.close().catch(()=>{});}catch{}}
     }
@@ -329,13 +339,16 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
  }
  function playNow(ctx:AudioContext,kind:SoundKind,quality:number,requested:number){
   if(ctx!==context||ctx.state!=='running'||!visible())return;
-  if(kind==='coin'){
-   if(!coinBuffer){
-    const decoding=(environment.loadCoinSound??loadCoinSound)().then(bytes=>ctx.decodeAudioData(bytes.slice(0)));
-    coinBuffer=decoding;
-    void decoding.catch(()=>{if(coinBuffer===decoding)coinBuffer=undefined;});
+  if(kind==='coin'||kind==='scorchyExplosion'){
+   let buffer=recordedBuffers.get(kind);
+   if(!buffer){
+    const load=kind==='coin'&&environment.loadCoinSound?environment.loadCoinSound():loadRecordedSound(kind);
+    const decoding=load.then(bytes=>ctx.decodeAudioData(bytes.slice(0)));
+    recordedBuffers.set(kind,decoding);
+    void decoding.catch(()=>{if(recordedBuffers.get(kind)===decoding)recordedBuffers.delete(kind);});
+    buffer=decoding;
    }
-   void coinBuffer.then(buffer=>{if(environment.now()-requested<=250)playBuffer(ctx,kind,quality,buffer);}).catch(()=>{});
+   void buffer.then(decoded=>{if(environment.now()-requested<=250)playBuffer(ctx,kind,quality,decoded);}).catch(()=>{});
    return;
   }
   let buffer=buffers.get(kind);
@@ -365,7 +378,8 @@ export function playUISound(kind:UISound){spellAudio.unlock();spellAudio.play(ki
 
 export function installSpellAudio(){
  loadAudioPreferences();
- void loadCoinSound().catch(()=>{});
+ void loadRecordedSound('coin').catch(()=>{});
+ void loadRecordedSound('scorchyExplosion').catch(()=>{});
  // Native capture listeners run before React handlers and cover the opening
  // checkmark, menu choices, drawing, potions and keyboard activation alike.
  const gestures=['pointerdown','touchend','click','keydown'];

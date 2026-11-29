@@ -53,8 +53,8 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(impact.magma[0].impactY,COMBAT_LANE_Y[0]);
  assert.equal(impact.magma[0].x,550);
  assert.equal(impact.enemies[0].push?.to,560);
- assert.equal(impact.enemies[0].eruptionStunUntil,.8+1.15);
- assert.equal(impact.enemies[1].eruptionStunUntil,undefined);
+ assert.equal(impact.enemies[0].impactStunUntil,.8+1.15);
+ assert.equal(impact.enemies[1].impactStunUntil,undefined);
  assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.12,.12,.12,0]);
  assert.deepEqual(at(impact,1.299).enemies.map(e=>e.hp),[100-hit,100,100,100]);
  assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[51.7375,97,97,100]);
@@ -98,11 +98,11 @@ test('smoke tracks its target, and the stun runs concurrently with knockback',()
  const push=impact.enemies[0].push!;
  const moving=at(impact,push.ends-.01).enemies[0];
  assert.ok(moving.x>x&&moving.x<x+10);
- assert.equal(moving.eruptionStunUntil,impact.time+1.15);
+ assert.equal(moving.impactStunUntil,impact.time+1.15);
  const afterPush=at(impact,push.ends+.01).enemies[0];
  assert.equal(afterPush.x,x+10);
  const stunEnds=impact.time+1.15;
- assert.equal(afterPush.eruptionStunUntil,stunEnds);
+ assert.equal(afterPush.impactStunUntil,stunEnds);
  assert.equal(at(impact,stunEnds).enemies[0].x,x+10);
  assert.ok(Math.abs(x+10-at(impact,stunEnds+.1).enemies[0].x-36*.88*.1)<1e-7);
  const outside={...impact.enemies[0],x:x-impact.magma[0].radiusX-1};
@@ -128,7 +128,7 @@ test('Eruption knockback stays at 10 units while stun duration follows the cast 
   const enemy=at(cast(battle,quality),.8).enemies[0];
   assert.equal(spellKnockback(quality,'eruption',1.5,'Fire',true,null,0,upgrade),10);
   assert.equal(enemy.push?.to,enemy.x+10);
-  assert.ok(Math.abs((enemy.eruptionStunUntil??0)-enemy.push!.started-stun)<1e-9);
+  assert.ok(Math.abs((enemy.impactStunUntil??0)-enemy.push!.started-stun)<1e-9);
  }
 });
 

@@ -506,3 +506,6 @@
 @keyframes heartRockTrace{0%,80%{opacity:.52}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.heart-rock-trace{animation-timing-function:steps(1,end)}}
 .event-panel .heart-rock-reward{margin:0;color:#f3c7d9;font-size:18px;font-weight:500}
+
+.scorchy-blast{animation:scorchy-blast ease-out both;transform-origin:0 0}
+@keyframes scorchy-blast{from{opacity:1;transform:scale(.35)}32%{opacity:.95}to{opacity:0;transform:scale(1.18)}}

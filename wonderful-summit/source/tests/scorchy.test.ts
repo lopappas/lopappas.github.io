@@ -4,6 +4,7 @@ import {CONTACT_X,hitWithSpell,launchSpell,newBattle,spellCooldownRemaining,spel
 import {PLAYER_SPELLS,recognize} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
+import {guardianAttackCues} from '../src/sound.ts';
 import {SHIELD_BURN_SECONDS,woodenShield} from '../src/shields.ts';
 
 function advance(battle:Battle,seconds:number){
@@ -175,4 +176,30 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
  const unarmored=advance(next,1.4);
  assert.equal(unarmored.enemies[0].shield,null);
  assert.ok(Math.abs(unarmored.enemies[0].hp-(100-18))<1e-8);
+});
+
+test('defeated Scorchy falls, pauses, then deals two fireballs of damage and stuns nearby foes once',()=>{
+ const field=newBattle('active','pack',()=>0);
+ field.upgrades.scorchy=1;
+ field.approachAt=0;
+ field.enemies=[8,45,95].map((offset,index)=>({...field.enemies[0],id:index+1,element:'Neutral',hp:200,maxHP:200,
+  x:CONTACT_X+offset,lane:([1,0,2] as const)[index],
+ }));
+ let battle=summon(field);
+ battle.scorchy={...battle.scorchy!,hp:1,shot:null,nextShotAt:Infinity};
+ battle=advance(battle,.01);
+ assert.equal(battle.scorchy,null);
+ assert.equal(battle.scorchyDeaths?.length,1);
+ battle=advance({...battle,approachAt:Infinity},1.29);
+ assert.deepEqual(battle.enemies.map(enemy=>enemy.hp),[200,200,200]);
+ const blast=advance(battle,.01);
+ assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),[160,160,200]);
+ assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.31)<1e-9);
+ assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.31)<1e-9);
+ assert.equal(blast.enemies[2].impactStunUntil,undefined);
+ assert.deepEqual(guardianAttackCues(battle,blast),['scorchyExplosion']);
+ const later=advance(blast,.5);
+ assert.deepEqual(later.enemies.map(enemy=>enemy.hp),[160,160,200]);
+ assert.deepEqual(guardianAttackCues(blast,later),[]);
+ assert.equal(later.scorchyDeaths?.length,0);
 });
