@@ -17,6 +17,8 @@ Spell Scoring sits beside Spell Details in the developer panel. Combat and Pract
 
 Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies to six named spells. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
 
+Line-Based Scoring is a test option in Game Settings and defaults to off. It grades sampled points against stroke segments and uses those distances in the inspector. Ending drawings retain the mode used when cast.
+
 Enemy tints, target markers, and the Difficult Spell Forgiveness list use the player spell palette.
 
 The win and loss screens have a shared crystal ball that opens a full-screen review. Enlarged casts are stacked best first, then worst, with scoring dots, matching 100% traces, and a shared legend. Each compact heading includes the spell’s elemental name color and score so the canvases fill the available space. The footer and tap-to-close behavior match Version History.

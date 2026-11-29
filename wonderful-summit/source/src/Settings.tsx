@@ -5,6 +5,7 @@ import {VersionHistory} from './VersionHistory';
 import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type AudioPreferences} from './audioPreferences';
 import {DEFAULT_SPELL_SCORING_BOOST,difficultSpellForgiveness,spellScoringBoost} from './spellScoringBoost';
 import {staleSpellCasts} from './staleSpellCasts';
+import {lineBasedScoring,useLineBasedScoring} from './lineBasedScoring';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 import {LessonText} from './LessonText';
 
@@ -19,6 +20,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const boost=useSyncExternalStore(spellScoringBoost.subscribe,spellScoringBoost.getSnapshot,()=>DEFAULT_SPELL_SCORING_BOOST);
  const forgiveness=useSyncExternalStore(difficultSpellForgiveness.subscribe,difficultSpellForgiveness.getSnapshot,()=>false);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
+ const lineScoring=useLineBasedScoring();
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
  useEffect(()=>{
@@ -43,6 +45,11 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={lineScoring} aria-describedby="line-based-scoring-description" onClick={()=>lineBasedScoring.setEnabled(!lineScoring)}>
+       Line-Based Scoring <span aria-hidden="true">{lineScoring?'On':'Off'}</span>
+      </button>
+      <p id="line-based-scoring-description" className="settings-toggle-description">Test scoring against the full lines of each spell.</p>
+     </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-checked={boost} onClick={()=>spellScoringBoost.setEnabled(!boost)}>
        Spell Scoring Boost <span aria-hidden="true">{boost?'On':'Off'}</span>
       </button>

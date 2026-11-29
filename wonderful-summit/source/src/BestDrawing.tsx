@@ -33,7 +33,7 @@ function DrawingCard({drawing,scope,kind,known,showScoring}:DrawingCardProps){
   recognize(drawing.strokes,reference?[reference]:known,0,analysis=>{
    const closest=analysis.matches[0];
    if(closest)review={geometry:spellScoringOverlay(analysis),name:closest.spell.name};
-  });
+  },drawing.scoringMode);
   return review;
  },[drawing,known,showScoring]);
  const label=`Your ${kind==='best'?'highest':'lowest successful'} quality spell drawing`;

@@ -85,6 +85,7 @@ export function SpellScoringControls({view}:{view:ScoringView}){
    <summary>{review?review.message?(best?`Closest ${best.score.quality}%`:'No match'):`Score ${review.finalQuality}%`:'Scoring'}</summary>
    <div className="spell-scoring-breakdown">
     {review?<><strong>{best?`${best.spell.name} · ${review.drawing.quality}% before bonuses`:'No scoring match'}</strong>
+    <span>{review.analysis.mode==='lines'?'Line-based scoring':'Point-based scoring'}</span>
     {review.message&&<span role="status">{review.message}</span>}
     {match&&<>
      <label>Compare with <select value={match.spell.id} onChange={e=>view.selectSpell(e.target.value as SpellId)}>

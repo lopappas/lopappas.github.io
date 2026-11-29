@@ -218,16 +218,43 @@ function meanNearest(a:Point[],b:Point[]){
  for(const point of a)sum+=nearestDistance(point,b);
  return sum/a.length;
 }
+
+type ScoringSegment={start:Point;dx:number;dy:number;lengthSquared:number};
+function scoringSegments(strokes:Strokes){
+ const segments:ScoringSegment[]=[];
+ for(const stroke of strokes)for(let i=1;i<stroke.length;i++){
+  const start=stroke[i-1],end=stroke[i];
+  const dx=end.x-start.x,dy=end.y-start.y,lengthSquared=dx*dx+dy*dy;
+  if(lengthSquared>0)segments.push({start,dx,dy,lengthSquared});
+ }
+ return segments;
+}
+function nearestLineDistance(point:Point,segments:ScoringSegment[],onNearest?:(point:Point)=>void){
+ let nearestSquared=Infinity,nearestX=0,nearestY=0;
+ for(const {start,dx,dy,lengthSquared} of segments){
+  const t=Math.max(0,Math.min(1,((point.x-start.x)*dx+(point.y-start.y)*dy)/lengthSquared));
+  const x=start.x+t*dx,y=start.y+t*dy;
+  const offsetX=point.x-x,offsetY=point.y-y;
+  const gapSquared=offsetX*offsetX+offsetY*offsetY;
+  if(gapSquared<nearestSquared){nearestSquared=gapSquared;nearestX=x;nearestY=y;}
+ }
+ onNearest?.({x:nearestX,y:nearestY});
+ return Math.sqrt(nearestSquared);
+}
+function meanNearestLine(points:Point[],segments:ScoringSegment[]){
+ let sum=0;
+ for(const point of points)sum+=nearestLineDistance(point,segments);
+ return sum/points.length;
+}
 function prepareEventDrawing(strokes:Strokes){
  const {strokes:normalized}=normalize(strokes);
  return {points:sampleEventDrawing(normalized),length:strokeLength(normalized)};
 }
 
 type ShapeSamples={points:Point[];length:number};
-function compareShapes(drawing:ShapeSamples,template:ShapeSamples,penalty=1,placementTolerance=0){
- const {points,length}=drawing;
- const error=(meanNearest(points,template.points)+meanNearest(template.points,points))/2;
- const ratio=length/template.length;
+function compareShapes(drawing:ShapeSamples,template:ShapeSamples,penalty=1,placementTolerance=0,lineError?:number){
+ const error=lineError??(meanNearest(drawing.points,template.points)+meanNearest(template.points,drawing.points))/2;
+ const ratio=drawing.length/template.length;
  const lengthPenalty=Math.exp(-Math.abs(Math.log(Math.max(.001,ratio)))*1.8);
  const shapeFactor=Math.exp(-error*13);
  const quality=100*shapeFactor*lengthPenalty*penalty;
@@ -245,12 +272,16 @@ export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
 // Catalog geometry is constant. Prepare each reference and variant once per module load.
 const RECOGNITION_TEMPLATES=SPELLS.map(spell=>({
  spell,
- variants:[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(prepareShape),
+ variants:[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(strokes=>{
+  const shape=prepareShape(strokes);
+  return {...shape,segments:scoringSegments(shape.normalized.strokes)};
+ }),
  placementTolerance:spell.id==='toxicTwig'?4:0,
 }));
 export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string};
-type ScoringMatch={spell:Spell;variant:number;template:ReturnType<typeof prepareShape>;score:ReturnType<typeof compareShapes>};
-export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[]};
+export type SpellScoringMode='points'|'lines';
+type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>};
+export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[];mode:SpellScoringMode};
 const RECOGNITION_MARGIN=7;
 
 export function ambiguousSpells(result:RecognitionResult):Spell[]{
@@ -261,14 +292,15 @@ export function ambiguousSpells(result:RecognitionResult):Spell[]{
   .sort((a,b)=>b.quality-a.quality||a.error-b.error).map(candidate=>candidate.spell);
 }
 
-export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),accuracyBonus=0,onScored?:(analysis:SpellScoringAnalysis)=>void):RecognitionResult{
+export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),accuracyBonus=0,onScored?:(analysis:SpellScoringAnalysis)=>void,mode:SpellScoringMode='points'):RecognitionResult{
  const drawing=prepareShape(strokes),{points}=drawing;
  if(points.length<5){
-  onScored?.({drawing,matches:[]});
+  onScored?.({drawing,matches:[],mode});
   return {spell:null,quality:0,candidates:[],reason:'Draw a complete sigil first.'};
  }
  const candidates:RecognitionResult['candidates']=[];
  const scoringMatches:ScoringMatch[]=[];
+ const drawingSegments=mode==='lines'?scoringSegments(drawing.normalized.strokes):undefined;
  for(const prepared of RECOGNITION_TEMPLATES){
   const {spell}=prepared;if(!known.includes(spell.id))continue;
   let handPenalty=1;
@@ -278,7 +310,8 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
   let scoringMatch:ScoringMatch|undefined;
   for(let variant=0;variant<prepared.variants.length;variant++){
    const template=prepared.variants[variant];
-   const score=compareShapes(drawing,template,handPenalty,prepared.placementTolerance);
+   const lineError=drawingSegments?(meanNearestLine(points,template.segments)+meanNearestLine(template.points,drawingSegments))/2:undefined;
+   const score=compareShapes(drawing,template,handPenalty,prepared.placementTolerance,lineError);
    if(!best||score.quality>best.quality){
     best={spell,quality:score.quality,error:score.error};
     if(onScored)scoringMatch={spell,variant,template,score};
@@ -288,24 +321,25 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
   if(scoringMatch)scoringMatches.push(scoringMatch);
  }
  candidates.sort((a,b)=>b.quality-a.quality);
- if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.quality-a.score.quality)});
+ if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.quality-a.score.quality),mode});
  if(!candidates.length)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
  return applyRecognitionBonus({spell:null,quality:0,candidates,reason:''},accuracyBonus);
 }
 
-export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spellId?:SpellId){
+export function spellScoringOverlay({drawing,matches,mode}:SpellScoringAnalysis,spellId?:SpellId){
  const match=(spellId&&matches.find(candidate=>candidate.spell.id===spellId))||matches[0];
  if(!match)return null;
  const {left,top,width,height,scale}=drawing.normalized;
  const project=(point:Point):Point=>({x:point.x*scale+width/2+left,y:point.y*scale+height/2+top});
- const samples=(points:Point[],reference:Point[])=>points.map(point=>{
+ const samples=(points:Point[],reference:Point[],segments?:ScoringSegment[])=>points.map(point=>{
   let nearest=point;
-  const distance=nearestDistance(point,reference,sample=>{nearest=sample;});
+  const capture=(sample:Point)=>{nearest=sample;};
+  const distance=segments?nearestLineDistance(point,segments,capture):nearestDistance(point,reference,capture);
   return {point:project(point),nearest:project(nearest),distance};
  });
  return {
-  ink:samples(drawing.points,match.template.points),
-  reference:samples(match.template.points,drawing.points),
+  ink:samples(drawing.points,match.template.points,mode==='lines'?match.template.segments:undefined),
+  reference:samples(match.template.points,drawing.points,mode==='lines'?scoringSegments(drawing.normalized.strokes):undefined),
   trace:match.template.normalized.strokes.map(stroke=>stroke.map(project)),
  };
 }
