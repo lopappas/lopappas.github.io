@@ -176,6 +176,7 @@
 .developer-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .developer-quick-actions .primary-small{margin:0;padding:0;min-height:44px;font-size:21px}
 .developer-spell-actions{margin:8px auto 0;grid-auto-rows:44px;grid-template-columns:repeat(3,minmax(0,1fr));width:calc(75% - 2px)}
+.developer-random-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .developer-spell-actions .primary-small{font-size:12px;line-height:1.1;padding:0 3px;min-width:0}
 .developer-spell-actions .primary-small[aria-pressed="true"]{background:#456451;color:#fff4d8;border-color:#9eb896}
 .spell-details-fizzle{position:absolute;z-index:4;top:min(18%,40px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #b2bd91;border-radius:8px;background:#253b30f5;color:#f0e2bd;text-align:center;font-size:14px;line-height:1.3;pointer-events:none}
@@ -272,7 +273,7 @@
 .developer-options .rarity-label{margin-top:4px}
 .relic-list .rarity-label{margin:3px 0}
 
-.potion-theodoraHeal{color:#f2b8d0}.resume-countdown{position:fixed;inset:75px 0 0;z-index:45;pointer-events:none;display:grid;place-items:center;background:transparent}.resume-countdown span{font-size:clamp(72px,22vw,130px);font-weight:600;color:#c69aff;text-shadow:0 0 20px #9a55db,0 3px 0 #4b286f;animation:resume-number 1s ease-out both}@keyframes resume-number{from{transform:scale(1.15);opacity:.65}to{transform:scale(1);opacity:1}}
+.potion-theodoraHeal{color:#f2b8d0}.resume-countdown{position:fixed;inset:75px 0 0;z-index:45;pointer-events:none;display:grid;place-items:center;background:transparent}.resume-countdown span{font-size:clamp(72px,22vw,130px);font-weight:600;color:#c69aff;text-shadow:0 0 20px #9a55db,0 3px 0 #4b286f;animation:resume-number var(--resume-step,1s) ease-out both}@keyframes resume-number{from{transform:scale(1.15);opacity:.65}to{transform:scale(1);opacity:1}}
 
 
 /* Equal home actions size to the longest label, in a centered two-by-two grid. */
@@ -517,3 +518,11 @@
 .goblin-king-buff-rise{transform:translateY(var(--king-buff-rise))}
 .goblin-king-buff-notice{box-sizing:border-box;height:100%;display:grid;place-items:center;padding:2px 6px;border:2px solid #c6b382;border-radius:10px;color:#000;text-align:center;font:500 20px/1.2 Fredoka,sans-serif;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.goblin-king-vibration,.goblin-king-buff-rise,.goblin-minion-flee{transform:none}}
+
+.studio-toolbar .book-button{position:relative;isolation:isolate;overflow:hidden}
+.studio-toolbar .book-button>span:not(.spell-trace-loading){position:relative}
+.book-button .spell-trace-loading{position:absolute;inset:0 auto 0 0;background:#7850a1}
+.book-button:has(.spell-trace-loading){color:#fff8f0}
+
+.goblin-king-landing-arrow{transform:translateY(var(--goblin-landing-hover))}
+@media(prefers-reduced-motion:reduce){.goblin-king-landing-arrow{transform:none}.goblin-king-charge-dust{display:none}}

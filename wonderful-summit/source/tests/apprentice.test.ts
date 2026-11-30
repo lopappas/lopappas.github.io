@@ -101,3 +101,20 @@ test('quick spell table shows only acquired shapes and names, gates Expert trace
  const html=renderToStaticMarkup(React.createElement(CombatSpells,props));assert.match(html,/Trace Hearthspark/);assert.doesNotMatch(html,/Trace Dewdrop/);assert.match(html,/disabled/);assert.doesNotMatch(html,/Hide trace/);assert.ok(html.includes(SPELLS.find(s=>s.id==='fire')!.path));
  const free=renderToStaticMarkup(React.createElement(CombatSpells,{...props,apprentice:true,ready:true,hasGuide:false}));assert.doesNotMatch(free,/disabled/);assert.doesNotMatch(free,/Hide trace/);
 });
+
+test('Spells button progress reflects the Expert trace timer and the last selected Apprentice spell',()=>{
+ const trace=new CombatTrace();
+ const at=(time:number)=>({...newBattle('active'),time});
+ trace.select('water',['water'],'expert',3);
+ assert.equal(trace.buttonProgress('expert',at(5)),0);
+ assert.equal(trace.buttonProgress('expert',at(10)),.5);
+ assert.equal(trace.buttonProgress('expert',at(15)),1);
+ trace.select('torrent',['torrent'],'apprentice',3);
+ trace.hide();
+ const cooled=(time:number)=>({...at(time),cooldowns:{torrent:15}});
+ assert.equal(trace.buttonProgress('apprentice',cooled(3)),0);
+ assert.equal(trace.buttonProgress('apprentice',cooled(9)),.5);
+ assert.equal(trace.buttonProgress('apprentice',cooled(15)),1);
+ trace.select('water',['water'],'apprentice',9);
+ assert.equal(trace.buttonProgress('apprentice',cooled(9)),1);
+});

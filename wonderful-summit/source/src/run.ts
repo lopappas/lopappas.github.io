@@ -75,9 +75,8 @@ export function finishBattle(run:Run,battle:Battle,random:()=>number=Math.random
  const combats=run.combats+1;
  const potion=(run.relics.includes('twillyScarf')||random()<.35)?rollRewardPotion(random):null;
  const offers:SpellId[]=(combats-1)%4===0?rollSpellOffers(run,random):[];
- const available=(Object.keys(RELICS) as RelicId[]).filter(id=>relicCanDrop(carried,id)&&!carried.relics.includes(id)&&!(id==='impossibleShale'&&run.shaleContacts>=3));
  const boss=battle.encounter==='mother'||battle.encounter==='goblinKing';
- const relic=(boss||isEliteNode(run.node))&&available.length?pickRelic(available,random):null;
+ const relic=boss||isEliteNode(run.node)?rollUnownedRelic(carried,random):null;
  const gold=encounterGold(run.node,random);
  return{...carried,screen:'rewards',combats,health:Math.min(playerMaxHealth(run),battle.playerHP+(run.relics.includes('moss')?10:0)),reward:{gold,potion,offers,relic,goldClaimed:false,potionStatus:potion?'pending':'skipped',relicClaimed:!relic,learned:null}};
 }
@@ -165,13 +164,17 @@ export function acquireRelic(run:Run,id:RelicId,random:()=>number=Math.random):R
  if(run.relics.includes(id)||id==='perfectedSphere'&&run.relics.includes('blackStardust')||id==='filadoraRobes'&&run.relics.includes('artisanRobes'))return run;
  const next={...run,gold:run.gold+(id==='coinpurse'?60:0),relics:[...new Set([...run.relics.filter(old=>id!=='artisanRobes'||old!=='filadoraRobes'),id])]};
  if(id!=='untouchedBox')return next;
- const available=(Object.keys(RELICS) as RelicId[]).filter(item=>relicCanDrop(next,item)&&!next.relics.includes(item)&&!(item==='impossibleShale'&&next.shaleContacts>=3));
- return available.length?acquireRelic(next,pickRelic(available,random),random):next;
+ const relic=rollUnownedRelic(next,random);
+ return relic?acquireRelic(next,relic,random):next;
 }
 export function runRobesBonus(run:Run){return run.wonderfulSpells.length*(run.relics.includes('artisanRobes')?4:run.relics.includes('filadoraRobes')?2:0);}
 
 // Black Stardust is a transformation only; never offer another sphere after it.
 export function relicCanDrop(run:Pick<Run,'relics'>,id:RelicId){return !STARTER_RELICS.includes(id)&&RELICS[id].rarity!=='Starter'&&id!=='blackStardust'&&!(id==='perfectedSphere'&&run.relics.includes('blackStardust'));}
+export function rollUnownedRelic(run:Pick<Run,'relics'|'shaleContacts'>,random:()=>number=Math.random):RelicId|null{
+ const pool=(Object.keys(RELICS) as RelicId[]).filter(id=>relicCanDrop(run,id)&&!run.relics.includes(id)&&!(id==='impossibleShale'&&run.shaleContacts>=3));
+ return pool.length?pickRelic(pool,random):null;
+}
 export function combatRelicIds(relics:RelicId[],battle:Pick<Battle,'sphereShatteredAt'>):RelicId[]{
  return [...new Set(relics.map(id=>id==='perfectedSphere'&&battle.sphereShatteredAt!==null?'blackStardust':id))];
 }
@@ -182,9 +185,9 @@ export function shatterTrailSphere(run:Run):Run{
 
 export function markSpellsReviewed(run:Run):Run{if(run.screen!=='battle')return run;return {...run,reviewedSpells:[...new Set([...run.reviewedSpells,...run.spells])]};}
 
-export function rollSpellOffers(run:Pick<Run,'spells'>,random:()=>number=Math.random){
+export function rollSpellOffers(run:Pick<Run,'spells'>,random:()=>number=Math.random,count=2){
  const pool=PLAYER_SPELLS.filter(s=>!run.spells.includes(s.id)).map(s=>s.id),offers:SpellId[]=[];
- while(offers.length<2&&pool.length){const id=pickSpell(pool,random);offers.push(id);pool.splice(pool.indexOf(id),1);}return offers;
+ while(offers.length<count&&pool.length){const id=pickSpell(pool,random);offers.push(id);pool.splice(pool.indexOf(id),1);}return offers;
 }
 export function chooseShopSpell(run:Run,id:SpellId):Run{
  if(run.screen!=='shop'||!run.pendingSpellOffers?.includes(id)||run.spells.includes(id))return run;

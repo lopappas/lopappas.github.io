@@ -1,15 +1,26 @@
-import {spellCooldownRemaining,type Battle} from './battle.ts';
+import {SPELL_COOLDOWNS,spellCooldownRemaining,type Battle} from './battle.ts';
 import type {SpellId} from './magic.ts';
 export type PlayMode='apprentice'|'expert';
+const EXPERT_TRACE_SECONDS=2,EXPERT_TRACE_COOLDOWN_SECONDS=10;
 /** All deadlines use battle time, so pause/hidden time does not consume a trace or cooldown. */
 export class CombatTrace{
  spellId:SpellId|null=null;
+ private lastSelected:SpellId|null=null;
  until=0;
  readyAt=0;
  canSelect(mode:PlayMode,time:number){return mode==='apprentice'||time>=this.readyAt;}
  select(id:SpellId,known:SpellId[],mode:PlayMode,time:number){
   if(!known.includes(id)||!this.canSelect(mode,time))return false;
-  this.spellId=id;this.until=mode==='apprentice'?Infinity:time+2;this.readyAt=mode==='apprentice'?time:time+12;return true;
+  this.spellId=this.lastSelected=id;
+  this.until=mode==='apprentice'?Infinity:time+EXPERT_TRACE_SECONDS;
+  this.readyAt=mode==='apprentice'?time:this.until+EXPERT_TRACE_COOLDOWN_SECONDS;
+  return true;
+ }
+ buttonProgress(mode:PlayMode,battle:Battle){
+  if(mode==='expert')return Math.max(0,Math.min(1,1-(this.readyAt-battle.time)/EXPERT_TRACE_COOLDOWN_SECONDS));
+  const id=this.lastSelected;
+  const cooldown=id?(SPELL_COOLDOWNS[id]??0):0;
+  return id&&cooldown?1-spellCooldownRemaining(battle,id)/cooldown:1;
  }
  advance(time:number){if(this.spellId&&time>=this.until){this.spellId=null;return true;}return false;}
  cooledSpell(previous:Battle,next:Battle){

@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {HoldGesture} from '../src/holdGesture.ts';
 import {applyDeveloperCommand,parseDeveloperCommand} from '../src/developerCommands.ts';
-import {newRun,RELICS,enterNode,finishBattle,STARTER_RELICS,type RelicId} from '../src/run.ts';
+import {SPELLS,PLAYER_SPELLS} from '../src/magic.ts';
+import {newRun,RELICS,rollSpellOffers,rollUnownedRelic,enterNode,finishBattle,STARTER_RELICS,type RelicId} from '../src/run.ts';
 import {newBattle} from '../src/battle.ts';
 test('local developer grants validate spell and relic IDs without requiring a network identity',()=>{
  for(const command of [{type:'gold'},{type:'spell',id:'wave'},{type:'relic',id:'twillyScarf'},{type:'relic',id:'birkinStock'}])assert.deepEqual(parseDeveloperCommand(command),command);
@@ -22,3 +23,18 @@ test('ordinary shop and elite random rolls can select both new relics without ex
  for(const id of Object.keys(RELICS) as RelicId[]){if(STARTER_RELICS.includes(id)||RELICS[id].rarity==='Starter'||id==='blackStardust'){assert.ok(!shop.has(id));assert.ok(!elite.has(id));}else{assert.ok(shop.has(id),id+' in shop');assert.ok(elite.has(id),id+' in elite rewards');}}
 });
 
+
+test('random developer grants use the normal rarity pools and grant at most one unowned item',()=>{
+ const run=newRun();
+ for(const roll of [0,.3,.55,.85,.99]){
+  const random=()=>roll;
+  const spell=applyDeveloperCommand(run,{type:'randomSpell'},random);
+  assert.deepEqual(spell.spells.slice(run.spells.length),[rollSpellOffers(run,random)[0]]);
+  const relic=applyDeveloperCommand(run,{type:'randomRelic'},random);
+  assert.deepEqual(relic.relics.filter(id=>!run.relics.includes(id)),[rollUnownedRelic(run,random)]);
+ }
+ const full={...run,spells:PLAYER_SPELLS.map(spell=>spell.id),relics:Object.keys(RELICS) as RelicId[]};
+ assert.equal(applyDeveloperCommand(full,{type:'randomSpell'}),full);
+ assert.equal(applyDeveloperCommand(full,{type:'randomRelic'}),full);
+ assert.ok(!PLAYER_SPELLS.includes(SPELLS.find(spell=>spell.id==='ender')!));
+});

@@ -36,7 +36,7 @@ import {SeaMerchant} from './SeaMerchant';
 import {RunPotions} from './RunPotions';
 import {Tutorial2Session} from './Tutorial2Session';
 import {useDeveloperTarget} from './Developer';
-import {applyDeveloperCommand} from './developerCommands';
+import {applyDeveloperCommand,developerGrantMessage} from './developerCommands';
 import type {CombatProps} from './combatTypes';
 function Icon({spell}:{spell:Spell}){return <svg className="run-sigil" viewBox="0 0 100 100" style={{color:spell.color}} aria-hidden="true"><path d={spell.path} fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"/></svg>}
 
@@ -73,7 +73,14 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
  const [discoveries,setDiscoveries]=useState<Discoveries>({});
  const [run,setRun]=useState<Run>(()=>newRun()),[relic,setRelic]=useState<RelicId>('amber'),[replacingPotion,setReplacingPotion]=useState(false),[bottleReturning,setBottleReturning]=useState(false);
  useEffect(()=>{if(run.screen!=='menu')setModeSelection(false);},[run.screen]);
- useDeveloperTarget(command=>{const next=applyDeveloperCommand(run,command);setRun(next);if(next===run&&command.type==='potion')return 'Purse is full.';if(next===run&&command.type==='travel')return 'Return to the trail and finish any bottle first.';},0,{canTravel:run.screen==='map'&&!run.pendingBottle,node:run.node,eventId:run.trailEventId??run.event?.id,onOpen:()=>setRun(unlockDeveloperTrail)});
+ function runDeveloperCommand(command:Parameters<typeof applyDeveloperCommand>[1]){
+  const next=applyDeveloperCommand(run,command);
+  setRun(next);
+  if(next===run&&command.type==='potion')return 'Purse is full.';
+  if(next===run&&command.type==='travel')return 'Return to the trail and finish any bottle first.';
+  return developerGrantMessage(run,next,command);
+ }
+ useDeveloperTarget(runDeveloperCommand,0,{canTravel:run.screen==='map'&&!run.pendingBottle,node:run.node,eventId:run.trailEventId??run.event?.id,onOpen:()=>setRun(unlockDeveloperTrail)});
  const contentRef=useRef<HTMLDivElement>(null),introducedActs=useRef(new Set<number>());
  const [introAct,setIntroAct]=useState<number|null>(null);
  const update=(fn:(r:Run)=>Run,sound?:UISound)=>{const next=fn(run);if(next===run)return;setRun(next);if(run.screen!=='battle'&&run.relics.includes('perfectedSphere')&&!next.relics.includes('perfectedSphere'))playUISound('shatter');else if(sound)playUISound(sound);};
@@ -106,7 +113,7 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
  if(practicing)return <Practice Combat={Combat} onExit={()=>setPracticing(false)}/>;
  if(run.screen==='menu')return <main className={`app main-menu${modeSelection?' mode-selection':''}`} inert={menuTour!==null}><header className="topbar"><span className="brand">☾ Witch of Wonder</span><div className="header-actions"><SettingsButton/><HelpButton/></div></header><small className="menu-version">version {formatGameVersion(packageInfo.version)}</small><div className="menu-scene"><span className="menu-moon" aria-hidden="true">☾</span><h1 className="menu-title grade-wonderful" aria-label="Witch of Wonder"><span aria-hidden="true"><RainbowLetters text="Witch"/>{' ' }<RainbowLetters text="of" offset={6}/></span><br/><strong aria-hidden="true"><RainbowLetters text="Wonder" offset={8}/></strong></h1><TitleMountain/></div><footer className="screen-confirmation menu-actions" inert={modeSelection} aria-hidden={modeSelection}><button className="primary-small" onClick={()=>setModeSelection(true)}>Play</button><button className="secondary-button" onClick={()=>update(r=>selectMode(r,'tutorial'))}>Tutorial</button><button data-menu-tour="practice" className="secondary-button" onClick={()=>setPracticing(true)}>Practice</button><EncyclopediaButton discoveries={discoveries}/></footer>{modeSelection&&<HomeModeChoices onApprentice={()=>{const next=selectMode(run,'apprentice');setModeSelection(false);setRelic(next.keepsakeOffers[0]);update(()=>next);}} onExpert={()=>{const next=selectMode(run,'expert');setModeSelection(false);setRelic(next.keepsakeOffers[0]);update(()=>next);}} onBack={()=>{setModeSelection(false);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.menu-actions .primary-small')?.focus({preventScroll:true}));}}/>}{menuTour!==null&&<MenuTutorial step={menuTour} onNext={()=>{if(menuTour!==4)setMenuTour(menuTour===0?1:menuTour===1?2:menuTour===2?3:4);else{setMenuTour(null);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.menu-actions .primary-small')?.focus({preventScroll:true}));}}}/>}</main>;
  if(run.screen==='tutorial')return <Tutorial2Session Combat={Combat} onComplete={finishTutorial} onExit={()=>update(()=>returnToMenu())}/>;
- if(run.screen==='battle')return <Combat key={run.node} journey={run} onReviewReady={()=>setRun(markSpellsReviewed)} onDeveloperCommand={command=>setRun(r=>applyDeveloperCommand(r,command))} onFinish={battle=>update(r=>finishBattle(r,battle))}/>;
+ if(run.screen==='battle')return <Combat key={run.node} journey={run} onReviewReady={()=>setRun(markSpellsReviewed)} onDeveloperCommand={runDeveloperCommand} onFinish={battle=>update(r=>finishBattle(r,battle))}/>;
  const reward=run.reward,selectedRelic=run.keepsakeOffers.includes(relic)?relic:run.keepsakeOffers[0];
  const confirmation=run.screen==='sister'?{label:'Begin the climb',disabled:!selectedRelic,action:()=>update(r=>startRun(r,selectedRelic))}
   :run.screen==='shop'?{label:'Continue',disabled:!!run.pendingSpellOffers?.length,action:()=>update(leaveNode)}

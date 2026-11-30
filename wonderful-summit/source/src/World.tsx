@@ -8,7 +8,7 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDefending,kingDialogue} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDefending,kingDialogue,kingWindingUp} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
@@ -19,7 +19,7 @@ import {EruptionArt,MagmaArt} from './MagmaArt';
 import {FirestormArt} from './FirestormArt';
 import {ConstellationArt,GoblinKingFirework} from './ConstellationArt';
 import {GoblinKingApple} from './GoblinKingApple';
-import {GoblinKingAura,GoblinKingBadges,GoblinKingLandingMarker,GoblinKingNotice} from './GoblinKingCues';
+import {GoblinKingAura,GoblinKingBadges,GoblinKingChargeDust,GoblinKingLandingMarker,GoblinKingNotice} from './GoblinKingCues';
 import React,{useEffect,useRef,useState} from 'react';
 import {TargetCaret} from './TargetCaret';
 import {PaletteGroup} from './PaletteGroup';
@@ -28,7 +28,7 @@ import {PetPurse} from './PetPurse';
 import {enemyStatusLabel} from './timeVisuals';
 import {EnemyEffects} from './EnemyEffects';
 import {BATTLEFIELD_BOTTOM_Y,FILA_ART_SCALE,FILA_ART_Y,MOTHER_ART_SCALE,SLIME_FOOT_OFFSET,enemyFootOffset} from './combatLanes';
-import {enemyElementColor,enemyFrozen,presentEnemies,projectilePosition,enemyArtY,enemyY,targetedEnemy,potionPosition,POTION_FLIGHT_SECONDS,POTION_BREAK_SECONDS,type Battle} from './battle';
+import {CONTACT_X,enemyElementColor,enemyFrozen,presentEnemies,projectilePosition,enemyArtY,enemyY,targetedEnemy,potionPosition,POTION_FLIGHT_SECONDS,POTION_BREAK_SECONDS,type Battle} from './battle';
 export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean}){
 const [sad,setSad]=useState(false),[viewHeight,setViewHeight]=useState(410),[cloudY,setCloudY]=useState(210);
 const worldRef=useRef<HTMLDivElement>(null);
@@ -116,13 +116,18 @@ return <div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTT
 const bodyY=enemyArtY(e,battle.encounter);
 const dialogueWidth=dialogue===KING_OPENING_LINE?370:264;
 const swordGlow=e.kingOrders&&kingDefending(e)?Math.max(0,1-kingCommandAge(e.kingOrders,battle.time)/1.8):0;
+const charging=kingCharging(e);
+const boosting=e.kingOrders?.command==='boost'&&kingWindingUp(e.kingOrders,battle.time);
+const vibration=charging?3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)
+ :boosting?1.4*Math.sin(kingCommandAge(e.kingOrders!,battle.time)*Math.PI*10):null;
 const fall=e.kingMinion?Math.min(1,Math.max(0,(battle.time-e.spawnAt)/KING_MINION_FALL_SECONDS)):1;
 return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} aria-label={practice?'A non-elemental golden practice slime':!showSpellDetails?'Enemy':e.goblinKing?`Goblin King: ${e.hp} of ${e.maxHP} health`:`${e.rocky?'Rock':e.element} ${e.kind}: ${e.hp} of ${e.maxHP} health`}>
 <g className={enemyEntrance?`t2-enemy-${enemyEntrance}`:undefined} style={{animationPlayState:companionPaused?'paused':'running'}}>
 <ellipse cy={enemyFootOffset(e)} rx={e.kind==='mother'?72:e.goblinKing?59.8:38} ry="7" fill="#203d32" opacity=".35"/>{battle.phase==='active'&&target?.id===e.id&&<g transform={e.goblinKing?'translate(0 -24)':undefined}><TargetCaret element={e.element} mother={e.kind==='mother'||!!e.goblinKing}/></g>}
+{e===activeKing&&<GoblinKingChargeDust king={e} time={battle.time} marching={!frozen&&!stunned&&!guardianAttack&&!e.push&&e.attackAt===null&&e.rootUntil<=battle.time&&e.x>CONTACT_X&&battle.time>=battle.approachAt}/>}
 {e===activeKing&&<GoblinKingAura king={e} time={battle.time}/>}
 <g transform={e.kind==='mother'?`scale(${MOTHER_ART_SCALE})`:e.goblinKing?`scale(${GOBLIN_KING_SCALE})`:undefined}><g className={`${e.kind==='spider'?'spider':e.kind==='goblin'?'goblin':'slime'}${stunned?' stunned':''}${(e.shield?.burnUntil??0)>battle.time?' shield-burning':''}${e.hurtUntil>battle.time?' slime-hit':''}${e.attackAt!==null?' slime-attacking':''}${guardianAttack?' guardian-contact-attack':''}`} style={{filter:frozen?'hue-rotate(100deg) brightness(1.2)':undefined,animationDuration:guardianAttack?`${GUARDIAN_CONTACT_ANIMATION_SECONDS/2}s`:undefined,animationDelay:guardianAttack?`-${guardianAttackAge}s`:undefined}}>
-{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={kingCharging(e)?'goblin-king-vibration':undefined} style={kingCharging(e)?{'--king-charge-offset':`${3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)}px`} as React.CSSProperties:undefined}><GoblinBody swordScale={kingDefenseSwordScale(e,battle.time)} swordGlow={swordGlow}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
+{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={vibration===null?undefined:'goblin-king-vibration'} style={vibration===null?undefined:{'--king-charge-offset':`${vibration}px`} as React.CSSProperties}><GoblinBody swordScale={kingDefenseSwordScale(e,battle.time)} swordGlow={swordGlow}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
 </g></g>
 {e.shield&&<WoodenShieldArt shield={e.shield} time={battle.time}/>}
 <EnemyEffects enemy={e} time={battle.time}/>
@@ -178,7 +183,7 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
 {activeKing&&kingFirework&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={battle.time-(kingFirework.castAt+CONSTELLATION_SILHOUETTE_SECONDS)}/>}
-{activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${activeKing.kingHeal.amount} HP`} progress={healAge/1.15}/>}
+{activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${Math.round(activeKing.kingHeal.amount)} HP`} progress={healAge/1.15}/>}
 </svg>
 </div>;
 }
