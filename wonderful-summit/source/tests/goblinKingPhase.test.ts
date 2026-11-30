@@ -1,6 +1,7 @@
+import {goblinKingAudioCues} from '../src/sound.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseKingCommand,kingBonuses,kingDialogue,newKingOrders,kingMarchMultiplier,type KingCommand} from '../src/goblinKing.ts';
+import {chooseKingCommand,kingBonuses,kingDefenseSwordScale,kingDialogue,newKingOrders,kingMarchMultiplier,type KingCommand} from '../src/goblinKing.ts';
 import {newBattle,stepBattle,hitWithSpell,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,ENEMY_BACK_X,PLAYER_HIT_PUSH,chronosEffect,type Battle} from '../src/battle.ts';
 
 function battleAt(time=0){
@@ -39,8 +40,11 @@ test('the repeatable apple is rolled at the command boundary and heals after 1.2
  const falling=advance(battle,16.19,random);
  assert.equal(falling.enemies[0].x,stoppedAt);
  assert.equal(falling.enemies[0].hp,700);
+ assert.deepEqual(goblinKingAudioCues(battle,falling),[]);
  battle=advance(falling,16.2,random);
  assert.equal(battle.enemies[0].hp,800);
+ assert.deepEqual(goblinKingAudioCues(falling,battle),['appleCrunch']);
+ assert.deepEqual(goblinKingAudioCues(battle,advance(battle,16.3)),[]);
  battle.approachAt=1000;
  assert.equal(battle.enemies[0].kingOrders!.nextAt,30);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Yum!');
@@ -104,6 +108,10 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  battle.approachAt=0;
  let king=battle.enemies[0];
  assert.equal(kingDialogue(king,15),'Your attacks are useless!');
+ mathEqual(kingDefenseSwordScale(king,15),1);
+ mathEqual(kingDefenseSwordScale(king,15.75),1.175);
+ mathEqual(kingDefenseSwordScale(king,16.5),1.35);
+ mathEqual(kingDefenseSwordScale(advance(battleAt(14.95),15,()=>.65).enemies[0],17),1);
  assert.equal(kingMarchMultiplier(king),.5);
  assert.equal(spellSlow(battle,{...king,leafSlows:[{until:20,amount:.55}]},15),0);
  assert.equal(enemyFrozen(king,20,15),true);
@@ -188,6 +196,12 @@ test('repeated boosts stack in combat and launch another firework when the windu
  const guardedHit=hitWithSpell(battle,60,'water',windingUp.id);
  mathEqual(guardedHit.enemies[0].push!.to-windingUp.x,spellKnockback(60,'water')*.18);
  battle=advance(battle,78,()=>.99);
+ assert.deepEqual(goblinKingAudioCues({...battle,time:77.99,enemies:[windingUp]},battle),['ancient']);
+ const beforeBurst=advance(battle,79.24);
+ const burst=advance(beforeBurst,79.25);
+ assert.deepEqual(goblinKingAudioCues(battle,beforeBurst),[]);
+ assert.deepEqual(goblinKingAudioCues(beforeBurst,burst),['confettiPop']);
+ assert.deepEqual(goblinKingAudioCues(burst,advance(burst,80)),[]);
  const king=battle.enemies[0];
  assert.deepEqual(kingBonuses(king),{speed:30,knockback:30,damage:20,armor:200});
  assert.deepEqual(king.kingFirework,{castAt:78,x:king.x});

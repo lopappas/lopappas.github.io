@@ -63,11 +63,22 @@ export function chooseKingCommand(orders:KingOrders,missingHealth:number,time:nu
  };
 }
 
+function kingCommandAge(orders:KingOrders,time:number){
+ return time-(orders.nextAt-KING_COMMAND_INTERVAL);
+}
+
+export function kingDefenseSwordScale(enemy:KingState,time:number){
+ const orders=enemy.kingOrders;
+ if(orders?.command!=='defense')return 1;
+ const growth=Math.max(0,Math.min(1,kingCommandAge(orders,time)/1.5));
+ return 1+.35*growth;
+}
+
 export function kingDialogue(enemy:KingState,time:number){
  const orders=enemy.kingOrders;
  if(!orders)return null;
  if(!orders.command)return time>=0&&time<KING_DIALOGUE_SECONDS?KING_OPENING_LINE:null;
- const age=time-(orders.nextAt-KING_COMMAND_INTERVAL);
+ const age=kingCommandAge(orders,time);
  const duration=orders.command==='summon'?KING_MINION_DELAY:KING_DIALOGUE_SECONDS;
  return age>=0&&age<duration?COMMAND_LINES[orders.command]:null;
 }

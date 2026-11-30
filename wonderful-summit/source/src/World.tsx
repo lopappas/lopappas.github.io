@@ -8,10 +8,11 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingDefending,kingDialogue} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingDefenseSwordScale,kingDialogue} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
+import {CONSTELLATION_SILHOUETTE_SECONDS} from './constellation';
 import {BogArt} from './BogArt';
 import {TidalcrestArt} from './TidalcrestArt';
 import {EruptionArt,MagmaArt} from './MagmaArt';
@@ -115,7 +116,7 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
 <g className={enemyEntrance?`t2-enemy-${enemyEntrance}`:undefined} style={{animationPlayState:companionPaused?'paused':'running'}}>
 <ellipse cy={enemyFootOffset(e)} rx={e.kind==='mother'?72:e.goblinKing?59.8:38} ry="7" fill="#203d32" opacity=".35"/>{battle.phase==='active'&&target?.id===e.id&&<g transform={e.goblinKing?'translate(0 -24)':undefined}><TargetCaret element={e.element} mother={e.kind==='mother'||!!e.goblinKing}/></g>}
 <g transform={e.kind==='mother'?`scale(${MOTHER_ART_SCALE})`:e.goblinKing?`scale(${GOBLIN_KING_SCALE})`:undefined}><g className={`${e.kind==='spider'?'spider':e.kind==='goblin'?'goblin':'slime'}${stunned?' stunned':''}${(e.shield?.burnUntil??0)>battle.time?' shield-burning':''}${e.hurtUntil>battle.time?' slime-hit':''}${e.attackAt!==null?' slime-attacking':''}${guardianAttack?' guardian-contact-attack':''}`} style={{filter:frozen?'hue-rotate(100deg) brightness(1.2)':undefined,animationDuration:guardianAttack?`${GUARDIAN_CONTACT_ANIMATION_SECONDS/2}s`:undefined,animationDelay:guardianAttack?`-${guardianAttackAge}s`:undefined}}>
-{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={kingCharging(e)?'goblin-king-vibration':undefined} style={kingCharging(e)?{'--king-charge-offset':`${3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)}px`} as React.CSSProperties:undefined}><GoblinBody swordScale={kingDefending(e)?1.35:1}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
+{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={kingCharging(e)?'goblin-king-vibration':undefined} style={kingCharging(e)?{'--king-charge-offset':`${3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)}px`} as React.CSSProperties:undefined}><GoblinBody swordScale={kingDefenseSwordScale(e,battle.time)}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
 </g></g>
 {e.shield&&<WoodenShieldArt shield={e.shield} time={battle.time}/>}
 <EnemyEffects enemy={e} time={battle.time}/>
@@ -158,7 +159,7 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ScorchyFireballArt battle={battle}/>
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
-{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-218} age={battle.time-kingFirework.castAt}/>}
+{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-218} age={battle.time-(kingFirework.castAt+CONSTELLATION_SILHOUETTE_SECONDS)}/>}
 </svg>
 </div>;
 }

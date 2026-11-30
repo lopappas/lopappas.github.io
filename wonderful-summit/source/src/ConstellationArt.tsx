@@ -1,6 +1,6 @@
 import React from 'react';
 import {FILA_HAT_LAYERS} from './CharacterBodies';
-import {CONSTELLATION_FLIGHT_SECONDS,constellationHatFrame} from './constellation';
+import {CONSTELLATION_FLIGHT_SECONDS,CONSTELLATION_SILHOUETTE_START,constellationHatFrame} from './constellation';
 
 const GOLD='#ffd884',PURPLE='#a869ed';
 const SKY_X=360,BRUSH_X=282,BRUSH_Y=390;
@@ -90,7 +90,7 @@ function SkyFirework({age,startX,startY,skyX,skyY,shape,flightLabel,keepShape=fa
  const gather=Math.max(0,(assembly-.28)/.72);
  const settle=gather*gather*(3-2*gather);
  const glow=shape.restOpacity+(1-shape.restOpacity)*(opacity-.2)/.8;
- const silhouetteOpacity=Math.max(keepShape?shape.restOpacity/glow:0,(assembly-.47)/.53);
+ const silhouetteOpacity=Math.max(keepShape?shape.restOpacity/glow:0,(assembly-CONSTELLATION_SILHOUETTE_START)/(1-CONSTELLATION_SILHOUETTE_START));
  return <g pointerEvents="none" aria-label={shape.label}
   transform={`translate(${skyX} ${skyY})`} opacity={glow} shapeRendering="crispEdges">
   {assembling&&<g aria-hidden="true" opacity={Math.min(1,(1-assembly)/.2)}>

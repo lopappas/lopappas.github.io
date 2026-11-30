@@ -14,8 +14,8 @@ const LOOP_KINDS=Object.keys(LOOP_VOLUME) as LoopKind[];
 type SpellAmbienceLevels={rain:number;swamp:number;sizzle?:number};
 const GUARDIAN_CUE_VOLUME={sporeShake:.13,lighterStrike:.23,snowballServe:.26,scorchyExplosion:.6};
 type GuardianCue=keyof typeof GUARDIAN_CUE_VOLUME;
-type SoundKind=CastSound|UISound|GuardianCue;
-type RecordedSound='coin'|'scorchyExplosion';
+type RecordedSound='coin'|'scorchyExplosion'|'appleCrunch';
+type SoundKind=CastSound|UISound|GuardianCue|RecordedSound;
 type SynthSound=Exclude<SoundKind,RecordedSound>;
 
 export function guardianAttackCues(before:Battle,after:Battle):GuardianCue[]{
@@ -41,6 +41,22 @@ export function constellationJustBurst(before:Battle,after:Battle){
  const burstAt=boost.castAt+CONSTELLATION_FLIGHT_SECONDS;
  return before.time<burstAt&&after.time>=burstAt;
 }
+export function goblinKingAudioCues(before:Battle,after:Battle){
+ const cues:('ancient'|'confettiPop'|'appleCrunch')[]=[];
+ const previous=before.enemies.find(enemy=>enemy.goblinKing);
+ const king=after.enemies.find(enemy=>enemy.goblinKing&&enemy.hp>0);
+ if(!king)return cues;
+ const firework=king.kingFirework;
+ if(firework){
+  if(firework.castAt!==previous?.kingFirework?.castAt)cues.push('ancient');
+  const burstAt=firework.castAt+CONSTELLATION_FLIGHT_SECONDS;
+  if(before.time<burstAt&&after.time>=burstAt)cues.push('confettiPop');
+ }
+ if(previous?.kingOrders?.command==='apple'&&previous.kingOrders.holdUntil>0
+  &&king.kingOrders?.command==='apple'&&king.kingOrders.holdUntil===0)cues.push('appleCrunch');
+ return cues;
+}
+
 export function spellCastSound(spell:Pick<Spell,'id'|'element'>|null|undefined):CastSound{
  if(!spell)return 'fizzle';
  return ({torrent:'aquaspout',thistleBush:'rustle',toxicTwig:'twigSnap',firestorm:'cloud',bog:'mud',wave:'aquaspout',tidalcrest:'tidalcrest',leaf:'bramble',bolt:'flareBolt'} as Partial<Record<Spell['id'],CastSound>>)[spell.id]??spell.element.toLowerCase() as CastSound;
@@ -215,6 +231,7 @@ export function soundSamples(kind:SynthSound):Float32Array{
 const RECORDED_SOUND_URLS={
  coin:new URL('./audio/coin-sound.wav',import.meta.url).href,
  scorchyExplosion:new URL('./audio/scorchy-explosion.wav',import.meta.url).href,
+ appleCrunch:new URL('./audio/goblin-king-crunch.wav',import.meta.url).href,
 };
 const recordedBytes=new Map<RecordedSound,Promise<ArrayBuffer>>();
 function loadRecordedSound(kind:RecordedSound){
@@ -329,17 +346,17 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
    }
   }catch{/* Input and combat keep working if browser/device audio is unavailable. */}
  }
- function playBuffer(ctx:AudioContext,kind:SoundKind,quality:number,buffer:AudioBuffer){
+ function playBuffer(ctx:AudioContext,kind:SoundKind,quality:number,buffer:AudioBuffer,rate=1,volume=1){
   if(ctx!==context||ctx.state!=='running'||!visible())return;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
-  source.buffer=buffer;source.loop=false;source.playbackRate.value=kind==='aquaspout'?1.15:kind==='bramble'?.88:1;const base=kind in GUARDIAN_CUE_VOLUME?GUARDIAN_CUE_VOLUME[kind as GuardianCue]:kind in UI_SOUND_VOLUME?UI_SOUND_VOLUME[kind as UISound]:kind==='eruptionBlast'?.47:kind==='confettiPop'?.23:kind==='rustle'?.22:kind==='start'?.4:kind==='hurt'?.4:kind==='fizzle'?.22:kind==='cloud'?.16:kind==='mud'?.25:castVolume(quality);
+  source.buffer=buffer;source.loop=false;source.playbackRate.value=kind==='aquaspout'?1.15:kind==='bramble'?.88:rate;const base=volume*(kind in GUARDIAN_CUE_VOLUME?GUARDIAN_CUE_VOLUME[kind as GuardianCue]:kind in UI_SOUND_VOLUME?UI_SOUND_VOLUME[kind as UISound]:kind==='appleCrunch'?.5:kind==='eruptionBlast'?.47:kind==='confettiPop'?.23:kind==='rustle'?.22:kind==='start'?.4:kind==='hurt'?.4:kind==='fizzle'?.22:kind==='cloud'?.16:kind==='mud'?.25:castVolume(quality));
   gain.gain.value=base*audioChannelVolume('effects');activeGains.set(gain,base);
   source.connect(gain);gain.connect(ctx.destination);
   source.onended=()=>{activeGains.delete(gain);source.disconnect();gain.disconnect();};source.start();
  }
- function playNow(ctx:AudioContext,kind:SoundKind,quality:number,requested:number){
+ function playNow(ctx:AudioContext,kind:SoundKind,quality:number,requested:number,kingWish:boolean){
   if(ctx!==context||ctx.state!=='running'||!visible())return;
-  if(kind==='coin'||kind==='scorchyExplosion'){
+  if(kind==='coin'||kind==='scorchyExplosion'||kind==='appleCrunch'){
    let buffer=recordedBuffers.get(kind);
    if(!buffer){
     const load=kind==='coin'&&environment.loadCoinSound?environment.loadCoinSound():loadRecordedSound(kind);
@@ -353,16 +370,20 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
   }
   let buffer=buffers.get(kind);
   if(!buffer){const samples=soundSamples(kind);buffer=ctx.createBuffer(1,samples.length,SOUND_RATE);buffer.getChannelData(0).set(samples);buffers.set(kind,buffer);}
-  playBuffer(ctx,kind,quality,buffer);
+  if(kingWish){
+   playBuffer(ctx,kind,quality,buffer,.87);
+   // A quiet semitone above the lowered original adds a slight dissonance.
+   playBuffer(ctx,kind,quality,buffer,.87*2**(1/12),.16);
+  }else playBuffer(ctx,kind,quality,buffer);
  }
- function play(kind:SoundKind,quality:number){
+ function play(kind:SoundKind,quality:number,kingWish=false){
   try{
    const ctx=context;if(!ctx||ctx.state==='closed'||!visible())return;
    const requested=environment.now();
-   if(ctx.state==='running'){playNow(ctx,kind,quality,requested);return;}
+   if(ctx.state==='running'){playNow(ctx,kind,quality,requested,kingWish);return;}
    // Resume asynchronously before playing; discard old effects rather than
    // replaying a backlog when the player returns from a lock screen or call.
-   void ctx.resume().then(()=>{if(environment.now()-requested<=250)playNow(ctx,kind,quality,requested);}).catch(()=>{});
+   void ctx.resume().then(()=>{if(environment.now()-requested<=250)playNow(ctx,kind,quality,requested,kingWish);}).catch(()=>{});
   }catch{/* Do not interrupt game state if audio is blocked. */}
  }
  return{unlock,wake,sleep,play,refreshVolume,setAmbience,stopAmbience};
@@ -374,12 +395,18 @@ export function setSpellAmbience(levels:SpellAmbienceLevels){spellAudio.setAmbie
 export function unlockSpellAudio(){spellAudio.unlock();primeWritingMedia();}
 export function playSpellSound(kind:SoundKind,quality:number){spellAudio.play(kind,quality);}
 
+export function playGoblinKingAudio(before:Battle,after:Battle){
+ if(after.encounter!=='goblinKing')return;
+ for(const cue of goblinKingAudioCues(before,after))spellAudio.play(cue,80,cue!=='appleCrunch');
+}
+
 export function playUISound(kind:UISound){spellAudio.unlock();spellAudio.play(kind,0);}
 
 export function installSpellAudio(){
  loadAudioPreferences();
  void loadRecordedSound('coin').catch(()=>{});
  void loadRecordedSound('scorchyExplosion').catch(()=>{});
+ void loadRecordedSound('appleCrunch').catch(()=>{});
  // Native capture listeners run before React handlers and cover the opening
  // checkmark, menu choices, drawing, potions and keyboard activation alike.
  const gestures=['pointerdown','touchend','click','keydown'];

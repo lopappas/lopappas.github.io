@@ -88,6 +88,24 @@ test('coin collection decodes the supplied recording once per context and uses t
  assert.equal(context.gains.at(-1)?.gain.value,UI_SOUND_VOLUME.coin*audioChannelVolume('effects'));
 });
 
+test('Goblin King reuses Wish samples with lower playback rates and a quiet dissonant layer',async()=>{
+ const d=device();
+ d.audio.unlock();
+ await flush();
+ for(const kind of ['ancient','confettiPop'] as const){
+  d.audio.play(kind,80);
+  d.audio.play(kind,80,true);
+  const ctx=d.devices[0];
+  assert.deepEqual(ctx.rates.slice(-3),[1,.87,.87*2**(1/12)]);
+  const sources=ctx.sources.slice(-3);
+  assert.equal(sources[0].buffer,sources[1].buffer);
+  assert.equal(sources[0].buffer,sources[2].buffer);
+  const [normal,king,dissonance]=ctx.gains.slice(-3).map(node=>node.gain.value);
+  assert.equal(king,normal);
+  assert.ok(Math.abs(dissonance-king*.16)<1e-8);
+ }
+});
+
 test('startup chime has finite bounded signals and silent ends',()=>{
  for(const kind of ['start'] as const){
   const samples=soundSamples(kind);assert.ok(samples.every(value=>Number.isFinite(value)&&Math.abs(value)<=.901));
