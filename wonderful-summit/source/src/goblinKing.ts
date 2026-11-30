@@ -5,6 +5,7 @@ export const KING_MINION_DELAY=4;
 export const KING_MINION_FALL_SECONDS=.35;
 export const KING_MINION_LANDING_DAMAGE=40;
 export const KING_APPLE_FALL_SECONDS=1.2;
+export const KING_APPLE_HEAL=120;
 export const KING_BOOST_SECONDS=3;
 export const KING_BOOST={speed:15,knockback:15,damage:10,armor:100} as const;
 export const KING_GUARDED_KNOCKBACK_REDUCTION=92;

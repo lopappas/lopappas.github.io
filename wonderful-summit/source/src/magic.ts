@@ -25,13 +25,20 @@ const circleStroke = (x:number,y:number,r:number)=>Array.from({length:97},(_,i)=
 const snowmanBodyStrokes=snowmanCircles.map(([x,y,r])=>circleStroke(x,y,r));
 const snowmanStrokes=[...snowmanBodyStrokes,...snowmanArms];
 
-const scorchyEye = (x:number):Point[]=>[{x,y:29},{x:x+11,y:45},{x:x-11,y:45},{x,y:29}];
-const scorchyMouth:Point[]=[{x:26,y:57},...Array.from({length:49},(_,i)=>{
+const scorchyEye=(x:number,left:number,right:number):Point[]=>[{x,y:28.2},{x:right,y:45.8},{x:left,y:45.8},{x,y:28.2}];
+const scorchyMouthTop=56.05,scorchyMouthRadiusX=26.4,scorchyMouthRadiusY=20.9;
+const scorchyMouthLeft=50-scorchyMouthRadiusX,scorchyMouthRight=50+scorchyMouthRadiusX;
+const scorchyEyes=[scorchyEye(35.7,scorchyMouthLeft,47.8),scorchyEye(64.3,52.2,scorchyMouthRight)];
+const scorchyMouth:Point[]=[{x:scorchyMouthLeft,y:scorchyMouthTop},...Array.from({length:49},(_,i)=>{
  const angle=i*Math.PI/48;
- return {x:50+24*Math.cos(angle),y:57+19*Math.sin(angle)};
+ return {x:50+scorchyMouthRadiusX*Math.cos(angle),y:scorchyMouthTop+scorchyMouthRadiusY*Math.sin(angle)};
 })];
-const scorchyStrokes:Strokes=[circleStroke(50,50,43),scorchyEye(37),scorchyEye(63),scorchyMouth];
-const scorchyPath='M50 7 A43 43 0 1 1 50 93 A43 43 0 1 1 50 7 Z M37 29 L48 45 L26 45 Z M63 29 L74 45 L52 45 Z M26 57 H74 A24 19 0 0 1 26 57 Z';
+const scorchyStrokes:Strokes=[circleStroke(50,50,43),...scorchyEyes,scorchyMouth];
+const scorchyPath=[
+ 'M50 7 A43 43 0 1 1 50 93 A43 43 0 1 1 50 7 Z',
+ ...scorchyEyes.map(eye=>eye.slice(0,-1).map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')+' Z'),
+ `M${scorchyMouthLeft} ${scorchyMouthTop} H${scorchyMouthRight} A${scorchyMouthRadiusX} ${scorchyMouthRadiusY} 0 0 1 ${scorchyMouthLeft} ${scorchyMouthTop} Z`,
+].join(' ');
 
 const shroomyCap=shape([15,53],[[10,53,8,50,9,45],[13,24,30,12,50,12],[70,12,87,24,91,45],[92,50,90,53,85,53]]);
 const shroomyStem=shape([39,53],[[38,62,34,69,34,77],[34,86,41,91,50,91],[59,91,66,86,66,77],[66,69,62,62,61,53]]);

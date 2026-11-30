@@ -29,27 +29,27 @@ test('the repeatable apple is rolled at the command boundary and heals after 1.2
  let battle=advance(battleAt(),14.99,random);
  assert.equal(calls,0);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),null);
- battle.enemies[0].hp=800;
+ battle.enemies[0].hp=600;
  battle=advance(battle,15.04,random);
  assert.equal(calls,1);
- assert.equal(battle.enemies[0].hp,800);
+ assert.equal(battle.enemies[0].hp,600);
  const stoppedAt=battle.enemies[0].x;
  battle.approachAt=0;
  assert.equal(hitWithSpell(battle,80,'water').enemies[0].push,null);
  const falling=advance(battle,16.19,random);
  assert.equal(falling.enemies[0].x,stoppedAt);
- assert.equal(falling.enemies[0].hp,800);
+ assert.equal(falling.enemies[0].hp,600);
  battle=advance(falling,16.2,random);
- assert.equal(battle.enemies[0].hp,1000);
+ assert.equal(battle.enemies[0].hp,720);
  battle.approachAt=1000;
  assert.equal(battle.enemies[0].kingOrders!.nextAt,30);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Yum!');
  assert.equal(kingDialogue(battle.enemies[0],17.5),null);
- battle.enemies[0].hp=700;
+ battle.enemies[0].hp=500;
  battle=advance(advance(battle,89.99,()=>0),90,()=>.3);
  assert.equal(battle.enemies[0].kingOrders!.command,'apple');
- assert.equal(battle.enemies[0].hp,700);
- assert.equal(advance(battle,91.2).enemies[0].hp,900);
+ assert.equal(battle.enemies[0].hp,500);
+ assert.equal(advance(battle,91.2).enemies[0].hp,620);
 });
 
 test('selection cycles through eligible commands, limits summons, and weights the boost later',()=>{
@@ -125,7 +125,7 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
 
 test('Charge doubles current speed and half health has no special phase',()=>{
  let battle=battleAt(14.95);
- battle.enemies[0].hp=480;
+ battle.enemies[0].hp=380;
  assert.equal(kingMarchMultiplier(battle.enemies[0]),1);
  battle=advance(battle,15,()=>.65);
  assert.equal(kingDialogue(battle.enemies[0],15),'Charge!!!');
@@ -167,10 +167,10 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  assert.ok(advance(battle,18.1).enemies[0].x<x);
  const hit=hitWithSpell(battle,60,'water',battle.enemies[0].id);
  king=hit.enemies[0];
- assert.equal(king.hp,1000);
+ assert.equal(king.hp,800);
  mathEqual(king.armor!,100-spellDamage(king,60,'water'));
  mathEqual(king.push!.to-x,spellKnockback(60,'water')*.85);
- assert.equal(hitWithSpell(hit,100,'ender').enemies[0].hp,king.armor);
+ assert.equal(hitWithSpell(hit,100,'ender').enemies[0].hp,0);
  const contact=stepBattle({...battle,enemies:[{...battle.enemies[0],x:CONTACT_X,attackAt:0}]},.1);
  assert.equal(contact.playerHP,63);
 });

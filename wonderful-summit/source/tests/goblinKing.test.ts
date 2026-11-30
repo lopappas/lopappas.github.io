@@ -20,8 +20,8 @@ test('boss choice is exactly 50/50 at run start and never rerolls on entering or
  const legacy={...newRun(),node:11};assert.equal(battleForRun(legacy,()=>.999).encounter,'mother');
  assert.equal(encounterGold(11),54);
 });
-test('Goblin King has 1000 health, is neutral, moves at 16.2 units per second and never charges',()=>{
- const b=field(),king=b.enemies[0];assert.equal(king.hp,1000);assert.equal(king.maxHP,1000);assert.equal(king.element,'Neutral');assert.equal(king.rocky,false);
+test('Goblin King has 800 health, is neutral, moves at 16.2 units per second and never charges',()=>{
+ const b=field(),king=b.enemies[0];assert.equal(king.hp,800);assert.equal(king.maxHP,800);assert.equal(king.element,'Neutral');assert.equal(king.rocky,false);
  for(const clock of [0,6,7,8,9,17])assert.equal(eliteRush({...king,clock}),'none');
  b.approachAt=0;b.enemies[0].x=600;
  assert.ok(Math.abs(600-advance(b,2).enemies[0].x-16.2*2)<1e-8);
@@ -38,7 +38,7 @@ test('Defense reduces damage from spell families and leaves 8% of their knockbac
   assert.equal(firestormTickDamage(king,q),Math.round(firestormTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
   assert.equal(bogTickDamage(king,q),Math.round(bogTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
   const leaf=hitWithSpell(b,q,'leaf');
-  assert.equal(leaf.enemies[0].hp,1000-spellDamage(king,q,'leaf'));
+  assert.equal(leaf.enemies[0].hp,800-spellDamage(king,q,'leaf'));
   assert.equal(leaf.enemies[0].leafSlows.length,0);
   assert.ok(Math.abs(leaf.enemies[0].push!.to-king.x-spellKnockback(q,'leaf')*.08)<1e-8);
   assert.ok(hitWithSpell(b,q,'chronos').enemies[0].stunUntil>0);
@@ -65,7 +65,7 @@ test('Torrent splashes damage and interrupt the King while he is out of Defense'
   b={...b,torrent:{...b.torrent!,orbs:[{x:350,y:FILA_FOOT_Y,landsAt:1,applied:false}]}};
   b.enemies[0].attackAt=2;
   const king={...b.enemies[0]};b=advance(b,1);
-  assert.equal(b.enemies[0].hp,1000-spellDamage(king,q,'torrent'));
+  assert.equal(b.enemies[0].hp,800-spellDamage(king,q,'torrent'));
   assert.ok(Math.abs(b.enemies[0].push!.to-350-spellKnockback(q,'torrent'))<1e-8);
   assert.equal(b.enemies[0].attackAt,null);
  }

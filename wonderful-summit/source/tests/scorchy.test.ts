@@ -23,6 +23,7 @@ test('the S1 lesson keeps the eye corners aligned to the grin and recognizes Sco
  assert.equal(spell.rarity,'Legendary');
  assert.equal(spell.element,'Fire');
  assert.equal(lesson.paths.length,4);
+ assert.equal(recognize(lesson.paths).quality,100);
  assert.equal(Math.min(...leftEye.map(point=>point.x)),mouth[0].x);
  assert.equal(Math.max(...rightEye.map(point=>point.x)),mouth[1].x);
  assert.ok(Math.abs(circle[0].y-circle.at(-1)!.y)<1e-8);

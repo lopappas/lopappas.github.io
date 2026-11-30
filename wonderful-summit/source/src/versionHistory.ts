@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.74-alpha',publishedAt:'2026-11-30T06:18:29Z',model:'GPT-6.2 Sol',changes:['Scorchy’s spell shape has 10% larger eyes and grin.','The Goblin King has 800 HP and heals 120 HP from an apple.']},
  {version:'0.4.73-alpha',publishedAt:'2026-11-30T00:47:53Z',model:'GPT-6.2 Sol',changes:['The Goblin King takes 92% less knockback during the windups for Defend your King! and I AM KING!']},
  {version:'0.4.72-alpha',publishedAt:'2026-11-30T00:33:29Z',model:'GPT-6.2 Sol',changes:['The Goblin King greets the Witch at the start. Defense reduces spell knockback by 92%, and Charge vibrates more slowly.','Yum! can repeat and its apple takes 1.2 seconds to land. Defend your King! has a four-second windup. I AM KING! stacks its buffs and launches a firework each time.']},
  {version:'0.4.71-alpha',publishedAt:'2026-11-30T00:16:43Z',model:'GPT-6.2 Sol',changes:['The Goblin King now charges at double speed. Defense reduces spell knockback by 80%, halves spell stuns, and enlarges his sword. Potions work normally.','His apple heals on impact, summoned goblins land at the runway midpoint and lose 40 health, and his stat boost paints a goblin face in the sky.']},
