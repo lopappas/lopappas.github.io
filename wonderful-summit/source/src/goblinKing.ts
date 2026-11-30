@@ -9,7 +9,8 @@ export const KING_APPLE_HEAL=100;
 const KING_APPLE_REQUIRED_MISSING_HP=100;
 export const KING_BOOST_SECONDS=3;
 export const KING_BOOST={speed:15,knockback:15,damage:10,armor:100} as const;
-export const KING_GUARDED_KNOCKBACK_REDUCTION=92;
+const KING_GUARDED_KNOCKBACK_REDUCTION=85;
+const KING_GUARDED_REDUCTION_PER_BOOST=2;
 export const KING_OPENING_LINE='Your journey ends here, Witch.';
 export const KING_CHARGE_VIBRATIONS_PER_SECOND=6.4;
 const KING_DIALOGUE_SECONDS=2.5;
@@ -73,6 +74,10 @@ export function kingDialogue(enemy:KingState,time:number){
 
 export function kingWindingUp(orders:KingOrders|undefined,time:number){
  return (orders?.command==='summon'&&time<orders.summonAt)||(orders?.command==='boost'&&time<orders.holdUntil);
+}
+
+export function kingGuardedKnockbackReduction(orders?:KingOrders){
+ return Math.min(100,KING_GUARDED_KNOCKBACK_REDUCTION+KING_GUARDED_REDUCTION_PER_BOOST*(orders?.boostCount??0));
 }
 
 export function kingDefending(enemy:KingState){return enemy.kingOrders?.command==='defense';}

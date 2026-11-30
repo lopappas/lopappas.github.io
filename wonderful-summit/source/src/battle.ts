@@ -9,7 +9,7 @@ import {constellationBonus,type Constellation} from './constellation.ts';
 import {playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
-import {KING_APPLE_HEAL,KING_BOOST,KING_GUARDED_KNOCKBACK_REDUCTION,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingMarchMultiplier,kingStunDuration,kingWindingUp,newKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
+import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingWindingUp,newKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
@@ -278,7 +278,7 @@ function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_D
  if(orders?.command==='apple'&&orders.holdUntil>state.time)return enemy.push;
  const defending=kingDefending(enemy);
  const guarded=kingWindingUp(orders,state.time)||(defending&&source==='spell');
- const reduction=guarded?KING_GUARDED_KNOCKBACK_REDUCTION:kingBonuses(enemy).knockback;
+ const reduction=guarded?kingGuardedKnockbackReduction(orders):kingBonuses(enemy).knockback;
  const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:1);
  if(multiplier===0)return enemy.push;
  return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration};

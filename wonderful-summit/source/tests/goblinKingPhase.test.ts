@@ -74,7 +74,7 @@ test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
  const pushed=hitWithSpell(battle,100,'water',1);
- mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(100,'water')*.08);
+ mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(100,'water')*.15);
  assert.ok(advance(pushed,15.1).enemies[0].x>x);
  battle.approachAt=0;
  battle=advance(battle,18.99);
@@ -111,10 +111,10 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,0);
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
- mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.08);
+ mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.13);
  const eruption=advance(hitWithSpell(battle,80,'eruption',1),15.8);
  const stunned=eruption.enemies[0];
- mathEqual(stunned.push!.to-stunned.push!.from,.8);
+ mathEqual(stunned.push!.to-stunned.push!.from,1.5);
  mathEqual(stunned.impactStunUntil!-eruption.time,1.15*.5);
  const frozen=hitWithSpell(battle,80,'chronos');
  mathEqual(frozen.enemies[0].stunUntil-15,chronosEffect(80).duration*.5);
@@ -144,7 +144,7 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  assert.equal(kingDialogue(battle.enemies[0],15),'I AM KING!');
  assert.equal(battle.enemies[0].armor,undefined);
  const pushed=hitWithSpell(battle,80,'water',1);
- mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(80,'water')*.08);
+ mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(80,'water')*.15);
  assert.ok(advance(pushed,15.1).enemies[0].x>x);
  battle.approachAt=0;
  battle.freezeUntil=20;
@@ -184,6 +184,9 @@ test('repeated boosts stack in combat and launch another firework when the windu
  assert.equal(battle.enemies[0].kingOrders!.command,'boost');
  assert.equal(battle.enemies[0].kingFirework?.castAt,18);
  assert.equal(battle.enemies[0].armor,65);
+ const windingUp=battle.enemies[0];
+ const guardedHit=hitWithSpell(battle,60,'water',windingUp.id);
+ mathEqual(guardedHit.enemies[0].push!.to-windingUp.x,spellKnockback(60,'water')*.13);
  battle=advance(battle,78,()=>.99);
  const king=battle.enemies[0];
  assert.deepEqual(kingBonuses(king),{speed:30,knockback:30,damage:20,armor:200});

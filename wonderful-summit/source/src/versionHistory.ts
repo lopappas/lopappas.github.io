@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.78-alpha',publishedAt:'2026-11-30T13:15:49Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s guarded knockback resistance starts at 85% and gains 2 percentage points with each completed I AM KING! buff.','The King’s buffs appear in a rising spell-paper popup above him.']},
  {version:'0.4.77-alpha',publishedAt:'2026-11-30T13:02:08Z',model:'GPT-6.2 Sol',changes:['Dewdrop, Hearthspark, and Little Sprout deal less knockback at Steady quality and above.']},
  {version:'0.4.76-alpha',publishedAt:'2026-11-30T06:29:41Z',model:'GPT-6.2 Sol',changes:['Yum! heals the Goblin King for 100 HP and becomes available when he is missing at least 100 HP.']},
  {version:'0.4.75-alpha',publishedAt:'2026-11-30T06:23:57Z',model:'GPT-6.2 Sol',changes:['Regular goblins have 210 HP. The Goblin King’s summoned goblins land with 170 HP after their 40 HP fall damage.']},

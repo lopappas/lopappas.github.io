@@ -8,7 +8,7 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingDefending,kingDialogue} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingDefending,kingDialogue} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
@@ -66,7 +66,6 @@ const orb=projectilePosition(battle),target=targetedEnemy(battle);
 const enemies=presentEnemies(battle).sort((a,b)=>enemyY(a.id,battle.encounter,a.lane)-enemyY(b.id,battle.encounter,b.lane)||b.x-a.x||a.id-b.id);
 const king=battle.enemies.find(e=>e.goblinKing);
 const kingFirework=battle.phase==='active'?king?.kingFirework:undefined;
-const kingBuffs=kingBonuses(king);
 const grouped=battle.enemies.length>1&&!practice;
 const barOffsets=new Map<number,number>();
 if(grouped){
@@ -159,11 +158,26 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ScorchyFireballArt battle={battle}/>
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
+{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-226} age={battle.time-kingFirework.castAt}/>}
 </svg>
-{kingFirework&&<aside className="goblin-king-buffs" aria-label="Goblin King buffs">
- <strong>Goblin King</strong>
- <span>+{kingBuffs.speed}% speed · +{kingBuffs.damage}% damage</span>
- <span>−{kingBuffs.knockback}% knockback · {Math.ceil(king?.armor??0)}/{kingBuffs.armor} armor</span>
-</aside>}
 </div>;
+}
+
+function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){
+ const duration=2.6;
+ if(age<0||age>=duration)return null;
+ const buffs=kingBonuses(king);
+ const width=368,height=66;
+ const x=Math.max(8,Math.min(720-width-8,king.x-width/2));
+ const rise=44*Math.min(1,age/1.5);
+ const opacity=Math.min(1,(duration-age)/.9);
+ return <g className="goblin-king-buff-rise" opacity={opacity} pointerEvents="none"
+  style={{'--king-buff-rise':`${-rise}px`} as React.CSSProperties}>
+  <foreignObject x={x} y={y} width={width} height={height}>
+   <div className="goblin-king-buff-notice" role="status" aria-label="Goblin King buffs">
+    <span>speed+{buffs.speed}%</span><span>dmg+{buffs.damage}%</span>
+    <span>sturdiness+{buffs.knockback}%</span><span>bonus armor +{KING_BOOST.armor}</span>
+   </div>
+  </foreignObject>
+ </g>;
 }
