@@ -127,7 +127,7 @@ Both modes accept unambiguous spells at 45% quality. Faint spans 45–59%, with 
 
 ### Goblin King commands
 
-The King greets the Witch at the start of battle, then calls a command every 15 seconds of battle time. He rolls from currently eligible commands, using each before repeating and never repeating back to back. Summon can be chosen twice. The King finishes his four-second call, then the minion drops at the midpoint of the runway and loses 40 HP on landing. The King takes 92% less knockback during the four-second windup and resumes his march seven seconds after the call starts. Yum! can recur whenever he is missing at least 200 HP. The apple falls for 1.2 seconds while the King stands still and restores 200 HP on impact.
+The King has 800 HP and greets the Witch at the start of battle, then calls a command every 15 seconds of battle time. He rolls from currently eligible commands, using each before repeating and never repeating back to back. Summon can be chosen twice. The King finishes his four-second call, then the minion drops at the midpoint of the runway and loses 40 HP on landing. The King takes 92% less knockback during the four-second windup and resumes his march seven seconds after the call starts. Yum! can recur whenever he is missing at least 100 HP. The apple falls for 1.2 seconds while the King stands still and restores 100 HP on impact.
 
 Defense halves movement speed, reduces spell knockback by 92% total, blocks extra slows, cuts spell damage taken by 30%, and halves spell stun durations. Potions work normally. His hits against the player deal 20% less damage and trigger half recoil. His sword is 35% larger during Defense. Charge doubles his current marching speed until the next command.
 

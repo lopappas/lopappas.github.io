@@ -5,7 +5,8 @@ export const KING_MINION_DELAY=4;
 export const KING_MINION_FALL_SECONDS=.35;
 export const KING_MINION_LANDING_DAMAGE=40;
 export const KING_APPLE_FALL_SECONDS=1.2;
-export const KING_APPLE_HEAL=120;
+export const KING_APPLE_HEAL=100;
+const KING_APPLE_REQUIRED_MISSING_HP=100;
 export const KING_BOOST_SECONDS=3;
 export const KING_BOOST={speed:15,knockback:15,damage:10,armor:100} as const;
 export const KING_GUARDED_KNOCKBACK_REDUCTION=92;
@@ -42,7 +43,7 @@ export function newKingOrders():KingOrders{
 export function chooseKingCommand(orders:KingOrders,missingHealth:number,time:number,random:()=>number):KingOrders{
  const available=COMMANDS.filter(command=>{
   if(command==='summon')return orders.summons<2;
-  if(command==='apple')return missingHealth>=200;
+  if(command==='apple')return missingHealth>=KING_APPLE_REQUIRED_MISSING_HP;
   return true;
  });
  let used=orders.used;

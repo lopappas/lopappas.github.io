@@ -29,42 +29,44 @@ test('the repeatable apple is rolled at the command boundary and heals after 1.2
  let battle=advance(battleAt(),14.99,random);
  assert.equal(calls,0);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),null);
- battle.enemies[0].hp=600;
+ battle.enemies[0].hp=700;
  battle=advance(battle,15.04,random);
  assert.equal(calls,1);
- assert.equal(battle.enemies[0].hp,600);
+ assert.equal(battle.enemies[0].hp,700);
  const stoppedAt=battle.enemies[0].x;
  battle.approachAt=0;
  assert.equal(hitWithSpell(battle,80,'water').enemies[0].push,null);
  const falling=advance(battle,16.19,random);
  assert.equal(falling.enemies[0].x,stoppedAt);
- assert.equal(falling.enemies[0].hp,600);
+ assert.equal(falling.enemies[0].hp,700);
  battle=advance(falling,16.2,random);
- assert.equal(battle.enemies[0].hp,720);
+ assert.equal(battle.enemies[0].hp,800);
  battle.approachAt=1000;
  assert.equal(battle.enemies[0].kingOrders!.nextAt,30);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Yum!');
  assert.equal(kingDialogue(battle.enemies[0],17.5),null);
- battle.enemies[0].hp=500;
+ battle.enemies[0].hp=650;
  battle=advance(advance(battle,89.99,()=>0),90,()=>.3);
  assert.equal(battle.enemies[0].kingOrders!.command,'apple');
- assert.equal(battle.enemies[0].hp,500);
- assert.equal(advance(battle,91.2).enemies[0].hp,620);
+ assert.equal(battle.enemies[0].hp,650);
+ assert.equal(advance(battle,91.2).enemies[0].hp,750);
 });
 
 test('selection cycles through eligible commands, limits summons, and weights the boost later',()=>{
  let orders=newKingOrders();
  const commands:KingCommand[]=[];
  for(let i=1;i<=16;i++){
-  orders=chooseKingCommand(orders,200,i*15,()=>0);
+  orders=chooseKingCommand(orders,100,i*15,()=>0);
   commands.push(orders.command!);
  }
  assert.deepEqual(commands.slice(0,5),['summon','apple','defense','offense','boost']);
  assert.ok(commands.slice(1).every((command,i)=>command!==commands[i]));
  assert.equal(commands.filter(command=>command==='summon').length,2);
  assert.ok(commands.filter(command=>command==='apple').length>1);
- assert.equal(chooseKingCommand(newKingOrders(),199,15,()=>.7).command,'offense');
- assert.equal(chooseKingCommand(newKingOrders(),199,90,()=>.7).command,'boost');
+ assert.equal(chooseKingCommand(newKingOrders(),99,15,()=>.22).command,'summon');
+ assert.equal(chooseKingCommand(newKingOrders(),100,15,()=>.22).command,'apple');
+ assert.equal(chooseKingCommand(newKingOrders(),99,15,()=>.7).command,'offense');
+ assert.equal(chooseKingCommand(newKingOrders(),99,90,()=>.7).command,'boost');
 });
 
 test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=>{
