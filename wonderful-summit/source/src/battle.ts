@@ -417,7 +417,7 @@ function resolveBattleOutcome(state:Battle):Battle{
  if(next.enemies.every(e=>e.hp<=0)&&(!next.motherSplit||next.motherSplit.spawned))return{...next,phase:'victory',projectile:null,tidalWaves:[],torrent:null,snowman:null,scorchy:null,shroomy:null};
  return next;
 }
-export const SPELL_COOLDOWNS:Partial<Record<SpellId,number>>={snowman:GUARDIAN_COOLDOWN,scorchy:GUARDIAN_COOLDOWN,shroomy:GUARDIAN_COOLDOWN,torrent:10,sneakyVine:12,chronos:30,firestorm:10,eruption:15,bog:15,tidalcrest:12,puddleGuard:10,thistleBush:12,flameBlade:8};
+export const SPELL_COOLDOWNS:Partial<Record<SpellId,number>>={snowman:GUARDIAN_COOLDOWN,scorchy:GUARDIAN_COOLDOWN,shroomy:GUARDIAN_COOLDOWN,torrent:12,sneakyVine:12,chronos:30,firestorm:10,eruption:15,bog:15,tidalcrest:12,puddleGuard:10,thistleBush:12,flameBlade:8};
 export function spellCooldownRemaining(state:Battle,id:SpellId){if(state.cooldownsDisabled)return 0;const remaining=(state.cooldowns[id]??0)-state.time;return remaining>1e-9?remaining:0;}
 export function staleMultiplier(state:Battle,id:SpellId){return state.staleSpellsEnabled&&state.stale.spellId===id&&state.stale.count>=3?.75:1;}
 export function releaseMultiplier(state:Battle,spellId:SpellId,source:'cast'|'bottle'='cast'){const element=SPELLS.find(s=>s.id===spellId)!.element;return(source==='cast'?staleMultiplier(state,spellId):1)*(state.castingRelics.sphere?1.15:1)*(1+robesBonus(state)/100)*(source==='cast'&&state.furyReady?2:1)*(state.lotus&&state.lotusReady&&!['chronos','puddleGuard','alchemize','constellation'].includes(spellId)?1.25:1)*(state.colorful&&state.lastElement!==null&&element!==state.lastElement?1.15:1);}
@@ -531,7 +531,7 @@ function applyKingEvent(state:Battle,king:Enemy,orders:KingOrders,time:number,ra
  const replace=(changed:Enemy)=>state.enemies.map(enemy=>enemy.id===king.id?changed:enemy);
  if(orders.summonAt){
   const id=Math.max(...state.enemies.map(enemy=>enemy.id))+1;
-  let minion:Enemy={...enemy(id,'Neutral',(CONTACT_X+ENEMY_BACK_X)/2,'goblin'),lane:orders.summons===1?2:0,
+  let minion:Enemy={...enemy(id,'Neutral',ENEMY_BACK_X,'goblin'),lane:orders.summons===1?2:0,
    spawnAt:time,readyAt:time+KING_MINION_FALL_SECONDS,kingMinion:true};
   for(const field of state.chronosFields)if(field.until>time)minion=applyChronos(minion,field,time);
   return {...state,enemies:[...replace({...king,kingOrders:{...orders,summonAt:0}}),minion]};

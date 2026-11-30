@@ -73,7 +73,7 @@ test('selection cycles through eligible commands, limits summons, and weights th
  assert.equal(chooseKingCommand(newKingOrders(),99,90,()=>.7).command,'boost');
 });
 
-test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=>{
+test('summon drops a goblin on the right and deals 60 damage on landing',()=>{
  let battle=advance(battleAt(16.95),17);
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
@@ -90,12 +90,12 @@ test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=
  assert.equal(battle.enemies.length,2);
  const minion=battle.enemies[1];
  assert.ok(minion.kingMinion);
- assert.equal(minion.x,(CONTACT_X+ENEMY_BACK_X)/2);
+ assert.equal(minion.x,ENEMY_BACK_X);
  assert.equal(minion.hp,210);
  assert.equal(minion.spawnAt,21);
  assert.equal(advance(battle,21.62).enemies[1].hp,210);
- assert.equal(advance(battle,21.63).enemies[1].hp,170);
- assert.equal(advance(battle,21.8).enemies[1].hp,170);
+ assert.equal(advance(battle,21.63).enemies[1].hp,150);
+ assert.equal(advance(battle,21.8).enemies[1].hp,150);
  assert.equal(advance(battle,23.99).enemies[0].x,x);
  assert.ok(advance(battle,24.1).enemies[0].x<x);
 });
