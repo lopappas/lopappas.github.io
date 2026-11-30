@@ -9,7 +9,7 @@ import {constellationBonus,type Constellation} from './constellation.ts';
 import {playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
-import {KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingDefending,kingMarchMultiplier,kingStunDuration,newKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
+import {KING_BOOST,KING_DEFENSE_KNOCKBACK_REDUCTION,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingMarchMultiplier,kingStunDuration,newKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
@@ -276,8 +276,10 @@ export function prepareRelicCast(state:Battle,quality:number,id:SpellId,rawQuali
 function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION,source:'spell'|'contact'|'other'='other'):Push|null{
  const orders=enemy.kingOrders;
  if((orders?.holdUntil??0)>state.time)return enemy.push;
- const resistance=orders?.boosted?1-KING_BOOST.knockback:1;
- const multiplier=kingDefending(enemy)&&source==='spell'?.2:resistance*(kingDefending(enemy)&&source==='contact'?.5:1);
+ const defending=kingDefending(enemy);
+ const reduction=defending&&source==='spell'?KING_DEFENSE_KNOCKBACK_REDUCTION:kingBonuses(enemy).knockback;
+ const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:1);
+ if(multiplier===0)return enemy.push;
  return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration};
 }
 
@@ -506,7 +508,7 @@ export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
 }
 
 function enemyContactDamage(enemy:Enemy,difficulty:number){
- return enemy.goblinKing?34*(enemy.kingOrders?.boosted?1+KING_BOOST.damage:1):enemy.kind==='spider'?10:enemy.kind==='mother'?20:enemy.offspring?12:(enemy.kind==='goblin'?18:CONTACT_DAMAGE)*difficulty;
+ return enemy.goblinKing?34*(1+kingBonuses(enemy).damage/100):enemy.kind==='spider'?10:enemy.kind==='mother'?20:enemy.offspring?12:(enemy.kind==='goblin'?18:CONTACT_DAMAGE)*difficulty;
 }
 
 function nextKingEvent(orders:KingOrders){return orders.summonAt||orders.holdUntil||orders.nextAt;}
@@ -524,8 +526,8 @@ function applyKingEvent(state:Battle,king:Enemy,orders:KingOrders,time:number,ra
   const resumed={...king,kingOrders:{...orders,holdUntil:0}};
   if(orders.command==='summon')return {...state,enemies:replace(resumed)};
   if(orders.command==='apple')return {...state,enemies:replace({...resumed,hp:Math.min(king.maxHP,king.hp+200)})};
-  const boosted={...resumed,kingOrders:{...resumed.kingOrders,boosted:true},
-   kingFirework:king.kingFirework??{castAt:time,x:king.x},armor:(king.armor??0)+KING_BOOST.armor,freezeClearedUntil:state.freezeUntil,
+  const boosted={...resumed,kingOrders:{...resumed.kingOrders,boostCount:orders.boostCount+1},
+   kingFirework:{castAt:time,x:king.x},armor:(king.armor??0)+KING_BOOST.armor,freezeClearedUntil:state.freezeUntil,
    burn:null,curseTick:null,potionCurseTick:null,potionCurseUntil:0,toxicTwig:[],spores:[],leafSlows:[],slowUntil:0,
    rootUntil:0,impactStunUntil:0,sporeStunUntil:0,stunUntil:0,stunStartedAt:0,chronosSlowUntil:0,chronosStartedAt:0};
   return {...state,enemies:replace(boosted),vineGrab:state.vineGrab?.targetId===king.id?null:state.vineGrab};

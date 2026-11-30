@@ -54,23 +54,34 @@ export function ConstellationArt({castAt,time,skyY}:{castAt:number;time:number;s
  return <SkyFirework age={time-castAt} startX={BRUSH_X} startY={BRUSH_Y} skyX={SKY_X} skyY={skyY} shape={hat} flightLabel="Wish firework rising"/>;
 }
 
-export function GoblinKingFirework({castAt,time,x,startY,skyY}:{castAt:number;time:number;x:number;startY:number;skyY:number}){
- return <SkyFirework age={time-castAt} startX={x} startY={startY} skyX={465} skyY={skyY} shape={goblin} flightLabel="Goblin King firework rising"/>;
+export function GoblinKingFirework({castAt,time,x,startY,skyY,repeat}:{castAt:number;time:number;x:number;startY:number;skyY:number;repeat:boolean}){
+ return <SkyFirework age={time-castAt} startX={x} startY={startY} skyX={465} skyY={skyY} shape={goblin} keepShape={repeat} flightLabel="Goblin King firework rising"/>;
 }
 
-function SkyFirework({age,startX,startY,skyX,skyY,shape,flightLabel}:{age:number;startX:number;startY:number;skyX:number;skyY:number;shape:FireworkShape;flightLabel:string}){
+function FireworkSilhouette({shape,opacity}:{shape:FireworkShape;opacity:number}){
+ return <g transform={`scale(${shape.scale}) translate(${-shape.centerX} ${-shape.centerY})`} opacity={opacity}>
+  {shape.layers.map(path=><path key={path.fill} {...path}/>)}
+ </g>;
+}
+
+function SkyFirework({age,startX,startY,skyX,skyY,shape,flightLabel,keepShape=false}:{age:number;startX:number;startY:number;skyX:number;skyY:number;shape:FireworkShape;flightLabel:string;keepShape?:boolean}){
  const [light,dark]=shape.colors;
  if(age<0)return null;
  if(age<CONSTELLATION_FLIGHT_SECONDS){
   const progress=age/CONSTELLATION_FLIGHT_SECONDS;
   const tip=flightPoint(progress,startX,startY,skyX,skyY);
-  return <g pointerEvents="none" aria-label={flightLabel}>
+  return <g pointerEvents="none">
+   {keepShape&&<g aria-label={shape.label} transform={`translate(${skyX} ${skyY})`} shapeRendering="crispEdges">
+    <FireworkSilhouette shape={shape} opacity={shape.restOpacity}/>
+   </g>}
+   <g aria-label={flightLabel}>
    {Array.from({length:11},(_,index)=>{
     const p=flightPoint(Math.max(0,progress-(index+1)*.026),startX,startY,skyX,skyY);
     return <circle key={index} cx={p.x} cy={p.y} r={4.7-index*.32} fill={index%2===0?light:dark} opacity={(1-index/11)*.82}/>;
    })}
    <circle cx={tip.x} cy={tip.y} r="11" fill={dark} opacity=".33"/>
    <circle cx={tip.x} cy={tip.y} r="5.5" fill={light}/>
+   </g>
   </g>;
  }
  const {assembly,opacity}=constellationHatFrame(age-CONSTELLATION_FLIGHT_SECONDS);
@@ -78,8 +89,10 @@ function SkyFirework({age,startX,startY,skyX,skyY,shape,flightLabel}:{age:number
  const explosion=Math.min(1,assembly/.36);
  const gather=Math.max(0,(assembly-.28)/.72);
  const settle=gather*gather*(3-2*gather);
+ const glow=shape.restOpacity+(1-shape.restOpacity)*(opacity-.2)/.8;
+ const silhouetteOpacity=Math.max(keepShape?shape.restOpacity/glow:0,(assembly-.47)/.53);
  return <g pointerEvents="none" aria-label={shape.label}
-  transform={`translate(${skyX} ${skyY})`} opacity={shape.restOpacity+(1-shape.restOpacity)*(opacity-.2)/.8} shapeRendering="crispEdges">
+  transform={`translate(${skyX} ${skyY})`} opacity={glow} shapeRendering="crispEdges">
   {assembling&&<g aria-hidden="true" opacity={Math.min(1,(1-assembly)/.2)}>
    {shape.stars.map(([markX,markY],index)=>{
     const angle=index*2.39996;
@@ -89,8 +102,6 @@ function SkyFirework({age,startX,startY,skyX,skyY,shape,flightLabel}:{age:number
     return <path key={index} d={STAR} transform={`translate(${x} ${y})`} fill={shape.starColors[index%shape.starColors.length]}/>;
    })}
   </g>}
-  <g transform={`scale(${shape.scale}) translate(${-shape.centerX} ${-shape.centerY})`} opacity={Math.max(0,(assembly-.47)/.53)}>
-   {shape.layers.map(path=><path key={path.fill} {...path}/>)}
-  </g>
+  <FireworkSilhouette shape={shape} opacity={silhouetteOpacity}/>
  </g>;
 }

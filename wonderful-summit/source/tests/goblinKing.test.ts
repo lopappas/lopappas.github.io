@@ -26,7 +26,7 @@ test('Goblin King has 1000 health, is neutral, moves at 16.2 units per second an
  b.approachAt=0;b.enemies[0].x=600;
  assert.ok(Math.abs(600-advance(b,2).enemies[0].x-16.2*2)<1e-8);
 });
-test('Defense reduces damage from spell families and leaves 20% of their knockback',()=>{
+test('Defense reduces damage from spell families and leaves 8% of their knockback',()=>{
  const b=field(),king=b.enemies[0];
  king.kingOrders!.command='defense';
  for(const q of [45,60,80,100]){
@@ -40,7 +40,7 @@ test('Defense reduces damage from spell families and leaves 20% of their knockba
   const leaf=hitWithSpell(b,q,'leaf');
   assert.equal(leaf.enemies[0].hp,1000-spellDamage(king,q,'leaf'));
   assert.equal(leaf.enemies[0].leafSlows.length,0);
-  assert.ok(Math.abs(leaf.enemies[0].push!.to-king.x-spellKnockback(q,'leaf')*.2)<1e-8);
+  assert.ok(Math.abs(leaf.enemies[0].push!.to-king.x-spellKnockback(q,'leaf')*.08)<1e-8);
   assert.ok(hitWithSpell(b,q,'chronos').enemies[0].stunUntil>0);
  }
 });
