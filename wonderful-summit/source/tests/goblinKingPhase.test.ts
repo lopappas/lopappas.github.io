@@ -85,11 +85,11 @@ test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=
  const minion=battle.enemies[1];
  assert.ok(minion.kingMinion);
  assert.equal(minion.x,(CONTACT_X+ENEMY_BACK_X)/2);
- assert.equal(minion.hp,240);
+ assert.equal(minion.hp,210);
  assert.equal(minion.spawnAt,19);
- assert.equal(advance(battle,19.34).enemies[1].hp,240);
- assert.equal(advance(battle,19.35).enemies[1].hp,200);
- assert.equal(advance(battle,19.5).enemies[1].hp,200);
+ assert.equal(advance(battle,19.34).enemies[1].hp,210);
+ assert.equal(advance(battle,19.35).enemies[1].hp,170);
+ assert.equal(advance(battle,19.5).enemies[1].hp,170);
  assert.equal(advance(battle,21.99).enemies[0].x,x);
  assert.ok(advance(battle,22.1).enemies[0].x<x);
  const slain=hitWithSpell({...battle,enemies:[{...battle.enemies[0],hp:1},minion]},100,'water',1);

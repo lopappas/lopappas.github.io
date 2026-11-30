@@ -50,7 +50,7 @@ test('projectile impacts apply resistance and same-element immunity',()=>{
 test('goblin elites are neutral and take 15% less knockback while walking and retain normal damage, burn and slow',()=>{
  for(const roll of [0,.4,.8]){
   const battle=newBattle('active','elite',()=>roll),goblin=battle.enemies[0];
-  assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,240);
+  assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,210);
   for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id))){
    const b={...battle,enemies:[{...goblin,x:330}]};
    let hit=hitWithSpell(b,60,spell.id);

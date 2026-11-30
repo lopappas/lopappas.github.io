@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.75-alpha',publishedAt:'2026-11-30T06:23:57Z',model:'GPT-6.2 Sol',changes:['Regular goblins have 210 HP. The Goblin King’s summoned goblins land with 170 HP after their 40 HP fall damage.']},
  {version:'0.4.74-alpha',publishedAt:'2026-11-30T06:18:29Z',model:'GPT-6.2 Sol',changes:['Scorchy’s spell shape has 10% larger eyes and grin.','The Goblin King has 800 HP and heals 120 HP from an apple.']},
  {version:'0.4.73-alpha',publishedAt:'2026-11-30T00:47:53Z',model:'GPT-6.2 Sol',changes:['The Goblin King takes 92% less knockback during the windups for Defend your King! and I AM KING!']},
  {version:'0.4.72-alpha',publishedAt:'2026-11-30T00:33:29Z',model:'GPT-6.2 Sol',changes:['The Goblin King greets the Witch at the start. Defense reduces spell knockback by 92%, and Charge vibrates more slowly.','Yum! can repeat and its apple takes 1.2 seconds to land. Defend your King! has a four-second windup. I AM KING! stacks its buffs and launches a firework each time.']},

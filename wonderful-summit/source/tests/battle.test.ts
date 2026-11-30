@@ -75,7 +75,7 @@ test('projectiles can hit while enemies are frozen',()=>{let s=advance(drinkPoti
 test('unlimited ink starts on impact and lasts fifteen seconds, without double use',()=>{let s=drinkPotion(newBattle('active'),'ink');assert.equal(s.unlimitedUntil,0);assert.equal(s.potions.ink,0);assert.deepEqual(drinkPotion(s,'ink'),s);s=advance(s,.66);assert.ok(Math.abs(s.unlimitedUntil-s.time-15)<.02);assert.ok(advance(s,14.9).time<s.unlimitedUntil);assert.ok(advance(s,15.1).time>s.unlimitedUntil);});
 test('potions do nothing outside active combat',()=>{for(const phase of ['ready','victory','defeat'] as const){const s=newBattle(phase);assert.deepEqual(drinkPotion(s,'heal'),s);assert.deepEqual(drinkPotion(s,'freeze'),s);}});
 test('elite goblin warns before rushing and deals heavier contact damage',()=>{
- let s=newBattle('active','elite');assert.equal(s.enemies[0].maxHP,240);const e=s.enemies[0];assert.equal(eliteRush({...e,clock:6.5}),'warning');assert.equal(eliteRush({...e,clock:7.5}),'rush');const walking=advance(s,.5),rushing=advance(firstEnemy(s,{clock:7.1}),.5);assert.ok(rushing.enemies[0].x<walking.enemies[0].x);s=stepBattle(firstEnemy(s,{x:CONTACT_X,attackAt:0}),.01);assert.equal(s.playerHP,82);
+ let s=newBattle('active','elite');assert.equal(s.enemies[0].maxHP,210);const e=s.enemies[0];assert.equal(eliteRush({...e,clock:6.5}),'warning');assert.equal(eliteRush({...e,clock:7.5}),'rush');const walking=advance(s,.5),rushing=advance(firstEnemy(s,{clock:7.1}),.5);assert.ok(rushing.enemies[0].x<walking.enemies[0].x);s=stepBattle(firstEnemy(s,{x:CONTACT_X,attackAt:0}),.01);assert.equal(s.playerHP,82);
 });
 test('elemental pack is winnable using counter-elements and potions',()=>{
  let s=newBattle('active','pack');
