@@ -125,9 +125,13 @@ Performance milestones 1–2 add an optional Developer-panel monitor, stop idle 
 
 Both modes accept unambiguous spells at 45% quality. Faint spans 45–59%, with the previous Faint minimum and maximum damage/knockback preserved at 45% and 59%. Within-tier duration, slowdown and placed-effect ranges follow the same mapping. Scores, stored drawings and accuracy bonuses retain their actual values. Steady begins at 60%; higher tiers are unchanged. Recognition still requires a seven-point lead over the next candidate, so accuracy bonuses cannot resolve ambiguity. The tutorial’s scripted weakest Faint cast is now 45%, preserving its original damage demonstration.
 
-### Goblin King crown defenses (0.3.8)
+### Goblin King commands
 
-While crowned, the King reduces spell damage and knockback by 25% at Faint (45–59%) and 10% at Steady (60–69%). Beautiful and Wonderful have no crown damage/knockback reduction. This applies to direct hits, Torrent splashes, Firestorm/Bog/Thistle damage and burn ticks. The cast’s actual quality determines Torrent’s defense despite its fixed Steady base strength. Existing slow resistance remains 20 percentage points. At half health, crown loss removes all these defenses and retains the existing dialogue pause and 80% speed increase. Potions and other non-spell damage are unchanged.
+The King calls a command every 15 seconds of battle time. He rolls from currently eligible commands, using each before repeating and never repeating back to back. Summon can be chosen twice, and the apple can be chosen once after losing at least 200 HP. The minion drops in front of him two seconds after the call, and the King resumes his march after seven seconds.
+
+Defense halves movement speed, blocks external knockback and extra slows, and cuts spell damage taken by 30%. Chronos Denalis can still stun him. His hits against the player deal 20% less damage and trigger half recoil in Defense. Charge raises his marching speed by 15% until the next command.
+
+I AM KING! becomes more likely over time. After three seconds, it clears current negative effects, adds 100 armor, and grants lasting +15% movement speed, −15% knockback taken and +10% contact damage. The fixed stat bonuses persist through future commands. The King wears his crown for the whole battle.
 
 ### Pre-rendered aurora (0.3.9)
 

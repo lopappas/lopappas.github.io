@@ -1,3 +1,4 @@
+import {newKingOrders} from '../src/goblinKing.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,PLAYER_SPELLS,recognize} from '../src/magic.ts';
@@ -84,7 +85,6 @@ test('landing splashes harm every nearby enemy once, miss distant or hidden enem
 });
 test('orb base damage and knockback stay at Steady Dewdrop while defenses use cast quality',()=>{
  for(const q of [60,69,70,80,100]){assert.equal(spellDamage({element:'Neutral'},q,'torrent'),spellDamage({element:'Neutral'},60,'water'));assert.equal(spellKnockback(q,'torrent'),spellKnockback(60,'water'));}
- assert.equal(spellDamage({element:'Neutral',goblinKing:true,hp:1000,maxHP:1000},45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.75);
  assert.equal(spellDamage({element:'Neutral',rocky:true},45,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
  assert.equal(spellKnockback(45,'torrent',1,'Neutral',true),0);
  assert.ok(spellDamage({element:'Fire'},60,'torrent')>spellDamage({element:'Water'},60,'torrent'));
@@ -112,21 +112,21 @@ test('advancement does not mutate prior states and landing damage agrees across 
  const b=cast(setup(),60,()=>0),snapshot=structuredClone(b);b.enemies[0].x=CONTACT_X;snapshot.enemies[0].x=CONTACT_X;
  const fine=advance(b,1,.01),coarse=advance(b,1,.1);assert.deepEqual(b,snapshot);assert.equal(fine.enemies[0].hp,coarse.enemies[0].hp);
 });
-test('orb defenses match the full elemental matrix, shields, rocky tiers, and crown loss',()=>{
+test('orb defenses match the full elemental matrix, shields, rocky tiers, and King Defense',()=>{
  for(const element of ['Neutral','Fire','Nature','Water'] as const)for(const q of [45,60,70,100])for(const rocky of [false,true]){
   const expected=spellDamage({element},60,'water')*(rocky?(q<60?.5:q<70?.75:1):1);
   assert.ok(Math.abs(spellDamage({element,rocky},q,'torrent')-expected)<1e-8);
  }
  assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},60,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
  assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),spellKnockback(60,'water')*.5);
- const king={element:'Neutral' as const,goblinKing:true,hp:1000,maxHP:1000};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.75);assert.ok(spellDamage({...king,kingEnragedAt:0,hp:500},45,'torrent')>0);
+ const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.7);
 });
 test('a single Black Flash roll doubles every victim of one splash',t=>{
  t.mock.method(Math,'random',()=>0);
  let b=setup('pack');b.blackFlash.enabled=true;b.enemies=b.enemies.map((e,i)=>({...e,lane:i===0?0:1,x:CONTACT_X}));b=advance(cast(b,60,()=>0),1);
  const base=spellDamage({element:'Neutral'},60,'water');assert.equal(10000-b.enemies[0].hp,base*2);assert.equal(10000-b.enemies[1].hp,base*2);assert.equal(b.blackFlashBurst?.serial,1);assert.equal(b.blackFlash.chain,true);
 });
-test('Torrent damage triggers the Goblin King dialogue and the Slime Mother split',()=>{
- let b=setup('goblinKing');b.enemies[0]={...b.enemies[0],x:CONTACT_X,hp:501,maxHP:1000};b=advance(cast(b,60,()=>0),1);assert.equal(b.enemies[0].kingEnragedAt,b.time);assert.equal(b.enemies[0].x,CONTACT_X);
+test('Torrent can cross half health without changing the King command and kills trigger the Slime Mother split',()=>{
+ let b=setup('goblinKing');b.enemies[0]={...b.enemies[0],x:CONTACT_X,hp:501,maxHP:1000};b=advance(cast(b,60,()=>0),1);assert.ok(b.enemies[0].hp<500);assert.equal(b.enemies[0].kingOrders?.command,null);
  b=setup('mother');b.enemies[0]={...b.enemies[0],x:CONTACT_X,hp:1};b=advance(cast(b,60,()=>0),1);assert.ok(b.motherSplit);assert.equal(b.phase,'active');b=advance(b,2.1);assert.equal(b.enemies.length,4);
 });

@@ -1,3 +1,4 @@
+import {newKingOrders} from '../src/goblinKing.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RELICS,newRun,battleForRun,enterNode,finishBattle,type RelicId} from '../src/run.ts';
@@ -36,7 +37,7 @@ test('Snaily creates no slow on ordinary spells, fizzles or immune targets and p
   const target={...b.enemies[0],element,rocky};const hit=hitWithSpell({...b,enemies:[target]},45,'leaf');assert.equal(spellSlow(hit,hit.enemies[0],0),0);
   const bog=launchSpell({...b,enemies:[target]},45,'#fff','bog');assert.equal(spellSlow(bog,target,2),0);
  }
- const king={...b.enemies[0],goblinKing:true,hp:1000,maxHP:1000,leafSlows:[{amount:.5,until:20}]};near(spellSlow(b,king,0),.35);near(spellSlow(b,{...king,kingEnragedAt:0},0),.55);
+ const king={...b.enemies[0],goblinKing:true,hp:1000,maxHP:1000,leafSlows:[{amount:.5,until:20}]};near(spellSlow(b,king,0),.55);near(spellSlow(b,{...king,kingOrders:{...newKingOrders(),command:'defense'}},0),0);
 });
 test('Snaily leaves freeze and root durations unchanged',()=>{
  for(const snaily of [false,true]){

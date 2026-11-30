@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.70-alpha',publishedAt:'2026-11-29T23:57:49Z',model:'GPT-6.2 Sol',changes:['The Goblin King keeps his crown and calls a new random command every 15 seconds. He can summon goblins, eat an apple, defend, charge, or cleanse and empower himself.']},
  {version:'0.4.68-alpha',publishedAt:'2026-11-29T23:26:16Z',model:'GPT-6.2 Sol',changes:['Regular goblins have 240 health, walk 15% faster, and take 15% less spell knockback outside a rush. Regular slimes have 120 health.']},
  {version:'0.4.67-alpha',publishedAt:'2026-11-29T20:59:39Z',model:'GPT-6.2 Sol',changes:['Slimes move 20% faster and have 10% more health. Spiders move 15% slower. Goblins take 15% less knockback outside a rush.','Nature enemies receive half the usual slow, and Twilight Amulet roots last half as long on bosses.','The Difficult Spell Forgiveness list uses the settings notebook background.']},
  {version:'0.4.66-alpha',publishedAt:'2026-11-29T20:32:29Z',model:'GPT-6.2 Sol',changes:['Alchemize now uses a single-stroke flask outline with a straight neck and flat top.']},

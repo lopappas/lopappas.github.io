@@ -1,84 +1,144 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {GOBLIN_KING_SCALE,kingHasCrown,kingCrownFrame,kingDialogueVisible} from '../src/goblinKing.ts';
-import {newBattle,hitWithSpell,stepBattle,launchSpell,spellDamage,firestormTickDamage,bogTickDamage,resistedSlow,type Battle} from '../src/battle.ts';
-function field(hp=1000){const b=newBattle('active','goblinKing',()=>0);b.approachAt=1000;b.enemies[0].x=350;b.enemies[0].hp=hp;return b;}
-function advance(b:Battle,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
-test('King is 15 percent larger and changes phase at exactly half health, permanently',()=>{
- assert.ok(Math.abs(GOBLIN_KING_SCALE/1.35-1.15)<1e-9);
- assert.ok(kingHasCrown(field(501).enemies[0]));assert.equal(kingHasCrown(field(500).enemies[0]),false);
- let b=hitWithSpell(field(514.85),60,'water');assert.equal(b.enemies[0].hp,500);assert.equal(b.enemies[0].kingEnragedAt,0);
- assert.equal(kingHasCrown(b.enemies[0]),false);
- b.enemies[0].hp=1000;b=stepBattle(b,.01);assert.equal(kingHasCrown(b.enemies[0]),false);assert.equal(b.enemies[0].kingEnragedAt,0);
+import {chooseKingCommand,kingDialogue,newKingOrders,kingMarchMultiplier,type KingCommand} from '../src/goblinKing.ts';
+import {newBattle,stepBattle,hitWithSpell,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,PLAYER_HIT_PUSH,type Battle} from '../src/battle.ts';
+
+function battleAt(time=0){
+ const battle=newBattle('active','goblinKing',()=>0);
+ battle.approachAt=1000;
+ battle.time=time;
+ battle.enemies[0].x=500;
+ return battle;
+}
+function advance(battle:Battle,until:number,random=()=>0){
+ while(battle.time<until-1e-9&&battle.phase==='active')battle=stepBattle(battle,Math.min(.1,until-battle.time),random);
+ return battle;
+}
+const mathEqual=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+
+test('commands are rolled at the 15-second boundary using the current missing health',()=>{
+ let calls=0;
+ const random=()=>{calls++;return .22;};
+ let battle=advance(battleAt(),14.99,random);
+ assert.equal(calls,0);
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),null);
+ battle.enemies[0].hp=800;
+ battle=advance(battle,15.04,random);
+ assert.equal(calls,1);
+ assert.equal(battle.enemies[0].hp,1000);
+ assert.equal(battle.enemies[0].kingOrders!.nextAt,30);
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Yum!');
+ assert.equal(kingDialogue(battle.enemies[0],17.5),null);
+ battle.enemies[0].hp=700;
+ battle=advance(battle,30,random);
+ assert.equal(calls,2);
+ assert.notEqual(battle.enemies[0].kingOrders!.command,'apple');
+ assert.equal(battle.enemies[0].hp,700);
 });
-test('uncrowned King takes Faint damage and full knockback and loses flat slow resistance',()=>{
- let b=stepBattle(field(500),.01);const e=b.enemies[0];
- for(const q of [48,59,60,100]){
-  assert.equal(spellDamage(e,q,'water'),spellDamage({element:'Neutral'},q,'water'));
-  assert.equal(firestormTickDamage(e,q),firestormTickDamage({element:'Neutral'},q));
-  assert.equal(bogTickDamage(e,q),bogTickDamage({element:'Neutral'},q));
+
+test('selection cycles through eligible commands, limits summons and apple, and weights the boost later',()=>{
+ let orders=newKingOrders();
+ const commands:KingCommand[]=[];
+ for(let i=1;i<=16;i++){
+  orders=chooseKingCommand(orders,200,i*15,()=>0);
+  commands.push(orders.command!);
  }
- assert.equal(resistedSlow(e,.5),.5);
- const kingHit=hitWithSpell(b,59,'water');const normal=field(500);normal.enemies[0].goblinKing=false;normal.enemies[0].clock=7;
- const normalHit=hitWithSpell(normal,59,'water');assert.equal(kingHit.enemies[0].push!.to,normalHit.enemies[0].push!.to);
- const burn=advance(hitWithSpell(b,59,'bolt'),2);assert.ok(burn.enemies[0].hp<b.enemies[0].hp-spellDamage(e,59,'bolt'));
-});
-test('uncrowned movement is eighty percent faster while damage and attack timing remain unchanged',()=>{
- const before=field(501),after=field(500);before.approachAt=after.approachAt=0;after.time=3;after.enemies[0].kingEnragedAt=0;before.enemies[0].x=after.enemies[0].x=600;
- const a=advance(before,.5),b=advance(after,.5);
- assert.ok(Math.abs((600-b.enemies[0].x)/(600-a.enemies[0].x)-1.8)<1e-8);
-});
-test('tick damage triggers the phase and crown falls once in combat time',()=>{
- for(const spell of ['firestorm','bog','thistleBush','bolt'] as const){
-  let b=field(501);b.time=10;b=launchSpell(b,100,'#fff',spell);b=advance(b,3);
-  const e=b.enemies[0];assert.ok(e.hp<=500,spell);assert.notEqual(e.kingEnragedAt,undefined,spell);
-  const start=kingCrownFrame(e,e.kingEnragedAt!);assert.ok(start.visible);assert.equal(start.y,0);
-  const middle=kingCrownFrame(e,e.kingEnragedAt!+.4);assert.ok(middle.visible&&middle.y>0&&middle.rotation>0&&middle.opacity<1);
-  assert.equal(kingCrownFrame(e,e.kingEnragedAt!+.81).visible,false);
-  const at=e.kingEnragedAt;b=advance(b,.5);assert.equal(b.enemies[0].kingEnragedAt,at);
- }
+ assert.deepEqual(commands.slice(0,5),['summon','apple','defense','offense','boost']);
+ assert.ok(commands.slice(1).every((command,i)=>command!==commands[i]));
+ assert.equal(commands.filter(command=>command==='summon').length,2);
+ assert.equal(commands.filter(command=>command==='apple').length,1);
+ assert.equal(chooseKingCommand(newKingOrders(),199,15,()=>.7).command,'offense');
+ assert.equal(chooseKingCommand(newKingOrders(),199,90,()=>.7).command,'boost');
 });
 
-test('an existing Faint burn continues after crown loss at full strength',()=>{
- let b=hitWithSpell(field(520),59,'bolt');b=advance(b,.5);assert.equal(b.enemies[0].hp,520-spellDamage(field().enemies[0],59,'bolt'));assert.ok(kingHasCrown(b.enemies[0]));
- b=hitWithSpell(b,60,'water');const hp=b.enemies[0].hp;assert.ok(hp<500);b=advance(b,.6);assert.ok(b.enemies[0].hp<hp);
+test('summon drops a goblin in front after two seconds and holds the King for seven',()=>{
+ let battle=advance(battleAt(14.95),15);
+ const x=battle.enemies[0].x;
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
+ assert.equal(hitWithSpell(battle,100,'water').enemies[0].push,null);
+ battle.approachAt=0;
+ battle=advance(battle,16.99);
+ assert.equal(battle.enemies.length,1);
+ battle=advance(battle,17);
+ assert.equal(battle.enemies.length,2);
+ const minion=battle.enemies[1];
+ assert.ok(minion.kingMinion);
+ assert.ok(minion.x<x);
+ assert.equal(minion.hp,240);
+ assert.equal(minion.spawnAt,17);
+ assert.equal(advance(battle,21.99).enemies[0].x,x);
+ assert.ok(advance(battle,22.1).enemies[0].x<x);
+ const slain=hitWithSpell({...battle,enemies:[{...battle.enemies[0],hp:1},minion]},100,'water',1);
+ assert.equal(slain.phase,'active');
+ assert.equal(hitWithSpell(slain,100,'ender',minion.id).phase,'victory');
 });
 
-test('crown-loss dialogue appears once for 3 combat seconds and never reappears',()=>{
- const before=field().enemies[0];assert.equal(kingDialogueVisible(before,100),false);
- const e={...before,hp:500,kingEnragedAt:10};
- assert.equal(kingDialogueVisible(e,9.99),false);assert.equal(kingDialogueVisible(e,10),true);
- assert.equal(kingDialogueVisible(e,12.999),true);assert.equal(kingDialogueVisible(e,13),false);
- assert.equal(kingDialogueVisible(e,20),false);assert.equal(kingDialogueVisible({...e,hp:1000},20),false);
+test('Defense uses half speed, ignores additional slows and non-Chronos stuns, and halves contact recoil',()=>{
+ let battle=advance(battleAt(14.95),15,()=>.3);
+ battle.approachAt=0;
+ let king=battle.enemies[0];
+ assert.equal(kingDialogue(king,15),'Your attacks are useless!');
+ assert.equal(kingMarchMultiplier(king),.5);
+ assert.equal(spellSlow(battle,{...king,leafSlows:[{until:20,amount:.55}]},15),0);
+ assert.equal(enemyFrozen(king,20,15),false);
+ battle.amulets.twilight=true;
+ assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,0);
+ const eruption=advance(hitWithSpell(battle,80,'eruption',1),15.9);
+ assert.equal(eruption.enemies[0].push,null);
+ assert.equal(eruption.enemies[0].impactStunUntil??0,0);
+ const frozen=hitWithSpell(battle,80,'chronos');
+ assert.ok(frozen.enemies[0].stunUntil>15);
+ assert.equal(advance(frozen,16).enemies[0].x,king.x);
+ king={...king,x:CONTACT_X,attackAt:0};
+ battle=stepBattle({...battle,enemies:[king]},.1);
+ assert.equal(battle.playerHP,73);
+ mathEqual(battle.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH*.5);
 });
 
-
-test('crown-loss dialogue stops walking and attack clocks, then resumes without a catch-up',()=>{
- for(const x of [600,325]){
-  let b=field(500);b.approachAt=0;b.enemies[0].x=x;b.enemies[0].attackAt=0.1;
-  b=stepBattle(b,.01);const start=b.enemies[0];
-  b=advance(b,2.98);
-  assert.equal(b.enemies[0].x,x);assert.equal(b.enemies[0].clock,start.clock);
-  assert.equal(b.playerHP,100);assert.equal(kingDialogueVisible(b.enemies[0],b.time),true);
-  b=advance(b,.03);assert.equal(kingDialogueVisible(b.enemies[0],b.time),false);
-  assert.ok(b.enemies[0].clock>start.clock&&b.enemies[0].clock<.03);
-  if(x===600)assert.ok(b.enemies[0].x<x);
-  else {assert.equal(b.playerHP,100);b=advance(b,.15);assert.equal(b.playerHP,66);}
- }
+test('Charge increases normal speed by 15% and half health has no special phase',()=>{
+ let battle=battleAt(14.95);
+ battle.enemies[0].hp=480;
+ assert.equal(kingMarchMultiplier(battle.enemies[0]),1);
+ battle=advance(battle,15,()=>.65);
+ assert.equal(kingDialogue(battle.enemies[0],15),'Charge!!!');
+ assert.equal(kingMarchMultiplier(battle.enemies[0]),1.15);
+ battle.approachAt=0;
+ mathEqual(500-advance(battle,15.1).enemies[0].x,16.2*1.15*.1);
+ assert.notEqual(advance({...battle,approachAt:1000},30,()=>.65).enemies[0].kingOrders!.command,'offense');
 });
 
-
-test('crown-loss dialogue holds knockback motion and resumes it afterward',()=>{
- let b=field(514.85);b.approachAt=0;
- b=hitWithSpell(b,60,'water');const x=b.enemies[0].x;
- assert.ok(b.enemies[0].push);
- b=advance(b,2.99);assert.equal(b.enemies[0].x,x);assert.ok(b.enemies[0].push);
- b=advance(b,.11);assert.ok(b.enemies[0].x>x);
-});
-
-test('a Faint hit crossing half health drops the crown and immediately receives full knockback',()=>{
- const b=field(504.875),snapshot=structuredClone(b);
- const hit=hitWithSpell(b,45,'water');assert.deepEqual(b,snapshot);
- assert.equal(hit.enemies[0].hp,500);assert.equal(hit.enemies[0].kingEnragedAt,0);
- assert.equal(hit.enemies[0].push!.to,350+18);
+test('boost completes after three seconds, cleanses effects and armor absorbs spell hits before health',()=>{
+ let battle=advance(battleAt(14.95),15,()=>.95);
+ const x=battle.enemies[0].x;
+ assert.equal(kingDialogue(battle.enemies[0],15),'I AM KING!');
+ assert.equal(battle.enemies[0].armor,undefined);
+ assert.equal(hitWithSpell(battle,80,'water').enemies[0].push,null);
+ battle.approachAt=0;
+ battle.freezeUntil=20;
+ Object.assign(battle.enemies[0],{
+  burn:{nextTick:23,ticks:3,damage:8},curseTick:23,potionCurseTick:23,potionCurseUntil:28,
+  leafSlows:[{until:25,amount:.5}],slowUntil:25,rootUntil:25,stunUntil:25,
+  impactStunUntil:25,sporeStunUntil:25,chronosSlowUntil:25,
+  toxicTwig:[{started:18,ticks:0,quality:80,scale:1}],spores:[{nextTick:23,ticks:10,quality:80,damage:3}],
+ });
+ battle=advance(battle,17.99);
+ assert.equal(battle.enemies[0].x,x);
+ assert.equal(battle.enemies[0].armor,undefined);
+ battle=advance(battle,18);
+ let king=battle.enemies[0];
+ assert.equal(king.armor,100);
+ assert.equal(kingMarchMultiplier(king),1.15);
+ assert.equal(enemyFrozen(king,20,18),false);
+ assert.ok(!king.burn&&king.curseTick===null&&king.potionCurseTick===null);
+ assert.deepEqual([king.spores,king.toxicTwig,king.leafSlows],[[],[],[]]);
+ assert.deepEqual([king.rootUntil,king.stunUntil,king.impactStunUntil,king.sporeStunUntil,king.slowUntil,king.chronosSlowUntil],[0,0,0,0,0,0]);
+ assert.ok(advance(battle,18.1).enemies[0].x<x);
+ const hit=hitWithSpell(battle,60,'water');
+ king=hit.enemies[0];
+ assert.equal(king.hp,1000);
+ mathEqual(king.armor!,100-spellDamage(king,60,'water'));
+ mathEqual(king.push!.to-x,spellKnockback(60,'water')*.85);
+ assert.equal(hitWithSpell(hit,100,'ender').enemies[0].hp,king.armor);
+ const contact=stepBattle({...battle,enemies:[{...battle.enemies[0],x:CONTACT_X,attackAt:0}]},.1);
+ assert.equal(contact.playerHP,63);
 });

@@ -1,12 +1,71 @@
 export const GOBLIN_KING_SCALE=1.35*1.15;
-export type KingState={goblinKing?:boolean;kingEnragedAt?:number;hp?:number;maxHP?:number};
-export function kingHasCrown(enemy:KingState){return !!enemy.goblinKing&&enemy.kingEnragedAt===undefined&&(enemy.hp===undefined||enemy.maxHP===undefined||enemy.hp>enemy.maxHP/2);}
-// Crown defenses follow the quality of the cast, including fixed-strength Torrent splashes.
-export function kingSpellMultiplier(quality:number){return quality<60?.75:quality<70?.9:1;}
-export function kingCrownFrame(enemy:KingState,time:number){
- const age=enemy.kingEnragedAt===undefined?0:Math.max(0,time-enemy.kingEnragedAt),t=Math.min(1,age/.8);
- return{visible:kingHasCrown(enemy)||enemy.kingEnragedAt!==undefined&&t<1,x:t*35,y:t*t*140,rotation:t*100,opacity:1-t};
+export const KING_COMMAND_INTERVAL=15;
+export const KING_SUMMON_SECONDS=7;
+export const KING_MINION_DELAY=2;
+export const KING_MINION_FALL_SECONDS=.35;
+export const KING_BOOST_SECONDS=3;
+const KING_DIALOGUE_SECONDS=2.5;
+
+const COMMAND_LINES={
+ summon:'Defend your King!',
+ apple:'Yum!',
+ defense:'Your attacks are useless!',
+ offense:'Charge!!!',
+ boost:'I AM KING!',
+} as const;
+export type KingCommand=keyof typeof COMMAND_LINES;
+const COMMANDS=Object.keys(COMMAND_LINES) as KingCommand[];
+
+export type KingOrders={
+ command:KingCommand|null;
+ nextAt:number;
+ holdUntil:number;
+ summonAt:number;
+ used:KingCommand[];
+ summons:number;
+ ateApple:boolean;
+ boosted:boolean;
+};
+export type KingState={goblinKing?:boolean;kingOrders?:KingOrders};
+
+export function newKingOrders():KingOrders{
+ return {command:null,nextAt:KING_COMMAND_INTERVAL,holdUntil:0,summonAt:0,used:[],summons:0,ateApple:false,boosted:false};
 }
 
-export const GOBLIN_KING_DIALOGUE_MS=3000;
-export function kingDialogueVisible(enemy:KingState,time:number){return !!enemy.goblinKing&&enemy.kingEnragedAt!==undefined&&time>=enemy.kingEnragedAt&&time-enemy.kingEnragedAt<GOBLIN_KING_DIALOGUE_MS/1000;}
+/** Draw from commands that are available right now, without repeating within a cycle. */
+export function chooseKingCommand(orders:KingOrders,missingHealth:number,time:number,random:()=>number):KingOrders{
+ const available=COMMANDS.filter(command=>{
+  if(command==='summon')return orders.summons<2;
+  if(command==='apple')return !orders.ateApple&&missingHealth>=200;
+  return true;
+ });
+ let used=orders.used;
+ let choices=available.filter(command=>!used.includes(command));
+ if(!choices.length){
+  used=[];
+  choices=available.filter(command=>command!==orders.command);
+ }
+ const weight=(command:KingCommand)=>command==='boost'?1+Math.max(0,time-KING_COMMAND_INTERVAL)/60:1;
+ let roll=random()*choices.reduce((total,command)=>total+weight(command),0);
+ const command=choices.find(choice=>(roll-=weight(choice))<0)??choices[choices.length-1];
+ const hold=command==='summon'?KING_SUMMON_SECONDS:command==='boost'?KING_BOOST_SECONDS:0;
+ return {
+  command,nextAt:time+KING_COMMAND_INTERVAL,holdUntil:hold?time+hold:0,summonAt:command==='summon'?time+KING_MINION_DELAY:0,used:[...used,command],
+  summons:orders.summons+Number(command==='summon'),ateApple:orders.ateApple||command==='apple',boosted:orders.boosted,
+ };
+}
+
+export function kingDialogue(enemy:KingState,time:number){
+ const orders=enemy.kingOrders;
+ if(!orders?.command)return null;
+ const age=time-(orders.nextAt-KING_COMMAND_INTERVAL);
+ return age>=0&&age<KING_DIALOGUE_SECONDS?COMMAND_LINES[orders.command]:null;
+}
+
+export function kingDefending(enemy:KingState){return enemy.kingOrders?.command==='defense';}
+
+export function kingMarchMultiplier(enemy:KingState){
+ const orders=enemy.kingOrders;
+ const stance=kingDefending(enemy)?.5:orders?.command==='offense'?1.15:1;
+ return stance*(orders?.boosted?1.15:1);
+}

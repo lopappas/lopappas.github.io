@@ -1,4 +1,4 @@
-import {presentEnemies,eliteRush,type Battle,type Enemy} from './battle.ts';
+import {presentEnemies,eliteRush,enemyFrozen,type Battle,type Enemy} from './battle.ts';
 export function chronosAffected(enemy:Enemy,time:number){return enemy.chronosSlowUntil>time||enemy.stunUntil>time;}
 export function grayEnvelope(start:number,end:number,time:number){if(end<=0||time<start)return 0;return Math.max(0,Math.min(1,(time-start)/.18,time<=end?1:1-(time-end)/.18));}
 export function chronosGrayAmount(enemy:Enemy,time:number){return grayEnvelope(enemy.chronosStartedAt,Math.max(enemy.chronosSlowUntil,enemy.stunUntil),time);}
@@ -9,7 +9,7 @@ export function chronosVisuals(battle:Battle){
  return{environment,environmentAmount,pulse:t<0||t>=1?null:{radius:(event.strong?70:30)+(event.strong?300:65)*t,opacity:(1-t)**2*.9,strong:event.strong}};
 }
 export function enemyStatusLabel(enemy:Enemy,battle:Battle){
- if(battle.freezeUntil>battle.time)return '❄';
+ if(enemyFrozen(enemy,battle.freezeUntil,battle.time))return '❄';
  if((enemy.impactStunUntil??0)>battle.time)return 'Stunned';
  if(enemy.potionCurseTick!=null||enemy.curseTick!==null)return 'Cursed';
  if(enemy.burn)return 'Burn';
