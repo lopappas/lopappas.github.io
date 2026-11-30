@@ -13,7 +13,7 @@ test('trace presentation applies requested multipliers without changing source s
  const before=structuredClone(SPELLS);for(const id of ['chronos','firestorm','flameBlade','snowman'] as SpellId[])assert.equal(combatTraceScale(id),1.15);
  assert.equal(combatTraceScale('bog'),1.15*1.1);
  assert.equal(combatTraceScale('thistleBush'),1.5);assert.equal(combatTraceScale('torrent'),1.4);assert.equal(combatTraceScale('water'),1);assert.equal(TRACE_STROKE_WIDTH,4*1.1);assert.equal(TRACE_FADE_MS,180);assert.deepEqual(SPELLS,before);
- const trace=new CombatTrace();trace.select('torrent',['torrent'],'expert',0);assert.equal(trace.advance(1.99),false);assert.equal(trace.advance(2),true);assert.equal(trace.canSelect('expert',11.99),false);assert.equal(trace.canSelect('expert',12),true);
+ const trace=new CombatTrace();trace.select('torrent',['torrent'],'expert',0);assert.equal(trace.advance(2.49),false);assert.equal(trace.advance(2.5),true);assert.equal(trace.canSelect(12.49),false);assert.equal(trace.canSelect(12.5),true);
 });
 
 test('each elemental column contains only owned matching spells, with starters first and Ancient conditional',()=>{

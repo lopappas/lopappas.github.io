@@ -40,7 +40,9 @@ The home menu opens a single-page field journal with Spells, Relics, and Potions
 
 `ENCYCLOPEDIA_PREVIEW` in `src/encyclopedia.ts` currently reveals every entry because journey saving is not implemented. Session discovery tracking stays separate from inventory, so spending a potion or starting a new run does not erase a discovery. Once durable discovery storage exists, disable the preview flag to show question marks until collection. No encyclopedia data is persisted yet.
 
-## Apprentice traces
+## Combat traces
+
+Apprentice traces last 5 active seconds and recharge for 3 seconds. Expert traces last 2.5 active seconds and recharge for 10 seconds. The canvas clock shows the time left on the trace. Guided tutorial lessons keep their scripted timing.
 
 Successful casts of Wish and Alchemize dismiss their selected traces in either combat mode. When its spell comes off cooldown, the selected Apprentice trace brightens and glows as it reaches 150% saturation, then eases back to normal over one second.
 

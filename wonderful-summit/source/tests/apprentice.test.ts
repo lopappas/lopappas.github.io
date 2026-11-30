@@ -8,25 +8,31 @@ test('both modes enter the same adventure, preserve mode across battles, and res
  for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactPushMultiplier,mode==='apprentice'?1.5:1);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
-test('Apprentice guides persist indefinitely and may be changed or hidden without a cooldown',()=>{
- const trace=new CombatTrace();assert.equal(trace.select('fire',['fire','water'],'apprentice',0),true);assert.equal(trace.advance(100000),false);assert.equal(trace.spellId,'fire');assert.equal(trace.select('water',['fire','water'],'apprentice',100000),true);trace.hide();assert.equal(trace.spellId,null);assert.equal(trace.select('fire',['fire'],'apprentice',100000),true);assert.equal(trace.select('nature',['fire'],'apprentice',100000),false);
-});
-test('a successful long-cooldown cast hides only its own indefinite trace',()=>{
+test('Apprentice guides last five seconds and recharge for three seconds',()=>{
  const trace=new CombatTrace();
- const known=['firestorm','snowman'] as const;
+ assert.equal(trace.select('fire',['fire','water'],'apprentice',0),true);
+ assert.equal(trace.durationFraction(0),1);
+ assert.equal(trace.durationFraction(2.5),.5);
+ assert.equal(trace.advance(4.999),false);
+ assert.equal(trace.advance(5),true);
+ assert.equal(trace.durationFraction(5),0);
+ assert.equal(trace.select('water',['fire','water'],'apprentice',7.999),false);
+ assert.equal(trace.select('water',['fire','water'],'apprentice',8),true);
+});
+test('a successful long-cooldown cast hides only its own Apprentice trace',()=>{
+ const trace=new CombatTrace(),known=['firestorm','snowman'] as const;
  trace.select('firestorm',[...known],'apprentice',0);
  assert.equal(trace.dismissAfterCast('snowman',30),false);
  assert.equal(trace.dismissAfterCast('firestorm',10),false);
  assert.equal(trace.spellId,'firestorm');
- trace.select('snowman',[...known],'apprentice',0);
+ trace.select('snowman',[...known],'apprentice',8);
  assert.equal(trace.dismissAfterCast('snowman',30),true);
  assert.equal(trace.spellId,null);
- assert.equal(trace.canSelect('apprentice',0),true);
-
- trace.select('snowman',[...known],'expert',0);
+ assert.equal(trace.canSelect(15.999),false);
+ trace.select('snowman',[...known],'expert',16);
  assert.equal(trace.dismissAfterCast('snowman',30),false);
  assert.equal(trace.spellId,'snowman');
- assert.equal(trace.advance(2),true);
+ assert.equal(trace.advance(18.5),true);
 });
 test('once-per-battle traces disappear only after their own successful drawn or bottled cast',()=>{
  const known=['constellation','alchemize','firestorm'] as const;
@@ -65,18 +71,27 @@ test('only the visible Apprentice trace signals an actual spell cooldown expiry'
  assert.equal(trace.cooledSpell(before,{...ready,cooldownsDisabled:true}),null);
  assert.equal(trace.cooledSpell(before,{...ready,cooldowns:{snowman:30}}),null);
  assert.equal(trace.cooledSpell(before,{...ready,phase:'victory'}),null);
- trace.select('snowman',[...known],'apprentice',before.time);
+ trace.advance(16);
+ trace.select('snowman',[...known],'apprentice',16);
  assert.equal(trace.cooledSpell(before,ready),null);
  trace.hide();
  assert.equal(trace.cooledSpell(before,ready),null);
- trace.select('flameBlade',[...known],'expert',before.time);
+ trace.select('flameBlade',[...known],'expert',24);
  assert.equal(trace.cooledSpell(before,ready),null);
 });
 
-test('Expert traces last exactly two active seconds then impose ten active seconds of cooldown',()=>{
- const trace=new CombatTrace();assert.equal(trace.select('fire',['fire','water'],'expert',5),true);assert.equal(trace.advance(6.999),false);assert.equal(trace.canSelect('expert',6.999),false);assert.equal(trace.advance(7),true);assert.equal(trace.spellId,null);assert.equal(trace.canSelect('expert',16.999),false);assert.equal(trace.canSelect('expert',17),true);assert.equal(trace.select('water',['fire','water'],'expert',17),true);
- // Repeated reads at paused battle time neither expire a guide nor consume cooldown.
- for(let i=0;i<100;i++)assert.equal(trace.advance(18),false);trace.hide();assert.equal(trace.canSelect('expert',19),false);assert.equal(trace.select('fire',['fire'],'expert',19),false);assert.equal(trace.canSelect('expert',29),true);
+test('Expert traces last 2.5 active seconds then recharge for ten seconds',()=>{
+ const trace=new CombatTrace();
+ assert.equal(trace.select('fire',['fire','water'],'expert',5),true);
+ assert.equal(trace.durationFraction(6.25),.5);
+ assert.equal(trace.advance(7.499),false);
+ assert.equal(trace.advance(7.5),true);
+ assert.equal(trace.canSelect(17.499),false);
+ assert.equal(trace.select('water',['fire','water'],'expert',17.5),true);
+ for(let i=0;i<100;i++)assert.equal(trace.advance(18.5),false);
+ trace.hide();
+ assert.equal(trace.canSelect(19),false);
+ assert.equal(trace.canSelect(30),true);
 });
 test('contact recoil is 1.5x in Apprentice with existing bonuses, without changing damage or spell push bonus',()=>{
  for(const bonuses of [{pushBonus:1,firstHitPush:0,rejectionUntil:0},{pushBonus:1.15,firstHitPush:80,rejectionUntil:10}]){
@@ -98,23 +113,22 @@ test('quick spell table shows only acquired shapes and names, gates Expert trace
  const React=(await import('react')).default;const {renderToStaticMarkup}=await import('react-dom/server');const {loadArt}=await import('./helpers/loadArt.ts');const {fileURLToPath}=await import('node:url');const {SPELLS}=await import('../src/magic.ts');
  const {CombatSpells}=loadArt(fileURLToPath(new URL('../src/CombatSpells.tsx',import.meta.url)));
  const props={known:['fire'],apprentice:false,ready:false,hasGuide:true,onSelect(){},onHide(){},onClose(){}};
- const html=renderToStaticMarkup(React.createElement(CombatSpells,props));assert.match(html,/Trace Hearthspark/);assert.doesNotMatch(html,/Trace Dewdrop/);assert.match(html,/disabled/);assert.doesNotMatch(html,/Hide trace/);assert.ok(html.includes(SPELLS.find(s=>s.id==='fire')!.path));
+ const html=renderToStaticMarkup(React.createElement(CombatSpells,props));assert.match(html,/Trace Hearthspark/);assert.doesNotMatch(html,/Trace Dewdrop/);assert.match(html,/disabled/);assert.doesNotMatch(html,/Hide trace|Trace is recharging|Recharge:/);assert.ok(html.includes(SPELLS.find(s=>s.id==='fire')!.path));
  const free=renderToStaticMarkup(React.createElement(CombatSpells,{...props,apprentice:true,ready:true,hasGuide:false}));assert.doesNotMatch(free,/disabled/);assert.doesNotMatch(free,/Hide trace/);
 });
 
-test('Spells button progress reflects the Expert trace timer and the last selected Apprentice spell',()=>{
- const trace=new CombatTrace();
- const at=(time:number)=>({...newBattle('active'),time});
- trace.select('water',['water'],'expert',3);
- assert.equal(trace.buttonProgress('expert',at(5)),0);
- assert.equal(trace.buttonProgress('expert',at(10)),.5);
- assert.equal(trace.buttonProgress('expert',at(15)),1);
- trace.select('torrent',['torrent'],'apprentice',3);
- trace.hide();
- const cooled=(time:number)=>({...at(time),cooldowns:{torrent:15}});
- assert.equal(trace.buttonProgress('apprentice',cooled(3)),0);
- assert.equal(trace.buttonProgress('apprentice',cooled(9)),.5);
- assert.equal(trace.buttonProgress('apprentice',cooled(15)),1);
- trace.select('water',['water'],'apprentice',9);
- assert.equal(trace.buttonProgress('apprentice',cooled(9)),1);
+test('Spells button progress reflects the trace recharge in each mode',()=>{
+ for(const [mode,duration,cooldown] of [['expert',2.5,10],['apprentice',5,3]] as const){
+  const trace=new CombatTrace();
+  trace.select('water',['water'],mode,3);
+  assert.equal(trace.buttonProgress(3),0);
+  assert.equal(trace.buttonProgress(3+duration),0);
+  assert.equal(trace.buttonProgress(3+duration+cooldown/2),.5);
+  assert.equal(trace.buttonProgress(3+duration+cooldown),1);
+ }
+ const guided=new CombatTrace();
+ guided.select('water',['water'],'guided',3);
+ assert.equal(guided.buttonProgress(3),1);
+ assert.equal(guided.durationFraction(3),0);
+ assert.equal(guided.advance(60),false);
 });

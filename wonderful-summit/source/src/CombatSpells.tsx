@@ -1,7 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef} from 'react';
 import {type Spell,type SpellId} from './magic';
 import {combatSpellColumns} from './combatTracePresentation';
-export function CombatSpells({known,apprentice,ready,canSelect,onSelect,onClose}:{known:SpellId[];apprentice:boolean;ready:boolean;canSelect?:(id:SpellId)=>boolean;onSelect:(spell:Spell)=>void;onClose:()=>void}){
+export function CombatSpells({known,ready,canSelect,onSelect,onClose}:{known:SpellId[];ready:boolean;canSelect?:(id:SpellId)=>boolean;onSelect:(spell:Spell)=>void;onClose:()=>void}){
  const columns=combatSpellColumns(known);
  const grid=useRef<HTMLDivElement>(null),scrollbar=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{
@@ -33,6 +33,5 @@ export function CombatSpells({known,apprentice,ready,canSelect,onSelect,onClose}
   <div ref={scrollbar} className="combat-spells-scrollbar" hidden aria-hidden="true"/>
   </div>
 
-  {(!ready||!apprentice)&&<p>{!ready?'Trace is recharging.':'Trace: 2s · Recharge: 10s'}</p>}
  </section></div>;
 }

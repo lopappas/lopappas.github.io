@@ -1,31 +1,40 @@
-import {SPELL_COOLDOWNS,spellCooldownRemaining,type Battle} from './battle.ts';
+import {spellCooldownRemaining,type Battle} from './battle.ts';
 import type {SpellId} from './magic.ts';
 export type PlayMode='apprentice'|'expert';
-const EXPERT_TRACE_SECONDS=2,EXPERT_TRACE_COOLDOWN_SECONDS=10;
+type TraceMode=PlayMode|'guided';
+const TIMING={
+ apprentice:{duration:5,cooldown:3},
+ expert:{duration:2.5,cooldown:10},
+ guided:{duration:Infinity,cooldown:0},
+};
 /** All deadlines use battle time, so pause/hidden time does not consume a trace or cooldown. */
 export class CombatTrace{
  spellId:SpellId|null=null;
- private lastSelected:SpellId|null=null;
+ private mode:TraceMode='guided';
  until=0;
  readyAt=0;
- canSelect(mode:PlayMode,time:number){return mode==='apprentice'||time>=this.readyAt;}
- select(id:SpellId,known:SpellId[],mode:PlayMode,time:number){
-  if(!known.includes(id)||!this.canSelect(mode,time))return false;
-  this.spellId=this.lastSelected=id;
-  this.until=mode==='apprentice'?Infinity:time+EXPERT_TRACE_SECONDS;
-  this.readyAt=mode==='apprentice'?time:this.until+EXPERT_TRACE_COOLDOWN_SECONDS;
+ canSelect(time:number){return time>=this.readyAt;}
+ select(id:SpellId,known:SpellId[],mode:TraceMode,time:number){
+  if(!known.includes(id)||!this.canSelect(time))return false;
+  const {duration,cooldown}=TIMING[mode];
+  this.mode=mode;
+  this.spellId=id;
+  this.until=time+duration;
+  this.readyAt=cooldown?this.until+cooldown:time;
   return true;
  }
- buttonProgress(mode:PlayMode,battle:Battle){
-  if(mode==='expert')return Math.max(0,Math.min(1,1-(this.readyAt-battle.time)/EXPERT_TRACE_COOLDOWN_SECONDS));
-  const id=this.lastSelected;
-  const cooldown=id?(SPELL_COOLDOWNS[id]??0):0;
-  return id&&cooldown?1-spellCooldownRemaining(battle,id)/cooldown:1;
+ buttonProgress(time:number){
+  const {cooldown}=TIMING[this.mode];
+  return cooldown?Math.max(0,Math.min(1,1-(this.readyAt-time)/cooldown)):1;
+ }
+ durationFraction(time:number){
+  if(!this.spellId||time>=this.until||!Number.isFinite(this.until))return 0;
+  return Math.min(1,(this.until-time)/TIMING[this.mode].duration);
  }
  advance(time:number){if(this.spellId&&time>=this.until){this.spellId=null;return true;}return false;}
  cooledSpell(previous:Battle,next:Battle){
   const id=this.spellId;
-  if(this.until!==Infinity||!id||next.phase!=='active'||next.cooldownsDisabled||previous.cooldowns[id]!==next.cooldowns[id])return null;
+  if(this.mode!=='apprentice'||next.time>=this.until||!id||next.phase!=='active'||next.cooldownsDisabled||previous.cooldowns[id]!==next.cooldowns[id])return null;
   return spellCooldownRemaining(previous,id)>0&&spellCooldownRemaining(next,id)===0?id:null;
  }
  dismissAfterOneUseCast(previous:Battle,next:Battle){
@@ -36,7 +45,7 @@ export class CombatTrace{
   return true;
  }
  dismissAfterCast(id:SpellId,cooldown:number){
-  if(this.spellId!==id||this.until!==Infinity||cooldown<=10)return false;
+  if(this.spellId!==id||this.mode!=='apprentice'||cooldown<=10)return false;
   this.hide();
   return true;
  }
