@@ -71,13 +71,16 @@ test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=
  let battle=advance(battleAt(14.95),15);
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
- assert.equal(hitWithSpell(battle,100,'water').enemies[0].push,null);
+ const pushed=hitWithSpell(battle,100,'water',1);
+ mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(100,'water')*.08);
+ assert.ok(advance(pushed,15.1).enemies[0].x>x);
  battle.approachAt=0;
  battle=advance(battle,18.99);
  assert.equal(battle.enemies.length,1);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
  battle=advance(battle,19);
  assert.equal(kingDialogue(battle.enemies[0],19),null);
+ mathEqual(hitWithSpell(battle,80,'water',1).enemies[0].push!.to-x,spellKnockback(80,'water'));
  assert.equal(battle.enemies.length,2);
  const minion=battle.enemies[1];
  assert.ok(minion.kingMinion);
@@ -138,7 +141,9 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],15),'I AM KING!');
  assert.equal(battle.enemies[0].armor,undefined);
- assert.equal(hitWithSpell(battle,80,'water').enemies[0].push,null);
+ const pushed=hitWithSpell(battle,80,'water',1);
+ mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(80,'water')*.08);
+ assert.ok(advance(pushed,15.1).enemies[0].x>x);
  battle.approachAt=0;
  battle.freezeUntil=20;
  Object.assign(battle.enemies[0],{

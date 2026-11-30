@@ -7,7 +7,7 @@ export const KING_MINION_LANDING_DAMAGE=40;
 export const KING_APPLE_FALL_SECONDS=1.2;
 export const KING_BOOST_SECONDS=3;
 export const KING_BOOST={speed:15,knockback:15,damage:10,armor:100} as const;
-export const KING_DEFENSE_KNOCKBACK_REDUCTION=92;
+export const KING_GUARDED_KNOCKBACK_REDUCTION=92;
 export const KING_OPENING_LINE='Your journey ends here, Witch.';
 export const KING_CHARGE_VIBRATIONS_PER_SECOND=6.4;
 const KING_DIALOGUE_SECONDS=2.5;
@@ -67,6 +67,10 @@ export function kingDialogue(enemy:KingState,time:number){
  const age=time-(orders.nextAt-KING_COMMAND_INTERVAL);
  const duration=orders.command==='summon'?KING_MINION_DELAY:KING_DIALOGUE_SECONDS;
  return age>=0&&age<duration?COMMAND_LINES[orders.command]:null;
+}
+
+export function kingWindingUp(orders:KingOrders|undefined,time:number){
+ return (orders?.command==='summon'&&time<orders.summonAt)||(orders?.command==='boost'&&time<orders.holdUntil);
 }
 
 export function kingDefending(enemy:KingState){return enemy.kingOrders?.command==='defense';}
