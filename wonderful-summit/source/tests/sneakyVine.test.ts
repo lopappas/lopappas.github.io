@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,PLAYER_SPELLS,recognize,spellPower} from '../src/magic.ts';
+import {SPELLS,PLAYER_SPELLS,recognize,spellPower,knockback} from '../src/magic.ts';
 import {newBattle,hitWithSpell,launchSpell,stepBattle,spellKnockback,spellDamage,spellTarget,spellCooldownRemaining,drinkPotion,ENEMY_BACK_X} from '../src/battle.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
 function field(){const b=newBattle('active','pack',()=>0);b.approachAt=1000;b.enemies=b.enemies.map((e,i)=>({...e,element:'Neutral',hp:1000,maxHP:1000,x:350+i*100}));return b;}
@@ -42,8 +42,8 @@ test('fizzles and no living target do not spend the vine cooldown or create a gr
 });
 
 test('Sneaky Vine has 2.5 times standard spell knockback at every successful grade',()=>{
- for(const q of [45,59,60,69,70,79,80,100])assert.equal(spellKnockback(q,'sneakyVine'),spellKnockback(q,'water')*2.5);
- const b=field();b.enemies[1].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[1].push!.to,Math.min(ENEMY_BACK_X,400+spellKnockback(60,'water')*2.5));
+ for(const q of [45,59,60,69,70,79,80,100])assert.equal(spellKnockback(q,'sneakyVine'),knockback(q)*2.5);
+ const b=field();b.enemies[1].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[1].push!.to,Math.min(ENEMY_BACK_X,400+knockback(60)*2.5));
 });
 
 test('Sneaky Vine ignores shield reductions at every grade while preserving elemental and rocky defenses',()=>{
