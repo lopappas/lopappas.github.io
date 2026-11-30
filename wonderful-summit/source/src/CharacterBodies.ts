@@ -34,13 +34,13 @@ export const SlimeBody=memo(function SlimeBody({ color, attacking, practice, roc
         rocky && React.createElement("g", { shapeRendering: "crispEdges" },
             React.createElement("path", { d: "M-25-22h11v8h-11zM9-26h12v9H9zM-31 1h8v12h-8zM21 4h8v9h-8z", fill: "#717d78" }),
             React.createElement("path", { d: "M-10-28h6v5h5v7M19-13v7h6", fill: "none", stroke: "#53615b", strokeWidth: "2" })))); });
-export const GoblinBody=memo(function GoblinBody({}) { useLayoutEffect(()=>performanceMetrics.recordArtCommit()); return React.createElement(React.Fragment, null,
+export const GoblinBody=memo(function GoblinBody({swordScale=1}:{swordScale?:number}) { useLayoutEffect(()=>performanceMetrics.recordArtCommit()); return React.createElement(React.Fragment, null,
     React.createElement("path", { d: "M-29-50h58v33H-29zM-40-43h11v12h-11zM29-43h11v12H29z", fill: "#91ac65" }),
     React.createElement("path", { d: "M-21-49h43v9h-43zM-14-39h7v7h-7zM10-39h7v7h-7z", fill: "#354132" }),
     React.createElement("path", { d: "M-12-22h25v5h-25z", fill: "#e7d7ae" }),
     React.createElement("path", { d: "M-23-15h46v34h-46zM-28 17h18v8h-18zM11 17h18v8H11z", fill: "#74584b" }),
     React.createElement("path", { d: "M-18-10h36v7h-36z", fill: "#bc9764" }),
-    React.createElement("path", { d: "M-45-15h14v47h-14zM-50-25h24v12h-24z", fill: "#6b6760" })); });
+    React.createElement("path", { d: "M-45-15h14v47h-14zM-50-25h24v12h-24z", fill: "#6b6760", transform: swordScale===1?undefined:`translate(-38 -13) scale(${swordScale}) translate(38 13)` })); });
 export const CrownBody=memo(function CrownBody({}) { useLayoutEffect(()=>performanceMetrics.recordArtCommit()); return React.createElement(React.Fragment, null,
     React.createElement("path", { d: "M-25-50-29-75-14-65 0-81 14-65 29-75 25-50Z", fill: "#f4cc4f", stroke: "#9e7025", strokeWidth: "2" }),
     React.createElement("path", { d: "M-24-58H24", stroke: "#ffe89a", strokeWidth: "3" }),

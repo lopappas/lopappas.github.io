@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chooseKingCommand,kingDialogue,newKingOrders,kingMarchMultiplier,type KingCommand} from '../src/goblinKing.ts';
-import {newBattle,stepBattle,hitWithSpell,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,PLAYER_HIT_PUSH,type Battle} from '../src/battle.ts';
+import {newBattle,stepBattle,hitWithSpell,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,ENEMY_BACK_X,PLAYER_HIT_PUSH,chronosEffect,type Battle} from '../src/battle.ts';
 
 function battleAt(time=0){
  const battle=newBattle('active','goblinKing',()=>0);
@@ -25,7 +25,14 @@ test('commands are rolled at the 15-second boundary using the current missing he
  battle.enemies[0].hp=800;
  battle=advance(battle,15.04,random);
  assert.equal(calls,1);
+ assert.equal(battle.enemies[0].hp,800);
+ const stoppedAt=battle.enemies[0].x;
+ battle.approachAt=0;
+ assert.equal(hitWithSpell(battle,80,'water').enemies[0].push,null);
+ assert.equal(advance(battle,15.79,random).enemies[0].x,stoppedAt);
+ battle=advance(battle,15.8,random);
  assert.equal(battle.enemies[0].hp,1000);
+ battle.approachAt=1000;
  assert.equal(battle.enemies[0].kingOrders!.nextAt,30);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Yum!');
  assert.equal(kingDialogue(battle.enemies[0],17.5),null);
@@ -51,7 +58,7 @@ test('selection cycles through eligible commands, limits summons and apple, and 
  assert.equal(chooseKingCommand(newKingOrders(),199,90,()=>.7).command,'boost');
 });
 
-test('summon drops a goblin in front after two seconds and holds the King for seven',()=>{
+test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=>{
  let battle=advance(battleAt(14.95),15);
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
@@ -63,9 +70,12 @@ test('summon drops a goblin in front after two seconds and holds the King for se
  assert.equal(battle.enemies.length,2);
  const minion=battle.enemies[1];
  assert.ok(minion.kingMinion);
- assert.ok(minion.x<x);
+ assert.equal(minion.x,(CONTACT_X+ENEMY_BACK_X)/2);
  assert.equal(minion.hp,240);
  assert.equal(minion.spawnAt,17);
+ assert.equal(advance(battle,17.34).enemies[1].hp,240);
+ assert.equal(advance(battle,17.35).enemies[1].hp,200);
+ assert.equal(advance(battle,17.5).enemies[1].hp,200);
  assert.equal(advance(battle,21.99).enemies[0].x,x);
  assert.ok(advance(battle,22.1).enemies[0].x<x);
  const slain=hitWithSpell({...battle,enemies:[{...battle.enemies[0],hp:1},minion]},100,'water',1);
@@ -73,21 +83,25 @@ test('summon drops a goblin in front after two seconds and holds the King for se
  assert.equal(hitWithSpell(slain,100,'ender',minion.id).phase,'victory');
 });
 
-test('Defense uses half speed, ignores additional slows and non-Chronos stuns, and halves contact recoil',()=>{
+test('Defense reduces spell knockback and stun duration, with normal potion freeze and half contact recoil',()=>{
  let battle=advance(battleAt(14.95),15,()=>.3);
  battle.approachAt=0;
  let king=battle.enemies[0];
  assert.equal(kingDialogue(king,15),'Your attacks are useless!');
  assert.equal(kingMarchMultiplier(king),.5);
  assert.equal(spellSlow(battle,{...king,leafSlows:[{until:20,amount:.55}]},15),0);
- assert.equal(enemyFrozen(king,20,15),false);
+ assert.equal(enemyFrozen(king,20,15),true);
  battle.amulets.twilight=true;
  assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,0);
- const eruption=advance(hitWithSpell(battle,80,'eruption',1),15.9);
- assert.equal(eruption.enemies[0].push,null);
- assert.equal(eruption.enemies[0].impactStunUntil??0,0);
+ const boosted={...king,kingOrders:{...king.kingOrders!,boosted:true}};
+ const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
+ mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.2);
+ const eruption=advance(hitWithSpell(battle,80,'eruption',1),15.8);
+ const stunned=eruption.enemies[0];
+ mathEqual(stunned.push!.to-stunned.push!.from,2);
+ mathEqual(stunned.impactStunUntil!-eruption.time,1.15*.5);
  const frozen=hitWithSpell(battle,80,'chronos');
- assert.ok(frozen.enemies[0].stunUntil>15);
+ mathEqual(frozen.enemies[0].stunUntil-15,chronosEffect(80).duration*.5);
  assert.equal(advance(frozen,16).enemies[0].x,king.x);
  king={...king,x:CONTACT_X,attackAt:0};
  battle=stepBattle({...battle,enemies:[king]},.1);
@@ -95,15 +109,16 @@ test('Defense uses half speed, ignores additional slows and non-Chronos stuns, a
  mathEqual(battle.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH*.5);
 });
 
-test('Charge increases normal speed by 15% and half health has no special phase',()=>{
+test('Charge doubles current speed and half health has no special phase',()=>{
  let battle=battleAt(14.95);
  battle.enemies[0].hp=480;
  assert.equal(kingMarchMultiplier(battle.enemies[0]),1);
  battle=advance(battle,15,()=>.65);
  assert.equal(kingDialogue(battle.enemies[0],15),'Charge!!!');
- assert.equal(kingMarchMultiplier(battle.enemies[0]),1.15);
+ assert.equal(kingMarchMultiplier(battle.enemies[0]),2);
+ assert.equal(kingMarchMultiplier({...battle.enemies[0],kingOrders:{...battle.enemies[0].kingOrders!,boosted:true}}),2.3);
  battle.approachAt=0;
- mathEqual(500-advance(battle,15.1).enemies[0].x,16.2*1.15*.1);
+ mathEqual(500-advance(battle,15.1).enemies[0].x,16.2*2*.1);
  assert.notEqual(advance({...battle,approachAt:1000},30,()=>.65).enemies[0].kingOrders!.command,'offense');
 });
 
@@ -127,6 +142,7 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  battle=advance(battle,18);
  let king=battle.enemies[0];
  assert.equal(king.armor,100);
+ assert.deepEqual(king.kingFirework,{castAt:18,x});
  assert.equal(kingMarchMultiplier(king),1.15);
  assert.equal(enemyFrozen(king,20,18),false);
  assert.ok(!king.burn&&king.curseTick===null&&king.potionCurseTick===null);

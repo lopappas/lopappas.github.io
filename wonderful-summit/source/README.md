@@ -127,11 +127,11 @@ Both modes accept unambiguous spells at 45% quality. Faint spans 45–59%, with 
 
 ### Goblin King commands
 
-The King calls a command every 15 seconds of battle time. He rolls from currently eligible commands, using each before repeating and never repeating back to back. Summon can be chosen twice, and the apple can be chosen once after losing at least 200 HP. The minion drops in front of him two seconds after the call, and the King resumes his march after seven seconds.
+The King calls a command every 15 seconds of battle time. He rolls from currently eligible commands, using each before repeating and never repeating back to back. Summon can be chosen twice, and the apple can be chosen once after losing at least 200 HP. The minion drops at the midpoint of the runway two seconds after the call and loses 40 HP on landing. The King resumes his march after seven seconds. An apple falls straight onto the stationary King and restores health on impact.
 
-Defense halves movement speed, blocks external knockback and extra slows, and cuts spell damage taken by 30%. Chronos Denalis can still stun him. His hits against the player deal 20% less damage and trigger half recoil in Defense. Charge raises his marching speed by 15% until the next command.
+Defense halves movement speed, reduces spell knockback by 80% total, blocks extra slows, cuts spell damage taken by 30%, and halves spell stun durations. Potions work normally. His hits against the player deal 20% less damage and trigger half recoil. His sword is 35% larger during Defense. Charge doubles his current marching speed until the next command.
 
-I AM KING! becomes more likely over time. After three seconds, it clears current negative effects, adds 100 armor, and grants lasting +15% movement speed, −15% knockback taken and +10% contact damage. The fixed stat bonuses persist through future commands. The King wears his crown for the whole battle.
+I AM KING! becomes more likely over time. After three seconds, it clears current negative effects, adds 100 armor, and grants lasting +15% movement speed, −15% knockback taken and +10% contact damage. The fixed stat bonuses persist through future commands and appear at the top right. The first boost launches a green and yellow firework that forms a goblin face and lingers for the battle. The King wears his crown for the whole battle.
 
 ### Pre-rendered aurora (0.3.9)
 

@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.71-alpha',publishedAt:'2026-11-30T00:16:43Z',model:'GPT-6.2 Sol',changes:['The Goblin King now charges at double speed. Defense reduces spell knockback by 80%, halves spell stuns, and enlarges his sword. Potions work normally.','His apple heals on impact, summoned goblins land at the runway midpoint and lose 40 health, and his stat boost paints a goblin face in the sky.']},
  {version:'0.4.70-alpha',publishedAt:'2026-11-29T23:57:49Z',model:'GPT-6.2 Sol',changes:['The Goblin King keeps his crown and calls a new random command every 15 seconds. He can summon goblins, eat an apple, defend, charge, or cleanse and empower himself.']},
  {version:'0.4.68-alpha',publishedAt:'2026-11-29T23:26:16Z',model:'GPT-6.2 Sol',changes:['Regular goblins have 240 health, walk 15% faster, and take 15% less spell knockback outside a rush. Regular slimes have 120 health.']},
  {version:'0.4.67-alpha',publishedAt:'2026-11-29T20:59:39Z',model:'GPT-6.2 Sol',changes:['Slimes move 20% faster and have 10% more health. Spiders move 15% slower. Goblins take 15% less knockback outside a rush.','Nature enemies receive half the usual slow, and Twilight Amulet roots last half as long on bosses.','The Difficult Spell Forgiveness list uses the settings notebook background.']},
