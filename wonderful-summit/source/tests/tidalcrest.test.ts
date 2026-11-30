@@ -72,7 +72,7 @@ test('elemental, rocky, wooden-shield and Mother defenses apply independently to
   if(q<60&&rocky)assert.equal(b.enemies[0].push,null);else assert.ok(Math.abs(b.enemies[0].push!.to-e.x-expected)<1e-8);
   assert.equal(b.enemies[0].shield?.burnUntil??null,null);
  }
- let b=newBattle('active','mother',()=>0);b.approachAt=1000;b.enemies[0].x=CONTACT_X;b=advance(launchSpell(b,60,'#fff','tidalcrest'),.07);assert.ok(Math.abs(b.enemies[0].push!.to-CONTACT_X-spellKnockback(60,'tidalcrest',1,'Fire')*.8)<1e-8);
+ let b=newBattle('active','mother',()=>0);b.approachAt=1000;b.enemies[0].x=CONTACT_X;b=advance(launchSpell(b,60,'#fff','tidalcrest'),.07);assert.ok(Math.abs(b.enemies[0].push!.to-CONTACT_X-spellKnockback(60,'tidalcrest',1,'Fire')*.65)<1e-8);
 });
 test('Fury, Lotus, Colorful Rock, Moon Amulet, upgrades and Midnight are snapshotted for the entire wave',()=>{
  let b=setup();b.damageBonus=1.15;b.pushBonus=1.15;b.upgrades.tidalcrest=1;b.midnightStone=true;b.amulets.moon=true;b.lotus=true;b.lotusReady=true;b.colorful=true;b.lastElement='Fire';b.furyReady=true;

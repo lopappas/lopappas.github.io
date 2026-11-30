@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {HoldGesture} from '../src/holdGesture.ts';
-import {applyDeveloperCommand,parseDeveloperCommand} from '../src/developerCommands.ts';
+import {applyDeveloperCommand,developerGrantMessage,parseDeveloperCommand} from '../src/developerCommands.ts';
 import {SPELLS,PLAYER_SPELLS} from '../src/magic.ts';
-import {newRun,RELICS,rollSpellOffers,rollUnownedRelic,enterNode,finishBattle,STARTER_RELICS,type RelicId} from '../src/run.ts';
+import {battleForRun,newRun,RELICS,rollSpellOffers,rollUnownedRelic,enterNode,finishBattle,STARTER_RELICS,type RelicId} from '../src/run.ts';
 import {newBattle} from '../src/battle.ts';
 test('local developer grants validate spell and relic IDs without requiring a network identity',()=>{
  for(const command of [{type:'gold'},{type:'spell',id:'wave'},{type:'relic',id:'twillyScarf'},{type:'relic',id:'birkinStock'}])assert.deepEqual(parseDeveloperCommand(command),command);
@@ -37,4 +37,18 @@ test('random developer grants use the normal rarity pools and grant at most one 
  assert.equal(applyDeveloperCommand(full,{type:'randomSpell'}),full);
  assert.equal(applyDeveloperCommand(full,{type:'randomRelic'}),full);
  assert.ok(!PLAYER_SPELLS.includes(SPELLS.find(spell=>spell.id==='ender')!));
+});
+
+test('Rando boss uses the normal Act 1 roll and leaves acts without a boss pool alone',()=>{
+ const command={type:'randomBoss'} as const;
+ assert.deepEqual(parseDeveloperCommand(command),command);
+ const run={...newRun(),screen:'map' as const,node:3,bossEncounter:'mother' as const,health:72};
+ const next=applyDeveloperCommand(run,command,()=>.5);
+ assert.deepEqual(next,{...run,bossEncounter:'goblinKing'});
+ assert.equal(developerGrantMessage(run,next,command),'Act 1 boss: Goblin King.');
+ assert.equal(battleForRun({...next,node:11},()=>0).encounter,'goblinKing');
+ assert.equal(applyDeveloperCommand(next,command,()=>.499).bossEncounter,'mother');
+ const act2={...next,node:12};
+ assert.equal(applyDeveloperCommand(act2,command,()=>0),act2);
+ assert.equal(developerGrantMessage(act2,act2,command),'Act 2 has no rerollable boss yet.');
 });

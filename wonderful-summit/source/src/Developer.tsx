@@ -22,7 +22,7 @@ const quickActions=[
 ] as const;
 const successMessages:Record<DeveloperCommand['type'],string>={
  gold:'+1000 gold',maxHealth:'Health set to 999 / 999',upgradeSpells:'Owned spells upgraded',
- randomSpell:'Spell learned',randomRelic:'Relic acquired',grantAllSpells:'All spells learned',spell:'Spell learned',potion:'Potion collected',travel:'Encounter selected',relic:'Relic acquired',
+ randomSpell:'Spell learned',randomRelic:'Relic acquired',randomBoss:'Boss rerolled',grantAllSpells:'All spells learned',spell:'Spell learned',potion:'Potion collected',travel:'Encounter selected',relic:'Relic acquired',
 };
 const Context=createContext<{allowed:boolean;open:()=>void;targets:Map<number,DeveloperTarget>;spellDetailsEnabled:boolean;spellScoringEnabled:boolean}|null>(null);
 export function DeveloperProvider({children}:{children:ReactNode}){
@@ -59,9 +59,10 @@ export function DeveloperProvider({children}:{children:ReactNode}){
       <button type="button" className="primary-small" aria-pressed={spellDetailsEnabled} onClick={()=>setSpellDetailsEnabled(enabled=>!enabled)}>Spell details</button>
       <button type="button" className="primary-small" aria-pressed={spellScoringEnabled} onClick={()=>setSpellScoringEnabled(enabled=>!enabled)}>Spell Scoring</button>
      </div>
-     <div className="developer-quick-actions developer-spell-actions developer-random-actions">
+     <div className="developer-quick-actions developer-spell-actions">
       <button type="button" className="primary-small" disabled={busy} onClick={()=>void grant({type:'randomSpell'})}>Random spell</button>
       <button type="button" className="primary-small" disabled={busy} onClick={()=>void grant({type:'randomRelic'})}>Random relic</button>
+      <button type="button" className="primary-small" disabled={busy} onClick={()=>void grant({type:'randomBoss'})}>Rando boss</button>
      </div>
      <p className="developer-status" role="status">{message}</p>
      {trail&&<>

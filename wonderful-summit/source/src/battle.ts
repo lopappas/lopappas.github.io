@@ -20,7 +20,7 @@ import {spellPower,power,knockback,starterKnockback,ELEMENT_COLORS,SPELLS,isUpgr
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
 export const PLAYER_MAX_HP=100,SLIME_MAX_HP=120;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=21.6;
-const MOTHER_SPEED=18,GOBLIN_KING_SPEED=16.2,GOBLIN_SPEED=25.3,SPIDER_SPEED=30.6;
+const MOTHER_SPEED=20.7,MOTHER_SPELL_KNOCKBACK_MULTIPLIER=.65,GOBLIN_KING_SPEED=16.2,GOBLIN_SPEED=25.3,SPIDER_SPEED=30.6;
 export const CONTACT_DAMAGE=12,ATTACK_COOLDOWN=1.5,ATTACK_WINDUP=.45,PUSH_DURATION=.28;
 export const ENEMY_BACK_X=640;
 export const MOTHER_SPLIT_SECONDS=2;
@@ -280,14 +280,15 @@ function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_D
  const defending=kingDefending(enemy);
  const guarded=kingWindingUp(orders,state.time)||(defending&&source==='spell');
  const reduction=guarded?kingGuardedKnockbackReduction(orders):kingBonuses(enemy).knockback;
- const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:kingCharging(enemy)?1.5:1);
+ const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:kingCharging(enemy)?1.35:1);
  if(multiplier===0)return enemy.push;
  return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
 }
 
 function spellEnemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push|null{
  const resisting=enemy.kind==='goblin'&&!enemy.goblinKing&&eliteRush(enemy)!=='rush';
- return enemyKnockback(state,enemy,distance*(resisting?.85:1),duration,'spell');
+ const multiplier=enemy.kind==='mother'?MOTHER_SPELL_KNOCKBACK_MULTIPLIER:resisting?.85:1;
+ return enemyKnockback(state,enemy,distance*multiplier,duration,'spell');
 }
 
 function extendEnemyKnockback(state:Battle,enemy:Enemy,distance:number){
@@ -377,7 +378,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
    if(shieldBurning){
     if(spellId!=='flameBlade')push=null;
    }else if(!rockyFaint){
-    const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*flash.multiplier*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level)*(e.kind==='mother'?.8:1);
+    const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*flash.multiplier*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
     push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
    }
   }
@@ -786,7 +787,7 @@ function advanceTorrent(state:Battle):Battle{
     if(!ids.has(e.id))return e;
     const damage=spellDamage(e,torrent.quality,'torrent',torrent.damageBonus,torrent.upgrade,next.time)*torrent.multiplier*(1+torrent.midnight)*flash.multiplier;
     const damageResult=enemyDamage(e,damage,true),{hp}=damageResult;
-    const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*flash.multiplier,e.element,e.rocky,e.shield,next.time)*(e.kind==='mother'?.8:1);
+    const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*flash.multiplier,e.element,e.rocky,e.shield,next.time);
     const blocked=e.rocky&&torrent.quality<60;
     return{...e,...damageResult,hurtUntil:damage>0?next.time+.25:e.hurtUntil,attackAt:blocked||kingDefending(e)?e.attackAt:null,push:hp<=0?null:blocked?e.push:spellEnemyKnockback(next,e,push)};
    })};

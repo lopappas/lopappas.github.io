@@ -29,6 +29,7 @@ import {enemyStatusLabel} from './timeVisuals';
 import {EnemyEffects} from './EnemyEffects';
 import {BATTLEFIELD_BOTTOM_Y,FILA_ART_SCALE,FILA_ART_Y,MOTHER_ART_SCALE,SLIME_FOOT_OFFSET,enemyFootOffset} from './combatLanes';
 import {CONTACT_X,enemyElementColor,enemyFrozen,presentEnemies,projectilePosition,enemyArtY,enemyY,targetedEnemy,potionPosition,POTION_FLIGHT_SECONDS,POTION_BREAK_SECONDS,type Battle} from './battle';
+const KING_STAT_CARD_SECONDS=.8;
 export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean}){
 const [sad,setSad]=useState(false),[viewHeight,setViewHeight]=useState(410),[cloudY,setCloudY]=useState(210);
 const worldRef=useRef<HTMLDivElement>(null);
@@ -69,6 +70,9 @@ const enemies=presentEnemies(battle).sort((a,b)=>enemyY(a.id,battle.encounter,a.
 const king=battle.enemies.find(e=>e.goblinKing);
 const activeKing=battle.phase==='active'&&king&&king.hp>0?king:null;
 const healAge=battle.time-(activeKing?.kingHeal?.at??-Infinity);
+const boostAge=battle.time-((activeKing?.kingFirework?.castAt??Infinity)+CONSTELLATION_SILHOUETTE_SECONDS);
+const hasBoostNotice=boostAge>=0&&boostAge<4*KING_STAT_CARD_SECONDS;
+const healing=!!activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15;
 const kingFirework=battle.phase==='active'?king?.kingFirework:undefined;
 const grouped=battle.enemies.length>1&&!practice;
 const barOffsets=new Map<number,number>();
@@ -90,7 +94,7 @@ if(grouped){
 function colorForEnemy(e:Battle["enemies"][number]){
  return practice?'#e6b844':e.rocky?'#a5aaa4':e.element==='Neutral'?'#bcc3a2':enemyElementColor(e.element);
 }
-return <div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice" aria-label={practice?"Fila practices spells with a golden slime":"Fila faces the enemies, paintbrush in hand"} role="img">
+return <><div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice" aria-label={practice?"Fila practices spells with a golden slime":"Fila faces the enemies, paintbrush in hand"} role="img">
 <StaticScenery gray={0}/>
 {battle.constellation&&<ConstellationArt castAt={battle.constellation.castAt} time={battle.time} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+106}/>}
 {kingFirework&&king&&<GoblinKingFirework {...kingFirework} time={battle.time} repeat={(king.kingOrders?.boostCount??0)>1} startY={enemyArtY(king,battle.encounter)-116} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+146}/>}
@@ -182,22 +186,26 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ScorchyFireballArt battle={battle}/>
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
-{activeKing&&kingFirework&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={battle.time-(kingFirework.castAt+CONSTELLATION_SILHOUETTE_SECONDS)}/>}
-{activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${Math.round(activeKing.kingHeal.amount)} HP`} progress={healAge/1.15}/>}
 </svg>
-</div>;
+</div>
+{activeKing&&(hasBoostNotice||healing)&&<div className="world goblin-king-notice-layer">
+ <svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice">
+  {hasBoostNotice&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={boostAge}/>}
+  {healing&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${Math.round(activeKing.kingHeal!.amount)} HP`} progress={healAge/1.15}/>}
+ </svg>
+</div>}
+</>;
 }
 
 function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){
- const secondsPerStat=.8;
- const index=Math.floor(age/secondsPerStat);
+ const index=Math.floor(age/KING_STAT_CARD_SECONDS);
  if(index<0||index>=4)return null;
  const buffs=kingBonuses(king);
  const labels=[
-  `speed+${buffs.speed}%`,
-  `dmg+${buffs.damage}%`,
-  `sturdiness+${buffs.knockback}%`,
-  `bonus armor +${KING_BOOST.armor}`,
+  `Speed+${buffs.speed}%`,
+  `Dmg+${buffs.damage}%`,
+  `Sturdiness+${buffs.knockback}%`,
+  `Bonus Armor +${KING_BOOST.armor}`,
  ];
- return <GoblinKingNotice key={index} x={king.x} y={y} label={labels[index]} progress={age/secondsPerStat-index}/>;
+ return <GoblinKingNotice key={index} x={king.x} y={y} label={labels[index]} progress={age/KING_STAT_CARD_SECONDS-index}/>;
 }

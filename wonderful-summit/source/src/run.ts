@@ -38,9 +38,10 @@ const pickSpell=(items:SpellId[],random:()=>number)=>pickByRarity(items,spellRar
 const pickRelic=(items:RelicId[],random:()=>number)=>pickByRarity(items,id=>RELICS[id].rarity,RELIC_WEIGHTS,random);
 export function spellPrice(id:SpellId){return spellRarity(id)==='Legendary'?150:spellRarity(id)==='Uncommon'?100:45;}
 export function relicPrice(id:RelicId){return {Common:50,Uncommon:70,Rare:85,Keepsake:45,Starter:0}[RELICS[id].rarity];}
+export function rollActOneBoss(random:()=>number=Math.random){return random()<.5?'mother':'goblinKing';}
 export function startRun(run:Run,relic:RelicId,random:()=>number=Math.random):Run{
  if(run.screen!=='sister'||!run.keepsakeOffers.includes(relic))return run;
- const next=acquireRelic({...run,bossEncounter:random()<.5?'mother':'goblinKing',screen:'map',spells:[...BEGINNER_SPELLS],relics:['filadoraRobes']},relic,random);
+ const next=acquireRelic({...run,bossEncounter:rollActOneBoss(random),screen:'map',spells:[...BEGINNER_SPELLS],relics:['filadoraRobes']},relic,random);
  return {...next,trailEventId:rollTrailEvent(random).id};
 }
 export function potionCapacity(run:Pick<Run,'relics'>){return run.relics.includes('birkinStock')?5:3;}

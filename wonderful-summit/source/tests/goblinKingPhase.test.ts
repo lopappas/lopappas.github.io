@@ -177,7 +177,7 @@ test('Charge doubles current speed and half health has no special phase',()=>{
  const king=battle.enemies[0];
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
- mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.85*1.5);
+ mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.85*1.35);
  assert.equal(kingMarchMultiplier({...battle.enemies[0],kingOrders:{...battle.enemies[0].kingOrders!,boostCount:1}}),2.3);
  battle.approachAt=0;
  mathEqual(500-advance(battle,17.1).enemies[0].x,16.2*2*.1);
