@@ -8,7 +8,7 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDialogue} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDefending,kingDialogue} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
@@ -19,6 +19,7 @@ import {EruptionArt,MagmaArt} from './MagmaArt';
 import {FirestormArt} from './FirestormArt';
 import {ConstellationArt,GoblinKingFirework} from './ConstellationArt';
 import {GoblinKingApple} from './GoblinKingApple';
+import {GoblinKingAura,GoblinKingBadges,GoblinKingLandingMarker,GoblinKingNotice} from './GoblinKingCues';
 import React,{useEffect,useRef,useState} from 'react';
 import {TargetCaret} from './TargetCaret';
 import {PaletteGroup} from './PaletteGroup';
@@ -66,6 +67,8 @@ useEffect(()=>{if(!battle.playerHits){setSad(false);return;}setSad(true);const t
 const orb=projectilePosition(battle),target=targetedEnemy(battle);
 const enemies=presentEnemies(battle).sort((a,b)=>enemyY(a.id,battle.encounter,a.lane)-enemyY(b.id,battle.encounter,b.lane)||b.x-a.x||a.id-b.id);
 const king=battle.enemies.find(e=>e.goblinKing);
+const activeKing=battle.phase==='active'&&king&&king.hp>0?king:null;
+const healAge=battle.time-(activeKing?.kingHeal?.at??-Infinity);
 const kingFirework=battle.phase==='active'?king?.kingFirework:undefined;
 const grouped=battle.enemies.length>1&&!practice;
 const barOffsets=new Map<number,number>();
@@ -108,20 +111,24 @@ return <div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTT
 <SnowmanArt battle={battle}/>
 <ScorchyArt battle={battle}/>
 <ShroomyArt battle={battle}/>
+{activeKing&&<GoblinKingLandingMarker battle={battle} king={activeKing}/>}
 {enemies.map(e=>{const dialogue=battle.phase==='active'?kingDialogue(e,battle.time):null,frozen=enemyFrozen(e,battle.freezeUntil,battle.time),groupedEnemy=grouped&&!e.goblinKing,status=groupedEnemy?null:enemyStatusLabel(e,battle),color=colorForEnemy(e),guardianAttackAge=battle.time-(e.guardianHitAt??-Infinity),guardianAttack=guardianAttackAge<GUARDIAN_CONTACT_ANIMATION_SECONDS,stunned=Math.max(e.stunUntil,e.impactStunUntil??0,e.sporeStunUntil??0)>battle.time;
 const bodyY=enemyArtY(e,battle.encounter);
 const dialogueWidth=dialogue===KING_OPENING_LINE?370:264;
+const swordGlow=e.kingOrders&&kingDefending(e)?Math.max(0,1-kingCommandAge(e.kingOrders,battle.time)/1.8):0;
 const fall=e.kingMinion?Math.min(1,Math.max(0,(battle.time-e.spawnAt)/KING_MINION_FALL_SECONDS)):1;
 return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} aria-label={practice?'A non-elemental golden practice slime':!showSpellDetails?'Enemy':e.goblinKing?`Goblin King: ${e.hp} of ${e.maxHP} health`:`${e.rocky?'Rock':e.element} ${e.kind}: ${e.hp} of ${e.maxHP} health`}>
 <g className={enemyEntrance?`t2-enemy-${enemyEntrance}`:undefined} style={{animationPlayState:companionPaused?'paused':'running'}}>
 <ellipse cy={enemyFootOffset(e)} rx={e.kind==='mother'?72:e.goblinKing?59.8:38} ry="7" fill="#203d32" opacity=".35"/>{battle.phase==='active'&&target?.id===e.id&&<g transform={e.goblinKing?'translate(0 -24)':undefined}><TargetCaret element={e.element} mother={e.kind==='mother'||!!e.goblinKing}/></g>}
+{e===activeKing&&<GoblinKingAura king={e} time={battle.time}/>}
 <g transform={e.kind==='mother'?`scale(${MOTHER_ART_SCALE})`:e.goblinKing?`scale(${GOBLIN_KING_SCALE})`:undefined}><g className={`${e.kind==='spider'?'spider':e.kind==='goblin'?'goblin':'slime'}${stunned?' stunned':''}${(e.shield?.burnUntil??0)>battle.time?' shield-burning':''}${e.hurtUntil>battle.time?' slime-hit':''}${e.attackAt!==null?' slime-attacking':''}${guardianAttack?' guardian-contact-attack':''}`} style={{filter:frozen?'hue-rotate(100deg) brightness(1.2)':undefined,animationDuration:guardianAttack?`${GUARDIAN_CONTACT_ANIMATION_SECONDS/2}s`:undefined,animationDelay:guardianAttack?`-${guardianAttackAge}s`:undefined}}>
-{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={kingCharging(e)?'goblin-king-vibration':undefined} style={kingCharging(e)?{'--king-charge-offset':`${3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)}px`} as React.CSSProperties:undefined}><GoblinBody swordScale={kingDefenseSwordScale(e,battle.time)}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
+{e.kind==='spider'?<SpiderArt color={color} clock={e.clock} moving={!frozen&&!guardianAttack&&e.attackAt===null&&!e.push&&e.rootUntil<=battle.time&&!stunned}/>:e.kind!=='goblin'?<SlimeBody color={color} attacking={e.attackAt!==null||guardianAttack} practice={practice} rocky={e.rocky}/>:<g shapeRendering="crispEdges"><g className={kingCharging(e)?'goblin-king-vibration':undefined} style={kingCharging(e)?{'--king-charge-offset':`${3*Math.sin(battle.time*2*Math.PI*KING_CHARGE_VIBRATIONS_PER_SECOND)}px`} as React.CSSProperties:undefined}><GoblinBody swordScale={kingDefenseSwordScale(e,battle.time)} swordGlow={swordGlow}/>{e.goblinKing?<g aria-label="Gold crown"><CrownBody/></g>:<GoblinHelmet/>}</g></g>}
 </g></g>
 {e.shield&&<WoodenShieldArt shield={e.shield} time={battle.time}/>}
 <EnemyEffects enemy={e} time={battle.time}/>
 <ShroomySporesArt enemy={e} time={battle.time}/>
-{!practice&&!groupedEnemy&&<EnemyNameplate showDetails={showSpellDetails} kind={e.kind} element={e.element} goblinKing={e.goblinKing} kingMinion={e.kingMinion} rocky={e.rocky} hp={e.hp} maxHP={e.maxHP} color={color} kingUIOffset={0} armor={e.armor} enemyEntrance={enemyEntrance}/>}
+{!practice&&!groupedEnemy&&<EnemyNameplate showDetails={showSpellDetails} kind={e.kind} element={e.element} goblinKing={e.goblinKing} kingMinion={e.kingMinion} rocky={e.rocky} hp={e.hp} maxHP={e.maxHP} color={color} kingUIOffset={0} armor={e.armor} healing={e===activeKing&&e.kingHeal&&healAge<1.1?{from:e.kingHeal.from,opacity:1-healAge/1.1}:undefined} enemyEntrance={enemyEntrance}/>}
+{e===activeKing&&<GoblinKingBadges king={e} time={battle.time}/>}
 {!groupedEnemy&&<EnemyIndicators attacking={e.attackAt!==null} status={status} statusY={e.goblinKing?-195:e.kind==='mother'?-145:-97}/>}
 {e.kingOrders?.command==='apple'&&<GoblinKingApple age={kingCommandAge(e.kingOrders,battle.time)} dropHeight={Math.max(72,bodyY-128-(BATTLEFIELD_BOTTOM_Y-viewHeight))}/>}
 {dialogue&&<g role="status" aria-label={`Goblin King says: ${dialogue}`} transform={`translate(${Math.max(dialogueWidth/2+8,Math.min(720-dialogueWidth/2-8,e.x))-e.x} -250)`} pointerEvents="none">
@@ -170,7 +177,8 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ScorchyFireballArt battle={battle}/>
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
-{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-218} age={battle.time-(kingFirework.castAt+CONSTELLATION_SILHOUETTE_SECONDS)}/>}
+{activeKing&&kingFirework&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={battle.time-(kingFirework.castAt+CONSTELLATION_SILHOUETTE_SECONDS)}/>}
+{activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${activeKing.kingHeal.amount} HP`} progress={healAge/1.15}/>}
 </svg>
 </div>;
 }
@@ -186,15 +194,5 @@ function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:num
   `sturdiness+${buffs.knockback}%`,
   `bonus armor +${KING_BOOST.armor}`,
  ];
- const width=204,height=36;
- const x=Math.max(8,Math.min(720-width-8,king.x-width/2));
- const progress=age/secondsPerStat-index;
- const rise=42*progress;
- const opacity=Math.min(1,(1-progress)/.35);
- return <g key={index} className="goblin-king-buff-rise" opacity={opacity} pointerEvents="none"
-  style={{'--king-buff-rise':`${-rise}px`} as React.CSSProperties}>
-  <foreignObject x={x} y={y} width={width} height={height}>
-   <div className="goblin-king-buff-notice" role="status">{labels[index]}</div>
-  </foreignObject>
- </g>;
+ return <GoblinKingNotice key={index} x={king.x} y={y} label={labels[index]} progress={age/secondsPerStat-index}/>;
 }

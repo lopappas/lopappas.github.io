@@ -9,7 +9,7 @@ import {constellationBonus,type Constellation} from './constellation.ts';
 import {playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
-import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
+import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingAppleFalling,kingBonuses,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
@@ -47,10 +47,10 @@ export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={mia
 export const POTION_FLIGHT_SECONDS=.65,POTION_BREAK_SECONDS=.35;
 export type PotionFlight={spell?:BottledSpell;id:number;potion:Potion;started:number;toX:number;toY:number;applied:boolean};
 export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
-export type Push={from:number;to:number;started:number;ends:number};
+export type Push={from:number;to:number;started:number;ends:number;guarded?:true};
 type ToxicTwigPoison={started:number;ticks:number;quality:number;scale:number};
 const TOXIC_TWIG_INTERVAL=1.5,TOXIC_TWIG_TICKS=10;
-export type Enemy={impactStunUntil?:number;sporeStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingMinion?:boolean;kingFirework?:{castAt:number;x:number};kingOrders?:KingOrders;armor?:number;freezeClearedUntil?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
+export type Enemy={impactStunUntil?:number;sporeStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingMinion?:boolean;kingFirework?:{castAt:number;x:number};kingHeal?:{at:number;from:number;amount:number};kingOrders?:KingOrders;armor?:number;freezeClearedUntil?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
 export type Projectile={knockbackMultiplier?:number;inkUsed:number;damageMultiplier:number;started:number;duration:number;quality:number;color:string;spellId:SpellId;targetId:number};
 export type TidalWave={blackFlashMultiplier?:number;id:number;started:number;duration:number;quality:number;damageMultiplier:number;inkUsed:number;hitIds:number[];bonuses:{damageBonus:number;pushBonus:number;upgrade:number;midnightStone:boolean;moon:boolean}};
 export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
@@ -276,13 +276,13 @@ export function prepareRelicCast(state:Battle,quality:number,id:SpellId,rawQuali
 }
 function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION,source:'spell'|'contact'|'other'='other'):Push|null{
  const orders=enemy.kingOrders;
- if(orders?.command==='apple'&&orders.holdUntil>state.time)return enemy.push;
+ if(kingAppleFalling(orders,state.time))return enemy.push;
  const defending=kingDefending(enemy);
  const guarded=kingWindingUp(orders,state.time)||(defending&&source==='spell');
  const reduction=guarded?kingGuardedKnockbackReduction(orders):kingBonuses(enemy).knockback;
  const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:1);
  if(multiplier===0)return enemy.push;
- return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration};
+ return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
 }
 
 function spellEnemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push|null{
@@ -531,7 +531,7 @@ function applyKingEvent(state:Battle,king:Enemy,orders:KingOrders,time:number,ra
  const replace=(changed:Enemy)=>state.enemies.map(enemy=>enemy.id===king.id?changed:enemy);
  if(orders.summonAt){
   const id=Math.max(...state.enemies.map(enemy=>enemy.id))+1;
-  let minion:Enemy={...enemy(id,'Neutral',ENEMY_BACK_X,'goblin'),lane:orders.summons===1?2:0,
+  let minion:Enemy={...enemy(id,'Neutral',ENEMY_BACK_X,'goblin'),lane:kingSummonLane(orders.summons),
    spawnAt:time,readyAt:time+KING_MINION_FALL_SECONDS,kingMinion:true};
   for(const field of state.chronosFields)if(field.until>time)minion=applyChronos(minion,field,time);
   return {...state,enemies:[...replace({...king,kingOrders:{...orders,summonAt:0}}),minion]};
@@ -539,7 +539,10 @@ function applyKingEvent(state:Battle,king:Enemy,orders:KingOrders,time:number,ra
  if(orders.holdUntil){
   const resumed={...king,kingOrders:{...orders,holdUntil:0}};
   if(orders.command==='summon')return {...state,enemies:replace(resumed)};
-  if(orders.command==='apple')return {...state,enemies:replace({...resumed,hp:Math.min(king.maxHP,king.hp+KING_APPLE_HEAL)})};
+  if(orders.command==='apple'){
+   const hp=Math.min(king.maxHP,king.hp+KING_APPLE_HEAL);
+   return {...state,enemies:replace({...resumed,hp,kingHeal:{at:time,from:king.hp,amount:hp-king.hp}})};
+  }
   const boosted={...resumed,kingOrders:{...resumed.kingOrders,boostCount:orders.boostCount+1},
    kingFirework:{castAt:time,x:king.x},armor:(king.armor??0)+KING_BOOST.armor,freezeClearedUntil:state.freezeUntil,
    burn:null,curseTick:null,potionCurseTick:null,potionCurseUntil:0,toxicTwig:[],spores:[],leafSlows:[],slowUntil:0,

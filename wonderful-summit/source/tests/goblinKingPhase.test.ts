@@ -43,6 +43,7 @@ test('the repeatable apple is rolled at the command boundary and heals after 1.2
  assert.deepEqual(goblinKingAudioCues(battle,falling),[]);
  battle=advance(falling,18.2,random);
  assert.equal(battle.enemies[0].hp,800);
+ assert.deepEqual(battle.enemies[0].kingHeal,{at:18.2,from:700,amount:100});
  assert.deepEqual(goblinKingAudioCues(falling,battle),['appleCrunch']);
  assert.deepEqual(goblinKingAudioCues(battle,advance(battle,18.3)),[]);
  battle.approachAt=1000;
@@ -76,14 +77,14 @@ test('selection cycles through eligible commands, limits summons, and weights th
 test('summon drops a goblin on the right and deals 60 damage on landing',()=>{
  let battle=advance(battleAt(16.95),17);
  const x=battle.enemies[0].x;
- assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  const pushed=hitWithSpell(battle,100,'water',1);
  mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(100,'water')*.2);
  assert.ok(advance(pushed,17.1).enemies[0].x>x);
  battle.approachAt=0;
  battle=advance(battle,20.99);
  assert.equal(battle.enemies.length,1);
- assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  battle=advance(battle,21);
  assert.equal(kingDialogue(battle.enemies[0],21),null);
  mathEqual(hitWithSpell(battle,80,'water',1).enemies[0].push!.to-x,spellKnockback(80,'water'));
@@ -152,6 +153,7 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
  mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.18);
+ assert.equal(hit.enemies[0].push?.guarded,true);
  const eruption=advance(hitWithSpell(battle,80,'eruption',1),17.8);
  const stunned=eruption.enemies[0];
  mathEqual(stunned.push!.to-stunned.push!.from,2);
@@ -252,12 +254,12 @@ test('Chronos delays the first command and pauses a summon windup and dialogue',
  assert.equal(battle.enemies[0].kingOrders!.command,null);
  assert.equal(kingDialogue(battle.enemies[0],battle.time),null);
  battle=advance(battle,18);
- assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  battle=advance(battle,21.5);
  battle=hitWithSpell(battle,60,'chronos');
  battle=advance(battle,24.49);
  assert.equal(battle.enemies.length,1);
- assert.equal(kingDialogue(battle.enemies[0],battle.time),'Defend your King!');
+ assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  battle=advance(battle,24.5);
  assert.equal(battle.enemies.length,2);
  assert.equal(kingDialogue(battle.enemies[0],24.5),null);

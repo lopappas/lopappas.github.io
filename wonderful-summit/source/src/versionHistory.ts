@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.84-alpha',publishedAt:'2026-11-30T17:43:35Z',model:'GPT-6.2 Sol',changes:['The Goblin King has clearer cues for temporary knockback resistance, reinforcements, buffs, and apple heals. His summon command is now “Guards, attack!”']},
  {version:'0.4.83-alpha',publishedAt:'2026-11-30T15:51:30Z',model:'GPT-6.2 Sol',changes:['Goblin King reinforcements drop onto the right side of the battlefield and take 60 damage on landing. Torrent has a 12-second cooldown.']},
  {version:'0.4.82-alpha',publishedAt:'2026-11-30T15:30:06Z',model:'GPT-6.2 Sol',changes:['The Goblin King issues commands every 17 seconds. Chronos Denalis pauses his command and dialogue timers, and his summons take longer to fall.','Spell review uses larger legend markers and thicker reference symbols.']},
  {version:'0.4.81-alpha',publishedAt:'2026-11-30T14:45:22Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s surviving goblins flee before victory. His buff cards are tighter and appear in quicker succession.','Dewdrop, Hearthspark, Little Sprout, and Torrent have reduced knockback.']},

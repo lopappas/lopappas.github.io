@@ -16,7 +16,7 @@ export const KING_CHARGE_VIBRATIONS_PER_SECOND=6.4;
 const KING_DIALOGUE_SECONDS=2.5;
 
 const COMMAND_LINES={
- summon:'Defend your King!',
+ summon:'Guards, attack!',
  apple:'Yum!',
  defense:'Your attacks are useless!',
  offense:'Charge!!!',
@@ -90,6 +90,12 @@ export function kingDialogue(enemy:KingState,time:number){
  if(!orders.command)return age>=0&&age<KING_DIALOGUE_SECONDS?KING_OPENING_LINE:null;
  const duration=orders.command==='summon'?KING_MINION_DELAY:KING_DIALOGUE_SECONDS;
  return age>=0&&age<duration?COMMAND_LINES[orders.command]:null;
+}
+
+export function kingSummonLane(summons:number){return summons===1?2:0;}
+
+export function kingAppleFalling(orders:KingOrders|undefined,time:number){
+ return orders?.command==='apple'&&time<orders.holdUntil;
 }
 
 export function kingWindingUp(orders:KingOrders|undefined,time:number){
