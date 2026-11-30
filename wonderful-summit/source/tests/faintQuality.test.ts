@@ -16,7 +16,7 @@ test('wider Faint preserves both endpoints and 60–100 values for spells with u
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage. Its knockback still matches the baseline.
   if(row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
-  if(q<60||!['water','fire','nature'].includes(row.id))assert.equal(spellKnockback(q,row.id),row.push,`${row.id} knockback ${q}`);
+  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),row.push,`${row.id} knockback ${q}`);
  }
 });
 test('Faint interpolates over 45–59, remains monotonic and retains actual score labels',()=>{

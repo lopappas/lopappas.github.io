@@ -353,7 +353,7 @@ export function knockback(quality:number){return accuracyStrength(quality).knock
 export function starterKnockback(quality:number){
  if(!Number.isFinite(quality)||quality<60)return knockback(quality);
  const q=Math.min(100,quality);
- const [lo,hi,min,max]=q<70?[60,69,42,52]:q<80?[70,79,64,72]:q<90?[80,89,88,100]:[90,100,116,140];
+ const [lo,hi,min,max]=q<70?[60,69,38,46]:q<80?[70,79,58,66]:q<90?[80,89,78,90]:[90,100,104,120];
  return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
 export const HOLD_MS=500;

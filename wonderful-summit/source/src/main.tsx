@@ -101,7 +101,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  const [learning,setLearning]=useState<{spell:Spell;serial:number}|null>(null),[learningDemo,setLearningDemo]=useState(false);
  const learningDemoRef=useRef(false);learningDemoRef.current=learningDemo;
  const paused=opening.blocked||pauseMenuOpen||resumeCount>0||capturePotion||!!tutorial2?.paused||!!tutorial2?.blocking,pausedRef=useRef(paused);pausedRef.current=paused;
- function canAct(action:import('./battle').Potion|'book'|'draw'|'clear'|'cast'|'refill'){const t2=tutorial2Ref.current;return !pausedRef.current&&!(learningDemoRef.current&&['draw','cast'].includes(action))&&(!t2||['book','draw','clear','cast','refill','heal'].includes(action)&&t2.canAction(action as 'book'|'draw'|'clear'|'cast'|'refill'|'heal'));}
+ function canAct(action:import('./battle').Potion|'book'|'draw'|'clear'|'cast'|'refill'){const t2=tutorial2Ref.current;return !pausedRef.current&&!battleRef.current.kingRetreat&&!(learningDemoRef.current&&['draw','cast'].includes(action))&&(!t2||['book','draw','clear','cast','refill','heal'].includes(action)&&t2.canAction(action as 'book'|'draw'|'clear'|'cast'|'refill'|'heal'));}
 
  const settingsPauseRef=useRef(false);settingsPauseRef.current=pauseMenuOpen||resumeCount>0;
  useEffect(()=>{if(pauseMenuOpen||resumeCount<=0)return;let last=performance.now(),elapsed=0;const timer=setInterval(()=>{const now=performance.now();if(!document.hidden)elapsed+=now-last;last=now;setResumeCount(Math.max(0,3-Math.floor(elapsed/1000)));},50);return()=>clearInterval(timer);},[pauseMenuOpen,resumeCount>0]);
@@ -220,6 +220,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   return !pausedRef.current&&battleRef.current.phase==='active';
  },!paused&&battle.phase==='active');
  useEffect(()=>{if(battle.phase==='victory'||battle.phase==='defeat'){const t2=tutorial2Ref.current;stopTransient(!!t2&&!t2.freeCombat);if(t2?.freeCombat)t2.onBattleEnd?.(battle.phase,t2.token);}},[battle.phase]);
+ useEffect(()=>{if(battle.kingRetreat)stopTransient();},[battle.kingRetreat]);
  useEffect(()=>{if(battle.playerHits>0)playSpellSound('hurt',0);},[battle.playerHits]);
  useEffect(()=>{if(practice?.infiniteInk||battle.unlimitedUntil>battle.time){inkRef.current=100;setInk(100);if(reloadTimer.current)clearTimeout(reloadTimer.current);reloadTimer.current=null;refillSession.current=null;setReload(false);}},[battle.unlimitedUntil,practice?.infiniteInk]);
  function pos(e:React.PointerEvent):Point{const r=canvasLayout.get();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))};}

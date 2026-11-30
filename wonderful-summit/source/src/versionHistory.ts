@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.81-alpha',publishedAt:'2026-11-30T14:45:22Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s surviving goblins flee before victory. His buff cards are tighter and appear in quicker succession.','Dewdrop, Hearthspark, Little Sprout, and Torrent have reduced knockback.']},
  {version:'0.4.80-alpha',publishedAt:'2026-11-30T13:45:52Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s sword grows over 1.5 seconds in Defense. Yum! has a larger apple and a crunch on impact.','I AM KING! uses a lower, slightly dissonant version of Wish’s sounds. The buff labels begin as the goblin face appears.']},
  {version:'0.4.79-alpha',publishedAt:'2026-11-30T13:28:04Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s temporary knockback resistance starts at 80%. His buff labels appear one at a time.']},
  {version:'0.4.78-alpha',publishedAt:'2026-11-30T13:15:49Z',model:'GPT-6.2 Sol',changes:['The Goblin King’s guarded knockback resistance starts at 85% and gains 2 percentage points with each completed I AM KING! buff.','The King’s buffs appear in a rising spell-paper popup above him.']},

@@ -130,6 +130,17 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
  <text y="30" textAnchor="middle" fontFamily="Fredoka" fontSize="21" fontWeight="500" fill="#ffd700" stroke="#283519" strokeWidth="1.4" paintOrder="stroke" aria-hidden="true">{dialogue}</text>
 </g>}
 </g></g>;})}
+{battle.phase==='active'&&battle.kingRetreat&&battle.enemies.filter(e=>e.kingMinion&&e.hp>0).map(e=>{
+ const falling=Math.max(0,Math.min(1,(battle.time-e.spawnAt)/KING_MINION_FALL_SECONDS));
+ const y=enemyArtY(e,battle.encounter)-240*(1-falling*falling);
+ const step=Math.max(0,Math.sin(battle.time*40+e.id))*7;
+ return <g key={e.id} transform={`translate(${e.x} ${y})`} aria-label="Goblin minion fleeing to the right">
+  <ellipse cy={enemyFootOffset(e)} rx="38" ry="7" fill="#203d32" opacity=".35"/>
+  <g className="goblin-minion-flee" style={{'--goblin-pace-offset':`${falling===1?-step:0}px`} as React.CSSProperties}>
+   <g transform="scale(-1 1)" shapeRendering="crispEdges"><GoblinBody/><GoblinHelmet/></g>
+  </g>
+ </g>;
+})}
 <EruptionArt warnings={battle.eruptionWarnings} pools={battle.magma} time={battle.time}/>
 {grouped&&enemies.filter(e=>!e.goblinKing).map(e=><g key={e.id} transform={`translate(${e.x} ${enemyY(e.id,battle.encounter,e.lane)-SLIME_FOOT_OFFSET-(barOffsets.get(e.id)??0)})`}>
  <EnemyNameplate showDetails={showSpellDetails} kind={e.kind} element={e.element} goblinKing={e.goblinKing} kingMinion={e.kingMinion} rocky={e.rocky} hp={e.hp} maxHP={e.maxHP} color={colorForEnemy(e)} kingUIOffset={0} enemyEntrance={enemyEntrance} grouped attacking={e.attackAt!==null} status={enemyStatusLabel(e,battle)}/>
@@ -165,7 +176,7 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 }
 
 function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){
- const secondsPerStat=1;
+ const secondsPerStat=.8;
  const index=Math.floor(age/secondsPerStat);
  if(index<0||index>=4)return null;
  const buffs=kingBonuses(king);
@@ -175,7 +186,7 @@ function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:num
   `sturdiness+${buffs.knockback}%`,
   `bonus armor +${KING_BOOST.armor}`,
  ];
- const width=234,height=44;
+ const width=204,height=36;
  const x=Math.max(8,Math.min(720-width-8,king.x-width/2));
  const progress=age/secondsPerStat-index;
  const rise=42*progress;

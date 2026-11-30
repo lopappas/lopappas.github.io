@@ -2,7 +2,7 @@ import {goblinKingAudioCues} from '../src/sound.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chooseKingCommand,kingBonuses,kingDefenseSwordScale,kingDialogue,newKingOrders,kingMarchMultiplier,type KingCommand} from '../src/goblinKing.ts';
-import {newBattle,stepBattle,hitWithSpell,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,ENEMY_BACK_X,PLAYER_HIT_PUSH,chronosEffect,type Battle} from '../src/battle.ts';
+import {newBattle,stepBattle,hitWithSpell,launchSpell,drinkPotion,spellDamage,spellKnockback,spellSlow,enemyFrozen,CONTACT_X,ENEMY_BACK_X,PLAYER_HIT_PUSH,chronosEffect,type Battle} from '../src/battle.ts';
 
 function battleAt(time=0){
  const battle=newBattle('active','goblinKing',()=>0);
@@ -98,9 +98,41 @@ test('summon drops a goblin at runway midpoint and charges 40 HP on landing',()=
  assert.equal(advance(battle,19.5).enemies[1].hp,170);
  assert.equal(advance(battle,21.99).enemies[0].x,x);
  assert.ok(advance(battle,22.1).enemies[0].x<x);
- const slain=hitWithSpell({...battle,enemies:[{...battle.enemies[0],hp:1},minion]},100,'water',1);
+});
+
+test('surviving summons flee when the King dies and victory waits one second after the final exit',()=>{
+ let battle=advance(battleAt(),19.4);
+ const minion=battle.enemies[1];
+ const slowest={...minion,id:3,x:400,attackAt:0};
+ battle.enemies=[{...battle.enemies[0],hp:1},{...minion,x:550},slowest];
+ battle.freezeUntil=100;
+ const slain=hitWithSpell(battle,100,'water',1);
  assert.equal(slain.phase,'active');
- assert.equal(hitWithSpell(slain,100,'ender',minion.id).phase,'victory');
+ assert.ok(slain.kingRetreat);
+ assert.equal(launchSpell(slain,100,'#fff','water'),slain);
+ assert.equal(drinkPotion(slain,'heal'),slain);
+ assert.equal(hitWithSpell(slain,100,'ender',minion.id),slain);
+ const running=advance(slain,slain.time+.1);
+ assert.ok(running.enemies.find(e=>e.id===3)!.x>400);
+ assert.equal(running.playerHP,battle.playerHP);
+ const exitAt=slain.kingRetreat.victoryAt-1;
+ const beforeExit=advance(slain,exitAt-.01);
+ assert.deepEqual(beforeExit.enemies.filter(e=>e.kingMinion).map(e=>e.id),[3]);
+ const afterExit=advance(beforeExit,exitAt);
+ assert.equal(afterExit.enemies.some(e=>e.kingMinion),false);
+ assert.equal(afterExit.phase,'active');
+ assert.equal(advance(afterExit,exitAt+.99).phase,'active');
+ assert.equal(advance(afterExit,exitAt+1).phase,'victory');
+});
+
+test('damage over time triggers the same retreat before a minion can attack',()=>{
+ const battle=advance(battleAt(),19.4);
+ battle.approachAt=0;
+ battle.enemies[0]={...battle.enemies[0],hp:1,curseTick:battle.time};
+ battle.enemies[1]={...battle.enemies[1],x:CONTACT_X,attackAt:0};
+ const slain=stepBattle(battle,.01);
+ assert.ok(slain.kingRetreat);
+ assert.equal(slain.playerHP,battle.playerHP);
 });
 
 test('Defense reduces spell knockback and stun duration, with normal potion freeze and half contact recoil',()=>{

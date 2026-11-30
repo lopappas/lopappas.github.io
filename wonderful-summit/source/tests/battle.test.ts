@@ -148,7 +148,7 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
  assert.equal(base.enemies[0].hp-steady.enemies[0].hp,16.5);
  assert.equal(base.enemies[0].hp-beautiful.enemies[0].hp,25.5);
  assert.equal(base.enemies[0].hp-wonderful.enemies[0].hp,51.5);
- assert.equal(wonderful.enemies[0].push!.to-CONTACT_X,140);
+ assert.equal(wonderful.enemies[0].push!.to-CONTACT_X,120);
  assert.equal(faint.enemies[0].push!.to-CONTACT_X,26);
  assert.equal(spellKnockback(100,'wave'),160*1.7);
  assert.equal(spellKnockback(100,'bolt',1.25),160*.65*1.25);
