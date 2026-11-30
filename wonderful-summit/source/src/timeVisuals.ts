@@ -9,6 +9,7 @@ export function chronosVisuals(battle:Battle){
  return{environment,environmentAmount,pulse:t<0||t>=1?null:{radius:(event.strong?70:30)+(event.strong?300:65)*t,opacity:(1-t)**2*.9,strong:event.strong}};
 }
 export function enemyStatusLabel(enemy:Enemy,battle:Battle){
+ if(enemy.kingMinion&&(enemy.impactStunUntil??0)>battle.time)return 'Stunned';
  if(enemyFrozen(enemy,battle.freezeUntil,battle.time))return '❄';
  if((enemy.impactStunUntil??0)>battle.time)return 'Stunned';
  if(enemy.potionCurseTick!=null||enemy.curseTick!==null)return 'Cursed';

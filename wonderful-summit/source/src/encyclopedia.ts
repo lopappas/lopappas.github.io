@@ -18,7 +18,7 @@ export const CASTING_TIPS:Record<SpellId,string>={
  toxicTwig:'In one stroke, draw straight up from the bottom, angle up to the right, then finish with a short diagonal up to the left.',
  sneakyVine:'Draw a simple candy cane in one stroke: a long straight stem on the right, a rounded hook over the top toward the left, and a short downward tip. Leave both ends open.',
  constellation:'Draw a plus sign with two equal-length lines crossing at their midpoints.',
- alchemize:'Draw a flask outline in one stroke, with a straight neck, sloped sides, and a flat base.',
+ alchemize:'Draw a narrow vial outline in one stroke, with straight sides, a rounded bottom, and a flat top.',
  water:'Close the teardrop outline. Keep the tip pointed and the base rounded.',
  fire:'Draw a closed triangle with a centered peak and a level base.',
  nature:'Join two upward branches at the center, then add the straight downward stem.',

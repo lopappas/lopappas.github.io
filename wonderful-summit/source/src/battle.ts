@@ -9,7 +9,7 @@ import {constellationBonus,type Constellation} from './constellation.ts';
 import {playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
-import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
+import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,KING_MINION_LANDING_STUN,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStandardKnockbackReduction,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
@@ -279,7 +279,7 @@ function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_D
  if(kingAppleFalling(orders,state.time))return enemy.push;
  const defending=kingDefending(enemy);
  const guarded=kingWindingUp(orders,state.time)||(defending&&source==='spell');
- const reduction=guarded?kingGuardedKnockbackReduction(orders):kingBonuses(enemy).knockback;
+ const reduction=guarded?kingGuardedKnockbackReduction(orders):kingStandardKnockbackReduction(enemy);
  const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:kingCharging(enemy)?1.35:1);
  if(multiplier===0)return enemy.push;
  return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
@@ -610,7 +610,8 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   if(old.hp<=0){if(old.kind==='mother'&&old.push){const p=old.push,t=Math.max(0,Math.min(1,(time-p.started)/(p.ends-p.started)));return {...old,x:p.from+(p.to-p.from)*(1-(1-t)**3),push:t>=1?null:p};}return old;}
   if(old.spawnAt>time+1e-9)return old;
   if(old.kingMinion&&state.time+1e-9<old.readyAt&&time+1e-9>=old.readyAt){
-   old={...old,...enemyDamage(old,KING_MINION_LANDING_DAMAGE),hurtUntil:time+.25};
+   old={...old,...enemyDamage(old,KING_MINION_LANDING_DAMAGE),hurtUntil:time+.25,attackAt:null,
+    impactStunUntil:Math.max(old.impactStunUntil??0,old.readyAt+KING_MINION_LANDING_STUN)};
    if(old.hp<=0)return {...old,attackAt:null,push:null};
   }
   const frozen=enemyFrozen(old,next.freezeUntil,state.time);

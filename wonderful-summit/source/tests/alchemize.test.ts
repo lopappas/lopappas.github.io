@@ -11,14 +11,14 @@ test('Alchemize uses one symmetrical outline in Practice and full-catalog scorin
  assert.equal(spell.rarity,'Legendary');
  assert.equal(spell.element,'Ancient');
  assert.equal(isUpgradableSpell('alchemize'),true);
- assert.equal(spell.path,'M40 10 L40 41 L11 90 L89 90 L60 41 L60 10 Z');
+ assert.equal(spell.path,'M38 9 V79 A12 12 0 0 0 62 79 V9 Z');
  const [outline]=spell.strokes;
  assert.equal(spell.strokes.length,1);
  assert.deepEqual(outline.at(-1),outline[0]);
  for(let i=0;i<outline.length-1;i++){
   const mirrored=outline[outline.length-2-i];
-  assert.equal(outline[i].x+mirrored.x,100);
-  assert.equal(outline[i].y,mirrored.y);
+  assert.ok(Math.abs(outline[i].x+mirrored.x-100)<1e-8);
+  assert.ok(Math.abs(outline[i].y-mirrored.y)<1e-8);
  }
  const lesson=practiceLesson(spell.id)!;
  assert.deepEqual(lesson.paths,spell.strokes);
@@ -61,6 +61,8 @@ test('Alchemize can appear in rewards and Random spell purchases, and an owned s
 
 test('Alchemize only has its new template and uses standard line scoring',()=>{
  assert.equal(SPELL_VARIATIONS.alchemize,undefined);
+ const flask=[{x:40,y:10},{x:40,y:41},{x:11,y:90},{x:89,y:90},{x:60,y:41},{x:60,y:10},{x:40,y:10}];
+ assert.notEqual(recognize([flask]).spell,spell);
  const bottle=[{x:41,y:14},{x:59,y:14},...shape([59,35.6],[
   [77,41,86,52.7,84.2,66.2],[82.4,82.4,70.7,89.6,50,89.6],
   [29.3,89.6,17.6,82.4,15.8,66.2],[14,52.7,23,41,41,35.6],

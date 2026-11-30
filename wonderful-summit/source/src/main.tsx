@@ -78,7 +78,8 @@ function SpellTraceButtonLabel({presentation,trace}:{presentation:BattlePresenta
   {!ready&&<span aria-hidden="true" className="spell-trace-loading" style={{width:`${Math.max(0,progress)*100}%`}}/>}
   <span aria-hidden="true">▤</span>
   <span key={pulse} className={`spell-button-label${ready?' grade-beautiful':''}${ready&&pulse?' spell-button-pulse':''}`} title={ready?'Spell trace ready':'Spell trace recharging'}>
-   {ready?<RainbowLetters text="Spells" tone="beautiful"/>:'Spells'}
+   <span className="spell-button-label-width" aria-hidden="true">Spells</span>
+   <span className="spell-button-label-text">{ready?<RainbowLetters text="Spells" tone="beautiful"/>:'Spells'}</span>
   </span>
  </>;
 }

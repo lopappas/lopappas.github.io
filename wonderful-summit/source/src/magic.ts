@@ -63,10 +63,14 @@ const constellationPath=constellationStrokes.map(stroke=>stroke.map(({x,y},i)=>`
 const cursedTwigStroke:Point[]=[{x:39.4,y:90},{x:39.4,y:40.4},{x:60.6,y:20.8},{x:49.7,y:10}];
 const cursedTwigPath=cursedTwigStroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
 const alchemizeOutline:Point[]=[
- {x:40,y:10},{x:40,y:41},{x:11,y:90},
- {x:89,y:90},{x:60,y:41},{x:60,y:10},
+ {x:38,y:9},
+ ...Array.from({length:49},(_,i)=>{
+  const angle=i*Math.PI/48;
+  return {x:50-12*Math.cos(angle),y:79+12*Math.sin(angle)};
+ }),
+ {x:62,y:9},
 ];
-const alchemizePath=alchemizeOutline.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')+' Z';
+const alchemizePath='M38 9 V79 A12 12 0 0 0 62 79 V9 Z';
 
 export const SPELLS:Spell[]=[
 

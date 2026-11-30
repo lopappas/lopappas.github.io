@@ -4,6 +4,8 @@ export const KING_SUMMON_SECONDS=7;
 export const KING_MINION_DELAY=4;
 export const KING_MINION_FALL_SECONDS=.63;
 export const KING_MINION_LANDING_DAMAGE=60;
+export const KING_MINION_LANDING_STUN=2.5;
+const KING_BASE_KNOCKBACK_REDUCTION=-5;
 export const KING_APPLE_FALL_SECONDS=1.2;
 export const KING_APPLE_HEAL=100;
 const KING_APPLE_REQUIRED_MISSING_HP=100;
@@ -100,6 +102,10 @@ export function kingAppleFalling(orders:KingOrders|undefined,time:number){
 
 export function kingWindingUp(orders:KingOrders|undefined,time:number){
  return (orders?.command==='summon'&&time<orders.summonAt)||(orders?.command==='boost'&&time<orders.holdUntil);
+}
+
+export function kingStandardKnockbackReduction(enemy:KingState){
+ return enemy.goblinKing?Math.min(100,KING_BASE_KNOCKBACK_REDUCTION+(enemy.kingOrders?.boostCount??0)*KING_BOOST.knockback):0;
 }
 
 export function kingGuardedKnockbackReduction(orders?:KingOrders){
