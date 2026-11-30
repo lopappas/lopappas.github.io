@@ -158,26 +158,31 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ScorchyFireballArt battle={battle}/>
 <ShroomyShotArt battle={battle}/>
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
-{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-226} age={battle.time-kingFirework.castAt}/>}
+{king&&king.hp>0&&kingFirework&&<GoblinKingBuffNotice king={king} y={enemyArtY(king,battle.encounter)-218} age={battle.time-kingFirework.castAt}/>}
 </svg>
 </div>;
 }
 
 function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){
- const duration=2.6;
- if(age<0||age>=duration)return null;
+ const secondsPerStat=1;
+ const index=Math.floor(age/secondsPerStat);
+ if(index<0||index>=4)return null;
  const buffs=kingBonuses(king);
- const width=368,height=66;
+ const labels=[
+  `speed+${buffs.speed}%`,
+  `dmg+${buffs.damage}%`,
+  `sturdiness+${buffs.knockback}%`,
+  `bonus armor +${KING_BOOST.armor}`,
+ ];
+ const width=234,height=44;
  const x=Math.max(8,Math.min(720-width-8,king.x-width/2));
- const rise=44*Math.min(1,age/1.5);
- const opacity=Math.min(1,(duration-age)/.9);
- return <g className="goblin-king-buff-rise" opacity={opacity} pointerEvents="none"
+ const progress=age/secondsPerStat-index;
+ const rise=42*progress;
+ const opacity=Math.min(1,(1-progress)/.35);
+ return <g key={index} className="goblin-king-buff-rise" opacity={opacity} pointerEvents="none"
   style={{'--king-buff-rise':`${-rise}px`} as React.CSSProperties}>
   <foreignObject x={x} y={y} width={width} height={height}>
-   <div className="goblin-king-buff-notice" role="status" aria-label="Goblin King buffs">
-    <span>speed+{buffs.speed}%</span><span>dmg+{buffs.damage}%</span>
-    <span>sturdiness+{buffs.knockback}%</span><span>bonus armor +{KING_BOOST.armor}</span>
-   </div>
+   <div className="goblin-king-buff-notice" role="status">{labels[index]}</div>
   </foreignObject>
  </g>;
 }

@@ -514,5 +514,5 @@
 
 .goblin-king-vibration{transform:translateY(var(--king-charge-offset))}
 .goblin-king-buff-rise{transform:translateY(var(--king-buff-rise))}
-.goblin-king-buff-notice{box-sizing:border-box;height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:3px 8px;padding:4px 10px;border:2px solid #c6b382;border-radius:10px;color:#000;text-align:center;font:500 20px/1.2 Fredoka,sans-serif;white-space:nowrap}
+.goblin-king-buff-notice{box-sizing:border-box;height:100%;display:grid;place-items:center;padding:4px 10px;border:2px solid #c6b382;border-radius:10px;color:#000;text-align:center;font:500 20px/1.2 Fredoka,sans-serif;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.goblin-king-vibration,.goblin-king-buff-rise{transform:none}}
