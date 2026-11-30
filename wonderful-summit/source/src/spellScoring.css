@@ -48,6 +48,8 @@
 .spell-scoring-breakdown label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .spell-scoring-breakdown select { max-width: 100%; color: #33382e; background: #fff5dd; }
 .spell-scoring-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.spell-scoring-legend > span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.spell-scoring-legend > span > svg { flex: none; width: 20px; height: 16px; }
 .spell-scoring-legend .close { color: #256642; }
 .spell-scoring-legend .near { color: #805004; }
 .spell-scoring-legend .far { color: #9a2634; }

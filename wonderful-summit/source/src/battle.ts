@@ -9,7 +9,7 @@ import {constellationBonus,type Constellation} from './constellation.ts';
 import {playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
-import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingWindingUp,newKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
+import {KING_APPLE_HEAL,KING_BOOST,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,chooseKingCommand,kingBonuses,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStunDuration,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
@@ -257,7 +257,7 @@ function applyChronos(e:Enemy,field:Battle['chronosFields'][number],time:number)
  if(e.hp<=0||(kingDefending(e)&&field.kind==='slow'))return e;
  const started=Math.max(field.started,e.spawnAt);
  const stunUntil=time+kingStunDuration(e,field.until-time);
- return field.kind==='slow'?{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,slowUntil:Math.max(e.slowUntil,field.until),chronosSlowUntil:Math.max(e.chronosSlowUntil,field.until)}:{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,stunStartedAt:e.stunUntil>time?e.stunStartedAt:started,stunUntil:Math.max(e.stunUntil,stunUntil),attackAt:null};
+ return field.kind==='slow'?{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,slowUntil:Math.max(e.slowUntil,field.until),chronosSlowUntil:Math.max(e.chronosSlowUntil,field.until)}:{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,stunStartedAt:e.stunUntil>time?e.stunStartedAt:started,stunUntil:Math.max(e.stunUntil,stunUntil),attackAt:null,kingOrders:e.kingOrders?pauseKingOrders(e.kingOrders,time,stunUntil):undefined};
 }
 export function midnightBonus(inkUsed:number){
  if(!Number.isFinite(inkUsed)||inkUsed<30)return 0;
@@ -575,9 +575,13 @@ export function stepBattle(state:Battle,delta:number,random:()=>number=Math.rand
  const elapsed=Math.max(0,Math.min(dt,at-state.time));
  const before=elapsed>1e-9?stepBattleFrame(state,elapsed):state;
  const livingKing=before.enemies.find(enemy=>enemy.id===king.id&&enemy.hp>0);
- if(before.phase!=='active'||!livingKing)return before;
- const after=applyKingEvent(before,livingKing,orders,Math.max(at,state.time),random);
- return dt-elapsed>1e-9?stepBattleFrame(after,dt-elapsed):after;
+ const currentOrders=livingKing?.kingOrders;
+ if(before.phase!=='active'||!livingKing||!currentOrders)return before;
+ const left=dt-elapsed;
+ // A bottled Chronos can land on the same step as a scheduled command.
+ if(nextKingEvent(currentOrders)>before.time+1e-9)return left>1e-9?stepBattle(before,left,random):before;
+ const after=applyKingEvent(before,livingKing,currentOrders,Math.max(at,state.time),random);
+ return left>1e-9?stepBattleFrame(after,left):after;
 }
 
 function stepBattleFrame(state:Battle,dt:number):Battle{

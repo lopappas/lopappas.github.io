@@ -110,10 +110,13 @@ export function SpellScoringControls({view}:{view:ScoringView}){
 
 export function SpellScoringLegend({showReference}:{showReference:boolean}){
  return <div className="spell-scoring-legend" aria-label="Spell scoring legend">
-  <span><b className="close">●</b> Close match</span>
-  <span><b className="near">●</b> Slight offset</span>
-  <span><b className="far">●</b> Large offset</span>
-  {showReference&&<><span><b className="reference">┄</b> 100% trace</span><span><b className="reference">◇</b> Missed trace</span></>}
+  <span><svg aria-hidden="true" className="close" viewBox="0 0 20 16"><circle cx="10" cy="8" r="5.5" fill="currentColor"/></svg>Close match</span>
+  <span><svg aria-hidden="true" className="near" viewBox="0 0 20 16"><circle cx="10" cy="8" r="5.5" fill="currentColor"/></svg>Slight offset</span>
+  <span><svg aria-hidden="true" className="far" viewBox="0 0 20 16"><circle cx="10" cy="8" r="5.5" fill="currentColor"/></svg>Large offset</span>
+  {showReference&&<>
+   <span><svg aria-hidden="true" className="reference" viewBox="0 0 20 16"><path d="M2 8H18" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="4 3"/></svg>100% trace</span>
+   <span><svg aria-hidden="true" className="reference" viewBox="0 0 20 16"><path d="M10 2 16 8 10 14 4 8Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/></svg>Missed trace</span>
+  </>}
  </div>;
 }
 

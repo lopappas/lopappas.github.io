@@ -8,7 +8,7 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingDefenseSwordScale,kingDialogue} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDialogue} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
@@ -123,7 +123,7 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
 <ShroomySporesArt enemy={e} time={battle.time}/>
 {!practice&&!groupedEnemy&&<EnemyNameplate showDetails={showSpellDetails} kind={e.kind} element={e.element} goblinKing={e.goblinKing} kingMinion={e.kingMinion} rocky={e.rocky} hp={e.hp} maxHP={e.maxHP} color={color} kingUIOffset={0} armor={e.armor} enemyEntrance={enemyEntrance}/>}
 {!groupedEnemy&&<EnemyIndicators attacking={e.attackAt!==null} status={status} statusY={e.goblinKing?-195:e.kind==='mother'?-145:-97}/>}
-{e.kingOrders?.command==='apple'&&<GoblinKingApple time={battle.time} nextCommandAt={e.kingOrders.nextAt} dropHeight={Math.max(72,bodyY-128-(BATTLEFIELD_BOTTOM_Y-viewHeight))}/>}
+{e.kingOrders?.command==='apple'&&<GoblinKingApple age={kingCommandAge(e.kingOrders,battle.time)} dropHeight={Math.max(72,bodyY-128-(BATTLEFIELD_BOTTOM_Y-viewHeight))}/>}
 {dialogue&&<g role="status" aria-label={`Goblin King says: ${dialogue}`} transform={`translate(${Math.max(dialogueWidth/2+8,Math.min(720-dialogueWidth/2-8,e.x))-e.x} -250)`} pointerEvents="none">
  <path d="M-8 43 0 56 8 43" fill="#354d29" stroke="#25381d" strokeWidth="2"/>
  <rect x={-dialogueWidth/2} y="0" width={dialogueWidth} height="46" rx="10" fill="#354d29" stroke="#e7c663" strokeWidth="2"/>

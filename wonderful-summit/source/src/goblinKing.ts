@@ -1,8 +1,8 @@
 export const GOBLIN_KING_SCALE=1.35*1.15;
-export const KING_COMMAND_INTERVAL=15;
+export const KING_COMMAND_INTERVAL=17;
 export const KING_SUMMON_SECONDS=7;
 export const KING_MINION_DELAY=4;
-export const KING_MINION_FALL_SECONDS=.35;
+export const KING_MINION_FALL_SECONDS=.63;
 export const KING_MINION_LANDING_DAMAGE=40;
 export const KING_APPLE_FALL_SECONDS=1.2;
 export const KING_APPLE_HEAL=100;
@@ -28,6 +28,7 @@ const COMMANDS=Object.keys(COMMAND_LINES) as KingCommand[];
 export type KingOrders={
  command:KingCommand|null;
  nextAt:number;
+ pausedUntil?:number;
  holdUntil:number;
  summonAt:number;
  used:KingCommand[];
@@ -63,8 +64,16 @@ export function chooseKingCommand(orders:KingOrders,missingHealth:number,time:nu
  };
 }
 
-function kingCommandAge(orders:KingOrders,time:number){
- return time-(orders.nextAt-KING_COMMAND_INTERVAL);
+export function pauseKingOrders(orders:KingOrders,time:number,until:number):KingOrders{
+ const extension=until-Math.max(time,orders.pausedUntil??0);
+ if(extension<=0)return orders;
+ return {...orders,pausedUntil:until,nextAt:orders.nextAt+extension,
+  holdUntil:orders.holdUntil?orders.holdUntil+extension:0,
+  summonAt:orders.summonAt?orders.summonAt+extension:0};
+}
+
+export function kingCommandAge(orders:KingOrders,time:number){
+ return Math.max(time,orders.pausedUntil??0)-(orders.nextAt-KING_COMMAND_INTERVAL);
 }
 
 export function kingDefenseSwordScale(enemy:KingState,time:number){
@@ -77,8 +86,8 @@ export function kingDefenseSwordScale(enemy:KingState,time:number){
 export function kingDialogue(enemy:KingState,time:number){
  const orders=enemy.kingOrders;
  if(!orders)return null;
- if(!orders.command)return time>=0&&time<KING_DIALOGUE_SECONDS?KING_OPENING_LINE:null;
  const age=kingCommandAge(orders,time);
+ if(!orders.command)return age>=0&&age<KING_DIALOGUE_SECONDS?KING_OPENING_LINE:null;
  const duration=orders.command==='summon'?KING_MINION_DELAY:KING_DIALOGUE_SECONDS;
  return age>=0&&age<duration?COMMAND_LINES[orders.command]:null;
 }

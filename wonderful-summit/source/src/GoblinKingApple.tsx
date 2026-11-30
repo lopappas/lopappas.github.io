@@ -1,9 +1,8 @@
 import React from 'react';
-import {KING_APPLE_FALL_SECONDS,KING_COMMAND_INTERVAL} from './goblinKing';
+import {KING_APPLE_FALL_SECONDS} from './goblinKing';
 
 const IMPACT_SECONDS=.2,APPLE_SCALE=1.25;
-export function GoblinKingApple({time,nextCommandAt,dropHeight}:{time:number;nextCommandAt:number;dropHeight:number}){
- const age=time-(nextCommandAt-KING_COMMAND_INTERVAL);
+export function GoblinKingApple({age,dropHeight}:{age:number;dropHeight:number}){
  if(age<0||age>=KING_APPLE_FALL_SECONDS+IMPACT_SECONDS)return null;
  const crownY=-128;
  if(age>=KING_APPLE_FALL_SECONDS){
