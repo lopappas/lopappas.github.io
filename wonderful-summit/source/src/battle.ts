@@ -26,7 +26,9 @@ export const ENEMY_BACK_X=640;
 export const MOTHER_SPLIT_SECONDS=2;
 const KING_RETREAT_EXIT_X=760,KING_RETREAT_SPEED=225,KING_RETREAT_VICTORY_DELAY=1;
 export const ENEMY_RUNWAY_SIZE=ENEMY_BACK_X-CONTACT_X;
-export const PLAYER_HIT_PUSH=125,APPRENTICE_PLAYER_HIT_PUSH=150;
+export const PLAYER_HIT_PUSH=200,APPRENTICE_PLAYER_HIT_PUSH=225;
+const PLAYER_CONTACT_DAMAGE_MULTIPLIER=.5;
+const RANGED_SPELL_KNOCKBACK_MULTIPLIER=.65;
 const REJECTION_CONTACT_PUSH=80;
 export const ENEMY_APPROACH_DELAY=5;
 export type BattlePhase='ready'|'active'|'victory'|'defeat';
@@ -101,7 +103,23 @@ export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=
  return sporeTickDamage(target,quality,shroomySporePower(quality,upgrade)*bonus,time);
 }
 export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.3:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'?.9:spellId==='leaf'?.75:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','eruption'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
-export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;return 48*pushBonus*elementalMatchup('Water',target).knockback*rockyDefense(rocky,quality).knockback*shieldProtection(shield,time);}if(spellId==='eruption')return Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?ERUPTION_KNOCKBACK:0;if(spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='ender'||spellId==='firestorm')return 0;const base=isGuardianSpell(spellId)?guardianKnockback(spellId,quality,upgrade):isNearSpell(spellId)?nearKnockback(spellId,quality):spellId==='water'||spellId==='fire'||spellId==='nature'?starterKnockback(quality):spellId==='wave'&&quality>=MIN_CAST_QUALITY&&quality<60?40+14*(quality-45)/14:knockback(quality)*(spellId==='wave'?1.7:spellId==='tidalcrest'?(1.5*.95):spellId==='sneakyVine'?2.5:spellId==='bolt'?.65:1);return (spellId==='sneakyVine'?1:shieldProtection(shield,time))*rockyDefense(rocky,quality).knockback*base*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1.2:1)*elementalMatchup(SPELLS.find(s=>s.id===spellId)!.element,target).knockback;}
+export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
+ if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
+ if(spellId==='eruption')return ERUPTION_KNOCKBACK;
+ if(spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='ender'||spellId==='firestorm')return 0;
+ const ward=rockyDefense(rocky,quality).knockback;
+ const shieldMultiplier=spellId==='sneakyVine'?1:shieldProtection(shield,time);
+ const matchup=elementalMatchup(SPELLS.find(spell=>spell.id===spellId)!.element,target).knockback;
+ if(spellId==='torrent')return (48*RANGED_SPELL_KNOCKBACK_MULTIPLIER)*pushBonus*matchup*ward*shieldMultiplier;
+ const closeRange=isNearSpell(spellId),guardian=isGuardianSpell(spellId);
+ const base=guardian?guardianKnockback(spellId,quality,upgrade)
+  :closeRange?nearKnockback(spellId,quality)
+  :spellId==='water'||spellId==='fire'||spellId==='nature'?starterKnockback(quality)
+  :spellId==='wave'&&quality<60?40+14*(quality-45)/14
+  :knockback(quality)*(spellId==='wave'?1.7:spellId==='tidalcrest'?(1.5*.95):spellId==='sneakyVine'?2.5:spellId==='bolt'?.65:1);
+ const adjustedBase=closeRange||guardian?base:base*RANGED_SPELL_KNOCKBACK_MULTIPLIER;
+ return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1.2:1)*matchup;
+}
 // Rain retains fractional damage so small elemental/rock/shield reductions remain meaningful.
 export function amuletDamageMultiplier(quality:number,id:SpellId,amulets:Battle['amulets']){
  if(!Number.isFinite(quality)||quality<60)return 1;
@@ -251,7 +269,7 @@ export function chronosEffect(quality:number,upgrade=0){
 }
 export function brambleEffect(quality:number,upgrade=0){
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return{duration:0,amount:0};
- const q=balanceQuality(quality),[lo,hi,d0,d1,a0,a1]=q<60?[48,59,3,4,.35,.45]:q<70?[60,69,4.1,5,.46,.55]:q<80?[70,79,5.1,6,.56,.61]:[80,100,6.1,8,.62,.75];
+ const q=balanceQuality(quality),[lo,hi,d0,d1,a0,a1]=q<60?[48,59,3,4,.25,.32]:q<70?[60,69,4.1,5,.33,.40]:q<80?[70,79,5.1,6,.41,.44]:[80,100,6.1,8,.45,.55];
  const t=(q-lo)/(hi-lo);return{duration:Math.round((d0+(d1-d0)*t)*1000)/1000,amount:Math.round((a0+(a1-a0)*t+(upgrade>=1?.05:0))*1000)/1000};
 }
 function applyChronos(e:Enemy,field:Battle['chronosFields'][number],time:number):Enemy{
@@ -670,7 +688,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   if(e.attackAt===null){
    if(e.clock>=e.nextAttackAt)e.attackAt=e.clock+(e.kind==='goblin'?.65:ATTACK_WINDUP);
   }else if(e.clock>=e.attackAt){
-   const damage=enemyContactDamage(e,state.difficulty,'player');
+   const damage=enemyContactDamage(e,state.difficulty,'player')*PLAYER_CONTACT_DAMAGE_MULTIPLIER;
    const incoming=Math.round(damage*(kingDefending(e)?.8:1)*(next.rejectionUntil>time?.5:1));
    const absorbed=Math.min(next.constellation?.armor??0,incoming);
    if(next.constellation&&absorbed>0)next.constellation={...next.constellation,armor:next.constellation.armor-absorbed};

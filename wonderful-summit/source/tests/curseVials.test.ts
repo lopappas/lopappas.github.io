@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newBattle,drinkPotion,stepBattle,spellDamage,POTION_IDS,COMMON_POTIONS,RARE_POTIONS,potionPrice,potionName,POTIONS,ENEMY_BACK_X,type Battle,type Potion} from '../src/battle.ts';
+import {newBattle,drinkPotion,stepBattle,spellDamage,spellKnockback,POTION_IDS,COMMON_POTIONS,RARE_POTIONS,potionPrice,potionName,POTIONS,ENEMY_BACK_X,type Battle,type Potion} from '../src/battle.ts';
 import {newRun,battleForRun,RELICS,enterNode,finishBattle,type RelicId} from '../src/run.ts';
 import {bookTiming,GuideCooldown} from '../src/guide.ts';
 import {enemyStatusLabel} from '../src/timeVisuals.ts';
@@ -103,11 +103,11 @@ test('vial pops exclude future arrivals, add up across simultaneous pops and sto
  const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,10),paused);
 });
 
-test('bottled spells keep their stronger knockback while also triggering Hazardous Vials',()=>{
- let b=field();b.bottledSpells=[{spellId:'water',quality:60}];b.hazardousVials=true;
+test('bottled spells can push farther than the vial burst while also triggering Hazardous Vials',()=>{
+ let b=field();b.bottledSpells=[{spellId:'water',quality:80}];b.hazardousVials=true;
  b=advance(throwPotion(b,'spellBottle'),.66);
- assert.equal(b.enemies[0].hp,1000-spellDamage({element:'Neutral'},60,'water')-10);
- assert.ok(b.enemies[0].push!.to>425);assert.equal(b.enemies[1].hp,990);
+ assert.equal(b.enemies[0].hp,1000-spellDamage({element:'Neutral'},80,'water')-10);
+ assert.equal(b.enemies[0].push!.to,400+spellKnockback(80,'water'));assert.equal(b.enemies[1].hp,990);
 });
 
 test('lethal vial pops start the Slime Mother split and curses can kill the mother without cursing offspring',()=>{

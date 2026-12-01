@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.93-alpha',publishedAt:'2026-12-01T17:16:07Z',model:'GPT-6',changes:['Ranged spells push enemies 35% less, and Bramble Leaf and Drudge Bog slow them less.','Enemy hits deal half damage to Filadora and send the attacker farther back, with extra distance in Apprentice.']},
  {version:'0.4.92-alpha',publishedAt:'2026-12-01T15:56:52Z',model:'GPT-6',changes:['Spells now take 0.4, 0.6, 0.8, 1, or 1.2 seconds to cast, depending on the spell. The Encyclopedia lists the hold time for each spell.']},
  {version:'0.4.91-alpha',publishedAt:'2026-12-01T13:34:59Z',model:'GPT-6.2 Sol',changes:['Dewdrop, Hearthspark, and Little Sprout have new base damage ranges. Their upgrades now add 20% damage.']},
  {version:'0.4.90-alpha',publishedAt:'2026-12-01T08:44:26Z',model:'GPT-6.2 Sol',changes:['Attackers are pushed back 150 units in Apprentice and 125 in Expert when they hit Filadora.','Gravity Needle adds 10% knockback, Rejection adds 80 units on contact, and the Goblin King deals 30 base damage to Filadora.']},

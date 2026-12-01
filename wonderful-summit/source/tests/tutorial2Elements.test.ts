@@ -30,7 +30,7 @@ test('each 22 HP slime requires Steady or better with the correct advantageous s
 });
 test('water ambush deals real contact damage before the potion lesson and stops further attacks',()=>{
  let b=elementBattle(2,true);for(let i=0;i<50&&!b.playerHits;i++)b=stepBattle(b,.05);
- assert.equal(b.playerHits,1);assert.equal(b.playerHP,88);b.approachAt=Infinity;
+ assert.equal(b.playerHits,1);assert.equal(b.playerHP,94);b.approachAt=Infinity;
  const s=at('water-ambush');assert.equal(finishAmbush(s,s.token-1),s);assert.equal(elementStep(finishAmbush(s,s.token)).id,'water-hit-wait');
  b=drinkPotion(b,'heal');for(let i=0;i<100;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,100);assert.equal(b.playerHits,1);assert.equal(b.potions.heal,0);
 });

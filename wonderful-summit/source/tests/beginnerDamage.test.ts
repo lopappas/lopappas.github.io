@@ -22,12 +22,12 @@ test('other damaging spells keep their existing base curve and multipliers',()=>
   for(let q=45;q<=100;q++)assert.equal(spellDamage({element:'Neutral'},q,id),Math.round(power(q)*factor));
 });
 
-test('starter spell knockback keeps Faint values and interpolates the new ranges',()=>{
+test('starter spell knockback is reduced by 35 percent across the base curve',()=>{
  for(const id of ['water','fire','nature'] as const){
-  for(let q=45;q<60;q++)assert.equal(spellKnockback(q,id),knockback(q));
+  for(let q=45;q<60;q++)assert.equal(spellKnockback(q,id),knockback(q)*.65);
   for(const [q,push] of [[60,38],[64,42],[69,46],[70,58],[74,62],[79,66],[80,78],[84,83],[89,90],[90,104],[95,112],[100,120]]){
-   assert.equal(spellKnockback(q,id),push);
-   assert.equal(spellKnockback(q,id,1,'Neutral',false,null,0,1),push);
+   assert.equal(spellKnockback(q,id),push*.65);
+   assert.equal(spellKnockback(q,id,1,'Neutral',false,null,0,1),push*.65);
   }
  }
 });

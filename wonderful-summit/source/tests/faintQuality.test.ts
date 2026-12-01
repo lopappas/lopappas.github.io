@@ -8,7 +8,7 @@ import {nearKnockback} from '../src/nearSpells.ts';
 
 // Captured from release 0.3.6 before changing the Faint threshold.
 const baseline=JSON.parse(readFileSync(new URL('./fixtures/faint-balance-0.3.6.json',import.meta.url),'utf8')) as {q:number;id:SpellId;power:number;damage:number;push:number}[];
-test('wider Faint preserves both endpoints and 60–100 values for spells with unchanged balance',()=>{
+test('wider Faint preserves the reference curves with the current ranged knockback multiplier',()=>{
  for(const row of baseline){
   const q=row.q===48?45:row.q;
   const starter=['water','fire','nature'].includes(row.id);
@@ -18,7 +18,7 @@ test('wider Faint preserves both endpoints and 60–100 values for spells with u
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage. Its knockback still matches the baseline.
   if(!damageRebalanced&&row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
-  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),row.push,`${row.id} knockback ${q}`);
+  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65),`${row.id} knockback ${q}`);
  }
 });
 test('Faint interpolates over 45–59, remains monotonic and retains actual score labels',()=>{
@@ -27,7 +27,7 @@ test('Faint interpolates over 45–59, remains monotonic and retains actual scor
   assert.equal(grade(q),'Faint');
   assert.equal(spellPower('water',q),Math.round(6+4*t));
   assert.ok(Math.abs(spellPower('sneakyVine',q)-(12+8*t))<1e-10);
-  assert.ok(Math.abs(spellKnockback(q,'wave')-(40+14*t))<1e-10);
+  assert.ok(Math.abs(spellKnockback(q,'wave')-(40+14*t)*.65)<1e-10);
   assert.ok(Math.abs(nearKnockback('puddleGuard',q)-(54.74+(87.584-54.74)*t))<1e-10);
   for(const spell of SPELLS){assert.ok(spellDamage({element:'Neutral'},q,spell.id)>=spellDamage({element:'Neutral'},q-1,spell.id));assert.ok(spellKnockback(q,spell.id)>=spellKnockback(q-1,spell.id));}
  }

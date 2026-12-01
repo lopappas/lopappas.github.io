@@ -26,9 +26,17 @@ test('Bramble Leaf gains five points at every quality and upgrade, without exten
  }
 });
 test('Bog gains five points, overlaps use the strongest slow once, and movement never reverses',()=>{
- let b=launchSpell(field(),60,'#fff','bog');b.time=2;const e=b.enemies[0];near(spellSlow(b,e,2),.37);
- b=hitWithSpell(b,100,'leaf');near(spellSlow(b,b.enemies[0],2),.8);
+ let b=launchSpell(field(),60,'#fff','bog');b.time=2;const e=b.enemies[0];near(spellSlow(b,e,2),.29);
+ b=hitWithSpell(b,100,'leaf');near(spellSlow(b,b.enemies[0],2),.6);
  const capped={...b.enemies[0],leafSlows:[{amount:.99,until:20}],push:null};b={...b,enemies:[capped]};assert.equal(spellSlow(b,capped,2),1);assert.equal(stepBattle(b,.1).enemies[0].x,capped.x);
+});
+test('upgraded Bramble with Snaily and two upgraded spores slows an eligible enemy by 75 percent',()=>{
+ const b=field();
+ b.upgrades.leaf=1;
+ const hit=hitWithSpell(b,100,'leaf');
+ const spore={nextTick:1,ticks:10,damage:1,slow:.05};
+ const enemy={...hit.enemies[0],spores:[spore,spore]};
+ near(spellSlow(hit,enemy,hit.time),.75);
 });
 test('Snaily creates no slow on ordinary spells, fizzles or immune targets and preserves king resistance',()=>{
  const b=field();assert.equal(spellSlow(b,b.enemies[0],0),0);

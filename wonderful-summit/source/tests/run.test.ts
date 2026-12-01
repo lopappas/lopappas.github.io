@@ -47,7 +47,7 @@ test('defeat ends run, restart clears all run power, elite relic excludes owned 
 });
 test('moss locket heals after victories and glass bell affects only first incoming hit',()=>{
  const r={...enterNode(start(),rng),relics:['moss'] as (keyof typeof RELICS)[]};assert.equal(won(r).health,75);
- const b=battleForRun({...r,relics:['bell']},rng);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:325,attackAt:0};const hit=stepBattle(b,.01);assert.equal(hit.enemies[0].push?.to,530);assert.equal(hit.playerHP,b.playerHP-12);
+ const b=battleForRun({...r,relics:['bell']},rng);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:325,attackAt:0};const hit=stepBattle(b,.01);assert.equal(hit.enemies[0].push?.to,605);assert.equal(hit.playerHP,b.playerHP-6);
 });
 
 test('first spell reward lets each intermediate be chosen and never offers a beginner',()=>{

@@ -41,9 +41,9 @@ test('fizzles and no living target do not spend the vine cooldown or create a gr
  const empty={...b,enemies:b.enemies.map(e=>({...e,hp:0}))};const noTarget=launchSpell(empty,60,'green','sneakyVine');assert.equal(noTarget.vineGrab,null);assert.equal(spellCooldownRemaining(noTarget,'sneakyVine'),0);
 });
 
-test('Sneaky Vine has 2.5 times standard spell knockback at every successful grade',()=>{
- for(const q of [45,59,60,69,70,79,80,100])assert.equal(spellKnockback(q,'sneakyVine'),knockback(q)*2.5);
- const b=field();b.enemies[1].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[1].push!.to,Math.min(ENEMY_BACK_X,400+knockback(60)*2.5));
+test('Sneaky Vine retains its 2.5 multiplier after the ranged knockback reduction at every successful grade',()=>{
+ for(const q of [45,59,60,69,70,79,80,100])assert.equal(spellKnockback(q,'sneakyVine'),knockback(q)*2.5*.65);
+ const b=field();b.enemies[1].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[1].push!.to,Math.min(ENEMY_BACK_X,400+knockback(60)*2.5*.65));
 });
 
 test('Sneaky Vine ignores shield reductions at every grade while preserving elemental and rocky defenses',()=>{

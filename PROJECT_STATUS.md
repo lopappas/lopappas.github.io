@@ -11,6 +11,8 @@ Updated: 2026-12-01
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in Expert and 225 in Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
+
 Drawn spells use five base cast holds from 0.4 to 1.2 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 25%. Fizzles and Heart Rock use a base half-second hold.
 
 Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the goblin quality comparison, guaranteed Colorful Rock inspection and a final independent elemental-slime test. The main menu has one Tutorial entry opening Tutorial 2.0; the old tutorial has been removed.
@@ -25,7 +27,7 @@ Enemy tints, target markers, and the Difficult Spell Forgiveness list use the pl
 
 The win and loss screens have a shared crystal ball that opens a full-screen review. Enlarged casts are stacked best first, then worst, with scoring dots, matching 100% traces, and a shared legend. Each compact heading includes the spell’s elemental name color and score so the canvases fill the available space. The footer and tap-to-close behavior match Version History.
 
-Tidalcrest has a 12-second cooldown. Drudge Bog slows by 25%, 32%, 40%, 48%, and 58% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.
+Tidalcrest has a 12-second cooldown. Drudge Bog slows by 19%, 24%, 30%, 35%, and 45% at 50%, 60%, 70%, 80%, and 100% quality, with linear interpolation and an 8-point upgrade bonus.
 
 Spell and upgrade descriptions may be updated directly to reflect changed stat values. New spells, effects, and behaviors require approval of the proposed description before implementation. See AGENTS.md.
 

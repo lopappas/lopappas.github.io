@@ -31,15 +31,15 @@ test('the narrower and wider fins score perfectly as Tidalcrest without changing
   assert.equal(recognize(moved,['tidalcrest']).spell,spell);assert.equal(recognize(moved,['water','wave']).spell,null);
  }
 });
-test('Tidalcrest uses quality-scaled 5% reduced damage and knockback at every grade; Aquaspout keeps its old balance',()=>{
+test('Tidalcrest and Aquaspout retain their damage scaling with lower ranged knockback',()=>{
  let last=0;
  for(let q=45;q<=100;q++){
   assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(power(q)*(1.265*.95)));
   assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(power(q)*.9));
-  assert.equal(spellKnockback(q,'tidalcrest'),knockback(q)*(1.5*.95));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
-  if(q>=60)assert.equal(spellKnockback(q,'wave'),knockback(q)*1.7);
+  assert.equal(spellKnockback(q,'tidalcrest'),knockback(q)*(1.5*.95)*.65);assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
+  if(q>=60)assert.equal(spellKnockback(q,'wave'),knockback(q)*1.7*.65);
  }
- assert.equal(spellKnockback(45,'wave'),40);assert.equal(spellKnockback(59,'wave'),54);
+ assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),54*.65);
 });
 test('the moving wave hits front then rear enemies exactly once, including after knockback carries them ahead of it',()=>{
  let b=launchSpell(setup(),70,'#69c2d6','tidalcrest');const damage=spellDamage({element:'Neutral'},70,'tidalcrest');

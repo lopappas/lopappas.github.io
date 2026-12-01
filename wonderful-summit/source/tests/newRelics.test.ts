@@ -31,7 +31,7 @@ test('Colorful Rock compares successfully played elements and snapshots multipli
 });
 test('Impossible Shale curses attackers permanently, counts contacts across fights, breaks once, and applies its internal recovery',()=>{
  let b=setup();b.shaleActive=true;b=contact(b);assert.equal(b.shaleContacts,1);assert.ok(b.enemies[0].curseTick);const hp=b.enemies[0].hp;b.freezeUntil=100;b=advance(b,2.01);assert.equal(hp-b.enemies[0].hp,10);
- b.freezeUntil=0;b=contact(b);assert.equal(b.shaleContacts,2);const before=b.playerHP;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.shaleActive,false);assert.equal(b.playerHP,Math.min(100,before-12+15));const tick=b.enemies[0].curseTick;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.enemies[0].curseTick,tick);
+ b.freezeUntil=0;b=contact(b);assert.equal(b.shaleContacts,2);const before=b.playerHP;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.shaleActive,false);assert.equal(b.playerHP,Math.min(100,before-6+15));const tick=b.enemies[0].curseTick;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.enemies[0].curseTick,tick);
  const r={...newRun(),screen:'battle' as const,relics:['impossibleShale' as const]};const carried=finishBattle(r,{...b,phase:'victory'},()=>.99);assert.equal(carried.shaleContacts,3);assert.ok(carried.relics.includes('impossibleShale'));assert.equal(battleForRun(carried).shaleActive,false);
  const partial=finishBattle(r,{...newBattle('active'),phase:'victory',shaleContacts:2},()=>.99);assert.equal(battleForRun(partial).shaleContacts,2);assert.equal(battleForRun(partial).shaleActive,true);
  assert.ok(!/heal|health|regain|recover/i.test(RELICS.impossibleShale.description));
@@ -43,7 +43,7 @@ test('developer potion grants validate IDs, honor purse capacity, and reserve bo
  for(const id of POTION_IDS){assert.deepEqual(parseDeveloperCommand({type:'potion',id}),{type:'potion',id});const granted=applyDeveloperCommand(newRun(),{type:'potion',id});assert.equal(granted.potions[id],id==='theodoraHeal'?2:1);assert.equal(granted.pendingBottle,id==='spellBottle');}
  assert.equal(parseDeveloperCommand({type:'potion',id:'unknown'}),null);const r={...newRun(),potions:{heal:3,freeze:0,ink:0}};assert.equal(applyDeveloperCommand(r,{type:'potion',id:'fury'}),r);
 });
-test('Slime Mother offspring have all six possible orders and deal exactly 12 damage at every difficulty',()=>{
- const orders=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.8]){let call=0;let b=newBattle('active','mother',()=>call++===0?0:call===2?a:c);orders.add(b.offspringOrder.join('/'));b.enemies[0].hp=0;b=advance(b,2.01);assert.deepEqual(presentEnemies(b).map(e=>e.element),b.offspringOrder);for(const difficulty of [1,1.2,2]){const child={...presentEnemies(b)[0],x:CONTACT_X,push:null,attackAt:0,readyAt:0};const hit=stepBattle({...b,difficulty,approachAt:0,enemies:[child]},.01);assert.equal(b.playerHP-hit.playerHP,12);}}
+test('Slime Mother offspring have all six possible orders and deal exactly 6 damage at every difficulty',()=>{
+ const orders=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.8]){let call=0;let b=newBattle('active','mother',()=>call++===0?0:call===2?a:c);orders.add(b.offspringOrder.join('/'));b.enemies[0].hp=0;b=advance(b,2.01);assert.deepEqual(presentEnemies(b).map(e=>e.element),b.offspringOrder);for(const difficulty of [1,1.2,2]){const child={...presentEnemies(b)[0],x:CONTACT_X,push:null,attackAt:0,readyAt:0};const hit=stepBattle({...b,difficulty,approachAt:0,enemies:[child]},.01);assert.equal(b.playerHP-hit.playerHP,6);}}
  assert.equal(orders.size,6);
 });

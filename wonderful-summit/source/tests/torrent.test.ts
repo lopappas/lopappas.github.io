@@ -84,7 +84,7 @@ test('landing splashes harm every nearby enemy once, miss distant or hidden enem
  assert.equal(torrentContains({x:0,y:0},66,0),false);
 });
 test('orbs use Steady Dewdrop damage and fixed knockback while defenses use cast quality',()=>{
- for(const q of [60,69,70,80,100]){assert.equal(spellDamage({element:'Neutral'},q,'torrent'),spellDamage({element:'Neutral'},60,'water'));assert.equal(spellKnockback(q,'torrent'),48);}
+ for(const q of [60,69,70,80,100]){assert.equal(spellDamage({element:'Neutral'},q,'torrent'),spellDamage({element:'Neutral'},60,'water'));assert.equal(spellKnockback(q,'torrent'),48*.65);}
  assert.equal(spellDamage({element:'Neutral',rocky:true},45,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
  assert.equal(spellKnockback(45,'torrent',1,'Neutral',true),0);
  assert.ok(spellDamage({element:'Fire'},60,'torrent')>spellDamage({element:'Water'},60,'torrent'));
@@ -118,7 +118,7 @@ test('orb defenses match the full elemental matrix, shields, rocky tiers, and Ki
   assert.ok(Math.abs(spellDamage({element,rocky},q,'torrent')-expected)<1e-8);
  }
  assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},60,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
- assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),24);
+ assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),24*.65);
  const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.7);
 });
 test('a single Black Flash roll doubles every victim of one splash',t=>{

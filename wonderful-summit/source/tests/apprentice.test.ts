@@ -5,7 +5,7 @@ import {finishOpening,newRun,selectMode,startRun,battleForRun,finishBattle,retur
 import {stepBattle,CONTACT_X,newBattle,ENEMY_RUNWAY_SIZE,launchSpell,drinkPotion} from '../src/battle.ts';
 
 test('both modes enter the same adventure, preserve mode across battles, and reset on a fresh menu',()=>{
- for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactBasePush,mode==='apprentice'?150:125);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
+ for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactBasePush,mode==='apprentice'?225:200);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
 test('Apprentice guides last five seconds and recharge for three seconds',()=>{
@@ -94,11 +94,11 @@ test('Expert traces last 2.5 active seconds then recharge for ten seconds',()=>{
  assert.equal(trace.canSelect(30),true);
 });
 test('contact push uses each mode’s base plus flat bonuses and Gravity Needle',()=>{
- for(const [mode,basePush] of [['expert',125],['apprentice',150]] as const){
+ for(const [mode,basePush] of [['expert',200],['apprentice',225]] as const){
   for(const [relics,rejection,expectedDamage,expectedPush] of [
-   [[],false,12,basePush],
-   [[],true,6,basePush+80],
-   [['bell','moon'],true,6,(basePush+160)*1.1],
+   [[],false,6,basePush],
+   [[],true,3,basePush+80],
+   [['bell','moon'],true,3,(basePush+160)*1.1],
   ] as const){
    const battle=battleForRun({...newRun(),playMode:mode,relics:[...relics]});
    battle.approachAt=0;

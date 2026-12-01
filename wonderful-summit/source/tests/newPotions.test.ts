@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {COMMON_POTIONS,RARE_POTIONS,potionImpactIds,POTION_IDS,POTIONS,FREEZE_SECONDS,newBattle,drinkPotion,stepBattle,spellDamage,CONTACT_X,PLAYER_HIT_PUSH,enemyElementColor,presentEnemies,type Potion} from '../src/battle.ts';
+import {COMMON_POTIONS,RARE_POTIONS,potionImpactIds,POTION_IDS,POTIONS,FREEZE_SECONDS,newBattle,drinkPotion,stepBattle,spellDamage,CONTACT_X,ENEMY_RUNWAY_SIZE,PLAYER_HIT_PUSH,enemyElementColor,presentEnemies,type Potion} from '../src/battle.ts';
 import {ROUTE,newRun,enterNode,buy,sealBottle,leaveNode,camp,potionCount,potionSlots,battleForRun,finishBattle,claimPotion,discardPotion,merchantDialogue} from '../src/run.ts';
 import {SPELLS,PLAYER_SPELLS,recognize} from '../src/magic.ts';
 function advance(b:ReturnType<typeof newBattle>,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
@@ -41,8 +41,8 @@ test('bottled intermediate and Ancient spells retain their special effects; fizz
  let b=newBattle('active');b.potions.spellBottle=1;b.bottledSpells=[{spellId:null,quality:20}];const hp=b.enemies[0].hp;b=advance(drinkPotion(b,'spellBottle'),.66);assert.equal(b.enemies[0].hp,hp);assert.equal(b.casts,0);assert.equal(b.potions.spellBottle,0);
 });
 test('Rejection applies on impact for 15 seconds: half contact damage and 80 extra push with relics',()=>{
- for(const encounter of ['slime','mother'] as const){let b=newBattle('active',encounter);b.potions.rejection=1;b.firstHitPush=80;b=drinkPotion(b,'rejection');assert.equal(b.rejectionUntil,0);b=advance(b,.66);assert.ok(Math.abs(b.rejectionUntil-b.time-15)<.02);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};b=stepBattle(b,.01);assert.equal(b.playerHP,encounter==='mother'?90:94);assert.equal(b.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH+80+80);
- b=advance(b,15.1);b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};const hp=b.playerHP;b=stepBattle(b,.01);assert.equal(hp-b.playerHP,encounter==='mother'?20:12);assert.equal(b.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);}
+ for(const encounter of ['slime','mother'] as const){let b=newBattle('active',encounter);b.potions.rejection=1;b.firstHitPush=80;b=drinkPotion(b,'rejection');assert.equal(b.rejectionUntil,0);b=advance(b,.66);assert.ok(Math.abs(b.rejectionUntil-b.time-15)<.02);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};b=stepBattle(b,.01);assert.equal(b.playerHP,encounter==='mother'?95:97);assert.equal(b.enemies[0].push!.to-CONTACT_X,Math.min(ENEMY_RUNWAY_SIZE,PLAYER_HIT_PUSH+80+80));
+ b=advance(b,15.1);b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};const hp=b.playerHP;b=stepBattle(b,.01);assert.equal(hp-b.playerHP,encounter==='mother'?10:6);assert.equal(b.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);}
 });
 test('Freeze lasts six seconds and caret colors follow elemental identity',()=>{
  assert.equal(FREEZE_SECONDS,6);let b=advance(drinkPotion(newBattle('active'),'freeze'),.66);assert.ok(Math.abs(b.freezeUntil-b.time-6)<.02);const x=b.enemies[0].x;b=advance(b,5.98);assert.equal(b.enemies[0].x,x);b=advance(b,.1);assert.ok(b.enemies[0].x<x);

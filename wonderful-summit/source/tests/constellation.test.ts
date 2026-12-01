@@ -122,7 +122,7 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  const cast=summon(field,45);
  Object.assign(cast.enemies[0],{x:CONTACT_X,attackAt:0,clock:1});
  const hit=stepBattle(cast,.01);
- assert.equal(hit.playerHP,61);
+ assert.equal(hit.playerHP,67);
  assert.equal(hit.constellation?.armor,0);
  assert.equal(hit.damageBonus,1.05);
  assert.strictEqual(summon(hit),hit);
@@ -130,7 +130,7 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  Object.assign(guard.enemies[0],{x:CONTACT_X,attackAt:0,clock:1});
  const shielded=stepBattle(guard,.01);
  assert.equal(shielded.playerHP,70);
- assert.equal(shielded.constellation?.armor,3);
+ assert.equal(shielded.constellation?.armor,9);
  const baseEnemy={element:'Neutral' as const};
  assert.equal(spellDamage(baseEnemy,80,'constellation'),0);
  assert.equal(spellKnockback(80,'constellation'),0);

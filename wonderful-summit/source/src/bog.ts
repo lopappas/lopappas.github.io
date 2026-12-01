@@ -1,7 +1,7 @@
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 export type BogPortion={until:number;quality:number;upgrade:number;damageBonus:number;multiplier:number;midnight:number;twilight:boolean;hitIds:number[]};
 export type Bog={started:number;arrives:number;nextTick:number;portions:BogPortion[]};
-const BOG_SLOW_BY_QUALITY=[[45,21.5],[50,25],[60,32],[70,40],[80,48],[100,58]] as const;
+const BOG_SLOW_BY_QUALITY=[[45,16],[50,19],[60,24],[70,30],[80,35],[100,45]] as const;
 
 export function bogEffect(quality:number,upgrade=0){
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return{duration:0,slow:0,damage:0};
