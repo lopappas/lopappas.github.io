@@ -3,7 +3,7 @@ import {resizeInkCanvas} from './inkCanvas';
 import {INK_FADE_MS} from './inkVisuals';
 import {useSpellInk} from './useSpellInk';
 import React,{useEffect,useRef,useState} from 'react';
-import {HOLD_MS,chargeColor,recognize,gradeDrawnCast,type SpellId,type Strokes} from './magic';
+import {castChargeProgress,castHoldMs,chargeColor,recognize,gradeDrawnCast,type SpellId,type Strokes} from './magic';
 import {snapshotDrawing,type PlayerDrawing} from './drawings';
 import {spellScoringOptions} from './spellScoringBoost';
 import {playSpellSound,unlockSpellAudio,spellCastSound} from './sound';
@@ -13,6 +13,7 @@ type EventCanvasProps=
  | {onHeartCast:(quality:number)=>void};
 
 const HEART_INK='#cc759d';
+const HEART_ROCK_HOLD_MS=500;
 
 /** Preparing and clearing are free; only a completed hold spends the event attempt. */
 export function EventCanvas(props:EventCanvasProps){
@@ -32,11 +33,12 @@ export function EventCanvas(props:EventCanvasProps){
   const rawQuality=match?.quality??heartRockQuality(strokes.current);
   const quality=match?gradeDrawnCast(match,spellScoringOptions()).quality:rawQuality;
   setColor(heart?HEART_INK:match?.spell?.color);
+  const duration=heart?HEART_ROCK_HOLD_MS:castHoldMs(match?.spell?.id);
   const started=performance.now();
   hold.current={frame:0};
   const tick=(now:number)=>{
    if(!hold.current)return;
-   const progress=Math.min(1,(now-started)/HOLD_MS);
+   const progress=castChargeProgress(started,now,duration);
    setCharge(progress);
    if(progress<1){
     hold.current.frame=requestAnimationFrame(tick);

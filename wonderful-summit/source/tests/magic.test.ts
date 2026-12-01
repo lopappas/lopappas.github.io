@@ -1,13 +1,33 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,recognize,ambiguousSpells,applyRecognitionBonus,type RecognitionResult,inkCost,strokeLength,chargeComplete,power,knockback,grade} from '../src/magic.ts';
+import {SPELLS,recognize,ambiguousSpells,applyRecognitionBonus,type RecognitionResult,inkCost,strokeLength,castChargeProgress,castHoldMs,power,knockback,grade} from '../src/magic.ts';
 test('each reference sigil recognizes with excellent quality',()=>{for(const s of SPELLS){const r=recognize(s.strokes);assert.equal(r.spell?.id,s.id);assert.ok(r.quality>=98);}});
 test('position and uniform scale do not change quality',()=>{for(const s of SPELLS){const base=recognize(s.strokes);for(const scale of [.15,2,9]){const moved=s.strokes.map(st=>st.map(p=>({x:p.x*scale+321,y:p.y*scale-78})));const r=recognize(moved);assert.equal(r.spell?.id,s.id);assert.equal(r.quality,base.quality);}}});
 test('stroke direction and order do not affect nature classification',()=>{const s=SPELLS[2];const r=recognize([...s.strokes].reverse().map(st=>[...st].reverse()));assert.equal(r.spell?.id,'nature');assert.ok(r.quality>=95);});
 test('scribbles, a line, a dot, and a partial drop do not cast',()=>{const shapes=[[Array.from({length:70},(_,i)=>({x:i%2*100,y:i*2}))],[[{x:0,y:0},{x:100,y:0}]],[[{x:1,y:1}]], [SPELLS[0].strokes[0].slice(0,25)]];for(const s of shapes)assert.equal(recognize(s).spell,null);});
 test('poorly proportioned shapes score below faithful shapes',()=>{const s=SPELLS[0];const distorted=s.strokes.map(st=>st.map(p=>({x:p.x*.55,y:p.y})));assert.ok(recognize(distorted).quality<recognize(s.strokes).quality-15);});
 test('ink follows length and lasts 40% longer with the same 100-ink capacity',()=>{const cost=inkCost({x:0,y:0},{x:100,y:0},100);assert.ok(Math.abs(cost-(17.6/1.4))<1e-9);assert.ok(Math.abs((17.6/cost)-1.4)<1e-9);assert.equal(inkCost({x:0,y:0},{x:200,y:0},100),cost*2);assert.ok(strokeLength(SPELLS[0].strokes)>0);});
-test('cast requires the full half second',()=>{assert.equal(chargeComplete(1000,1499),false);assert.equal(chargeComplete(1000,1500),true);});
+test('each spell takes its full hold time to charge',()=>{
+ const expected=[
+  [400,['Cursed Twig','Shroomy','Puddle Guard','Flame Blade']],
+  [600,['Dewdrop','Hearthspark','Little Sprout','Sneaky Vine','Scorchy','Ender']],
+  [800,['Flare Bolt','Firestorm','Bramble Leaf','Aquaspout','Eruption','Alchemize','Thistle Bush']],
+  [1000,['Snowman','Torrent']],
+  [1200,['Chronos Denalis','Tidalcrest','Drudge Bog','Wish']],
+ ] as const;
+ assert.deepEqual(expected.flatMap(([,names])=>[...names]).sort(),SPELLS.map(spell=>spell.name).sort());
+ for(const [duration,names] of expected){
+  for(const name of names){
+   const spell=SPELLS.find(spell=>spell.name===name)!;
+   assert.equal(castHoldMs(spell.id),duration,name);
+   assert.ok(castChargeProgress(1000,1000+duration-1,duration)<1,name);
+   assert.equal(castChargeProgress(1000,1000+duration,duration),1,name);
+  }
+ }
+ assert.equal(castHoldMs(null),500);
+ assert.equal(castChargeProgress(1000,999,500),0);
+ assert.equal(castChargeProgress(1000,1600,500),1);
+});
 
 test('every faint score is weaker and every higher grade is stronger than the previous balance',()=>{
  for(let q=45;q<=100;q++){

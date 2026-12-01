@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,hitWithSpell,launchSpell,stepBattle,rollBlackFlash,fizzleSpell,drinkPotion,CONTACT_X} from '../src/battle.ts';
 import {newRun,battleForRun,RELICS,acquireRelic} from '../src/run.ts';
-import {castHoldMs,chargeComplete} from '../src/magic.ts';
+import {SPELLS,castChargeProgress,castHoldMs} from '../src/magic.ts';
 
 function field(){const b=battleForRun({...newRun(),relics:['blackFlash']},()=>0);return {...b,phase:'active' as const,enemies:b.enemies.map(e=>({...e,element:'Neutral' as const,hp:1000,maxHP:1000,x:400}))};}
 function advance(b:ReturnType<typeof field>,seconds:number){for(let t=0;t<seconds;t+=.05)b=stepBattle(b,.05);return b;}
@@ -10,10 +10,13 @@ test('new relics are common, cannot duplicate, and Black Flash resets for each e
  for(const id of ['blackFlash','mindRune'] as const){assert.equal(RELICS[id].rarity,'Common');const run=acquireRelic(acquireRelic(newRun(),id),id);assert.equal(run.relics.filter(r=>r===id).length,1);}
  assert.deepEqual(field().blackFlash,{enabled:true,chain:false});assert.deepEqual(newBattle().blackFlash,{enabled:false,chain:false});
 });
-test('Mind Rune reduces pointer and keyboard cast hold timing without changing normal timing',()=>{
- assert.equal(castHoldMs(),500);assert.equal(castHoldMs(true),375);
- assert.equal(chargeComplete(100,474,true),false);assert.equal(chargeComplete(100,475,true),true);
- assert.equal(chargeComplete(100,599),false);assert.equal(chargeComplete(100,600),true);
+test('Mind Rune reduces every spell hold and the fizzle hold by 25 percent',()=>{
+ for(const id of [...SPELLS.map(spell=>spell.id),null]){
+  const duration=castHoldMs(id,true);
+  assert.equal(duration,castHoldMs(id)*.75,id??'fizzle');
+  assert.ok(castChargeProgress(100,100+duration-1,duration)<1);
+  assert.equal(castChargeProgress(100,100+duration,duration),1);
+ }
 });
 test('Black Flash uses strict 1/10 odds then chains at strict 1/3 odds until a miss',()=>{
  const initial=field();assert.equal(rollBlackFlash(initial,'water',80,()=>.1).multiplier,1);

@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-11-29
+Updated: 2026-12-01
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-11-29
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Drawn spells use five base cast holds from 0.4 to 1.2 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 25%. Fizzles and Heart Rock use a base half-second hold.
+
 Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the goblin quality comparison, guaranteed Colorful Rock inspection and a final independent elemental-slime test. The main menu has one Tutorial entry opening Tutorial 2.0; the old tutorial has been removed.
 
 Spell Scoring sits beside Spell Details in the developer panel. Combat and Practice can show the latest cast’s scoring samples, its matching template and variant, distance and ink length, and bonuses. While Drawing shows captured input points. In 0.4.31-alpha, its controls sit above the battlefield and the ink fades while Spell Scoring is active. The inspector uses the normal recognition results.

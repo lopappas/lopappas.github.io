@@ -362,8 +362,20 @@ export function starterKnockback(quality:number){
  const [lo,hi,min,max]=q<70?[60,69,38,46]:q<80?[70,79,58,66]:q<90?[80,89,78,90]:[90,100,104,120];
  return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
-export const HOLD_MS=500;
-export function castHoldMs(mindRune=false){return HOLD_MS*(mindRune?.75:1);}
+const CAST_HOLD_MS={veryFast:400,fast:600,normal:800,slow:1000,verySlow:1200};
+const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
+ toxicTwig:'veryFast',shroomy:'veryFast',puddleGuard:'veryFast',flameBlade:'veryFast',
+ water:'fast',fire:'fast',nature:'fast',sneakyVine:'fast',scorchy:'fast',ender:'fast',
+ bolt:'normal',firestorm:'normal',leaf:'normal',wave:'normal',eruption:'normal',alchemize:'normal',thistleBush:'normal',
+ snowman:'slow',torrent:'slow',
+ chronos:'verySlow',tidalcrest:'verySlow',bog:'verySlow',constellation:'verySlow',
+};
+const FIZZLE_HOLD_MS=500;
+export function castHoldMs(spellId:SpellId|null|undefined,mindRune=false){
+ const hold=spellId==null?FIZZLE_HOLD_MS:CAST_HOLD_MS[SPELL_CAST_SPEED[spellId]];
+ return hold*(mindRune?.75:1);
+}
+export function castChargeProgress(start:number,now:number,holdMs:number){return Math.max(0,Math.min(1,(now-start)/holdMs));}
 export function spellInkColor(progress:number,elementColor?:string){
  const blend=Math.max(0,Math.min(1,(progress-.4)/.5));
  if(!elementColor||blend===0)return '#000000';
@@ -374,7 +386,6 @@ export function chargeColor(progress:number,elementColor?:string){return progres
 export const REFILL_MS=1000;
 export function refillDurationMs(ink:number){return Math.max(0,100-Math.max(0,Math.min(100,ink)))*10;}
 export function refillInk(ink:number,elapsedMs:number){return Math.min(100,Math.max(0,ink)+Math.max(0,elapsedMs)/10);}
-export function chargeComplete(start:number,now:number,mindRune=false){return now-start>=castHoldMs(mindRune);}
 export function isCheckmark(strokes:Strokes){
  if(strokes.length!==1||strokes[0].length<3)return false;
  let points=strokes[0];if(points[0].x>points.at(-1)!.x)points=[...points].reverse();
