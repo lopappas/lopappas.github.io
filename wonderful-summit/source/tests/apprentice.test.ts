@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CombatTrace} from '../src/combatTrace.ts';
 import {finishOpening,newRun,selectMode,startRun,battleForRun,finishBattle,returnToMenu,bookWormBonus,runDamageBonus} from '../src/run.ts';
-import {stepBattle,CONTACT_X,newBattle,ENEMY_BACK_X,launchSpell,drinkPotion} from '../src/battle.ts';
+import {stepBattle,CONTACT_X,newBattle,ENEMY_RUNWAY_SIZE,launchSpell,drinkPotion} from '../src/battle.ts';
 
 test('both modes enter the same adventure, preserve mode across battles, and reset on a fresh menu',()=>{
- for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactPushMultiplier,mode==='apprentice'?1.5:1);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
+ for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactBasePush,mode==='apprentice'?150:125);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
 test('Apprentice guides last five seconds and recharge for three seconds',()=>{
@@ -93,14 +93,22 @@ test('Expert traces last 2.5 active seconds then recharge for ten seconds',()=>{
  assert.equal(trace.canSelect(19),false);
  assert.equal(trace.canSelect(30),true);
 });
-test('contact recoil is 1.5x in Apprentice with existing bonuses, without changing damage or spell push bonus',()=>{
- for(const bonuses of [{pushBonus:1,firstHitPush:0,rejectionUntil:0},{pushBonus:1.15,firstHitPush:80,rejectionUntil:10}]){
-  const base=newBattle('active');base.approachAt=0;Object.assign(base,bonuses);base.enemies=[{...base.enemies[0],x:CONTACT_X,spawnAt:0,readyAt:0,clock:1,attackAt:0}];
-  const expert=stepBattle({...structuredClone(base),contactPushMultiplier:1},.016),apprentice=stepBattle({...structuredClone(base),contactPushMultiplier:1.5},.016);
-  const x=expert.enemies[0].push!,y=apprentice.enemies[0].push!;
-  assert.equal(expert.playerHits,1);assert.equal(apprentice.playerHits,1);assert.equal(expert.playerHP,apprentice.playerHP);assert.equal(apprentice.pushBonus,expert.pushBonus);
-  // Large stacked bonuses may reach the existing runway cap.
-  assert.ok(y.to>=x.to);if(y.to<ENEMY_BACK_X)assert.ok(Math.abs((y.to-y.from)/(x.to-x.from)-1.5)<1e-9);
+test('contact push uses each mode’s base plus flat bonuses and Gravity Needle',()=>{
+ for(const [mode,basePush] of [['expert',125],['apprentice',150]] as const){
+  for(const [relics,rejection,expectedDamage,expectedPush] of [
+   [[],false,12,basePush],
+   [[],true,6,basePush+80],
+   [['bell','moon'],true,6,(basePush+160)*1.1],
+  ] as const){
+   const battle=battleForRun({...newRun(),playMode:mode,relics:[...relics]});
+   battle.approachAt=0;
+   battle.rejectionUntil=rejection?10:0;
+   battle.enemies[0]={...battle.enemies[0],x:CONTACT_X,clock:1,attackAt:0};
+   const hit=stepBattle(battle,.016);
+   assert.equal(hit.playerHits,1);
+   assert.equal(hit.playerHP,100-expectedDamage);
+   assert.ok(Math.abs(hit.enemies[0].push!.to-CONTACT_X-Math.min(ENEMY_RUNWAY_SIZE,expectedPush))<1e-8);
+  }
  }
 });
 

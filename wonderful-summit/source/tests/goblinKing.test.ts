@@ -52,9 +52,9 @@ test('direct hits apply grade-based knockback including Sneaky Vine and interrup
   if(expected){assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,king.x+expected))<1e-8,`${id} ${q}`);assert.equal(hit.enemies[0].attackAt,null);}
  }
 });
-test('King attacks for exactly 34 damage with normal goblin timing and produces normal boss rewards on victory',()=>{
+test('King attacks for exactly 30 damage with normal goblin timing and produces normal boss rewards on victory',()=>{
  let b=field();b.approachAt=0;b.difficulty=1.2;b.enemies[0].x=CONTACT_X;
- b=stepBattle(b,.01);assert.equal(b.enemies[0].attackAt,.66);b=advance(b,.64);assert.equal(b.playerHP,100);b=advance(b,.02);assert.equal(b.playerHP,66);
+ b=stepBattle(b,.01);assert.equal(b.enemies[0].attackAt,.66);b=advance(b,.64);assert.equal(b.playerHP,100);b=advance(b,.02);assert.equal(b.playerHP,70);
  const slain=hitWithSpell({...field(),enemies:[{...field().enemies[0],hp:1}]},100,'water');
  assert.equal(slain.phase,'active');assert.equal(slain.kingRetreat?.startedAt,slain.time);
  assert.equal(advance(slain,.5).phase,'active');

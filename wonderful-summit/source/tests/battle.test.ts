@@ -123,8 +123,8 @@ test('multiple potion throws are independent and effects cannot activate before 
 
 test('taking contact damage pushes only the attacker back smoothly without negating damage',()=>{
  let s=newBattle('active','pack');s.enemies=s.enemies.map((e,i)=>({...e,x:i===0?CONTACT_X:590,attackAt:i===0?0:null}));
- s=stepBattle(s,.01);assert.equal(s.playerHP,88);assert.equal(s.playerHits,1);assert.equal(s.enemies[0].x,CONTACT_X);assert.equal(s.enemies[0].push!.to,CONTACT_X+105);assert.equal(s.enemies[1].push,null);
- const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+105);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+105))<.2);assert.equal(end.playerHP,88);
+ s=stepBattle(s,.01);assert.equal(s.playerHP,88);assert.equal(s.playerHits,1);assert.equal(s.enemies[0].x,CONTACT_X);assert.equal(s.enemies[0].push!.to,CONTACT_X+125);assert.equal(s.enemies[1].push,null);
+ const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+125);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+125))<.2);assert.equal(end.playerHP,88);
 });
 
 test('pairs start at the back with a stagger and walk 20 percent slower while both are alive',()=>{
@@ -157,7 +157,7 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
 });
 
 test('contact push is unaffected by goblin spell resistance and only the first hit gets bell bonus',()=>{
- assert.equal(ENEMY_RUNWAY_SIZE,ENEMY_BACK_X-CONTACT_X);assert.equal(PLAYER_HIT_PUSH,ENEMY_RUNWAY_SIZE/3);
+ assert.equal(ENEMY_RUNWAY_SIZE,ENEMY_BACK_X-CONTACT_X);assert.equal(PLAYER_HIT_PUSH,125);
  for(const encounter of ['slime','pack','elite'] as const){
   let s=firstEnemy(newBattle('active',encounter),{x:CONTACT_X,attackAt:0});
   s=stepBattle(s,.01);assert.equal(s.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);

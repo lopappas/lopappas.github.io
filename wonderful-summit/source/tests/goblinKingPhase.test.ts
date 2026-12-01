@@ -170,7 +170,7 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  assert.equal(advance(frozen,18).enemies[0].x,king.x);
  king={...king,x:CONTACT_X,attackAt:0};
  battle=stepBattle({...battle,enemies:[king]},.1);
- assert.equal(battle.playerHP,73);
+ assert.equal(battle.playerHP,76);
  mathEqual(battle.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH*1.05*.5);
 });
 
@@ -227,7 +227,7 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  mathEqual(king.push!.to-x,spellKnockback(60,'water')*.9);
  assert.equal(hitWithSpell(hit,100,'ender').enemies[0].hp,0);
  const contact=stepBattle({...battle,enemies:[{...battle.enemies[0],x:CONTACT_X,attackAt:0}]},.1);
- assert.equal(contact.playerHP,63);
+ assert.equal(contact.playerHP,67);
 });
 
 test('repeated boosts stack in combat and launch another firework when the windup finishes',()=>{
@@ -255,7 +255,7 @@ test('repeated boosts stack in combat and launch another firework when the windu
  const hit=hitWithSpell(battle,60,'water',battle.enemies[0].id);
  mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(60,'water')*.75);
  const contact=stepBattle({...battle,approachAt:0,enemies:[{...king,x:CONTACT_X,attackAt:0}]},.1);
- assert.equal(contact.playerHP,59);
+ assert.equal(contact.playerHP,64);
 });
 
 test('Chronos delays the first command and pauses a summon windup and dialogue',()=>{

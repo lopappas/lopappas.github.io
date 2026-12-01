@@ -40,6 +40,10 @@ The home menu opens a single-page field journal with Spells, Relics, and Potions
 
 `ENCYCLOPEDIA_PREVIEW` in `src/encyclopedia.ts` currently reveals every entry because journey saving is not implemented. Session discovery tracking stays separate from inventory, so spending a potion or starting a new run does not erase a discovery. Once durable discovery storage exists, disable the preview flag to show question marks until collection. No encyclopedia data is persisted yet.
 
+## Contact knockback
+
+When an enemy hits Filadora, the attacker is pushed back by 150 units in Apprentice and 125 in Expert. Glass Bell adds 80 units to the first hit each battle, and an active Rejection potion adds 80 units per hit. Gravity Needle increases knockback by 10%. Enemy modifiers and the runway edge still apply.
+
 ## Combat traces
 
 Apprentice traces last 5 active seconds and recharge for 3 seconds. Expert traces last 2.5 active seconds and recharge for 10 seconds. The canvas clock shows the time left on the trace. Practice traces remain until hidden, replaced, or the session ends, and the Spells picker has no Practice recharge. Guided tutorial lessons keep their scripted timing.
@@ -129,7 +133,7 @@ Both modes accept unambiguous spells at 45% quality. Faint spans 45–59%, with 
 
 ### Goblin King commands
 
-The King has 800 HP and greets the Witch at the start of battle, then calls a command every 17 seconds of battle time. Chronos Denalis pauses his command timer, windup, and dialogue for the duration of its stun. He rolls from currently eligible commands, using each before repeating and never repeating back to back. “Guards, attack!” can be chosen twice. The King finishes his four-second call, then the minion takes 0.63 seconds to drop onto the right side of the runway, loses 60 HP on landing, and is stunned for 2.5 seconds. The King takes 80% less knockback during the four-second windup and resumes his march seven seconds after the call starts. Yum! can recur whenever he is missing at least 100 HP. The apple falls for 1.2 seconds while the King stands still, then crunches and restores 100 HP on impact.
+The King has 800 HP, deals 30 base damage to Filadora per hit, and greets the Witch at the start of battle, then calls a command every 17 seconds of battle time. Chronos Denalis pauses his command timer, windup, and dialogue for the duration of its stun. He rolls from currently eligible commands, using each before repeating and never repeating back to back. “Guards, attack!” can be chosen twice. The King finishes his four-second call, then the minion takes 0.63 seconds to drop onto the right side of the runway, loses 60 HP on landing, and is stunned for 2.5 seconds. The King takes 80% less knockback during the four-second windup and resumes his march seven seconds after the call starts. Yum! can recur whenever he is missing at least 100 HP. The apple falls for 1.2 seconds while the King stands still, then crunches and restores 100 HP on impact.
 
 Defense halves movement speed, reduces spell knockback by 80% before bonuses, blocks extra slows, cuts spell damage taken by 30%, and halves spell stun durations. Potions work normally. His hits against the player deal 20% less damage and trigger half recoil. His sword grows 35% over the first 1.5 seconds of Defense. Charge doubles his current marching speed and multiplies incoming knockback by 1.35 until the next command. Chevrons and dust mark the charge.
 
