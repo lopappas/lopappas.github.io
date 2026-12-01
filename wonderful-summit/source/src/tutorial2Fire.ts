@@ -1,6 +1,6 @@
 import {SPELLS,type Point,type SpellId} from './magic.ts';
 import {tutorial2FoundationBattle,newTutorial2,transitionTutorial2,type Tutorial2State,type Tutorial2Step,type Tutorial2Event,type Tutorial2Action} from './tutorial2.ts';
-import type {Battle} from './battle.ts';
+import {spellDamage,type Battle} from './battle.ts';
 export const DEWDROP_DEMO_MS=4500;
 export const TUTORIAL2_FIRE_STEPS:readonly Tutorial2Step[]=[
  {id:'fire-intro',kind:'dialogue',text:'Oh no! A fire slime has come to attack my village! I have a water spell to handle this.'},
@@ -14,7 +14,7 @@ export const TUTORIAL2_FIRE_STEPS:readonly Tutorial2Step[]=[
 ];
 export type Tutorial2FireState=Tutorial2State&{resetSerial:number;retry:boolean};
 export function newTutorial2Fire():Tutorial2FireState{return{...newTutorial2(TUTORIAL2_FIRE_STEPS),resetSerial:0,retry:false};}
-export function tutorial2FireBattle():Battle{const b=tutorial2FoundationBattle();return{...b,enemies:b.enemies.map(e=>({...e,hp:24,maxHP:24}))};}
+export function tutorial2FireBattle():Battle{const b=tutorial2FoundationBattle(),hp=Math.floor(spellDamage({element:'Fire'},60,'water'));return{...b,enemies:b.enemies.map(e=>({...e,hp,maxHP:hp}))};}
 const indexOf=(id:string)=>TUTORIAL2_FIRE_STEPS.findIndex(s=>s.id===id);
 function jump(state:Tutorial2FireState,id:string,reset=false):Tutorial2FireState{return{...state,index:indexOf(id),token:state.token+1,elapsedMs:0,resetSerial:state.resetSerial+(reset?1:0)};}
 export function fireActionAllowed(state:Tutorial2FireState,action:Tutorial2Action,spellId?:SpellId){

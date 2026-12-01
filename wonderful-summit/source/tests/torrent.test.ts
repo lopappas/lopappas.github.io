@@ -92,7 +92,7 @@ test('orbs use Steady Dewdrop damage and fixed knockback while defenses use cast
 test('cast snapshots damage bonuses and upgrades, consumes Fury once, and cooldown blocks recast',()=>{
  let b=setup();b.damageBonus=2;b.furyReady=true;b.upgrades.torrent=1;b.enemies[0].x=CONTACT_X;
  b=cast(b,60,()=>0);assert.equal(b.furyReady,false);assert.equal(cast(b),b);b.damageBonus=1;b.upgrades.torrent=0;
- b=advance(b,1);assert.equal(10000-b.enemies[0].hp,spellDamage({element:'Neutral'},60,'water',2,1)*2);
+ b=advance(b,1);assert.equal(10000-b.enemies[0].hp,15*1.25*2*2);
 });
 test('pause, terminal state, final splash cleanup, and encounter reset preserve lifecycle',()=>{
  const b=cast();assert.equal(stepBattle(b,0),b);const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,.1),paused);

@@ -24,7 +24,7 @@ test('nature clear and water heal/refill cannot be skipped by unrelated or stale
   assert.equal(transitionElement(s,{type:'action',action,token:s.token}).index,s.index+1);
  }
 });
-test('each 24 HP slime requires Steady or better with the correct advantageous spell',()=>{
+test('each 22 HP slime requires Steady or better with the correct advantageous spell',()=>{
  for(let lesson=0;lesson<3;lesson++)for(const quality of [48,59,60]){let b=launchSpell(elementBattle(lesson),quality,'blue',LESSONS[lesson].spell);for(let i=0;i<50;i++)b=stepBattle(b,.1);assert.equal(b.enemies[0].hp<=0,quality>=60);}
  for(const lesson of LESSONS){const s=at(`${lesson.id}-impact`);for(const result of [{spellId:null,quality:0,enemyHP:24},{spellId:lesson.spell,quality:59,enemyHP:1}]){const retry=resolveElementCast(s,{...result,token:s.token-1});assert.equal(elementStep(retry).id,`${lesson.id}-retry`);assert.equal(retry.resetSerial,s.resetSerial+1);assert.equal(retry.retry,true);}}
 });

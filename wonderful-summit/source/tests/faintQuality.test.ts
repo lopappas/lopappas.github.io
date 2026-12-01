@@ -11,11 +11,13 @@ const baseline=JSON.parse(readFileSync(new URL('./fixtures/faint-balance-0.3.6.j
 test('wider Faint preserves both endpoints and 60–100 values for spells with unchanged balance',()=>{
  for(const row of baseline){
   const q=row.q===48?45:row.q;
-  assert.equal(spellPower(row.id,q),row.power,`${row.id} power ${q}`);
+  const starter=['water','fire','nature'].includes(row.id);
+  const damageRebalanced=starter||row.id==='eruption'||row.id==='torrent';
+  if(!damageRebalanced)assert.equal(spellPower(row.id,q),row.power,`${row.id} power ${q}`);
   // Flame Blade was rebalanced after this fixture and has its own checks in nearSpells.test.ts.
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage. Its knockback still matches the baseline.
-  if(row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
+  if(!damageRebalanced&&row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
   if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),row.push,`${row.id} knockback ${q}`);
  }
 });
@@ -23,7 +25,7 @@ test('Faint interpolates over 45–59, remains monotonic and retains actual scor
  for(let q=45;q<=59;q++){
   const t=(q-45)/14;
   assert.equal(grade(q),'Faint');
-  assert.equal(spellPower('water',q),Math.round(7+4*t)-.5);
+  assert.equal(spellPower('water',q),Math.round(6+4*t));
   assert.ok(Math.abs(spellPower('sneakyVine',q)-(12+8*t))<1e-10);
   assert.ok(Math.abs(spellKnockback(q,'wave')-(40+14*t))<1e-10);
   assert.ok(Math.abs(nearKnockback('puddleGuard',q)-(54.74+(87.584-54.74)*t))<1e-10);

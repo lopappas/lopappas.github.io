@@ -6,12 +6,12 @@ import {launchSpell,stepBattle,spellDamage} from '../src/battle.ts';
 import {recognize,SPELLS} from '../src/magic.ts';
 function at(id:string){return{...newTutorial2Fire(),index:steps.findIndex(s=>s.id===id),token:10};}
 function outcome(quality:number){let b=launchSpell(tutorial2FireBattle(),quality,'blue','water');for(let i=0;i<10;i++)b=stepBattle(b,.1);return b;}
-test('the first lesson always starts with one 24 HP Fire slime and no attacks or relic modifiers',()=>{
- const b=tutorial2FireBattle();assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Fire');assert.equal(b.enemies[0].hp,24);assert.equal(b.enemies[0].maxHP,24);assert.equal(b.damageBonus,1);assert.equal(b.lotus,false);
+test('the first lesson always starts with one 22 HP Fire slime and no attacks or relic modifiers',()=>{
+ const b=tutorial2FireBattle();assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Fire');assert.equal(b.enemies[0].hp,22);assert.equal(b.enemies[0].maxHP,22);assert.equal(b.damageBonus,1);assert.equal(b.lotus,false);
  let next=b;for(let i=0;i<1000;i++)next=stepBattle(next,.1);assert.equal(next.playerHP,100);assert.equal(next.playerHits,0);assert.equal(next.enemies[0].x,b.enemies[0].x);
 });
 test('a 60 percent advantageous Dewdrop kills in one hit while all successful Faint scores cannot',()=>{
- for(let q=48;q<60;q++){assert.ok(spellDamage({element:'Fire'},q,'water')<24);assert.ok(outcome(q).enemies[0].hp>0);}
+ for(let q=45;q<60;q++){assert.ok(spellDamage({element:'Fire'},q,'water')<22);assert.ok(outcome(q).enemies[0].hp>0);}
  assert.equal(outcome(60).phase,'victory');assert.equal(outcome(60).enemies[0].hp,0);
 });
 test('the authored flow requires opening Spells, selecting Dewdrop and watching the demonstration before drawing',()=>{

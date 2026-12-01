@@ -41,7 +41,7 @@ for(const roll of [0,.34,.67])test(`full tutorial reaches completion with real c
     assert.ok(match.spell);const quality=!goblin&&!failed?59:match.quality;
     b=cast(b,match.spell.id,quality);
     if(!goblin&&!failed){failed=true;assert.ok(b.enemies[0].hp>0);}
-    else if(goblin)assert.equal(b.enemies[0].hp,perfect?0:51.5);
+    else if(goblin)assert.equal(b.enemies[0].hp,perfect?0:48);
     else assert.equal(b.phase,'victory');
     s=resolveM4Cast(s,{token,spellId:match.spell.id,quality,enemyHP:b.enemies[0].hp});
    }

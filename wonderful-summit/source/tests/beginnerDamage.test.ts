@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spellDamage,spellKnockback} from '../src/battle.ts';
+import {spellUpgradePreview} from '../src/spellbook.ts';
 import {power,knockback} from '../src/magic.ts';
-test('three starter spells match every approved damage endpoint and upgrade by 25 percent',()=>{
+test('three starter spells match every approved damage endpoint and upgrade by 20 percent',()=>{
  for(const id of ['water','fire','nature'] as const){
-  for(const [q,damage] of [[45,6.5],[59,10.5],[60,16.5],[69,21.5],[70,25.5],[79,30.5],[80,35.5],[100,51.5]]){
+  assert.equal(spellUpgradePreview(id)?.nextBonus,20);
+  for(const [q,damage] of [[44,0],[45,6],[52,8],[59,10],[60,15],[65,18],[69,20],[70,24],[75,26],[79,28],[80,33],[85,37],[89,40],[90,42],[95,45],[100,48]]){
    assert.equal(spellDamage({element:'Neutral'},q,id),damage);
-   assert.equal(spellDamage({element:'Neutral'},q,id,1,1),damage*1.25);
+   assert.equal(spellDamage({element:'Neutral'},q,id,1,1),Math.round(damage*1.2*10)/10);
   }
   for(let q=45;q<=100;q++){
    const damage=spellDamage({element:'Neutral'},q,id);
-   assert.equal(spellDamage({element:'Neutral'},q,id,1,1),damage*1.25);
+   assert.equal(spellDamage({element:'Neutral'},q,id,1,1),Math.round(damage*1.2*10)/10);
    if(q>45)assert.ok(damage>=spellDamage({element:'Neutral'},q-1,id));
   }
  }

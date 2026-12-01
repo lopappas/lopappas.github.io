@@ -99,7 +99,8 @@ export const SPELLS:Spell[]=[
  {id:'constellation',rarity:'Legendary',name:'Wish',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
-export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):id==='bolt'||id==='toxicTwig'||id==='eruption'?.2:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
+function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
+export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'||id==='eruption'?.2:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -348,10 +349,11 @@ export function spellPower(id:SpellId,quality:number):number{
  if(id==='constellation'||id==='toxicTwig')return 0;
  if(isGuardianSpell(id))return guardianStats(id,quality).baseDamage;
  if(id==='sneakyVine'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const q=balanceQuality(quality),[lo,hi,min,max]=q<60?[48,59,12,20]:q<70?[60,69,27,36]:q<80?[70,79,43,58]:[80,100,67,95];return min+(max-min)*(q-lo)/(hi-lo);}
- if(!['water','fire','nature'].includes(id))return power(quality);
+ if(!isStarterSpell(id))return power(quality);
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
- const q=balanceQuality(quality),[lo,hi,min,max]=q<60?[48,59,7,11]:q<70?[60,69,17,22]:q<80?[70,79,26,31]:[80,100,36,52];
- return Math.round(min+(max-min)*(q-lo)/(hi-lo))-.5;
+ const q=Math.min(100,quality);
+ const [lo,hi,min,max]=q<60?[45,59,6,10]:q<70?[60,69,15,20]:q<80?[70,79,24,28]:q<90?[80,89,33,40]:[90,100,42,48];
+ return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
 export function knockback(quality:number){return accuracyStrength(quality).knockback;}
 export function starterKnockback(quality:number){

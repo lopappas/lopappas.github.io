@@ -136,7 +136,7 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  assert.equal(spellKnockback(80,'constellation'),0);
  Object.assign(shielded.enemies[0],{element:'Neutral'});
  const spell=hitWithSpell(shielded,80,'water');
- assert.equal(shielded.enemies[0].hp-spell.enemies[0].hp,spellDamage(baseEnemy,80,'water',1.28,0,shielded.time));
+ assert.ok(Math.abs(shielded.enemies[0].hp-spell.enemies[0].hp-spellDamage(baseEnemy,80,'water',1.28,0,shielded.time))<1e-8);
 });
 
 test('a Wish bottle reserves the cast and a spent cast blocks subsequent bottles',()=>{

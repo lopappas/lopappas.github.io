@@ -47,7 +47,7 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(cast(at(state,15)).casts,2);
 
  const impact=at(warned,.8);
- const hit=45.2625;
+ const hit=42.075;
  assert.deepEqual(impact.enemies.map(e=>e.hp),[100-hit,100,100,100]);
  assert.deepEqual(impact.eruptionWarnings,[]);
  assert.equal(impact.magma[0].impactY,COMBAT_LANE_Y[0]);
@@ -57,9 +57,9 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(impact.enemies[1].impactStunUntil,undefined);
  assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.12,.12,.12,0]);
  assert.deepEqual(at(impact,1.299).enemies.map(e=>e.hp),[100-hit,100,100,100]);
- assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[51.7375,97,97,100]);
+ assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[54.925,97,97,100]);
  const cooled=at(impact,7.8);
- assert.deepEqual(cooled.enemies.map(e=>e.hp),[12.7375,58,58,100]);
+ assert.deepEqual(cooled.enemies.map(e=>e.hp),[15.925,58,58,100]);
  assert.deepEqual(cooled.magma,[]);
  assert.deepEqual(at(cooled,8).enemies.map(e=>e.hp),cooled.enemies.map(e=>e.hp));
 });
@@ -114,7 +114,7 @@ test('Eruption+ deals 20% more direct damage and seventeen 4-damage ticks at 80%
  battle.enemies[1].hp=150;
  const state=cast({...battle,upgrades:{eruption:1}});
  const impact=at(state,.8);
- assert.equal(impact.enemies[0].hp,45.685);
+ assert.equal(impact.enemies[0].hp,49.51);
  assert.equal(impact.magma[0].damage,4);
  assert.equal(impact.magma[0].until,9.3);
  assert.equal(at(impact,1.3).enemies[1].hp,146);
