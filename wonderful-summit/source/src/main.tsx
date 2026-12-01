@@ -180,7 +180,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  }
  function chooseTrace(spell:Spell){const tutorial=tutorial2Ref.current;if(tutorial&&!tutorial.canAction('select',spell.id)||pausedRef.current||battleRef.current.phase!=='active')return;if(!placeTrace(spell))return;closeQuickSpells();tutorial?.onAction('select',tutorial.token,spell.id);}
  function placeTrace(spell:Spell){
-  const mode=tutorial2&&!tutorial2.freeCombat?'guided':apprentice?'apprentice':'expert',time=battleRef.current.time;
+  const mode=practiceRef.current?'practice':tutorial2&&!tutorial2.freeCombat?'guided':apprentice?'apprentice':'expert',time=battleRef.current.time;
   if(!trace.current.select(spell.id,journey.spells,mode,time))return false;
   setGuide(spell);
   setTracePulse(null);
@@ -331,8 +331,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   if(!canAct('book')||pausedRef.current||book)return;
   cancelCharge();
   active.current=null;
-  trace.current.hide();
-  setGuide(null);
+  if(!practiceRef.current){trace.current.hide();setGuide(null);}
   setLearning(null);
   setLearningDemo(false);
   setFizzles(0);

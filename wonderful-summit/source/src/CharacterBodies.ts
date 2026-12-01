@@ -34,9 +34,10 @@ export const SlimeBody=memo(function SlimeBody({ color, attacking, practice, roc
         rocky && React.createElement("g", { shapeRendering: "crispEdges" },
             React.createElement("path", { d: "M-25-22h11v8h-11zM9-26h12v9H9zM-31 1h8v12h-8zM21 4h8v9h-8z", fill: "#717d78" }),
             React.createElement("path", { d: "M-10-28h6v5h5v7M19-13v7h6", fill: "none", stroke: "#53615b", strokeWidth: "2" })))); });
-export const GoblinBody=memo(function GoblinBody({swordScale=1,swordGlow=0}:{swordScale?:number;swordGlow?:number}) { useLayoutEffect(()=>performanceMetrics.recordArtCommit()); return React.createElement(React.Fragment, null,
+export const GoblinBody=memo(function GoblinBody({swordScale=1,swordGlow=0,fallen=false}:{swordScale?:number;swordGlow?:number;fallen?:boolean}) { useLayoutEffect(()=>performanceMetrics.recordArtCommit()); return React.createElement(React.Fragment, null,
     React.createElement("path", { d: "M-29-50h58v33H-29zM-40-43h11v12h-11zM29-43h11v12H29z", fill: "#91ac65" }),
-    React.createElement("path", { d: "M-21-49h43v9h-43zM-14-39h7v7h-7zM10-39h7v7h-7z", fill: "#354132" }),
+    React.createElement("path", { d: fallen ? "M-21-49h43v9h-43z" : "M-21-49h43v9h-43zM-14-39h7v7h-7zM10-39h7v7h-7z", fill: "#354132" }),
+    fallen && React.createElement("path", { d: "M-16-39l10 10m0-10-10 10m24-10 10 10m0-10-10 10", fill: "none", stroke: "#253022", strokeWidth: 2.5 }),
     React.createElement("path", { d: "M-12-22h25v5h-25z", fill: "#e7d7ae" }),
     React.createElement("path", { d: "M-23-15h46v34h-46zM-28 17h18v8h-18zM11 17h18v8H11z", fill: "#74584b" }),
     React.createElement("path", { d: "M-18-10h36v7h-36z", fill: "#bc9764" }),

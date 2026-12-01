@@ -8,7 +8,7 @@ import {ScorchyArt,ScorchyDeathArt,ScorchyFireballArt} from './ScorchyArt';
 import {ShroomyArt,ShroomyShotArt,ShroomySporesArt} from './ShroomyArt';
 import {GUARDIAN_CONTACT_ANIMATION_SECONDS} from './guardian';
 import {TorrentArt} from './TorrentArt';
-import {GOBLIN_KING_SCALE,KING_BOOST,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDefending,kingDialogue,kingWindingUp} from './goblinKing';
+import {GOBLIN_KING_SCALE,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_CHARGE_VIBRATIONS_PER_SECOND,KING_MINION_FALL_SECONDS,KING_OPENING_LINE,kingBonuses,kingCharging,kingCommandAge,kingDefenseSwordScale,kingDefending,kingDialogue,kingWindingUp} from './goblinKing';
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
@@ -116,6 +116,7 @@ return <><div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BO
 <ScorchyArt battle={battle}/>
 <ShroomyArt battle={battle}/>
 {activeKing&&<GoblinKingLandingMarker battle={battle} king={activeKing}/>}
+{king&&battle.kingRetreat&&<FallenGoblinKing king={king} laneY={enemyY(king.id,battle.encounter,king.lane)} age={battle.time-battle.kingRetreat.startedAt}/>}
 {enemies.map(e=>{const dialogue=battle.phase==='active'?kingDialogue(e,battle.time):null,frozen=enemyFrozen(e,battle.freezeUntil,battle.time),groupedEnemy=grouped&&!e.goblinKing,status=groupedEnemy?null:enemyStatusLabel(e,battle),color=colorForEnemy(e),guardianAttackAge=battle.time-(e.guardianHitAt??-Infinity),guardianAttack=guardianAttackAge<GUARDIAN_CONTACT_ANIMATION_SECONDS,stunned=Math.max(e.stunUntil,e.impactStunUntil??0,e.sporeStunUntil??0)>battle.time;
 const bodyY=enemyArtY(e,battle.encounter);
 const dialogueWidth=dialogue===KING_OPENING_LINE?370:264;
@@ -195,6 +196,21 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
  </svg>
 </div>}
 </>;
+}
+
+function FallenGoblinKing({king,laneY,age}:{king:Battle['enemies'][number];laneY:number;age:number}){
+ const progress=Math.min(1,Math.max(0,age/KING_DEATH_FALL_SECONDS));
+ const angle=90*progress**2;
+ const fallRight=king.x<540;
+ const radians=angle*Math.PI/180,sin=Math.sin(radians),cos=Math.cos(radians);
+ // Keep the side of the sprite that meets the ground on the King’s lane.
+ const ground=fallRight?Math.max(29*sin,40*sin-56*cos):Math.max(45*sin+7*cos,50*sin-38*cos);
+ return <g transform={`translate(${king.x} ${laneY})`} role="img" aria-label="Fallen Goblin King with X eyes" pointerEvents="none">
+  <ellipse cx={(fallRight?1:-1)*57*sin} rx={54+35*sin} ry="7" fill="#203d32" opacity=".35"/>
+  <g transform={`translate(0 ${-ground*GOBLIN_KING_SCALE}) rotate(${fallRight?angle:-angle}) scale(${GOBLIN_KING_SCALE}) translate(0 -25)`} shapeRendering="crispEdges">
+   <GoblinBody fallen/><CrownBody/>
+  </g>
+ </g>;
 }
 
 function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){

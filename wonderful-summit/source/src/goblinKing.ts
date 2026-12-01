@@ -1,4 +1,5 @@
 export const GOBLIN_KING_SCALE=1.35*1.15;
+export const KING_DEATH_FALL_SECONDS=.5;
 export const KING_COMMAND_INTERVAL=17;
 export const KING_SUMMON_SECONDS=7;
 export const KING_MINION_DELAY=4;

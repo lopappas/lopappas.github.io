@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.89-alpha',publishedAt:'2026-12-01T08:18:40Z',model:'GPT-6.2 Sol',changes:['Practice spell traces stay until you hide or replace them. Spells is always ready in Practice.','The Goblin King falls and stays on the runway when defeated.']},
  {version:'0.4.88-alpha',publishedAt:'2026-11-30T20:30:57Z',model:'GPT-6.2 Sol',changes:['Alchemize uses a narrow vial outline with a flat top and rounded base.','Summoned guards are stunned for 2.5 seconds on landing. The King has five points less base knockback resistance, and the Spells button keeps its previous size with larger text.']},
  {version:'0.4.87-alpha',publishedAt:'2026-11-30T20:08:45Z',model:'GPT-6.2 Sol',changes:['Apprentice traces last five seconds with a three-second recharge. Expert traces last 2.5 seconds.','The Spells button is larger, and a small clock below Clear shows how long a trace has left.']},
  {version:'0.4.86-alpha',publishedAt:'2026-11-30T19:14:17Z',model:'GPT-6.2 Sol',changes:['The Spells button uses a quieter Beautiful style and glows after two fizzles. Rando boss rerolls the Act 1 boss.','Slime Mother moves faster and resists more knockback. The Goblin King takes 35% extra knockback during Charge, and his stat cards appear over the combat UI.']},

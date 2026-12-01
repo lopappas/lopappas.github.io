@@ -55,7 +55,12 @@ test('direct hits apply grade-based knockback including Sneaky Vine and interrup
 test('King attacks for exactly 34 damage with normal goblin timing and produces normal boss rewards on victory',()=>{
  let b=field();b.approachAt=0;b.difficulty=1.2;b.enemies[0].x=CONTACT_X;
  b=stepBattle(b,.01);assert.equal(b.enemies[0].attackAt,.66);b=advance(b,.64);assert.equal(b.playerHP,100);b=advance(b,.02);assert.equal(b.playerHP,66);
- const dead=hitWithSpell({...field(),enemies:[{...field().enemies[0],hp:1}]},100,'water');assert.equal(dead.phase,'victory');assert.equal(dead.motherSplit,null);
+ const slain=hitWithSpell({...field(),enemies:[{...field().enemies[0],hp:1}]},100,'water');
+ assert.equal(slain.phase,'active');assert.equal(slain.kingRetreat?.startedAt,slain.time);
+ assert.equal(advance(slain,.5).phase,'active');
+ const dead=advance(slain,.7);
+ assert.equal(dead.phase,'victory');assert.equal(dead.motherSplit,null);
+ assert.equal(dead.enemies[0].hp,0);assert.equal(dead.enemies[0].x,slain.enemies[0].x);
  const reward=finishBattle({...newRun(),screen:'battle',node:11,bossEncounter:'goblinKing'},dead,()=>.99);assert.equal(reward.screen,'rewards');assert.equal(reward.reward?.gold,54);
 });
 

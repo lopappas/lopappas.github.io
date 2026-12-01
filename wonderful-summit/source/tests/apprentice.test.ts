@@ -132,3 +132,22 @@ test('Spells button progress reflects the trace recharge in each mode',()=>{
  assert.equal(guided.durationFraction(3),0);
  assert.equal(guided.advance(60),false);
 });
+
+test('Practice keeps traces after casts, with immediate switching and no expiry',()=>{
+ const trace=new CombatTrace(),known=['alchemize','constellation','snowman'] as const;
+ let battle=newBattle('active');
+ for(const id of known){
+  const before=battle;
+  assert.equal(trace.select(id,[...known],'practice',battle.time),true);
+  assert.equal(trace.canSelect(battle.time),true);
+  assert.equal(trace.buttonProgress(battle.time),1);
+  assert.equal(trace.durationFraction(battle.time),0);
+  battle=launchSpell(before,100,'#fff',id);
+  assert.equal(trace.dismissAfterOneUseCast(before,battle),false);
+  assert.equal(trace.dismissAfterCast(id,30),false);
+  assert.equal(trace.advance(battle.time+120),false);
+  assert.equal(trace.spellId,id);
+ }
+ trace.hide();
+ assert.equal(trace.spellId,null);
+});

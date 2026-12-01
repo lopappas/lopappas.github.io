@@ -1,11 +1,12 @@
 import {spellCooldownRemaining,type Battle} from './battle.ts';
 import type {SpellId} from './magic.ts';
 export type PlayMode='apprentice'|'expert';
-type TraceMode=PlayMode|'guided';
+type TraceMode=PlayMode|'guided'|'practice';
 const TIMING={
  apprentice:{duration:5,cooldown:3},
  expert:{duration:2.5,cooldown:10},
  guided:{duration:Infinity,cooldown:0},
+ practice:{duration:Infinity,cooldown:0},
 };
 /** All deadlines use battle time, so pause/hidden time does not consume a trace or cooldown. */
 export class CombatTrace{
@@ -38,6 +39,7 @@ export class CombatTrace{
   return spellCooldownRemaining(previous,id)>0&&spellCooldownRemaining(next,id)===0?id:null;
  }
  dismissAfterOneUseCast(previous:Battle,next:Battle){
+  if(this.mode==='practice')return false;
   const completed=this.spellId==='constellation'? !previous.constellation&&!!next.constellation:
    this.spellId==='alchemize'&&next.alchemizeUsed&&(!previous.alchemizeUsed||previous.alchemizeAt!==next.alchemizeAt);
   if(!completed)return false;
