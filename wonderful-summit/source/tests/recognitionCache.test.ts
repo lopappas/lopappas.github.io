@@ -57,7 +57,7 @@ test('scoring diagnostics preserve recognition and overlay the exact winning var
  const observed=recognize(drawing,undefined,0,analysis=>{
   assert.equal(analysis.matches[0].variant,1);
   assert.equal(analysis.matches[0].spell.id,'firestorm');
-  assert.deepEqual(analysis.matches.map(({spell,score})=>({spell,quality:score.quality,error:score.error})),baseline.candidates);
+  assert.deepEqual(analysis.matches.map(({spell,score})=>({spell,quality:score.quality,recognitionQuality:score.recognitionQuality,error:score.error})),baseline.candidates);
   const overlay=spellScoringOverlay(analysis)!;
   assert.equal(overlay.ink.length,141);
   assert.deepEqual(overlay.trace.map(stroke=>stroke.length),drawing.map(stroke=>stroke.length));
@@ -88,6 +88,29 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
  assert.deepEqual(result,recognize(rough,['toxicTwig']));
 });
 
+test('the first three percent of each point gap is discounted by 75 percent in both directions, with ink length unchanged',()=>{
+ const drawing:Strokes=[
+  [{x:298,y:1104},{x:297,y:922},{x:452,y:917},{x:453,y:1093}],
+  [{x:236,y:1107},{x:244,y:1103},{x:521,y:1102}],
+ ];
+ const result=recognize(drawing,undefined,0,analysis=>{
+  const match=analysis.matches.find(m=>m.spell.id==='snowman')!;
+  const {ink,reference}=spellScoringOverlay(analysis,'snowman')!;
+  const gaps=[...ink,...reference].map(point=>point.distance);
+  assert.ok(gaps.some(gap=>gap>0&&gap<.03));
+  assert.ok(gaps.some(gap=>gap>.03));
+  const mean=(points:typeof ink)=>points.reduce((sum,{distance})=>
+   sum+Math.min(distance,.03)*.25+Math.max(0,distance-.03),0)/points.length;
+  const expected=(mean(ink)+mean(reference))/2;
+  assert.ok(Math.abs(match.score.effectiveError-expected)<1e-12);
+  assert.equal(match.score.shapeFactor,Math.exp(-match.score.effectiveError*13));
+  assert.equal(match.score.lengthPenalty,Math.exp(-Math.abs(Math.log(match.score.lengthRatio))*1.8));
+  assert.equal(match.score.recognitionQuality,59);
+  assert.equal(match.score.quality,75);
+ });
+ assert.equal(result.spell?.id,'snowman');
+ assert.equal(result.quality,75);
+});
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
  const eligible=['Drudge Bog','Firestorm'];
  for(const spell of SPELLS){

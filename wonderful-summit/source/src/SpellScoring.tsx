@@ -92,6 +92,7 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      </select></label>
      <span>Reference: {match.variant===0?'Main shape':`Variant ${match.variant}`}</span>
      <span>Shape only: {percent(match.score.shapeFactor)}</span>
+     {match.score.recognitionQuality!==match.score.quality&&<span>Recognition confidence: {match.score.recognitionQuality}%</span>}
      <span>Ink length: {percent(match.score.lengthRatio)} of reference (×{match.score.lengthPenalty.toFixed(2)})</span>
      {match.score.specialFactor!==1&&<span>Spell-specific penalty: ×{match.score.specialFactor.toFixed(2)}</span>}
      {comparison?<span>Reference match: {match.score.quality}%</span>:<>
