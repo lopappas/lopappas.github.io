@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-01
+Updated: 2026-12-03
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,7 +11,7 @@ Updated: 2026-12-01
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in Expert and 225 in Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
+Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in both Expert and Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
 
 Drawn spells use five base cast holds from 0.4 to 1.2 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 25%. Fizzles and Heart Rock use a base half-second hold.
 

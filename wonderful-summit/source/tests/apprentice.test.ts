@@ -5,7 +5,7 @@ import {finishOpening,newRun,selectMode,startRun,battleForRun,finishBattle,retur
 import {stepBattle,CONTACT_X,newBattle,ENEMY_RUNWAY_SIZE,launchSpell,drinkPotion} from '../src/battle.ts';
 
 test('both modes enter the same adventure, preserve mode across battles, and reset on a fresh menu',()=>{
- for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.contactBasePush,mode==='apprentice'?225:200);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
+ for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
 test('Apprentice guides last five seconds and recharge for three seconds',()=>{
@@ -93,8 +93,9 @@ test('Expert traces last 2.5 active seconds then recharge for ten seconds',()=>{
  assert.equal(trace.canSelect(19),false);
  assert.equal(trace.canSelect(30),true);
 });
-test('contact push uses each mode’s base plus flat bonuses and Gravity Needle',()=>{
- for(const [mode,basePush] of [['expert',200],['apprentice',225]] as const){
+test('both modes have 200 units of base contact recoil with the existing bonuses',()=>{
+ for(const mode of ['expert','apprentice'] as const){
+  const basePush=200;
   for(const [relics,rejection,expectedDamage,expectedPush] of [
    [[],false,6,basePush],
    [[],true,3,basePush+80],
