@@ -35,7 +35,7 @@ export const M4_LESSONS=[...ELEMENT_LESSONS,{id:'goblin',spell:'fire',name:'Hear
 export const newM4Tutorial=(startAtGoblin=false):Tutorial2FireState=>({...newElementTutorial(),...newTutorial2(M4_STEPS),index:startAtGoblin?ELEMENT_STEPS.length:0});
 export const m4Lesson=(s:Tutorial2FireState)=>s.phase==='complete'||s.index>=ELEMENT_STEPS.length?3:elementLesson(s);
 const goblinHPAfterFaint=spellDamage({element:'Neutral'},100,'fire');
-const NEPHEW_SPELL_QUALITY=55;
+const NEPHEW_SPELL_QUALITY=49;
 const goblinHP=goblinHPAfterFaint+spellDamage({element:'Neutral'},NEPHEW_SPELL_QUALITY,'fire');
 export function goblinBattle(){const b=elementBattle(0);return{...b,potions:{...b.potions,heal:0},enemies:b.enemies.map(e=>({...e,kind:'goblin' as const,element:'Neutral' as const,initialElement:'Neutral' as const,hp:goblinHP,maxHP:goblinHP}))};}
 export const m4Battle=(lesson:number,ambush=false)=>lesson===3?goblinBattle():elementBattle(lesson,ambush);

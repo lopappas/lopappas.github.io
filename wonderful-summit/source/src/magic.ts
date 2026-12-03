@@ -231,8 +231,8 @@ function meanNearestLine(points:Point[],segments:ScoringSegment[]){
  for(const point of points){
   const gap=nearestLineDistance(point,segments);
   sum+=gap;
-  // The first 3% of normalized size counts at one quarter of its original penalty.
-  discounted+=Math.min(gap,.03)*.75;
+  // The first 1% of normalized size counts at one quarter of its original penalty.
+  discounted+=Math.min(gap,.01)*.75;
  }
  return {error:sum/points.length,effectiveError:(sum-discounted)/points.length};
 }
