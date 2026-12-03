@@ -11,7 +11,7 @@ import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
 import {KING_APPLE_HEAL,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,KING_MINION_LANDING_STUN,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStandardKnockbackReduction,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
-import {isNearSpell,nearDamage,nearKnockback,thistleStats,THISTLE_SLOW,type NearSpell} from './nearSpells.ts';
+import {isNearSpell,nearDamage,nearKnockback,thistleStats,thistleSlow,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
 import {bogEffect,extendBog,type Bog} from './bog.ts';
 import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestorm} from './firestorm.ts';
@@ -158,17 +158,27 @@ export function bogSlow(state:Battle,e:Enemy,time:number){
  const portion=bog.portions.find(p=>p.until>time);if(!portion||elementalMatchup('Nature',e.element).immuneEffects||rockyDefense(e.rocky,portion.quality).immuneEffects)return 0;
  return bogEffect(portion.quality,portion.upgrade).slow;
 }
-// Snaily boosts the strongest regular slow. Spores add their own slow independently.
+const MAX_SPELL_SLOW=.75;
+// Distinct spells slow remaining movement speed. Recasts of one spell use its strongest active effect.
 export function spellSlow(state:Battle,e:Enemy,time:number){
  if(kingDefending(e))return 0;
- const amount=Math.max(bogSlow(state,e,time),time<e.chronosSlowUntil?.55:0,...e.leafSlows.filter(f=>f.until>time).map(f=>f.amount),time<e.slowUntil&&e.leafSlows.length===0?.55:0);
- const boost=amount>0 && state.snaily ? .05 : 0;
+ const bramble=e.leafSlows.reduce((strongest,leaf)=>leaf.until>time?Math.max(strongest,leaf.amount):strongest,0);
+ const chronos=time<e.chronosSlowUntil||time<e.slowUntil&&e.leafSlows.length===0?.55:0;
+ let slow=bogSlow(state,e,time);
+ slow+=(1-slow)*bramble;
+ slow+=(1-slow)*chronos;
+ // Snaily still adds five points once to regular slows, and two spores retain their per-stack bonus.
+ if(slow>0&&state.snaily)slow=Math.min(1,slow+.05);
  const sporeSlow=e.spores?.reduce((total,spore)=>
   spore.ticks>0&&spore.nextTick+spore.ticks-1>time+1e-9?total+(spore.slow??shroomySporeSlow()):total,0)??0;
+ slow+=(1-slow)*sporeSlow;
  const inMagma=state.magma.some(pool=>pool.started<=time&&time<pool.until&&magmaContains(pool,e.x,enemyY(e.id,state.encounter,e.lane)));
- const inThistles=state.thistle&&time>=state.thistle.started&&e.x>=CONTACT_X&&e.x<=CONTACT_X+state.thistle.range;
- const slow=Math.max(inMagma?MAGMA_SLOW:0,inThistles?THISTLE_SLOW:0,Math.min(1,amount+boost+sporeSlow));
- return slow*(e.element==='Nature'?.5:1);
+ if(inMagma)slow+=(1-slow)*MAGMA_SLOW;
+ const thistle=state.thistle;
+ if(thistle&&time>=thistle.started&&e.x>=CONTACT_X&&e.x<=CONTACT_X+thistle.range){
+  slow+=(1-slow)*thistleSlow(thistle.cast.bonuses.upgrade);
+ }
+ return Math.min(MAX_SPELL_SLOW,slow)*(e.element==='Nature'?.5:1);
 }
 export function bogTickDamage(e:Pick<Enemy,'element'>&Partial<Pick<Enemy,'rocky'|'shield'|'kingOrders'>>,q:number,upgrade=0,bonus=1,multiplier=1,midnight=0,time=0,twilight=false){
  return Math.round(bogEffect(q,upgrade).damage*bonus*multiplier*(1+midnight)*(twilight&&q>=60?1.15:1)*elementalMatchup('Nature',e.element).damage*rockyDefense(!!e.rocky,q).damage*shieldProtection(e.shield,time)*kingDamageMultiplier(e)*1e6)/1e6;

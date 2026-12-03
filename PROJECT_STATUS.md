@@ -11,6 +11,8 @@ Updated: 2026-12-03
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Distinct spell slows compound on remaining movement speed, capped at 75%. A spell contributes only its strongest active slow, while Shroomy retains its two-spore stack mechanic. Snaily adds its existing five percentage points once to regular slowing effects. Nature resistance still halves the combined result. Thistle Bush's base and upgraded slows are 20% and 25%.
+
 Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in both Expert and Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
 
 Drawn spells use five base cast holds from 0.4 to 1.2 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 25%. Fizzles and Heart Rock use a base half-second hold.
@@ -35,7 +37,7 @@ Torrent drops one orb per second. One randomly chosen slot per group of four can
 
 Constellation’s sky hat is 20% smaller and its popup finishes fading when the hat reaches 20% opacity. Alchemize uses its original Ancient cast sound.
 
-Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 15%. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
+Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 20%, or 25% with its upgrade. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
 
 Cursed Twig bypasses wooden shields. Spell Details ranks ambiguous matches from most to least likely. Snowman’s trace has 30% longer arms, and Eruption’s trace is 30% thinner. Eruption sizzles while smoke rises and rumbles on impact. Shroomy’s spores make a soft sand shake on impact.
 

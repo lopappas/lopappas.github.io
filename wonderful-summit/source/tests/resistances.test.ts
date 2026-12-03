@@ -90,11 +90,11 @@ test('goblin knockback resistance turns off only during the rush',()=>{
  }
 });
 
-test('Nature slows are halved after the strongest slow and modifiers are combined',()=>{
+test('Nature slows are halved after multiplicative stacking and the cap',()=>{
  const battle=newBattle('active','slime',()=>0);
  const enemy={...battle.enemies[0],x:350,leafSlows:[{until:2,amount:.4}]};
  assert.equal(spellSlow({...battle,snaily:true},enemy,0),.45);
  assert.equal(spellSlow({...battle,snaily:true},{...enemy,element:'Nature'},0),.225);
  const thistles=launchSpell(battle,80,'#000','thistleBush');
- assert.equal(spellSlow(thistles,{...enemy,leafSlows:[],element:'Nature'},0),.075);
+ assert.equal(spellSlow(thistles,{...enemy,leafSlows:[],element:'Nature'},0),.1);
 });

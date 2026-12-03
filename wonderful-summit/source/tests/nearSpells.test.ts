@@ -176,10 +176,12 @@ test('Puddle Guard deals low damage that rises with quality, and its upgrade add
  }
 });
 
-test('Thistle Bush slows enemies within its range by 10% at every grade and never slows outside',()=>{
- for(const q of [45,60,70,80,100]){
-  const battle=launchSpell(field([370,570]),q,'#fff','thistleBush');
-  assert.equal(spellSlow(battle,battle.enemies[0],battle.time),.15);
+test('Thistle Bush slows by 20 percent or 25 percent upgraded at every grade and never slows outside',()=>{
+ for(const q of [45,60,70,80,100])for(const upgrade of [0,1]){
+  const battle=launchSpell({...field([370,570]),upgrades:{thistleBush:upgrade}},q,'#fff','thistleBush');
+  // A subsequent change to owned upgrades cannot alter an already-cast thicket.
+  battle.upgrades={thistleBush:1-upgrade};
+  assert.equal(spellSlow(battle,battle.enemies[0],battle.time),upgrade===1?.25:.2);
   assert.equal(spellSlow(battle,battle.enemies[1],battle.time),0);
   assert.equal(spellSlow({...battle,thistle:null},battle.enemies[0],battle.time),0);
  }
@@ -205,6 +207,7 @@ test('Thistle upgrade adds 0.4 per tick and 15 percent actual-damage budget at e
  const preview=spellUpgradePreview('thistleBush')!;
  assert.equal(preview.currentDamage,2.25);assert.equal(preview.nextDamage,2.65);
  assert.equal(preview.currentThreshold,70);assert.equal(preview.nextThreshold,80.5);
+ assert.deepEqual(preview.thornSlow,{current:20,next:25});
 });
 
 test('Thistle appearance time and upgraded budget snapshot on drawn and bottled casts and restart on replacement',()=>{
