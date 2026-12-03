@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.4.97-alpha',publishedAt:'2026-12-03T12:14:21Z',model:'GPT-6.2',changes:['Scorchy’s explosion radius is 20% larger, with an additional 20% increase for Scorchy+.','Snowman has 10% more base health.']},
  {version:'0.4.96-alpha',publishedAt:'2026-12-03T11:54:53Z',model:'GPT-6.2',changes:['Eruption deals less direct damage and magma lasts less time, deals 2 damage every half-second, and slows enemies by 15%.','Eruption+ has a larger magma pool, 2.5 damage per tick, an 18% slow, and one extra second of duration.']},
  {version:'0.4.95-alpha',publishedAt:'2026-12-03T11:38:46Z',model:'GPT-6.2',changes:['Different spell slows now stack with diminishing returns, up to a maximum of 75%.','Thistle Bush slows by 20%, or 25% when upgraded.']},
  {version:'0.4.94-alpha',publishedAt:'2026-12-03T11:32:06Z',model:'GPT-6.2',changes:['Enemy attacks now send the attacker 200 units back in both Apprentice and Expert, before modifiers.']},

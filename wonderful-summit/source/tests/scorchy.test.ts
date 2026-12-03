@@ -130,7 +130,7 @@ test('Snowman and Scorchy can coexist and the leading guardian takes the contact
  const struck=advance(summoned,.01);
  assert.equal(struck.scorchy?.hp,82);
  assert.equal(struck.scorchy?.x,CONTACT_X+60);
- assert.equal(struck.snowman?.hp,178.25);
+ assert.equal(struck.snowman?.hp,196.075);
  assert.ok(struck.scorchy?.shot&&struck.snowman?.shot);
  const push=hitWithSpell(struck,80,'water');
  assert.ok(push.enemies[0].push);
@@ -179,28 +179,34 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
  assert.ok(Math.abs(unarmored.enemies[0].hp-(120-18))<1e-8);
 });
 
-test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of damage and stuns nearby foes once',()=>{
- const field=newBattle('active','pack',()=>0);
- field.upgrades.scorchy=1;
- field.approachAt=0;
- field.enemies=[8,14,45].map((offset,index)=>({...field.enemies[0],id:index+1,element:'Neutral',hp:200,maxHP:200,
-  x:CONTACT_X+offset,lane:([1,0,2] as const)[index],
- }));
- let battle=summon(field);
- battle.scorchy={...battle.scorchy!,hp:1,shot:null,nextShotAt:Infinity};
- battle=advance(battle,.01);
- assert.equal(battle.scorchy,null);
- assert.equal(battle.scorchyDeaths?.length,1);
- battle=advance({...battle,approachAt:Infinity},1.49);
- assert.deepEqual(battle.enemies.map(enemy=>enemy.hp),[200,200,200]);
- const blast=advance(battle,.01);
- assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),[160,160,200]);
- assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.51)<1e-9);
- assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.51)<1e-9);
- assert.equal(blast.enemies[2].impactStunUntil,undefined);
- assert.deepEqual(guardianAttackCues(battle,blast),['scorchyExplosion']);
- const later=advance(blast,.5);
- assert.deepEqual(later.enemies.map(enemy=>enemy.hp),[160,160,200]);
- assert.deepEqual(guardianAttackCues(blast,later),[]);
- assert.equal(later.scorchyDeaths?.length,0);
+test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of damage within its base or upgraded radius',()=>{
+ assert.deepEqual(spellUpgradePreview('scorchy')?.blastRadius,{current:78,next:93.6});
+ for(const upgrade of [0,1]){
+  const field=newBattle('active','pack',()=>0);
+  field.upgrades.scorchy=upgrade;
+  field.approachAt=0;
+  field.enemies=[8,14,45,75].map((offset,index)=>({...field.enemies[0],id:index+1,element:'Neutral',hp:200,maxHP:200,
+   x:CONTACT_X+offset,lane:([1,0,2,1] as const)[index],
+  }));
+  let battle=summon(field);
+  battle.scorchy={...battle.scorchy!,hp:1,shot:null,nextShotAt:Infinity};
+  battle=advance(battle,.01);
+  assert.equal(battle.scorchy,null);
+  assert.equal(battle.scorchyDeaths?.length,1);
+  battle=advance({...battle,approachAt:Infinity},1.49);
+  assert.deepEqual(battle.enemies.map(enemy=>enemy.hp),[200,200,200,200]);
+  const blast=advance(battle,.01);
+  const expected=upgrade?[160,160,160,200]:[164,164,200,200];
+  assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),expected);
+  assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.51)<1e-9);
+  assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.51)<1e-9);
+  if(upgrade)assert.ok(Math.abs(blast.enemies[2].impactStunUntil!-2.51)<1e-9);
+  else assert.equal(blast.enemies[2].impactStunUntil,undefined);
+  assert.equal(blast.enemies[3].impactStunUntil,undefined);
+  assert.deepEqual(guardianAttackCues(battle,blast),['scorchyExplosion']);
+  const later=advance(blast,.5);
+  assert.deepEqual(later.enemies.map(enemy=>enemy.hp),expected);
+  assert.deepEqual(guardianAttackCues(blast,later),[]);
+  assert.equal(later.scorchyDeaths?.length,0);
+ }
 });

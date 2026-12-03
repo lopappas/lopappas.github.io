@@ -22,7 +22,8 @@ export const SHROOMY_MAX_STACKS = 2;
 export const SHROOMY_SPORE_STUN_SECONDS = .3;
 export const SCORCHY_FALL_SECONDS = .3;
 export const SCORCHY_ROLL_SECONDS = 1.2;
-export const SCORCHY_BLAST_RADIUS = 65;
+const SCORCHY_BLAST_RADIUS = 78;
+export function scorchyBlastRadius(upgrade=0){return SCORCHY_BLAST_RADIUS*(upgrade>=1?1.2:1);}
 export const SCORCHY_BLAST_VISUAL_SECONDS = .45;
 
 export type ScorchyDeath = {
@@ -81,7 +82,7 @@ export function guardianStats(spell: GuardianSpell, quality: number, upgrade = 0
  const totalHP = hp + upgradeHP + flatHP;
  const damage = Math.floor(normalizedQuality / 5);
  return {
-  hp: spell === 'snowman' ? totalHP * 115 / 100 : totalHP,
+  hp: spell === 'snowman' ? totalHP * 115 * 110 / 10000 : totalHP,
   baseDamage: spell === 'scorchy' ? damage * 9 / 8 : damage,
  };
 }

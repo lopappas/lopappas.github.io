@@ -2,7 +2,7 @@ import {COMBAT_LANE_Y,FILA_FOOT_Y,combatLane,enemyFootOffset,laneContactReach,pl
 import {
  GUARDIAN_SHOT_FLIGHT_SECONDS,GUARDIAN_CONTACT_DISTANCE,GUARDIAN_COOLDOWN,
  GUARDIAN_DAMAGE_TAKEN,GUARDIAN_ENEMY_COOLDOWN,GUARDIAN_MAX_CONTACT_REACH,
- SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,SHROOMY_SPORE_STUN_SECONDS,scorchyRollPath,type ScorchyDeath,
+ SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,scorchyBlastRadius,SCORCHY_BLAST_VISUAL_SECONDS,SHROOMY_SPORE_STUN_SECONDS,scorchyRollPath,type ScorchyDeath,
  GUARDIAN_MAX_DISTANCE,GUARDIAN_SPEED,GUARDIAN_SPELLS,SHROOMY_MAX_STACKS,SHROOMY_SPORE_TICKS,shroomySporePower,shroomySporeSlow,type ShroomySpore,guardianAttackInterval,guardianAttackRange,guardianBoostMultiplier,guardianKnockback,guardianStats,isGuardianSpell,type Guardian,type GuardianSpell,
 } from './guardian.ts';
 import {constellationBonus,type Constellation} from './constellation.ts';
@@ -882,9 +882,10 @@ function advanceScorchyDeaths(state:Battle):Battle{
   if(state.time+1e-9<burstAt)return [death];
   if(!death.exploded){
    const {endX}=scorchyRollPath(death);
+   const radius=scorchyBlastRadius(death.upgrade);
    enemies=enemies.map(enemy=>{
     if(enemy.hp<=0||enemy.spawnAt>burstAt+1e-9)return enemy;
-    if(Math.hypot(enemy.x-endX,enemyY(enemy.id,state.encounter,enemy.lane)-FILA_FOOT_Y)>SCORCHY_BLAST_RADIUS)return enemy;
+    if(Math.hypot(enemy.x-endX,enemyY(enemy.id,state.encounter,enemy.lane)-FILA_FOOT_Y)>radius)return enemy;
     const damage=2*spellDamage(enemy,death.quality,'scorchy',death.damageBonus,death.upgrade,burstAt);
     const damageResult=enemyDamage(enemy,damage),{hp}=damageResult;
     return {...enemy,...damageResult,attackAt:null,push:hp===0?null:enemy.push,hurtUntil:burstAt+.25,

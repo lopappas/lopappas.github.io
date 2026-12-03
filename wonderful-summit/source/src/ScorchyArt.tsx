@@ -1,7 +1,7 @@
 import React,{memo} from 'react';
 import {enemyArtY,MOTHER_SPLIT_SECONDS,type Battle} from './battle';
 import {CENTER_LANE,COMBAT_LANE_Y} from './combatLanes';
-import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,SCORCHY_BLAST_RADIUS,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats,scorchyHoverSeparation,scorchyRollPath} from './guardian';
+import {GUARDIAN_SHOT_FLIGHT_SECONDS,SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,scorchyBlastRadius,SCORCHY_BLAST_VISUAL_SECONDS,guardianStats,scorchyHoverSeparation,scorchyRollPath} from './guardian';
 
 const GROUND_Y=COMBAT_LANE_Y[CENTER_LANE];
 const BODY_SCALE=3.5;
@@ -87,10 +87,10 @@ const blastAngles=Array.from({length:16},(_,i)=>i*Math.PI/8);
 export function ScorchyDeathArt({battle}:{battle:Battle}){
  return <>{battle.scorchyDeaths?.map(death=>{
   const {startX,distance,endX}=scorchyRollPath(death);
-  if(death.exploded)return <g key={death.started} transform={`translate(${endX} ${GROUND_Y})`} pointerEvents="none" aria-label="Scorchy explosion">
+  if(death.exploded)return <g key={death.started} transform={`translate(${endX} ${GROUND_Y}) scale(${scorchyBlastRadius(death.upgrade)/65})`} pointerEvents="none" aria-label="Scorchy explosion">
    <g className="scorchy-blast" style={{animationDuration:`${SCORCHY_BLAST_VISUAL_SECONDS}s`}}>
-    <circle r={SCORCHY_BLAST_RADIUS} fill="#ff911c" opacity=".32"/>
-    <circle r={SCORCHY_BLAST_RADIUS-7} fill="none" stroke="#ffbc4f" strokeWidth="7"/>
+    <circle r="65" fill="#ff911c" opacity=".32"/>
+    <circle r="58" fill="none" stroke="#ffbc4f" strokeWidth="7"/>
     <circle r="30" fill="#ffe190" opacity=".8"/>
     {blastAngles.map((angle,i)=><rect key={i} x={Math.cos(angle)*(i%2?52:39)-3} y={Math.sin(angle)*(i%2?52:39)-3} width="6" height="6" fill={i%2?'#ffda72':'#f46a21'} />)}
    </g>
