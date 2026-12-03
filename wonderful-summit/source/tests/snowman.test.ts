@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTACT_X,drinkPotion,enemyY,fizzleSpell,hitWithSpell,launchSpell,newBattle,spellDamage,spellKnockback,stepBattle,ENEMY_BACK_X,type Battle} from '../src/battle.ts';
-import {recognize,SPELL_VARIATIONS,gradeDrawnCast} from '../src/magic.ts';
+import {recognize,SPELL_VARIATIONS,PRACTICE_SCORING_VARIANTS,gradeDrawnCast,scoreDrawingAgainst} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {guardianStats} from '../src/guardian.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
@@ -15,15 +15,24 @@ function summon(state:Battle,quality=80){
  return launchSpell(state,quality,'#69c2d6','snowman');
 }
 
-test('the geometric top hat is the only Snowman reference and its Practice lesson scores 100 percent',()=>{
+test('the two-stroke crown and brim are the only Snowman reference and the Practice lesson scores 100 percent',()=>{
  const lesson=practiceLesson('snowman')!;
- assert.deepEqual(lesson.paths,[[{x:30,y:12},{x:70,y:12},{x:70,y:64},{x:90,y:64},{x:90,y:82},
-  {x:10,y:82},{x:10,y:64},{x:30,y:64},{x:30,y:12}]]);
- assert.equal(lesson.spell.path,'M30 12 L70 12 L70 64 L90 64 L90 82 L10 82 L10 64 L30 64 Z');
+ assert.deepEqual(lesson.paths,[
+  [{x:26,y:72},{x:26,y:13},{x:74,y:13},{x:74,y:72}],
+  [{x:9,y:72},{x:91,y:72}],
+ ]);
+ assert.equal(lesson.spell.path,'M26 72 L26 13 L74 13 L74 72 M9 72 L91 72');
  const match=recognize(lesson.paths);
  assert.equal(match.spell?.id,'snowman');
  assert.equal(match.quality,100);
  assert.equal(SPELL_VARIATIONS.snowman,undefined);
+ assert.equal(PRACTICE_SCORING_VARIANTS.snowman,undefined);
+ const formerS1=[[{x:30,y:12},{x:70,y:12},{x:70,y:64},{x:90,y:64},{x:90,y:82},
+  {x:10,y:82},{x:10,y:64},{x:30,y:64},{x:30,y:12}]];
+ const previous=recognize(formerS1,['snowman']);
+ assert.equal(previous.spell,null);
+ assert.equal(recognize(formerS1).spell,null);
+ assert.equal(previous.quality,scoreDrawingAgainst(formerS1,lesson.paths));
  const oldCircles=[[50,25,16],[50,66,25]].map(([x,y,r])=>Array.from({length:97},(_,i)=>{
   const angle=i*Math.PI/48-Math.PI/2;
   return {x:x+r*Math.cos(angle),y:y+r*Math.sin(angle)};

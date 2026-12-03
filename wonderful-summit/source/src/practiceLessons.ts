@@ -5,7 +5,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  eruption:'In one stroke, start at the bottom left, curve up to the flat top, curve down the other side, then close the base.',
  shroomy:'Start at the lower left of the cap and draw the dome, then close it across the flat base. Draw the stem from left to right beneath the cap.',
  scorchy:'Draw the circle, then the two triangles from left to right. Draw the mouth from its left corner across the top, then follow the curve back to where you started.',
- snowman:'Start at the top left of the crown. Draw across the top, down the right side, around the thick brim, then back up to close the hat. Keep all corners square.',
+ snowman:'Start at the bottom left of the crown. Draw straight up, across the top and straight down. Then draw a longer horizontal brim from left to right across the bottom.',
  torrent:'Start at the left tip, follow the arc down to the shared bottom point, then sweep up the right arc in one continuous stroke.',
  water:'Start at the tip and draw the droplet counterclockwise.',fire:'Start at the top and draw the triangle counterclockwise.',nature:'Draw the sprouts from left to right, then draw the stem down.',
  wave:'Start at the tip of the water droplet and draw counterclockwise. Once the droplet is finished, start from the left of the caret and draw it from left to right.',

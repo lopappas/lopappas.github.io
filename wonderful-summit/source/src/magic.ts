@@ -10,12 +10,11 @@ export type SpellId = GuardianSpell|'torrent'|'water'|'fire'|'nature'|'wave'|'bo
 export type Spell = {id:SpellId;rarity:SpellRarity;name:string;element:Element;color:string;description:string;path:string;strokes:Strokes;developerOnly?:boolean;upgradable?:boolean};
 const curve = (start:Point, a:Point,b:Point,end:Point):Point[] => Array.from({length:25},(_,i)=>{const t=i/24,u=1-t;return{x:u*u*u*start.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*end.x,y:u*u*u*start.y+3*u*u*t*a.y+3*u*t*t*b.y+t*t*t*end.y}});
 export function shape(start:number[],segments:number[][]):Point[]{let p={x:start[0],y:start[1]};const out=[p];for(const s of segments){const end={x:s[4],y:s[5]};out.push(...curve(p,{x:s[0],y:s[1]},{x:s[2],y:s[3]},end).slice(1));p=end;}return out;}
-const snowmanOutline:Point[]=[
- {x:30,y:12},{x:70,y:12},{x:70,y:64},{x:90,y:64},{x:90,y:82},
- {x:10,y:82},{x:10,y:64},{x:30,y:64},{x:30,y:12},
+const snowmanStrokes:Strokes=[
+ [{x:26,y:72},{x:26,y:13},{x:74,y:13},{x:74,y:72}],
+ [{x:9,y:72},{x:91,y:72}],
 ];
-const snowmanStrokes:Strokes=[snowmanOutline];
-const snowmanPath=snowmanOutline.slice(0,-1).map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')+' Z';
+const snowmanPath=snowmanStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
 const circleStroke = (x:number,y:number,r:number)=>Array.from({length:97},(_,i)=>{
  const angle=i*Math.PI/48-Math.PI/2;
  return {x:x+r*Math.cos(angle),y:y+r*Math.sin(angle)};

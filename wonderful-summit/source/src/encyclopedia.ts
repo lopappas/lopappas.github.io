@@ -13,7 +13,7 @@ export const ENCYCLOPEDIA_PREVIEW=true;
 export const CASTING_TIPS:Record<SpellId,string>={
  shroomy:'Draw a wide dome with a flat bottom. Add a rounded stem underneath.',
  scorchy:'Draw a circle, two upward triangles, and a wide flat-topped grin. Line up the outside corners of the eyes with the ends of the grin.',
- snowman:'Draw a closed top hat with a rectangular crown and a wide, thick brim. Use only right-angle corners.',
+ snowman:'Draw an open-bottom rectangular crown, then a long horizontal brim across its two lower ends. Keep the corners square.',
  torrent:'Start at the left tip and draw one continuous stroke down to the shared bottom point, then up the matching right arc. Keep the middle open.',
  toxicTwig:'In one stroke, draw straight up from the bottom, angle up to the right, then finish with a short diagonal up to the left.',
  sneakyVine:'Draw a simple candy cane in one stroke: a long straight stem on the right, a rounded hook over the top toward the left, and a short downward tip. Leave both ends open.',
