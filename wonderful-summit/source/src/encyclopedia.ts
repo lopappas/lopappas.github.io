@@ -13,7 +13,7 @@ export const ENCYCLOPEDIA_PREVIEW=true;
 export const CASTING_TIPS:Record<SpellId,string>={
  shroomy:'Draw a wide dome with a flat bottom. Add a rounded stem underneath.',
  scorchy:'Draw a circle, two upward triangles, and a wide flat-topped grin. Line up the outside corners of the eyes with the ends of the grin.',
- snowman:'Close both circles and let them touch. Draw two short lines up and out from the upper sides of the larger circle.',
+ snowman:'Draw a closed top hat with a rectangular crown and a wide, thick brim. Use only right-angle corners.',
  torrent:'Start at the left tip and draw one continuous stroke down to the shared bottom point, then up the matching right arc. Keep the middle open.',
  toxicTwig:'In one stroke, draw straight up from the bottom, angle up to the right, then finish with a short diagonal up to the left.',
  sneakyVine:'Draw a simple candy cane in one stroke: a long straight stem on the right, a rounded hook over the top toward the left, and a short downward tip. Leave both ends open.',
@@ -30,7 +30,7 @@ export const CASTING_TIPS:Record<SpellId,string>={
  eruption:'Draw a wide, closed volcano outline with a flat top and two matching curved slopes.',
  firestorm:'Draw a level line above two downward-pointing triangles. Close both triangles and leave a gap below the line.',
  tidalcrest:'Sweep upward from the lower left to the pointed crest. Curve inward on the right, then close along the flat base.',
- flameBlade:'Draw a straight vertical line, then cross it near the bottom with a shallow, symmetrical U-shaped guard.',
+ flameBlade:'Draw a long vertical line with a shorter horizontal line crossing near the bottom, forming an inverted cross.',
  puddleGuard:'Draw one long, shallow wavy M with two equal rounded humps and a rounded dip in the center. Keep both halves mirrored and finish with sloping ends.',
  thistleBush:'Draw three equal peaks in one zigzag. Keep the center peak centered and both sides mirrored.',
  bog:'Draw a round circle with a closed Bramble Leaf diamond centered inside. Leave space between the leaf and the circle.'

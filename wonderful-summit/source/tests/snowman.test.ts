@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTACT_X,drinkPotion,enemyY,fizzleSpell,hitWithSpell,launchSpell,newBattle,spellDamage,spellKnockback,stepBattle,ENEMY_BACK_X,type Battle} from '../src/battle.ts';
-import {recognize,SPELL_VARIATIONS} from '../src/magic.ts';
+import {recognize,SPELL_VARIATIONS,gradeDrawnCast} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {guardianStats} from '../src/guardian.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
@@ -15,19 +15,24 @@ function summon(state:Battle,quality=80){
  return launchSpell(state,quality,'#69c2d6','snowman');
 }
 
-test('the Snowman lesson casts the new spell against the full recognition roster',()=>{
+test('the geometric top hat is the only Snowman reference and its Practice lesson scores 100 percent',()=>{
  const lesson=practiceLesson('snowman')!;
+ assert.deepEqual(lesson.paths,[[{x:30,y:12},{x:70,y:12},{x:70,y:64},{x:90,y:64},{x:90,y:82},
+  {x:10,y:82},{x:10,y:64},{x:30,y:64},{x:30,y:12}]]);
+ assert.equal(lesson.spell.path,'M30 12 L70 12 L70 64 L90 64 L90 82 L10 82 L10 64 L30 64 Z');
  const match=recognize(lesson.paths);
- assert.equal(lesson.paths.length,4);
- assert.deepEqual(lesson.paths.slice(2),[
-  [{x:35,y:46},{x:16.8,y:27.8}],
-  [{x:65,y:46},{x:83.2,y:27.8}],
- ]);
  assert.equal(match.spell?.id,'snowman');
  assert.equal(match.quality,100);
  assert.equal(SPELL_VARIATIONS.snowman,undefined);
- const shortArms=[...lesson.paths.slice(0,2),[{x:35,y:46},{x:21,y:32}],[{x:65,y:46},{x:79,y:32}]];
- assert.ok(recognize(shortArms).quality<100);
+ const oldCircles=[[50,25,16],[50,66,25]].map(([x,y,r])=>Array.from({length:97},(_,i)=>{
+  const angle=i*Math.PI/48-Math.PI/2;
+  return {x:x+r*Math.cos(angle),y:y+r*Math.sin(angle)};
+ }));
+ const oldShape=[...oldCircles,[{x:35,y:46},{x:16.8,y:27.8}],[{x:65,y:46},{x:83.2,y:27.8}]];
+ assert.equal(recognize(oldShape,['snowman']).spell,null);
+ const rough=recognize(lesson.paths.map(path=>path.map(p=>({x:p.x*.9,y:p.y}))));
+ assert.equal(rough.spell?.id,'snowman');
+ assert.strictEqual(gradeDrawnCast(rough,{difficultSpells:true}),rough);
 });
 
 test('Snowman advances at 15.5 units per second and stops 250 units ahead',()=>{

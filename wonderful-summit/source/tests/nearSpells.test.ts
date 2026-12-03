@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,SPELL_VARIATIONS,recognize,gradeDrawnCast,scoreDrawingAgainst,knockback,type SpellId} from '../src/magic.ts';
+import {SPELLS,SPELL_VARIATIONS,recognize,gradeDrawnCast,scoreDrawingAgainst,knockback,shape,type SpellId} from '../src/magic.ts';
 import {nearDamage,nearKnockback,thistleStats} from '../src/nearSpells.ts';
 import {newBattle,launchSpell,stepBattle,spellDamage,spellKnockback,spellSlow,hitWithSpell,drinkPotion,CONTACT_X,ENEMY_BACK_X,type Battle} from '../src/battle.ts';
 import {rollSpellOffers,newRun,enterNode,finishBattle,battleForRun,camp,spellPrice} from '../src/run.ts';
@@ -92,18 +92,10 @@ test('near-distance practice makes melee and placed spells reachable without cha
  }
 });
 
-test('Flame Blade uses one straight centerline and a smooth, mirrored guard',()=>{
+test('Flame Blade uses an inverted cross with a straight horizontal crossbar near the bottom',()=>{
  const spell=SPELLS.find(s=>s.id==='flameBlade')!;
- assert.equal(spell.path,'M50 10 L50 90 M27 57.5 C41 73.5 59 73.5 73 57.5');
- assert.equal(spell.strokes.length,2);
- const [centerline,guard]=spell.strokes;
- assert.deepEqual(centerline,[{x:50,y:10},{x:50,y:90}]);
- for(const [i,point] of guard.entries()){
-  const opposite=guard[guard.length-1-i];
-  assert.ok(Math.abs(point.x+opposite.x-100)<1e-10);
-  assert.ok(Math.abs(point.y-opposite.y)<1e-10);
- }
- assert.deepEqual(guard[(guard.length-1)/2],{x:50,y:69.5});
+ assert.equal(spell.path,'M50 8 L50 92 M21 68 L79 68');
+ assert.deepEqual(spell.strokes,[[{x:50,y:8},{x:50,y:92}],[{x:21,y:68},{x:79,y:68}]]);
  const lesson=practiceLesson(spell.id)!;
  assert.deepEqual(lesson.paths,spell.strokes);
  const result=recognize(lesson.paths);
@@ -113,6 +105,11 @@ test('Flame Blade uses one straight centerline and a smooth, mirrored guard',()=
 test('Flame Blade drops its former templates and uses the standard scorer',()=>{
  const spell=SPELLS.find(s=>s.id==='flameBlade')!;
  assert.equal(SPELL_VARIATIONS.flameBlade,undefined);
+ const formerGuard=[[{x:50,y:10},{x:50,y:90}],shape([27,57.5],[[41,73.5,59,73.5,73,57.5]])];
+ const formerMatch=recognize(formerGuard,['flameBlade']);
+ assert.ok(formerMatch.quality<100);
+ assert.equal(formerMatch.quality,scoreDrawingAgainst(formerGuard,spell.strokes));
+
  for(const width of [1,1.2]){
   const blade=[{x:50,y:10},{x:57,y:62},{x:43,y:62},{x:50,y:10}];
   const guard=[{x:50-22*width,y:62},{x:50+22*width,y:62}];

@@ -5,7 +5,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  eruption:'In one stroke, start at the bottom left, curve up to the flat top, curve down the other side, then close the base.',
  shroomy:'Start at the lower left of the cap and draw the dome, then close it across the flat base. Draw the stem from left to right beneath the cap.',
  scorchy:'Draw the circle, then the two triangles from left to right. Draw the mouth from its left corner across the top, then follow the curve back to where you started.',
- snowman:'Draw a small circle for the head and a larger one touching it below. From each upper side of the larger circle, draw a short line up and out.',
+ snowman:'Start at the top left of the crown. Draw across the top, down the right side, around the thick brim, then back up to close the hat. Keep all corners square.',
  torrent:'Start at the left tip, follow the arc down to the shared bottom point, then sweep up the right arc in one continuous stroke.',
  water:'Start at the tip and draw the droplet counterclockwise.',fire:'Start at the top and draw the triangle counterclockwise.',nature:'Draw the sprouts from left to right, then draw the stem down.',
  wave:'Start at the tip of the water droplet and draw counterclockwise. Once the droplet is finished, start from the left of the caret and draw it from left to right.',
@@ -14,7 +14,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  bog:'From the top, draw a circle counterclockwise. Draw a bramble leaf in the center from the left corner clockwise.',
  constellation:'Draw a vertical line from top to bottom, then cross its midpoint with a horizontal line of the same length.',
  alchemize:'Start at the top left. Draw straight down, round the base, then come straight back up. Close the vial with a flat line across the top.',
- puddleGuard:'Draw it from left to right.',flameBlade:'Draw one straight line from top to bottom. Then draw the curved guard from left to right, dipping across the blade and rising to the same height on the other side.',
+ puddleGuard:'Draw it from left to right.',flameBlade:'Draw a straight vertical line from top to bottom, then cross it near the bottom with a shorter straight horizontal line from left to right.',
  toxicTwig:'Start at the bottom. Draw straight up, angle up to the right, then finish with a short diagonal up to the left. Keep it all in one stroke.',
  thistleBush:'Draw it from left to right.',sneakyVine:'Start at the bottom right of the shape and finish drawing it.',
 };

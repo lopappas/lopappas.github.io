@@ -10,21 +10,16 @@ export type SpellId = GuardianSpell|'torrent'|'water'|'fire'|'nature'|'wave'|'bo
 export type Spell = {id:SpellId;rarity:SpellRarity;name:string;element:Element;color:string;description:string;path:string;strokes:Strokes;developerOnly?:boolean;upgradable?:boolean};
 const curve = (start:Point, a:Point,b:Point,end:Point):Point[] => Array.from({length:25},(_,i)=>{const t=i/24,u=1-t;return{x:u*u*u*start.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*end.x,y:u*u*u*start.y+3*u*u*t*a.y+3*u*t*t*b.y+t*t*t*end.y}});
 export function shape(start:number[],segments:number[][]):Point[]{let p={x:start[0],y:start[1]};const out=[p];for(const s of segments){const end={x:s[4],y:s[5]};out.push(...curve(p,{x:s[0],y:s[1]},{x:s[2],y:s[3]},end).slice(1));p=end;}return out;}
-const snowmanCircles = [[50,25,16],[50,66,25]];
-const snowmanArms:Strokes=[
- [{x:35,y:46},{x:16.8,y:27.8}],
- [{x:65,y:46},{x:83.2,y:27.8}],
+const snowmanOutline:Point[]=[
+ {x:30,y:12},{x:70,y:12},{x:70,y:64},{x:90,y:64},{x:90,y:82},
+ {x:10,y:82},{x:10,y:64},{x:30,y:64},{x:30,y:12},
 ];
-const snowmanPath = [
- ...snowmanCircles.map(([x,y,r])=>`M${x} ${y-r} A${r} ${r} 0 1 1 ${x} ${y+r} A${r} ${r} 0 1 1 ${x} ${y-r} Z`),
- ...snowmanArms.map(([a,b])=>`M${a.x} ${a.y} L${b.x} ${b.y}`),
-].join(' ');
+const snowmanStrokes:Strokes=[snowmanOutline];
+const snowmanPath=snowmanOutline.slice(0,-1).map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')+' Z';
 const circleStroke = (x:number,y:number,r:number)=>Array.from({length:97},(_,i)=>{
  const angle=i*Math.PI/48-Math.PI/2;
  return {x:x+r*Math.cos(angle),y:y+r*Math.sin(angle)};
 });
-const snowmanBodyStrokes=snowmanCircles.map(([x,y,r])=>circleStroke(x,y,r));
-const snowmanStrokes=[...snowmanBodyStrokes,...snowmanArms];
 
 const scorchyEye=(x:number,left:number,right:number):Point[]=>[{x,y:28.2},{x:right,y:45.8},{x:left,y:45.8},{x,y:28.2}];
 const scorchyMouthTop=56.05,scorchyMouthRadiusX=26.4,scorchyMouthRadiusY=20.9;
@@ -50,11 +45,11 @@ const eruptionSlope=shape([8,68],[[25,57,36,46,43,32]]);
 const eruptionStrokes:Strokes=[[...eruptionSlope,...eruptionSlope.slice().reverse().map(({x,y})=>({x:100-x,y})),{x:8,y:68}]];
 const eruptionPath='M8 68 C25 57 36 46 43 32 H57 C64 46 75 57 92 68 Z';
 
-const flameBladeCenterline=[{x:50,y:10},{x:50,y:90}];
-const flameBladeGuardStart=[27,57.5];
-const flameBladeGuardCurve=[41,73.5,59,73.5,73,57.5];
-const flameBladeStrokes:Strokes=[flameBladeCenterline,shape(flameBladeGuardStart,[flameBladeGuardCurve])];
-const flameBladePath=`${flameBladeCenterline.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')} M${flameBladeGuardStart.join(' ')} C${flameBladeGuardCurve.join(' ')}`;
+const flameBladeStrokes:Strokes=[
+ [{x:50,y:8},{x:50,y:92}],
+ [{x:21,y:68},{x:79,y:68}],
+];
+const flameBladePath=flameBladeStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
 
 const constellationStrokes:Strokes=[
  [{x:50,y:10},{x:50,y:90}],
@@ -327,7 +322,7 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
  return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.'};
 }
 
-export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm','snowman'];
+export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm'];
 
 export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
  if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;

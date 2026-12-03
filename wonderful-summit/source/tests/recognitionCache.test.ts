@@ -89,7 +89,7 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
 });
 
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
- const eligible=['Drudge Bog','Firestorm','Snowman'];
+ const eligible=['Drudge Bog','Firestorm'];
  for(const spell of SPELLS){
   for(const [raw,expected] of [[45,50],[55,60],[65,70],[77,80],[90,92],[99,99],[100,100]]){
    const rawMatch={spell:null,quality:0,candidates:[{spell,quality:raw,error:0}],reason:''};
@@ -110,7 +110,7 @@ test('each scoring toggle applies to its own spells, both together add one bonus
  }
 });
 
-test('boosted Snowman uses the displayed quality while both robes count True Wonderful from raw accuracy',()=>{
+test('globally boosted Snowman uses the displayed quality while both robes count True Wonderful from raw accuracy',()=>{
  const base=newBattle('active');
  const spell=SPELLS.find(s=>s.id==='snowman')!;
  for(const artisan of [false,true]){
@@ -118,7 +118,8 @@ test('boosted Snowman uses the displayed quality while both robes count True Won
   for(const [rawQuality,expected] of [[77,83],[80,86]]){
    const rawMatch={spell,quality:rawQuality,candidates:[{spell,quality:rawQuality,error:0}],reason:''};
    const recognized=applyRecognitionBonus(rawMatch,relicAccuracyBonus(state,rawQuality));
-   const match=gradeDrawnCast(recognized,{difficultSpells:true});
+   assert.strictEqual(gradeDrawnCast(recognized,{difficultSpells:true}),recognized);
+   const match=gradeDrawnCast(recognized,{allSpells:true});
    assert.equal(match.quality,expected);
    const cast=launchGradedSpell(state,{rawQuality,quality:match.quality},spell.color,spell.id);
    assert.equal(cast.snowman?.quality,expected);

@@ -21,7 +21,7 @@ Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the gobli
 
 Spell Scoring sits beside Spell Details in the developer panel. Combat and Practice can show the latest cast’s scoring samples, its matching template and variant, distance and ink length, and bonuses. While Drawing shows captured input points. In 0.4.31-alpha, its controls sit above the battlefield and the ink fades while Spell Scoring is active. The inspector uses the normal recognition results.
 
-Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies to six named spells. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
+Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies to Drudge Bog and Firestorm. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
 
 Line-Based Scoring is a test option in Game Settings and defaults to off. It grades sampled points against stroke segments and uses those distances in the inspector. Ending drawings retain the mode used when cast.
 
@@ -39,7 +39,7 @@ Constellation’s sky hat is 20% smaller and its popup finishes fading when the 
 
 Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 20%, or 25% with its upgrade. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
 
-Cursed Twig bypasses wooden shields. Spell Details ranks ambiguous matches from most to least likely. Snowman’s trace has 30% longer arms, and Eruption’s trace is 30% thinner. Eruption sizzles while smoke rises and rumbles on impact. Shroomy’s spores make a soft sand shake on impact.
+Cursed Twig bypasses wooden shields. Spell Details ranks ambiguous matches from most to least likely. Eruption’s trace is 30% thinner. Eruption sizzles while smoke rises and rumbles on impact. Shroomy’s spores make a soft sand shake on impact.
 
 Shroomy and Shroomy+ deal 8% more spore damage and slow enemies by an extra percentage point per stack. Scorchy has a lighter click at launch, and Snowman has a tennis hit sound at launch. Belladora sits lower and behind Filadora in combat.
 
@@ -71,7 +71,7 @@ Scorchy is a Legendary Fire spell with the approved A1 pixel pumpkin and aligned
 
 A successful cast hides its indefinite Apprentice trace when the spell cooldown exceeds 10 seconds.
 
-Snowman uses the approved C1 sprite with a short blue-banded hat, blue scarf, five separate coals, and thick branches. Its right branch flicks on launch. The sigil has two short strokes angled up and out from the upper sides of the body circle, and its tracing guide is 15% larger in combat and Practice. The center track aligns to Filadora's feet, with the other tracks 28 world units above and below.
+Snowman uses the approved C1 sprite with a short blue-banded hat, blue scarf, five separate coals, and thick branches. Its right branch flicks on launch. The new one-stroke sigil is a closed geometric top hat, and its tracing guide is 15% larger in combat and Practice. Flame Blade uses a two-stroke inverted cross with a short straight crossbar near the bottom. Both use standard scoring with no earlier variants. The center track aligns to Filadora's feet, with the other tracks 28 world units above and below.
 
 Combat uses three fixed lanes with ground anchors at y=447, 475, and 503. Solo enemies start in the center and pairs use the outer tracks. Nearby same-lane health bars stack, enemies maintain at least 10 units between them, and faster enemies can overtake. Enemies in a compact group can attack without waiting for the front enemy to leave. Enemy names and HP numbers appear with Spell Details enabled. Reinforcements in Rockweb nest and Webbed ambush prefer open entrance lanes and enter on schedule. Both guardians are anchored to the center lane and can intercept enemies across all three lanes. Enemies engage the foremost guardian they have not passed.
 
