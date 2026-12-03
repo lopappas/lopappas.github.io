@@ -15,6 +15,18 @@ npm run build
 
 The static build is written to `dist-pages/`. Copy its contents into the parent `wonderful-summit/` folder to update the hosted game. Relative asset URLs support subfolder hosting.
 
+## Spell shape categories and forgiveness audit
+
+Each catalog spell declares a shape category in src/magic.ts. See AGENTS.md for the classification and trace-revision requirements. Category C player spells use individual component scoring after successful recognition; the overall shape and global ink-length penalty still matter.
+
+To compare the original and current scorer against deterministic synthetic drawing imperfections, run:
+
+```sh
+node --experimental-strip-types scripts/audit-spell-forgiveness.mjs
+```
+
+The JSON output reports per-spell and per-category quality, correct recognition counts, Wonderful casts and low scores, using 160 attempts per spell per scenario. The fixed seed makes repeated audits comparable; the samples are not measured player attempts.
+
 ## Game versions and history
 
 The home page reads its version from `package.json`. Display labels pad the last numeric segment to two digits and preserve the `-alpha` suffix starting with 0.3.72-alpha.

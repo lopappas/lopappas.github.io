@@ -7,7 +7,14 @@ export type Strokes = Point[][];
 export type Element = 'Water'|'Fire'|'Nature'|'Ancient';
 export const ELEMENT_COLORS={Water:'#69c2d6',Fire:'#f0a068',Nature:'#9bbe72',Ancient:'#8b9099'} as const;
 export type SpellId = GuardianSpell|'torrent'|'water'|'fire'|'nature'|'wave'|'bolt'|'leaf'|'chronos'|'ender'|'firestorm'|'eruption'|'tidalcrest'|'bog'|'flameBlade'|'puddleGuard'|'thistleBush'|'alchemize'|'sneakyVine'|'toxicTwig'|'constellation';
-export type Spell = {id:SpellId;rarity:SpellRarity;name:string;element:Element;color:string;description:string;path:string;strokes:Strokes;developerOnly?:boolean;upgradable?:boolean};
+export const SPELL_SHAPE_CATEGORIES={
+ A:'Continuous, flowing shapes',
+ B:'Single-stroke geometric shapes',
+ C:'Connected or intersecting strokes',
+ D:'Separate or nested components',
+} as const;
+export type SpellShapeCategory=keyof typeof SPELL_SHAPE_CATEGORIES;
+export type Spell = {id:SpellId;category:SpellShapeCategory;rarity:SpellRarity;name:string;element:Element;color:string;description:string;path:string;strokes:Strokes;developerOnly?:boolean;upgradable?:boolean};
 const curve = (start:Point, a:Point,b:Point,end:Point):Point[] => Array.from({length:25},(_,i)=>{const t=i/24,u=1-t;return{x:u*u*u*start.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*end.x,y:u*u*u*start.y+3*u*u*t*a.y+3*u*t*t*b.y+t*t*t*end.y}});
 export function shape(start:number[],segments:number[][]):Point[]{let p={x:start[0],y:start[1]};const out=[p];for(const s of segments){const end={x:s[4],y:s[5]};out.push(...curve(p,{x:s[0],y:s[1]},{x:s[2],y:s[3]},end).slice(1));p=end;}return out;}
 const snowmanStrokes:Strokes=[
@@ -69,29 +76,29 @@ const alchemizePath='M38 9 V79 A12 12 0 0 0 62 79 V9 Z';
 
 export const SPELLS:Spell[]=[
 
- {id:'water',rarity:'Common',name:'Dewdrop',element:'Water',color:ELEMENT_COLORS.Water,description:'A sturdy splash of water magic.',path:'M50 8 C54 23 82 49 80 64 C78 94 22 94 20 64 C18 49 46 23 50 8 Z',strokes:[shape([50,8],[[54,23,82,49,80,64],[78,94,22,94,20,64],[18,49,46,23,50,8]])]},
- {id:'fire',rarity:'Common',name:'Hearthspark',element:'Fire',color:ELEMENT_COLORS.Fire,description:'An eager spark of fire magic',path:'M50 12 L85 82 L15 82 Z',strokes:[[{x:50,y:12},{x:85,y:82},{x:15,y:82},{x:50,y:12}]]},
- {id:'nature',rarity:'Common',name:'Little Sprout',element:'Nature',color:ELEMENT_COLORS.Nature,description:'A resilient ball of nature magic.',path:'M20 20 L50 50 L80 20 M50 50 L50 88',strokes:[[{x:20,y:20},{x:50,y:50},{x:80,y:20}],[{x:50,y:50},{x:50,y:88}]]},
- {id:'wave',rarity:'Uncommon',name:'Aquaspout',element:'Water',color:ELEMENT_COLORS.Water,description:'A fast spurt of water, excellent for clearing space.',path:'M36 18 L50 6 L64 18 M50 32 C53.04 43.4 74.32 63.16 72.8 74.56 C71.28 97.36 28.72 97.36 27.2 74.56 C25.68 63.16 46.96 43.4 50 32 Z',strokes:[[{x:36,y:18},{x:50,y:6},{x:64,y:18}],shape([50,32],[[53.04,43.4,74.32,63.16,72.8,74.56],[71.28,97.36,28.72,97.36,27.2,74.56],[25.68,63.16,46.96,43.4,50,32]])]},
- {id:'bolt',rarity:'Uncommon',name:'Flare Bolt',element:'Fire',color:ELEMENT_COLORS.Fire,description:'A scorching hot ray of fire. High damage and burning, but with low knocking force.',path:'M53 10 L25 50 L55 50 L35 90',strokes:[[{x:53,y:10},{x:25,y:50},{x:55,y:50},{x:35,y:90}]]},
- {id:'leaf',rarity:'Uncommon',name:'Bramble Leaf',element:'Nature',color:ELEMENT_COLORS.Nature,description:'A burst of lush leaves that slows enemy encroachment. Deals lower damage.',path:'M50 10 L85 50 L50 90 L15 50 Z',strokes:[[{x:50,y:10},{x:85,y:50},{x:50,y:90},{x:15,y:50},{x:50,y:10}]]},
- {id:'chronos',rarity:'Legendary',name:'Chronos Denalis',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'A lost spell that makes time stand still. Higher quality freezes enemies longer. 30s cooldown.',path:'M50 10 C72.091 10 90 27.909 90 50 C90 72.091 72.091 90 50 90 C27.909 90 10 72.091 10 50 C10 27.909 27.909 10 50 10 Z M50 50 L50 10',strokes:[shape([50,10],[[72.091,10,90,27.909,90,50],[90,72.091,72.091,90,50,90],[27.909,90,10,72.091,10,50],[10,27.909,27.909,10,50,10]]),[{x:50,y:50},{x:50,y:10}]]},
- {id:'ender',rarity:'Legendary',name:'Ender',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Draw a capital K. Deals 1,000 base damage to the nearest enemy. No knockback.',path:'M20 10 L20 90 M80 10 L20 50 L80 90',strokes:[[{x:20,y:10},{x:20,y:90}],[{x:80,y:10},{x:20,y:50},{x:80,y:90}]],developerOnly:true,upgradable:false},
- {id:'eruption',rarity:'Uncommon',name:'Eruption',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Inspire a minor volcanic eruption. Eruption damages, stuns, and knocks back the nearest enemy and leaves a pool of magma. 15s cooldown.',path:eruptionPath,strokes:eruptionStrokes},
- {id:'firestorm',rarity:'Uncommon',name:'Firestorm',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Bring about a relentless rain of fire. Damages all foes caught in its rain, with no knockback. Cooldown: 10 seconds.',path:'M10 18 L90 18 M12 38 L44 38 L28 70 Z M56 38 L88 38 L72 70 Z',strokes:[[{x:10,y:18},{x:90,y:18}],[{x:12,y:38},{x:44,y:38},{x:28,y:70},{x:12,y:38}],[{x:56,y:38},{x:88,y:38},{x:72,y:70},{x:56,y:38}]]},
- {id:'tidalcrest',rarity:'Uncommon',name:'Tidalcrest',element:'Water',color:ELEMENT_COLORS.Water,description:'Channel a mighty wave to washout all opponents. Cooldown: 12 seconds.',path:'M15 85 C15 47 50 15 85 12 C61 36 61 60 88 85 L15 85 Z',strokes:[shape([15,85],[[15,47,50,15,85,12],[61,36,61,60,88,85],[64,85,39,85,15,85]])]},
- {id:'bog',rarity:'Uncommon',name:'Drudge Bog',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Raise a shallow, murky swamp that damages and slows all foes. Recasting extends its duration. 15s cooldown.',path:'M50 12 C70.98682 12 88 29.01318 88 50 C88 70.98682 70.98682 88 50 88 C29.01318 88 12 70.98682 12 50 C12 29.01318 29.01318 12 50 12 Z M50 30 L67.5 50 L50 70 L32.5 50 Z',strokes:[shape([50,12],[[70.98682,12,88,29.01318,88,50],[88,70.98682,70.98682,88,50,88],[29.01318,88,12,70.98682,12,50],[12,29.01318,29.01318,12,50,12]]),[{x:50,y:30},{x:67.5,y:50},{x:50,y:70},{x:32.5,y:50},{x:50,y:30}]]},
- {id:'flameBlade',rarity:'Uncommon',name:'Flame Blade',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Swing a fierce fiery blade that deals strong damage to all enemies in melee range. 8s cooldown.',path:flameBladePath,strokes:flameBladeStrokes},
- {id:'puddleGuard',rarity:'Uncommon',name:'Puddle Guard',element:'Water',color:ELEMENT_COLORS.Water,description:'Place a bubbling puddle trap. The first enemy to step on it takes low damage and is launched back. 10s cooldown.',path:'M6 55 C12 53 14 44 25 44 C37 44 37 56 50 56 C63 56 63 44 75 44 C86 44 88 53 94 55',strokes:[shape([6,55],[[12,53,14,44,25,44],[37,44,37,56,50,56],[63,56,63,44,75,44],[86,44,88,53,94,55]])]},
- {id:'thistleBush',rarity:'Uncommon',name:'Thistle Bush',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Grow a nearby thicket of thorns that damage and slow all enemies that walk on it. The thicket remains until it is sufficently stepped on. 12s cooldown.',path:'M10 60 L23.333333 40 L36.666667 60 L50 40 L63.333333 60 L76.666667 40 L90 60',strokes:[[{x:10,y:60},{x:23.333333,y:40},{x:36.666667,y:60},{x:50,y:40},{x:63.333333,y:60},{x:76.666667,y:40},{x:90,y:60}]]},
- {id:'toxicTwig',rarity:'Uncommon',name:'Cursed Twig',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Place a powerful curse on the enemy with the highest HP. Subsequent casts curse the next uncursed enemy. Curse damage increases overtime for 15s total. Ignores elemental matchups.',path:cursedTwigPath,strokes:[cursedTwigStroke]},
- {id:'sneakyVine',rarity:'Uncommon',name:'Sneaky Vine',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon a vine to deal high damage and drag away the farthest enemy. 12s cooldown.',path:'M70 90 L70 30 C70 18.954 61.046 10 50 10 C38.954 10 30 18.954 30 30 L30 42',strokes:[[{x:70,y:90},{x:70,y:30},...shape([70,30],[[70,18.954,61.046,10,50,10],[38.954,10,30,18.954,30,30]]).slice(1),{x:30,y:42}]]},
- {id:'alchemize',rarity:'Legendary',name:'Alchemize',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Use expert conjuration to create a random potion once per battle. Better casts improve the odds to create rare potions.',path:alchemizePath,strokes:[[...alchemizeOutline,alchemizeOutline[0]]]},
- {id:'torrent',rarity:'Uncommon',name:'Torrent',element:'Water',color:ELEMENT_COLORS.Water,description:'Rain water orbs all over the battlefield, dealing damage and knockback. 12s cooldown.',path:'M50 90 C39 40 23 32 10 48 M50 90 C61 40 77 32 90 48',strokes:[shape([50,90],[[39,40,23,32,10,48]]),shape([50,90],[[61,40,77,32,90,48]])]},
- {id:'snowman',rarity:'Legendary',name:'Snowman',element:'Water',color:ELEMENT_COLORS.Water,description:'Summon a sturdy snowman to launch snowballs at foes. 30s cooldown.',path:snowmanPath,strokes:snowmanStrokes},
- {id:'scorchy',rarity:'Legendary',name:'Scorchy',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Summon Scorchy, a mischievous pumpkin spirit to battle enemies. If defeated, Scorchy gets the last laugh... 30s cooldown.',path:scorchyPath,strokes:scorchyStrokes},
- {id:'shroomy',rarity:'Legendary',name:'Shroomy',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon Shroomy, a fragile nature guardian that fires long range spores to damage and disrupt enemies. Spore Spore stacks up to 2 times. Spore damage ignores elemental matchups. 30s cooldown.',path:shroomyPath,strokes:shroomyStrokes},
- {id:'constellation',rarity:'Legendary',name:'Wish',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
+ {id:'water',category:'A',rarity:'Common',name:'Dewdrop',element:'Water',color:ELEMENT_COLORS.Water,description:'A sturdy splash of water magic.',path:'M50 8 C54 23 82 49 80 64 C78 94 22 94 20 64 C18 49 46 23 50 8 Z',strokes:[shape([50,8],[[54,23,82,49,80,64],[78,94,22,94,20,64],[18,49,46,23,50,8]])]},
+ {id:'fire',category:'B',rarity:'Common',name:'Hearthspark',element:'Fire',color:ELEMENT_COLORS.Fire,description:'An eager spark of fire magic',path:'M50 12 L85 82 L15 82 Z',strokes:[[{x:50,y:12},{x:85,y:82},{x:15,y:82},{x:50,y:12}]]},
+ {id:'nature',category:'C',rarity:'Common',name:'Little Sprout',element:'Nature',color:ELEMENT_COLORS.Nature,description:'A resilient ball of nature magic.',path:'M20 20 L50 50 L80 20 M50 50 L50 88',strokes:[[{x:20,y:20},{x:50,y:50},{x:80,y:20}],[{x:50,y:50},{x:50,y:88}]]},
+ {id:'wave',category:'D',rarity:'Uncommon',name:'Aquaspout',element:'Water',color:ELEMENT_COLORS.Water,description:'A fast spurt of water, excellent for clearing space.',path:'M36 18 L50 6 L64 18 M50 32 C53.04 43.4 74.32 63.16 72.8 74.56 C71.28 97.36 28.72 97.36 27.2 74.56 C25.68 63.16 46.96 43.4 50 32 Z',strokes:[[{x:36,y:18},{x:50,y:6},{x:64,y:18}],shape([50,32],[[53.04,43.4,74.32,63.16,72.8,74.56],[71.28,97.36,28.72,97.36,27.2,74.56],[25.68,63.16,46.96,43.4,50,32]])]},
+ {id:'bolt',category:'B',rarity:'Uncommon',name:'Flare Bolt',element:'Fire',color:ELEMENT_COLORS.Fire,description:'A scorching hot ray of fire. High damage and burning, but with low knocking force.',path:'M53 10 L25 50 L55 50 L35 90',strokes:[[{x:53,y:10},{x:25,y:50},{x:55,y:50},{x:35,y:90}]]},
+ {id:'leaf',category:'B',rarity:'Uncommon',name:'Bramble Leaf',element:'Nature',color:ELEMENT_COLORS.Nature,description:'A burst of lush leaves that slows enemy encroachment. Deals lower damage.',path:'M50 10 L85 50 L50 90 L15 50 Z',strokes:[[{x:50,y:10},{x:85,y:50},{x:50,y:90},{x:15,y:50},{x:50,y:10}]]},
+ {id:'chronos',category:'D',rarity:'Legendary',name:'Chronos Denalis',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'A lost spell that makes time stand still. Higher quality freezes enemies longer. 30s cooldown.',path:'M50 10 C72.091 10 90 27.909 90 50 C90 72.091 72.091 90 50 90 C27.909 90 10 72.091 10 50 C10 27.909 27.909 10 50 10 Z M50 50 L50 10',strokes:[shape([50,10],[[72.091,10,90,27.909,90,50],[90,72.091,72.091,90,50,90],[27.909,90,10,72.091,10,50],[10,27.909,27.909,10,50,10]]),[{x:50,y:50},{x:50,y:10}]]},
+ {id:'ender',category:'C',rarity:'Legendary',name:'Ender',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Draw a capital K. Deals 1,000 base damage to the nearest enemy. No knockback.',path:'M20 10 L20 90 M80 10 L20 50 L80 90',strokes:[[{x:20,y:10},{x:20,y:90}],[{x:80,y:10},{x:20,y:50},{x:80,y:90}]],developerOnly:true,upgradable:false},
+ {id:'eruption',category:'A',rarity:'Uncommon',name:'Eruption',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Inspire a minor volcanic eruption. Eruption damages, stuns, and knocks back the nearest enemy and leaves a pool of magma. 15s cooldown.',path:eruptionPath,strokes:eruptionStrokes},
+ {id:'firestorm',category:'D',rarity:'Uncommon',name:'Firestorm',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Bring about a relentless rain of fire. Damages all foes caught in its rain, with no knockback. Cooldown: 10 seconds.',path:'M10 18 L90 18 M12 38 L44 38 L28 70 Z M56 38 L88 38 L72 70 Z',strokes:[[{x:10,y:18},{x:90,y:18}],[{x:12,y:38},{x:44,y:38},{x:28,y:70},{x:12,y:38}],[{x:56,y:38},{x:88,y:38},{x:72,y:70},{x:56,y:38}]]},
+ {id:'tidalcrest',category:'A',rarity:'Uncommon',name:'Tidalcrest',element:'Water',color:ELEMENT_COLORS.Water,description:'Channel a mighty wave to washout all opponents. Cooldown: 12 seconds.',path:'M15 85 C15 47 50 15 85 12 C61 36 61 60 88 85 L15 85 Z',strokes:[shape([15,85],[[15,47,50,15,85,12],[61,36,61,60,88,85],[64,85,39,85,15,85]])]},
+ {id:'bog',category:'D',rarity:'Uncommon',name:'Drudge Bog',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Raise a shallow, murky swamp that damages and slows all foes. Recasting extends its duration. 15s cooldown.',path:'M50 12 C70.98682 12 88 29.01318 88 50 C88 70.98682 70.98682 88 50 88 C29.01318 88 12 70.98682 12 50 C12 29.01318 29.01318 12 50 12 Z M50 30 L67.5 50 L50 70 L32.5 50 Z',strokes:[shape([50,12],[[70.98682,12,88,29.01318,88,50],[88,70.98682,70.98682,88,50,88],[29.01318,88,12,70.98682,12,50],[12,29.01318,29.01318,12,50,12]]),[{x:50,y:30},{x:67.5,y:50},{x:50,y:70},{x:32.5,y:50},{x:50,y:30}]]},
+ {id:'flameBlade',category:'C',rarity:'Uncommon',name:'Flame Blade',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Swing a fierce fiery blade that deals strong damage to all enemies in melee range. 8s cooldown.',path:flameBladePath,strokes:flameBladeStrokes},
+ {id:'puddleGuard',category:'A',rarity:'Uncommon',name:'Puddle Guard',element:'Water',color:ELEMENT_COLORS.Water,description:'Place a bubbling puddle trap. The first enemy to step on it takes low damage and is launched back. 10s cooldown.',path:'M6 55 C12 53 14 44 25 44 C37 44 37 56 50 56 C63 56 63 44 75 44 C86 44 88 53 94 55',strokes:[shape([6,55],[[12,53,14,44,25,44],[37,44,37,56,50,56],[63,56,63,44,75,44],[86,44,88,53,94,55]])]},
+ {id:'thistleBush',category:'B',rarity:'Uncommon',name:'Thistle Bush',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Grow a nearby thicket of thorns that damage and slow all enemies that walk on it. The thicket remains until it is sufficently stepped on. 12s cooldown.',path:'M10 60 L23.333333 40 L36.666667 60 L50 40 L63.333333 60 L76.666667 40 L90 60',strokes:[[{x:10,y:60},{x:23.333333,y:40},{x:36.666667,y:60},{x:50,y:40},{x:63.333333,y:60},{x:76.666667,y:40},{x:90,y:60}]]},
+ {id:'toxicTwig',category:'B',rarity:'Uncommon',name:'Cursed Twig',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Place a powerful curse on the enemy with the highest HP. Subsequent casts curse the next uncursed enemy. Curse damage increases overtime for 15s total. Ignores elemental matchups.',path:cursedTwigPath,strokes:[cursedTwigStroke]},
+ {id:'sneakyVine',category:'A',rarity:'Uncommon',name:'Sneaky Vine',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon a vine to deal high damage and drag away the farthest enemy. 12s cooldown.',path:'M70 90 L70 30 C70 18.954 61.046 10 50 10 C38.954 10 30 18.954 30 30 L30 42',strokes:[[{x:70,y:90},{x:70,y:30},...shape([70,30],[[70,18.954,61.046,10,50,10],[38.954,10,30,18.954,30,30]]).slice(1),{x:30,y:42}]]},
+ {id:'alchemize',category:'A',rarity:'Legendary',name:'Alchemize',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Use expert conjuration to create a random potion once per battle. Better casts improve the odds to create rare potions.',path:alchemizePath,strokes:[[...alchemizeOutline,alchemizeOutline[0]]]},
+ {id:'torrent',category:'C',rarity:'Uncommon',name:'Torrent',element:'Water',color:ELEMENT_COLORS.Water,description:'Rain water orbs all over the battlefield, dealing damage and knockback. 12s cooldown.',path:'M50 90 C39 40 23 32 10 48 M50 90 C61 40 77 32 90 48',strokes:[shape([50,90],[[39,40,23,32,10,48]]),shape([50,90],[[61,40,77,32,90,48]])]},
+ {id:'snowman',category:'C',rarity:'Legendary',name:'Snowman',element:'Water',color:ELEMENT_COLORS.Water,description:'Summon a sturdy snowman to launch snowballs at foes. 30s cooldown.',path:snowmanPath,strokes:snowmanStrokes},
+ {id:'scorchy',category:'D',rarity:'Legendary',name:'Scorchy',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Summon Scorchy, a mischievous pumpkin spirit to battle enemies. If defeated, Scorchy gets the last laugh... 30s cooldown.',path:scorchyPath,strokes:scorchyStrokes},
+ {id:'shroomy',category:'C',rarity:'Legendary',name:'Shroomy',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon Shroomy, a fragile nature guardian that fires long range spores to damage and disrupt enemies. Spore Spore stacks up to 2 times. Spore damage ignores elemental matchups. 30s cooldown.',path:shroomyPath,strokes:shroomyStrokes},
+ {id:'constellation',category:'C',rarity:'Legendary',name:'Wish',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
@@ -245,13 +252,108 @@ export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
  return drawing.points.length<5||template.points.length<5?0:compareShapes(drawing,template).quality;
 }
 
-// Catalog geometry is constant. Prepare each reference and variant once per module load.
-const RECOGNITION_TEMPLATES=SPELLS.map(spell=>({
- spell,
- variants:[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(prepareShape),
-}));
-export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string};
-type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>};
+// Logical components use the reference strokes, not the player's number of pen lifts.
+const STROKE_WEIGHT=.35;
+const MAX_STROKE_BOOST=15;
+type LogicalComponent={local:ReturnType<typeof prepareShape>;segments:ScoringSegment[];weight:number;length:number};
+function logicalComponents(template:ReturnType<typeof prepareShape>):LogicalComponent[]{
+ return template.normalized.strokes.map(stroke=>{
+  const length=strokeLength([stroke]);
+  return {local:prepareShape([stroke]),segments:scoringSegments([stroke]),weight:length/template.length,length};
+ }).filter(component=>component.length>=.001);
+}
+export type IndividualStrokeScoring={
+ components:{shapeFactor:number;weight:number}[];
+ shapeFactor:number;
+ quality:number;
+ boost:number;
+};
+
+// The normal two-stroke case matches whole strokes in either order. For joined
+// or split paths, distribute actual line segments to the closest component in
+// the whole drawing's coordinate system, retaining gaps rather than inventing ink.
+// At intersections, favor a segment pointing along the reference rather
+// than a nearby perpendicular stroke. This only assigns ink to components;
+// the quality calculation still uses the ordinary nearest-line scorer.
+function componentAssignmentDistance(point:Point,dx:number,dy:number,segments:ScoringSegment[]){
+ let minimum=Infinity;
+ for(const segment of segments){
+  const {start,lengthSquared}=segment;
+  const t=Math.max(0,Math.min(1,((point.x-start.x)*segment.dx+(point.y-start.y)*segment.dy)/lengthSquared));
+  const gap=Math.hypot(point.x-start.x-t*segment.dx,point.y-start.y-t*segment.dy);
+  const alignment=Math.min(1,Math.abs(dx*segment.dx+dy*segment.dy)/Math.sqrt(lengthSquared));
+  minimum=Math.min(minimum,gap+.05*(1-alignment));
+ }
+ return minimum;
+}
+function partitionComponents(strokes:Strokes,references:LogicalComponent[]):Strokes[]{
+ const groups:Strokes[]=references.map(()=>[]);
+ for(const stroke of strokes){
+  let active=-1,run:Point[]=[];
+  for(let i=1;i<stroke.length;i++){
+   const a=stroke[i-1],b=stroke[i],length=distance(a,b);
+   if(length===0)continue;
+   const steps=Math.ceil(length/.02),dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
+   for(let j=0;j<steps;j++){
+    const point=(t:number)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    const mid=point((j+.5)/steps);
+    let nearest=-1,gap=Infinity;
+    for(let k=0;k<references.length;k++){
+     const d=componentAssignmentDistance(mid,dx,dy,references[k].segments);
+     if(d<gap){gap=d;nearest=k;}
+    }
+    if(nearest!==active){run=[point(j/steps)];groups[nearest].push(run);active=nearest;}
+    run.push(point((j+1)/steps));
+   }
+  }
+ }
+ return groups;
+}
+
+function individualStrokeScoring(drawing:ReturnType<typeof prepareShape>,references:LogicalComponent[],score:ReturnType<typeof compareShapes>):IndividualStrokeScoring|undefined{
+ if(references.length<2)return;
+ const ordered=drawing.normalized.strokes.filter(stroke=>strokeLength([stroke])>=.001).map(canonicalStroke).sort(compareStrokes);
+ const factorsFor=(groups:Strokes[])=>{
+  const factors:number[]=[];
+  for(let i=0;i<references.length;i++){
+   const length=strokeLength(groups[i]),ref=references[i];
+   // A tiny dash is not a complete component, even if locally it is a perfect line.
+   if(length<ref.length*.35||length>ref.length*3)return;
+   const local=prepareShape(groups[i]);
+   if(local.points.length<5)return;
+   factors.push(compareShapes(local,ref.local).shapeFactor);
+  }
+  return factors;
+ };
+ const weighted=(factors:number[])=>factors.reduce((sum,factor,i)=>sum+factor*references[i].weight,0);
+ let best:number[]|undefined;
+ if(references.length===2&&ordered.length===2){
+  for(const groups of [[[ordered[0]],[ordered[1]]],[[ordered[1]],[ordered[0]]]]){
+   const factors=factorsFor(groups);
+   if(factors&&(!best||weighted(factors)>weighted(best)))best=factors;
+  }
+ }
+ // Also handle a continuous Torrent, multiple pen lifts and unusual component
+ // groupings. If whole-stroke matching is poor, try a geometry-based partition.
+ if(!best||best.some(factor=>factor<.5)){
+  const factors=factorsFor(partitionComponents(ordered,references));
+  if(factors&&(!best||weighted(factors)>weighted(best)))best=factors;
+ }
+ if(!best)return;
+ const round=(n:number)=>Math.round(n*1e6)/1e6;
+ const shapeFactor=round(weighted(best));
+ const quality=Math.max(score.quality,Math.min(score.quality+MAX_STROKE_BOOST,Math.round(100*((1-STROKE_WEIGHT)*score.shapeFactor+STROKE_WEIGHT*shapeFactor)*score.lengthPenalty*score.specialFactor)));
+ return {components:best.map((factor,i)=>({shapeFactor:round(factor),weight:round(references[i].weight)})),shapeFactor,quality,boost:quality-score.quality};
+}
+
+// Catalog geometry is constant. Prepare references, variants and logical components once.
+const RECOGNITION_TEMPLATES=SPELLS.map(spell=>{
+ const variants=[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(prepareShape);
+ const components=spell.category==='C'&&!spell.developerOnly?variants.map(template=>logicalComponents(template.normalized.strokes.length>=2?template:variants[0])):[];
+ return {spell,variants,components};
+});
+export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string;strokeScoring?:IndividualStrokeScoring};
+type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>;strokeScoring?:IndividualStrokeScoring};
 export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[]};
 const RECOGNITION_MARGIN=7;
 
@@ -283,16 +385,24 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
    const score=compareShapes(drawing,template,handPenalty);
    if(!best||score.quality>best.quality){
     best={spell,quality:score.quality,error:score.error};
-    if(onScored)scoringMatch={spell,variant,template,score};
+    scoringMatch={spell,variant,template,score};
    }
   }
   if(best)candidates.push(best);
   if(scoringMatch)scoringMatches.push(scoringMatch);
  }
  candidates.sort((a,b)=>b.quality-a.quality);
- if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.quality-a.score.quality)});
- if(!candidates.length)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
- return applyRecognitionBonus({spell:null,quality:0,candidates,reason:''},accuracyBonus);
+ scoringMatches.sort((a,b)=>b.score.quality-a.score.quality);
+ const top=candidates[0],match=scoringMatches[0];
+ // Only strictly recognized casts qualify; recognition rankings and margins
+ // remain entirely based on the original whole-shape score.
+ if(top&&match&&top.quality>=MIN_CAST_QUALITY&&top.quality-(candidates[1]?.quality??0)>=RECOGNITION_MARGIN){
+  const components=RECOGNITION_TEMPLATES.find(prepared=>prepared.spell.id===top.spell.id)?.components[match.variant];
+  if(components){const strokeScoring=individualStrokeScoring(drawing,components,match.score);if(strokeScoring)match.strokeScoring=strokeScoring;}
+ }
+ onScored?.({drawing,matches:scoringMatches});
+ if(!top)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
+ return applyRecognitionBonus({spell:null,quality:0,candidates,reason:'',...(match.strokeScoring?{strokeScoring:match.strokeScoring}:{})},accuracyBonus);
 }
 
 export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spellId?:SpellId){
@@ -316,9 +426,11 @@ export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spell
 export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):RecognitionResult{
  const {candidates}=raw;if(!candidates.length)return raw;
  const top=candidates[0],margin=top.quality-(candidates[1]?.quality??0);
- const quality=Math.min(100,top.quality+Math.max(0,accuracyBonus));
- const accepted=quality>=MIN_CAST_QUALITY&&margin>=RECOGNITION_MARGIN;
- return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.'};
+ const recognitionQuality=Math.min(100,top.quality+Math.max(0,accuracyBonus));
+ const accepted=recognitionQuality>=MIN_CAST_QUALITY&&margin>=RECOGNITION_MARGIN;
+ const strokeScoring=accepted&&top.quality>=MIN_CAST_QUALITY?raw.strokeScoring:undefined;
+ const quality=Math.min(100,(strokeScoring?.quality??top.quality)+Math.max(0,accuracyBonus));
+ return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.',...(strokeScoring?{strokeScoring}:{})};
 }
 
 export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm'];

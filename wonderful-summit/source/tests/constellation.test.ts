@@ -36,7 +36,7 @@ test('Wish is a Legendary Ancient spell whose two-stroke plus lesson scores 100%
  }
 });
 
-test('Wish uses standard line scoring and has no old shape or Difficult Spell Forgiveness bonus',()=>{
+test('Wish retains standard line recognition, gains Category C grading and has no old shape or Difficult Spell Forgiveness bonus',()=>{
  const spell=PLAYER_SPELLS.find(spell=>spell.id==='constellation')!;
  const cursiveL=[shape([46,10],[[47,29,50,56,43,74],[39,84,30,90,23,86],[16,82,17,71,25,72],[32,71,40,77,49,82],[62,90,76,91,84,82]])];
  const omega=[[{x:12,y:90},...shape([36.5,90],[[22,78,15.6,63,15.6,49.6],[15.6,27,29.5,10,50,10],[70.5,10,84.4,27,84.4,49.6],[84.4,63,78,78,63.5,90]]),{x:88,y:90}]];
@@ -47,7 +47,8 @@ test('Wish uses standard line scoring and has no old shape or Difficult Spell Fo
  const result=recognize(narrow);
  assert.equal(result.spell,spell);
  assert.ok(result.quality<95);
- assert.equal(result.quality,scoreDrawingAgainst(narrow,spell.strokes));
+ assert.equal(result.candidates[0].quality,scoreDrawingAgainst(narrow,spell.strokes));
+ assert.ok(result.quality>result.candidates[0].quality);
  assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
  assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });

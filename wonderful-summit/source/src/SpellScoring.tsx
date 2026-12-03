@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject} from 'react';
-import {distance,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
+import {SPELL_SHAPE_CATEGORIES,distance,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
 import type {PlayerDrawing} from './drawings';
 import './spellScoring.css';
 
@@ -91,9 +91,16 @@ export function SpellScoringControls({view}:{view:ScoringView}){
       {review.analysis.matches.map(({spell,score})=><option key={spell.id} value={spell.id}>{spell.name} · {score.quality}%</option>)}
      </select></label>
      <span>Reference: {match.variant===0?'Main shape':`Variant ${match.variant}`}</span>
+     <span>Category {match.spell.category}: {SPELL_SHAPE_CATEGORIES[match.spell.category]}</span>
      <span>Shape only: {percent(match.score.shapeFactor)}</span>
      <span>Ink length: {percent(match.score.lengthRatio)} of reference (×{match.score.lengthPenalty.toFixed(2)})</span>
      {match.score.specialFactor!==1&&<span>Spell-specific penalty: ×{match.score.specialFactor.toFixed(2)}</span>}
+     {match.strokeScoring&&<>
+      <span>Overall score: {match.score.quality}%</span>
+      {match.strokeScoring.components.map((component,i)=><span key={i}>Component {i+1}: {percent(component.shapeFactor)} (weight {percent(component.weight)})</span>)}
+      <span>Individual stroke accuracy: {percent(match.strokeScoring.shapeFactor)}</span>
+      <span>65% overall / 35% individual strokes: +{match.strokeScoring.boost} points → {match.strokeScoring.quality}%</span>
+     </>}
      {comparison?<span>Reference match: {match.score.quality}%</span>:<>
       {review.recognizedQuality>review.drawing.quality&&<span>Relic bonus: +{review.recognizedQuality-review.drawing.quality} points</span>}
       {review.finalQuality>review.recognizedQuality&&<span>{review.boostLabel}: +{review.finalQuality-review.recognizedQuality} points</span>}

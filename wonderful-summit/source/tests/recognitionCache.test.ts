@@ -88,7 +88,7 @@ test('scoring overlay explains errors in both directions on a fizzle',()=>{
  assert.deepEqual(result,recognize(rough,['toxicTwig']));
 });
 
-test('Snowman drawing uses the full normalized shape error and the original length penalty',()=>{
+test('Snowman keeps the full normalized recognition error and length penalty, then improves the recognized grade',()=>{
  const drawing:Strokes=[
   [{x:298,y:1104},{x:297,y:922},{x:452,y:917},{x:453,y:1093}],
   [{x:236,y:1107},{x:244,y:1103},{x:521,y:1102}],
@@ -98,9 +98,16 @@ test('Snowman drawing uses the full normalized shape error and the original leng
   assert.equal(score.shapeFactor,Math.exp(-score.error*13));
   assert.equal(score.lengthPenalty,Math.exp(-Math.abs(Math.log(score.lengthRatio))*1.8));
   assert.equal(score.quality,59);
+  const strokes=analysis.matches.find(m=>m.spell.id==='snowman')!.strokeScoring!;
+  assert.equal(strokes.quality,66);
+  assert.equal(strokes.boost,7);
+  assert.equal(strokes.quality,Math.round(100*(.65*score.shapeFactor+.35*strokes.shapeFactor)*score.lengthPenalty));
  });
  assert.equal(result.spell?.id,'snowman');
- assert.equal(result.quality,59);
+ assert.equal(result.candidates[0].quality,59);
+ assert.equal(result.quality,66);
+ assert.equal(applyRecognitionBonus(result,3).quality,69);
+ assert.equal(applyRecognitionBonus(result,0).quality,66);
 });
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
  const eligible=['Drudge Bog','Firestorm'];
