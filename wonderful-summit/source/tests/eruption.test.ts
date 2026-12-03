@@ -4,6 +4,7 @@ import {createSpider,drinkPotion,launchSpell,newBattle,spellCooldownRemaining,sp
 import {COMBAT_LANE_Y,FILA_FOOT_Y} from '../src/combatLanes.ts';
 import {magmaContains,magmaSize} from '../src/eruption.ts';
 import {recognize,SPELLS} from '../src/magic.ts';
+import {spellUpgradePreview} from '../src/spellbook.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {combatTraceScale} from '../src/combatTracePresentation.ts';
 import {MIN_CAST_QUALITY} from '../src/quality.ts';
@@ -47,7 +48,7 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(cast(at(state,15)).casts,2);
 
  const impact=at(warned,.8);
- const hit=42.075;
+ const hit=41.25;
  assert.deepEqual(impact.enemies.map(e=>e.hp),[100-hit,100,100,100]);
  assert.deepEqual(impact.eruptionWarnings,[]);
  assert.equal(impact.magma[0].impactY,COMBAT_LANE_Y[0]);
@@ -55,11 +56,11 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(impact.enemies[0].push?.to,560);
  assert.equal(impact.enemies[0].impactStunUntil,.8+1.15);
  assert.equal(impact.enemies[1].impactStunUntil,undefined);
- assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.12,.12,.12,0]);
+ assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.15,.15,.15,0]);
  assert.deepEqual(at(impact,1.299).enemies.map(e=>e.hp),[100-hit,100,100,100]);
- assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[54.925,97,97,100]);
- const cooled=at(impact,7.8);
- assert.deepEqual(cooled.enemies.map(e=>e.hp),[15.925,58,58,100]);
+ assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[56.75,98,98,100]);
+ const cooled=at(impact,7.3);
+ assert.deepEqual(cooled.enemies.map(e=>e.hp),[32.75,74,74,100]);
  assert.deepEqual(cooled.magma,[]);
  assert.deepEqual(at(cooled,8).enemies.map(e=>e.hp),cooled.enemies.map(e=>e.hp));
 });
@@ -73,13 +74,13 @@ test('magma ignites wooden shields inside the pool, and they protect until they 
  const firstTick=at(impact,1.3);
  assert.equal(firstTick.enemies[0].shield?.burnUntil,.8+SHIELD_BURN_SECONDS);
  assert.equal(firstTick.enemies[1].shield?.burnUntil,1.3+SHIELD_BURN_SECONDS);
- assert.equal(firstTick.enemies[1].hp,98.5);
+ assert.equal(firstTick.enemies[1].hp,99);
  const stillBurning=at(firstTick,3.299);
  assert.equal(stillBurning.enemies[1].shield?.burnUntil,1.3+SHIELD_BURN_SECONDS);
- assert.equal(stillBurning.enemies[1].hp,94);
+ assert.equal(stillBurning.enemies[1].hp,96);
  const noShield=at(stillBurning,3.3);
  assert.equal(noShield.enemies[1].shield,null);
- assert.equal(noShield.enemies[1].hp,91);
+ assert.equal(noShield.enemies[1].hp,94);
  assert.deepEqual(noShield.enemies[3].shield,woodenShield());
  assert.equal(noShield.enemies[3].hp,100);
 });
@@ -104,22 +105,23 @@ test('smoke tracks its target, and the stun runs concurrently with knockback',()
  const stunEnds=impact.time+1.15;
  assert.equal(afterPush.impactStunUntil,stunEnds);
  assert.equal(at(impact,stunEnds).enemies[0].x,x+10);
- assert.ok(Math.abs(x+10-at(impact,stunEnds+.1).enemies[0].x-30.6*.88*.1)<1e-7);
+ assert.ok(Math.abs(x+10-at(impact,stunEnds+.1).enemies[0].x-30.6*.85*.1)<1e-7);
  const outside={...impact.enemies[0],x:x-impact.magma[0].radiusX-1};
  assert.equal(spellSlow(impact,outside,1.8),0);
 });
 
-test('Eruption+ deals 20% more direct damage and seventeen 4-damage ticks at 80% quality',()=>{
+test('Eruption+ deals 1.42 times Hearthspark damage and fifteen 2.5-damage ticks at 80% quality',()=>{
  const battle=field();
  battle.enemies[1].hp=150;
  const state=cast({...battle,upgrades:{eruption:1}});
  const impact=at(state,.8);
- assert.equal(impact.enemies[0].hp,49.51);
- assert.equal(impact.magma[0].damage,4);
- assert.equal(impact.magma[0].until,9.3);
- assert.equal(at(impact,1.3).enemies[1].hp,146);
- assert.equal(at(impact,9.29).enemies[1].hp,86);
- assert.equal(at(impact,9.3).enemies[1].hp,82);
+ assert.equal(impact.enemies[0].hp,53.14);
+ assert.equal(impact.magma[0].damage,2.5);
+ assert.equal(spellSlow(impact,impact.enemies[1],.8),.18);
+ assert.equal(impact.magma[0].until,8.3);
+ assert.equal(at(impact,1.3).enemies[1].hp,147.5);
+ assert.equal(at(impact,8.29).enemies[1].hp,115);
+ assert.equal(at(impact,8.3).enemies[1].hp,112.5);
 });
 
 test('Eruption knockback stays at 10 units while stun duration follows the cast grade',()=>{
@@ -136,12 +138,24 @@ test('a Faint magma pool reaches all lanes and better casts increase size and du
  const faint=at(cast(field(),MIN_CAST_QUALITY),.8).magma[0];
  for(const y of COMBAT_LANE_Y)assert.ok(magmaContains(faint,faint.x,y));
  assert.ok(!magmaContains(faint,faint.x+faint.radiusX+1,FILA_FOOT_Y));
- const qualities=[MIN_CAST_QUALITY,60,70,80,90,100];
+ const qualities=[MIN_CAST_QUALITY,59,60,69,70,79,80,90,100];
  const sizes=qualities.map(quality=>magmaSize(quality));
- assert.ok(sizes.every(size=>size.damage===3));
- assert.ok(qualities.every(quality=>magmaSize(quality,1).damage===4));
- assert.deepEqual(sizes.map(size=>size.duration),[3,4.5,6,7,8,8.5]);
- assert.deepEqual(qualities.map(quality=>magmaSize(quality,1).duration),[4.5,6,7.5,8.5,9.5,10]);
+ const preview=spellUpgradePreview('eruption')!;
+ assert.equal(preview.nextBonus,13.6);
+ assert.deepEqual(preview.magma,{current:magmaSize(80),next:magmaSize(80,1)});
+ assert.ok(sizes.every(size=>size.damage===2&&size.slow===.15));
+ assert.ok(qualities.every(quality=>magmaSize(quality,1).damage===2.5&&magmaSize(quality,1).slow===.18));
+ assert.deepEqual(sizes.map(size=>size.duration),[2,3,3.5,4.5,5,6,6.5,7.5,8]);
+ assert.deepEqual(qualities.map(quality=>magmaSize(quality,1).duration),[3,4,4.5,5.5,6,7,7.5,8.5,9]);
+ for(const q of qualities){
+  const base=magmaSize(q),upgraded=magmaSize(q,1);
+  assert.equal(upgraded.radiusX,base.radiusX*1.12);
+  assert.equal(upgraded.radiusY,base.radiusY*1.12);
+  assert.equal(upgraded.duration,base.duration+1);
+  const hearthspark=spellDamage({element:'Neutral'},q,'fire');
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption'),Math.round(hearthspark*1.25*1e6)/1e6);
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption',1,1),Math.round(hearthspark*1.42*1e6)/1e6);
+ }
  for(let i=1;i<sizes.length;i++){
   assert.ok(sizes[i].radiusX>sizes[i-1].radiusX);
   assert.ok(sizes[i].radiusY>sizes[i-1].radiusY);

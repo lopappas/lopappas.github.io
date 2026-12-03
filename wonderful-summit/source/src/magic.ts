@@ -1,4 +1,5 @@
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
+import {ERUPTION_DAMAGE_MULTIPLIER,UPGRADED_ERUPTION_DAMAGE_MULTIPLIER} from './eruption.ts';
 import {guardianStats,guardianUpgradeDamageBonus,isGuardianSpell,type GuardianSpell} from './guardian.ts';
 import type {SpellRarity} from './rarity.ts';
 export type Point = {x:number;y:number};
@@ -100,7 +101,7 @@ export const SPELLS:Spell[]=[
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'||id==='eruption'?.2:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
+export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -345,7 +346,7 @@ function accuracyStrength(quality:number){
 }
 export function power(quality:number){return accuracyStrength(quality).damage;}
 export function spellPower(id:SpellId,quality:number):number{
- if(id==='eruption')return 1.275*spellPower('fire',quality);
+ if(id==='eruption')return ERUPTION_DAMAGE_MULTIPLIER*spellPower('fire',quality);
  if(id==='constellation'||id==='toxicTwig')return 0;
  if(isGuardianSpell(id))return guardianStats(id,quality).baseDamage;
  if(id==='sneakyVine'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const q=balanceQuality(quality),[lo,hi,min,max]=q<60?[48,59,12,20]:q<70?[60,69,27,36]:q<80?[70,79,43,58]:[80,100,67,95];return min+(max-min)*(q-lo)/(hi-lo);}

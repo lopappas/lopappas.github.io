@@ -12,7 +12,7 @@ import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TO
 import {KING_APPLE_HEAL,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,KING_MINION_LANDING_STUN,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStandardKnockbackReduction,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
 import {isNearSpell,nearDamage,nearKnockback,thistleStats,thistleSlow,type NearSpell} from './nearSpells.ts';
-import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_SLOW,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
+import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
 import {bogEffect,extendBog,type Bog} from './bog.ts';
 import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestorm} from './firestorm.ts';
 import type {PlayerDrawing} from './drawings.ts';
@@ -172,8 +172,9 @@ export function spellSlow(state:Battle,e:Enemy,time:number){
  const sporeSlow=e.spores?.reduce((total,spore)=>
   spore.ticks>0&&spore.nextTick+spore.ticks-1>time+1e-9?total+(spore.slow??shroomySporeSlow()):total,0)??0;
  slow+=(1-slow)*sporeSlow;
- const inMagma=state.magma.some(pool=>pool.started<=time&&time<pool.until&&magmaContains(pool,e.x,enemyY(e.id,state.encounter,e.lane)));
- if(inMagma)slow+=(1-slow)*MAGMA_SLOW;
+ const magmaSlow=state.magma.reduce((strongest,pool)=>
+  pool.started<=time&&time<pool.until&&magmaContains(pool,e.x,enemyY(e.id,state.encounter,e.lane))?Math.max(strongest,pool.slow):strongest,0);
+ slow+=(1-slow)*magmaSlow;
  const thistle=state.thistle;
  if(thistle&&time>=thistle.started&&e.x>=CONTACT_X&&e.x<=CONTACT_X+thistle.range){
   slow+=(1-slow)*thistleSlow(thistle.cast.bonuses.upgrade);
@@ -242,8 +243,8 @@ function advanceEruptions(state:Battle):Battle{
    const knocked=hp===0?hit:{...hit,impactStunUntil:Math.max(target.impactStunUntil??0,state.time+kingStunDuration(target,eruptionStunSeconds(quality)))};
    enemies=enemies.map(e=>e.id===target.id?knocked:e);
   }
-  const {radiusX,radiusY,duration,damage}=magmaSize(quality,upgrade);
-  magma.push({x,impactY,started,until:started+duration,nextTick:started+MAGMA_TICK_SECONDS,radiusX,radiusY,quality,damage:damage*damageBonus});
+  const {radiusX,radiusY,duration,damage,slow}=magmaSize(quality,upgrade);
+  magma.push({x,impactY,started,until:started+duration,nextTick:started+MAGMA_TICK_SECONDS,radiusX,radiusY,quality,damage:damage*damageBonus,slow});
   return [];
  });
  return {...state,enemies,magma,eruptionWarnings};

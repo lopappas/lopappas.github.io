@@ -1,5 +1,6 @@
 import {SPELLS,damageUpgradeBonus,isUpgradableSpell,type Element,type SpellId} from './magic.ts';
 import {firestormBaseDamage} from './firestorm.ts';
+import {magmaSize} from './eruption.ts';
 import {constellationBonus} from './constellation.ts';
 import {MIN_CAST_QUALITY} from './quality.ts';
 import {guardianAttackInterval,guardianAttackRange,guardianBoostMultiplier,guardianKnockback,guardianStats,isGuardianSpell,shroomySporeSlow} from './guardian.ts';
@@ -31,5 +32,6 @@ export function spellUpgradePreview(spellId:SpellId,level=0,damageBonus=1){
   :spellDamage({element:'Neutral'},60,spellId,previewDamageBonus,upgrade);
  const constellation=spellId==='constellation'?{current:constellationBonus(60,level),next:constellationBonus(60,level+1)}:null;
  const thornSlow=spellId==='thistleBush'?{current:thistleSlow(level)*100,next:thistleSlow(level+1)*100}:null;
- return{constellation,sporeSlow,thornSlow,guardianHealth,guardianRange,guardianKnockback:guardianPush,shotInterval,alchemy:spellId==='alchemize',leaf:spellId==='leaf',currentThreshold:thistleStats(60,level).budget,nextThreshold:thistleStats(60,level+1).budget,knockback,currentKnockback:spellKnockback(60,spellId,1,'Neutral',false,null,0,level),nextKnockback:spellKnockback(60,spellId,1,'Neutral',false,null,0,level+1),thistle:spellId==='thistleBush',bog:spellId==='bog',firestorm:spellId==='firestorm',currentTick:firestormBaseDamage(level),nextTick:firestormBaseDamage(level+1),duration,currentName:spellName(spellId,level),nextName:spellName(spellId,level+1),currentBonus:level*(knockback?20:duration?12:damageBonusPercent),nextBonus:(level+1)*(knockback?20:duration?12:damageBonusPercent),currentDamage:previewDamage(level),nextDamage:previewDamage(level+1)};
+ const magma=spellId==='eruption'?{current:magmaSize(80,level),next:magmaSize(80,level+1)}:null;
+ return{constellation,sporeSlow,thornSlow,magma,guardianHealth,guardianRange,guardianKnockback:guardianPush,shotInterval,alchemy:spellId==='alchemize',leaf:spellId==='leaf',currentThreshold:thistleStats(60,level).budget,nextThreshold:thistleStats(60,level+1).budget,knockback,currentKnockback:spellKnockback(60,spellId,1,'Neutral',false,null,0,level),nextKnockback:spellKnockback(60,spellId,1,'Neutral',false,null,0,level+1),thistle:spellId==='thistleBush',bog:spellId==='bog',firestorm:spellId==='firestorm',currentTick:firestormBaseDamage(level),nextTick:firestormBaseDamage(level+1),duration,currentName:spellName(spellId,level),nextName:spellName(spellId,level+1),currentBonus:level*(knockback?20:duration?12:damageBonusPercent),nextBonus:(level+1)*(knockback?20:duration?12:damageBonusPercent),currentDamage:previewDamage(level),nextDamage:previewDamage(level+1)};
 }

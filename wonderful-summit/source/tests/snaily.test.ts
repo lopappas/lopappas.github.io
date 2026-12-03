@@ -47,11 +47,16 @@ test('Bramble, Bog, Thistle and Eruption slow distinct portions of remaining mov
  near(spellSlow(b,b.enemies[0],2),.6425);
  b=hitWithSpell(b,60,'leaf');
  near(spellSlow(b,b.enemies[0],2),.6425);
- b=launchSpell(b,80,'#fff','thistleBush');
- near(spellSlow(b,b.enemies[0],2),.714);
- const magma={x:370,impactY:475,started:2,until:9,nextTick:2.5,radiusX:64,radiusY:41,quality:80,damage:3};
+ const magma={x:370,impactY:475,started:2,until:9,nextTick:2.5,radiusX:64,radiusY:41,quality:80,damage:2,slow:.15};
  b={...b,magma:[magma,magma]};
- near(spellSlow(b,b.enemies[0],2),.74832);
+ near(spellSlow(b,b.enemies[0],2),.696125);
+ const upgradedMagma={...magma,damage:2.5,slow:.18,until:8};
+ b={...b,magma:[magma,upgradedMagma]};
+ near(spellSlow(b,b.enemies[0],2),.70685);
+ // Once the stronger pool expires the original slow is used.
+ near(spellSlow({...b,bog:null},{...b.enemies[0],leafSlows:[],slowUntil:0},8),.15);
+ b=launchSpell(b,80,'#fff','thistleBush');
+ near(spellSlow(b,b.enemies[0],2),.75);
  b=hitWithSpell({...b,upgrades:{thistleBush:1}},80,'thistleBush');
  near(spellSlow(b,b.enemies[0],2),.75);
  assert.equal(spellSlow(b,{...b.enemies[0],element:'Nature',chronosSlowUntil:9},2),.375);
