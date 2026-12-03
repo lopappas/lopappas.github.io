@@ -11,7 +11,7 @@ Updated: 2026-12-03
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Geometric scoring counts the first 1% of each normalized nearest-line distance at 25% weight and all excess distance at full weight. Ink-length penalties are unchanged. Existing recognition thresholds and ambiguity checks use the original confidence scores to avoid false spell matches. Valid casts use the softened shape score. The authored Faint tutorial cast now scores 49%.
+Spell scoring uses the original full normalized nearest-line distances and ink-length penalty. The small-offset soft tolerance has been removed. The authored Faint tutorial cast scores 45%.
 
 Distinct spell slows compound on remaining movement speed, capped at 75%. A spell contributes only its strongest active slow, while Shroomy retains its two-spore stack mechanic. Snaily adds its existing five percentage points once to regular slowing effects. Nature resistance still halves the combined result. Thistle Bush's base and upgraded slows are 20% and 25%.
 
@@ -169,7 +169,7 @@ Milestone 6 validation: 519 tests passed and the production build passed against
 - Element/spell names and elemental slime phrases include adjacent punctuation in their colors. "Non-elemental" is dark gray; Faint grade text is pale white and readable.
 - Opening Fire slime: 800 ms slide plus 600 ms wait before dialogue. Water ambush fades in at contact range and waits 1.5 seconds before attacking.
 - The inkwell spill occurs on "Whoops!", empties ink and plays the bottle sound. Refill precedes Hearthspark, followed by the Nature-slime recovery line. Potion recovery keeps its 1.8-second wait before the Water-slime recovery line.
-- Nephew's 49% triangle appears instantly without a cast prompt or spotlight. The 100% triangle draws over 3 seconds. Their real 7 + 48 damage exactly defeats the 55 HP neutral goblin.
+- Nephew's 45% triangle appears instantly without a cast prompt or spotlight. The 100% triangle draws over 3 seconds. Their real 6 + 48 damage exactly defeats the 54 HP neutral goblin.
 - After goblin defeat: 1.8-second wait, quality explanation, relic dialogue and Colorful Rock inspection. After inspection, wait 1 active second before the canvas-centered "Tap anywhere to continue".
 - Final heading: "Your Final Test". Free controls; full health, full ink, one health potion and Colorful Rock. Retry restores resources and retains the same slime element.
 

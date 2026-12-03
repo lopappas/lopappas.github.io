@@ -227,26 +227,17 @@ function nearestLineDistance(point:Point,segments:ScoringSegment[],onNearest?:(p
  return Math.sqrt(nearestSquared);
 }
 function meanNearestLine(points:Point[],segments:ScoringSegment[]){
- let sum=0,discounted=0;
- for(const point of points){
-  const gap=nearestLineDistance(point,segments);
-  sum+=gap;
-  // The first 1% of normalized size counts at one quarter of its original penalty.
-  discounted+=Math.min(gap,.01)*.75;
- }
- return {error:sum/points.length,effectiveError:(sum-discounted)/points.length};
+ let sum=0;
+ for(const point of points)sum+=nearestLineDistance(point,segments);
+ return sum/points.length;
 }
 function compareShapes(drawing:ReturnType<typeof prepareShape>,template:ReturnType<typeof prepareShape>,penalty=1){
- const forward=meanNearestLine(drawing.points,template.segments);
- const reverse=meanNearestLine(template.points,drawing.segments);
- const error=(forward.error+reverse.error)/2;
- const effectiveError=(forward.effectiveError+reverse.effectiveError)/2;
+ const error=(meanNearestLine(drawing.points,template.segments)+meanNearestLine(template.points,drawing.segments))/2;
  const ratio=drawing.length/template.length;
  const lengthPenalty=Math.exp(-Math.abs(Math.log(Math.max(.001,ratio)))*1.8);
- const shapeFactor=Math.exp(-effectiveError*13);
+ const shapeFactor=Math.exp(-error*13);
  const quality=Math.round(100*shapeFactor*lengthPenalty*penalty);
- const recognitionQuality=Math.round(100*Math.exp(-error*13)*lengthPenalty*penalty);
- return {quality,recognitionQuality,error,effectiveError,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty};
+ return {quality,error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty};
 }
 
 export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
@@ -259,19 +250,17 @@ const RECOGNITION_TEMPLATES=SPELLS.map(spell=>({
  spell,
  variants:[spell.strokes,...(SPELL_VARIATIONS[spell.id]??[])].map(prepareShape),
 }));
-type RecognitionCandidate={spell:Spell;quality:number;recognitionQuality?:number;error:number};
-export type RecognitionResult={spell:Spell|null;quality:number;candidates:RecognitionCandidate[];reason:string};
+export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string};
 type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>};
 export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[]};
 const RECOGNITION_MARGIN=7;
-const recognitionQuality=(candidate:RecognitionCandidate)=>candidate.recognitionQuality??candidate.quality;
 
 export function ambiguousSpells(result:RecognitionResult):Spell[]{
  const {spell,candidates}=result;
- if(spell||candidates.length<2||recognitionQuality(candidates[0])-recognitionQuality(candidates[1])>=RECOGNITION_MARGIN)return [];
- const topQuality=recognitionQuality(candidates[0]);
- return candidates.filter(candidate=>topQuality-recognitionQuality(candidate)<RECOGNITION_MARGIN)
-  .sort((a,b)=>recognitionQuality(b)-recognitionQuality(a)||a.error-b.error).map(candidate=>candidate.spell);
+ if(spell||candidates.length<2||candidates[0].quality-candidates[1].quality>=RECOGNITION_MARGIN)return [];
+ const topQuality=candidates[0].quality;
+ return candidates.filter(candidate=>topQuality-candidate.quality<RECOGNITION_MARGIN)
+  .sort((a,b)=>b.quality-a.quality||a.error-b.error).map(candidate=>candidate.spell);
 }
 
 export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),accuracyBonus=0,onScored?:(analysis:SpellScoringAnalysis)=>void):RecognitionResult{
@@ -292,16 +281,16 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
   for(let variant=0;variant<prepared.variants.length;variant++){
    const template=prepared.variants[variant];
    const score=compareShapes(drawing,template,handPenalty);
-   if(!best||score.recognitionQuality>recognitionQuality(best)){
-    best={spell,quality:score.quality,recognitionQuality:score.recognitionQuality,error:score.error};
+   if(!best||score.quality>best.quality){
+    best={spell,quality:score.quality,error:score.error};
     if(onScored)scoringMatch={spell,variant,template,score};
    }
   }
   if(best)candidates.push(best);
   if(scoringMatch)scoringMatches.push(scoringMatch);
  }
- candidates.sort((a,b)=>recognitionQuality(b)-recognitionQuality(a));
- if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.recognitionQuality-a.score.recognitionQuality)});
+ candidates.sort((a,b)=>b.quality-a.quality);
+ if(onScored)onScored({drawing,matches:scoringMatches.sort((a,b)=>b.score.quality-a.score.quality)});
  if(!candidates.length)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
  return applyRecognitionBonus({spell:null,quality:0,candidates,reason:''},accuracyBonus);
 }
@@ -326,12 +315,9 @@ export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spell
 /** Reuse geometric scores: bonuses affect acceptance and accuracy, never shape identity or margin. */
 export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):RecognitionResult{
  const {candidates}=raw;if(!candidates.length)return raw;
- const top=candidates[0],confidence=recognitionQuality(top);
- const margin=confidence-(candidates[1]?recognitionQuality(candidates[1]):0);
- const bonus=Math.max(0,accuracyBonus);
- // Forgive drawing offsets in cast quality while retaining the existing recognition threshold and margin.
- const accepted=confidence+bonus>=MIN_CAST_QUALITY&&margin>=RECOGNITION_MARGIN;
- const quality=Math.min(100,top.quality+bonus);
+ const top=candidates[0],margin=top.quality-(candidates[1]?.quality??0);
+ const quality=Math.min(100,top.quality+Math.max(0,accuracyBonus));
+ const accepted=quality>=MIN_CAST_QUALITY&&margin>=RECOGNITION_MARGIN;
  return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.'};
 }
 

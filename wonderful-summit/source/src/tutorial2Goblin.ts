@@ -35,8 +35,7 @@ export const M4_LESSONS=[...ELEMENT_LESSONS,{id:'goblin',spell:'fire',name:'Hear
 export const newM4Tutorial=(startAtGoblin=false):Tutorial2FireState=>({...newElementTutorial(),...newTutorial2(M4_STEPS),index:startAtGoblin?ELEMENT_STEPS.length:0});
 export const m4Lesson=(s:Tutorial2FireState)=>s.phase==='complete'||s.index>=ELEMENT_STEPS.length?3:elementLesson(s);
 const goblinHPAfterFaint=spellDamage({element:'Neutral'},100,'fire');
-const NEPHEW_SPELL_QUALITY=49;
-const goblinHP=goblinHPAfterFaint+spellDamage({element:'Neutral'},NEPHEW_SPELL_QUALITY,'fire');
+const goblinHP=goblinHPAfterFaint+spellDamage({element:'Neutral'},45,'fire');
 export function goblinBattle(){const b=elementBattle(0);return{...b,potions:{...b.potions,heal:0},enemies:b.enemies.map(e=>({...e,kind:'goblin' as const,element:'Neutral' as const,initialElement:'Neutral' as const,hp:goblinHP,maxHP:goblinHP}))};}
 export const m4Battle=(lesson:number,ambush=false)=>lesson===3?goblinBattle():elementBattle(lesson,ambush);
 export const m4ActionAllowed=(s:Tutorial2FireState,action:Tutorial2Action,spellId?:Parameters<typeof elementActionAllowed>[2])=>s.index<ELEMENT_STEPS.length?elementActionAllowed(s,action,spellId):s.phase==='running'&&M4_STEPS[s.index]?.kind==='action'&&(M4_STEPS[s.index] as {action:Tutorial2Action}).action===action;
@@ -51,7 +50,7 @@ export function resolveM4Cast(s:Tutorial2FireState,o:Tutorial2CastOutcome){
  if(s.index<ELEMENT_STEPS.length)return resolveElementCast(s,o);
  if(s.phase!=='running'||o.token!==s.token-1)return s;
  const id=M4_STEPS[s.index]?.id;
- const good=o.spellId==='fire'&&(id==='goblin-bad-impact'&&o.quality===NEPHEW_SPELL_QUALITY&&Math.abs(o.enemyHP-goblinHPAfterFaint)<.001||id==='goblin-perfect-impact'&&o.quality===100&&o.enemyHP<=0);
+ const good=o.spellId==='fire'&&(id==='goblin-bad-impact'&&o.quality===45&&Math.abs(o.enemyHP-goblinHPAfterFaint)<.001||id==='goblin-perfect-impact'&&o.quality===100&&o.enemyHP<=0);
  if(!id?.endsWith('-impact'))return s;
  return good?{...s,index:s.index+1,token:s.token+1,elapsedMs:0}:{...s,index:M4_STEPS.findIndex(x=>x.id==='goblin-bad-cast'),token:s.token+1,elapsedMs:0,resetSerial:s.resetSerial+1};
 }

@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.5.2-alpha',publishedAt:'2026-12-03T16:20:58Z',model:'GPT-6.2',changes:['Removed the small-offset shape tolerance and restored the original geometric scoring.']},
  {version:'0.5.1-alpha',publishedAt:'2026-12-03T15:24:16Z',model:'GPT-6.2',changes:['Shape scoring now applies the reduced geometric penalty within 1% of the sigil size.']},
  {version:'0.5.0-alpha',publishedAt:'2026-12-03T14:56:50Z',model:'GPT-6.2',changes:['Small drawing offsets now count for just a quarter of their previous shape penalty within 3% of the sigil size. Ink-length penalties and recognition confidence checks are unchanged.']},
  {version:'0.4.99-alpha',publishedAt:'2026-12-03T13:09:54Z',model:'GPT-6.2',changes:['Snowman now uses a simple two-stroke top hat with a single straight brim. Its scoring and Practice lesson follow the new sigil.']},

@@ -25,7 +25,7 @@ test('equilateral matching remains independent of size, placement, stroke order 
 });
 test('ambiguity between different spells still fizzles at the original seven-point margin',()=>{
  const roundedDiamond:Strokes=[[[50,8],[75,40],[80,64],[65,84],[50,90],[35,84],[20,64],[25,40],[50,8]].map(([x,y])=>({x,y}))];
- const result=recognize(roundedDiamond);assert.equal(result.quality,65);assert.equal(result.spell,null);assert.deepEqual(result.candidates.slice(0,2).map(c=>[c.spell.id,c.recognitionQuality]),[['water',59],['leaf',56]]);assert.match(result.reason,/between two sigils/);
+ const result=recognize(roundedDiamond);assert.equal(result.quality,59);assert.equal(result.spell,null);assert.deepEqual(result.candidates.slice(0,2).map(c=>[c.spell.id,c.quality]),[['water',59],['leaf',56]]);assert.match(result.reason,/between two sigils/);
  assert.equal(recognize(roundedDiamond,['water']).spell?.id,'water');
 });
 test('variations do not unlock unlearned spells or accept incomplete and flattened triangles',()=>{
