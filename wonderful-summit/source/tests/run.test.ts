@@ -92,10 +92,10 @@ test('only the first two-slime encounter delays its second enemy until combat se
  const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,10);assert.equal(presentEnemies(b).length,1);
  for(let i=0;i<999;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].x,back);assert.equal(b.enemies[1].clock,0);
- assert.ok(Math.abs(b.enemies[0].x-(580-21.6*4.99))<1e-6); // Hidden slime does not slow the first.
+ assert.ok(Math.abs(b.enemies[0].x-(580-21.6*7.99))<1e-6); // Hidden slime does not slow the first.
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[1].x,back);
  const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-21.6*.8*.02)<1e-6);
- const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,5);assert.equal(final.enemies[1].spawnAt,7);assert.ok(final.enemies[1].shield);
+ const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,2);assert.equal(final.enemies[1].spawnAt,7);assert.ok(final.enemies[1].shield);
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
  let b=battleForRun({...start(),node:1},rng);

@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-03
+Updated: 2026-12-05
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-03
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Initial enemies hold position for two seconds at the start of each regular battle in both modes. Enemy speeds, later reinforcement arrivals and scripted tutorial timing are unchanged.
+
 Spell shapes have mandatory A (continuous/flowing), B (single-stroke geometric), C (connected/intersecting) or D (separate/nested) category metadata. Classify new spells and re-evaluate categories and logical components when changing shapes (see AGENTS.md). Category C player spells now blend 65% whole-shape and 35% ink-length-weighted individual component accuracy, retaining the original length penalty and limiting the intrinsic grade increase to 15 points. Ender is classified C but retains its developer-only original scorer. Original recognition thresholds and margins remain unchanged, as does the authored 45% Faint tutorial cast. The Spell Scoring inspector reports categories, component accuracy and the intrinsic grade.
 
 Version 0.5.10 validation: 777 tests and production build passed. The repeatable synthetic spell forgiveness audit (source/scripts/audit-spell-forgiveness.mjs) covered 7,040 drawings. With small imperfections, C average quality improved from 71.60% to 73.55% and recognized C casts at 60% or below fell from 10.6% to 4.3%. Other categories and recognition identity were unchanged. Real phone playtesting remains useful.

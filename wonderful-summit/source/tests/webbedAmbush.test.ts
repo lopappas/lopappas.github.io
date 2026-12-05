@@ -8,7 +8,7 @@ function advance(b:Battle,seconds:number){for(let i=0;i<Math.round(seconds*100);
 test('Webbed ambush arrives in three waves at zero, thirteen and nineteen seconds',()=>{
  let b=newBattle('active','spiderGoblinElite');assert.deepEqual(b.enemies.map(e=>[e.kind,e.spawnAt,e.hp]),[['spider',0,100],['spider',0,100],['goblin',13,210],['goblin',13,210],['spider',19,100]]);
  assert.equal(new Set(b.enemies.map(e=>e.id)).size,5);assert.ok(b.enemies.every(e=>e.element==='Neutral'&&enemyY(e.id,b.encounter,e.lane)+7<=BATTLEFIELD_BOTTOM_Y));
- assert.equal(presentEnemies(b).length,2);const initial=b.enemies[0].x;b=advance(b,5);assert.equal(b.enemies[0].x,initial);b=advance(b,7.99);assert.ok(b.enemies[0].x<initial);assert.equal(presentEnemies(b).length,2);const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,20),paused);
+ assert.equal(presentEnemies(b).length,2);const initial=b.enemies[0].x;b=advance(b,2);assert.equal(b.enemies[0].x,initial);b=advance(b,10.99);assert.ok(b.enemies[0].x<initial);assert.equal(presentEnemies(b).length,2);const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,20),paused);
  b=advance(b,.01);assert.equal(presentEnemies(b).length,4);assert.equal(b.enemies[2].clock,0);
  b=advance(b,5.99);assert.equal(presentEnemies(b).length,4);assert.equal(b.enemies[4].clock,0);b=advance(b,.01);assert.equal(presentEnemies(b).length,5);
 });

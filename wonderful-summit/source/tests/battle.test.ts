@@ -168,16 +168,16 @@ test('contact push is unaffected by goblin spell resistance and only the first h
  s=firstEnemy(s,{x:CONTACT_X,attackAt:0,push:null});s=stepBattle(s,.01);assert.equal(s.playerHits,2);assert.equal(s.enemies[0].push!.to,CONTACT_X+PLAYER_HIT_PUSH);
 });
 
-test('all encounters hold position and action clocks for five seconds before approaching',()=>{
+test('all encounters hold position and action clocks for two seconds before approaching',()=>{
  for(const encounter of ['slime','pack','elite'] as const){
-  const start=makeBattle('active',encounter,()=>.4),waiting=advance(start,5);
-  assert.equal(start.approachAt,5);assert.equal(waiting.playerHP,100);
+  const start=makeBattle('active',encounter,()=>.4),waiting=advance(start,2);
+  assert.equal(start.approachAt,2);assert.equal(waiting.playerHP,100);
   waiting.enemies.forEach((e,i)=>{assert.equal(e.x,start.enemies[i].x);assert.ok(Math.abs(e.clock)<1e-8);assert.equal(e.attackAt,null);});
   const moving=advance(waiting,.02);assert.ok(moving.enemies.every((e,i)=>e.x<waiting.enemies[i].x));
  }
 });
-test('a frame crossing the opening deadline advances only the time after five seconds',()=>{
- const start={...makeBattle('active','slime',()=>.4),time:4.98};
+test('a frame crossing the opening deadline advances only the time after two seconds',()=>{
+ const start={...makeBattle('active','slime',()=>.4),time:1.98};
  const moved=stepBattle(start,.05);assert.ok(Math.abs(start.enemies[0].x-moved.enemies[0].x-21.6*.03)<1e-8);assert.ok(Math.abs(moved.enemies[0].clock-.03)<1e-8);
 });
 test('player spells and potions work during the opening pause',()=>{
