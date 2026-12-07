@@ -88,6 +88,30 @@ test('coin collection decodes the supplied recording once per context and uses t
  assert.equal(context.gains.at(-1)?.gain.value,UI_SOUND_VOLUME.coin*audioChannelVolume('effects'));
 });
 
+test('Carve uses the processed supplied stereo slash recording, without further speed changes',async()=>{
+ assert.equal(spellCastSound({id:'carve',element:'Ancient'}),'carveSlash');
+ const recording=readFileSync(new URL('../src/audio/carve-slash.wav',import.meta.url));
+ assert.equal(recording.toString('ascii',0,4),'RIFF');assert.equal(recording.toString('ascii',8,12),'WAVE');
+ assert.equal(recording.readUInt16LE(22),2);assert.equal(recording.readUInt32LE(24),44100);
+ assert.equal(recording.readUInt16LE(34),16);
+ const frames=recording.readUInt32LE(40)/4;
+ assert.ok(frames/44100>2&&frames/44100<2.2);
+ const tail=recording.subarray(44+Math.round(.9*44100)*4,44+Math.round(1.15*44100)*4);
+ assert.ok(tail.some((byte,i)=>i%2===1&&byte!==0&&byte!==255),'audible reverberation after dry slash');
+ const context=new DeviceAudio();let reads=0,decodes=0;
+ const audio=createSpellAudio({
+  createContext:()=>Object.assign(context,{decodeAudioData:async(bytes:ArrayBuffer)=>{
+   decodes++;assert.deepEqual(Buffer.from(bytes),recording);return context.createBuffer(2,frames);
+  }}) as unknown as AudioContext,
+  isVisible:()=>true,now:()=>0,
+  loadCarveSound:async()=>{reads++;return Uint8Array.from(recording).buffer;},
+ });
+ audio.unlock();await flush();audio.play('carveSlash',70);await flush();audio.play('carveSlash',100);await flush();
+ assert.deepEqual(context.starts,[1,frames,frames]);assert.equal(reads,1);assert.equal(decodes,1);
+ assert.equal(context.rates.at(-1),1);assert.equal(context.sources.at(-1)?.loop,false);
+ assert.ok(context.gains.at(-1)!.gain.value>0);
+});
+
 test('Goblin King reuses Wish samples with lower playback rates and a quiet dissonant layer',async()=>{
  const d=device();
  d.audio.unlock();

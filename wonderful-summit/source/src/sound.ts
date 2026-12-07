@@ -5,7 +5,7 @@ import {CONSTELLATION_FLIGHT_SECONDS} from './constellation.ts';
 import {GUARDIAN_SHOT_FLIGHT_SECONDS} from './guardian.ts';
 import type {Element,Spell} from './magic';
 
-export type CastSound=Lowercase<Element>|'fizzle'|'hurt'|'start'|'aquaspout'|'tidalcrest'|'bramble'|'flareBolt'|'cloud'|'mud'|'rain'|'swamp'|'rustle'|'twigSnap'|'confettiPop'|'eruptionBlast'|'sizzle';
+export type CastSound=Lowercase<Element>|'fizzle'|'hurt'|'start'|'aquaspout'|'tidalcrest'|'bramble'|'flareBolt'|'cloud'|'mud'|'rain'|'swamp'|'rustle'|'twigSnap'|'confettiPop'|'eruptionBlast'|'sizzle'|'carveSlash';
 export type UISound='blackFlash'|'bottle'|'coin'|'learn'|'stone'|'upgrade'|'rest'|'shatter'|'robes';
 export const UI_SOUND_VOLUME:Record<UISound,number>={blackFlash:.62,robes:.3,shatter:.38,bottle:.24,coin:.8,learn:.32,stone:.29,upgrade:.36,rest:.3};
 const LOOP_VOLUME={rain:.05,swamp:.08,sizzle:.065};
@@ -14,7 +14,7 @@ const LOOP_KINDS=Object.keys(LOOP_VOLUME) as LoopKind[];
 type SpellAmbienceLevels={rain:number;swamp:number;sizzle?:number};
 const GUARDIAN_CUE_VOLUME={sporeShake:.13,lighterStrike:.23,snowballServe:.26,scorchyExplosion:.6};
 type GuardianCue=keyof typeof GUARDIAN_CUE_VOLUME;
-type RecordedSound='coin'|'scorchyExplosion'|'appleCrunch';
+type RecordedSound='coin'|'scorchyExplosion'|'appleCrunch'|'carveSlash';
 type SoundKind=CastSound|UISound|GuardianCue|RecordedSound;
 type SynthSound=Exclude<SoundKind,RecordedSound>;
 
@@ -59,7 +59,7 @@ export function goblinKingAudioCues(before:Battle,after:Battle){
 
 export function spellCastSound(spell:Pick<Spell,'id'|'element'>|null|undefined):CastSound{
  if(!spell)return 'fizzle';
- return ({torrent:'aquaspout',thistleBush:'rustle',toxicTwig:'twigSnap',firestorm:'cloud',bog:'mud',wave:'aquaspout',tidalcrest:'tidalcrest',leaf:'bramble',bolt:'flareBolt'} as Partial<Record<Spell['id'],CastSound>>)[spell.id]??spell.element.toLowerCase() as CastSound;
+ return ({carve:'carveSlash',torrent:'aquaspout',thistleBush:'rustle',toxicTwig:'twigSnap',firestorm:'cloud',bog:'mud',wave:'aquaspout',tidalcrest:'tidalcrest',leaf:'bramble',bolt:'flareBolt'} as Partial<Record<Spell['id'],CastSound>>)[spell.id]??spell.element.toLowerCase() as CastSound;
 }
 export const SOUND_RATE=22050;
 export function castVolume(quality:number){const q=Math.max(0,Math.min(100,quality))/100;return .18+.32*q*q;}
@@ -232,6 +232,7 @@ const RECORDED_SOUND_URLS={
  coin:new URL('./audio/coin-sound.wav',import.meta.url).href,
  scorchyExplosion:new URL('./audio/scorchy-explosion.wav',import.meta.url).href,
  appleCrunch:new URL('./audio/goblin-king-crunch.wav',import.meta.url).href,
+ carveSlash:new URL('./audio/carve-slash.wav',import.meta.url).href,
 };
 const recordedBytes=new Map<RecordedSound,Promise<ArrayBuffer>>();
 function loadRecordedSound(kind:RecordedSound){
@@ -245,7 +246,7 @@ function loadRecordedSound(kind:RecordedSound){
  return loading;
 }
 
-type AudioEnvironment={createContext:()=>AudioContext|null;isVisible:()=>boolean;now:()=>number;loadCoinSound?:()=>Promise<ArrayBuffer>};
+type AudioEnvironment={createContext:()=>AudioContext|null;isVisible:()=>boolean;now:()=>number;loadCoinSound?:()=>Promise<ArrayBuffer>;loadCarveSound?:()=>Promise<ArrayBuffer>};
 function browserAudioContext(){
  // Keep game effects mixable with music and other phone audio. Configure the
  // session before creating Web Audio; unsupported browsers keep their defaults.
@@ -356,10 +357,10 @@ export function createSpellAudio(environment:AudioEnvironment={createContext:bro
  }
  function playNow(ctx:AudioContext,kind:SoundKind,quality:number,requested:number,kingWish:boolean){
   if(ctx!==context||ctx.state!=='running'||!visible())return;
-  if(kind==='coin'||kind==='scorchyExplosion'||kind==='appleCrunch'){
+  if(kind==='coin'||kind==='scorchyExplosion'||kind==='appleCrunch'||kind==='carveSlash'){
    let buffer=recordedBuffers.get(kind);
    if(!buffer){
-    const load=kind==='coin'&&environment.loadCoinSound?environment.loadCoinSound():loadRecordedSound(kind);
+    const load=kind==='coin'&&environment.loadCoinSound?environment.loadCoinSound():kind==='carveSlash'&&environment.loadCarveSound?environment.loadCarveSound():loadRecordedSound(kind);
     const decoding=load.then(bytes=>ctx.decodeAudioData(bytes.slice(0)));
     recordedBuffers.set(kind,decoding);
     void decoding.catch(()=>{if(recordedBuffers.get(kind)===decoding)recordedBuffers.delete(kind);});
@@ -407,6 +408,7 @@ export function installSpellAudio(){
  void loadRecordedSound('coin').catch(()=>{});
  void loadRecordedSound('scorchyExplosion').catch(()=>{});
  void loadRecordedSound('appleCrunch').catch(()=>{});
+ void loadRecordedSound('carveSlash').catch(()=>{});
  // Native capture listeners run before React handlers and cover the opening
  // checkmark, menu choices, drawing, potions and keyboard activation alike.
  const gestures=['pointerdown','touchend','click','keydown'];

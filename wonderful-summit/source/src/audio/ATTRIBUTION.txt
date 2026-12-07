@@ -4,3 +4,5 @@ https://freesound.org/s/796659/
 License: Attribution 4.0 (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 Original supplied recording; playback volume reduced in game.
+
+Carve cast sound: user-supplied samurai-slash.wav. Processed for 80% playback speed and enhanced stereo reverb.

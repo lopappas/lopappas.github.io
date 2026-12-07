@@ -101,14 +101,24 @@ test('two spore stacks double the visible particles around an enemy',()=>{
  assert.deepEqual(counts,[0,6,12]);
 });
 
-test('Carve art renders both colors at the quality tier count and disappears at its deadline',()=>{
- const CarveArt=art('CarveArt').CarveArt;
- for(const [quality,count] of [[45,12],[60,20],[70,30],[80,42]] as const){
-  const props={pulse:{started:0,serial:1,quality},time:.5,terminal:false,paused:false,viewTop:100,viewHeight:410};
+test('Carve blackout lies behind characters and health bars; the swarm starts afterward and disappears at its deadline',()=>{
+ const {CarveArt,CarveDarkness}=art('CarveArt');
+ const World=art('World').World;
+ const battle=launchSpell(newBattle('active','pack',()=>0),70,'#888','carve');
+ const world=markup(World,{battle,color:'#fff',burst:0});
+ const backdrop=world.indexOf('aria-label="Carve blackout backdrop"');
+ assert.ok(backdrop>=0);assert.ok(world.indexOf('aria-label="Fila, a little pixel witch holding a paintbrush"')>backdrop);
+ assert.ok(world.indexOf('aria-label="Enemy"')>backdrop);
+ assert.ok(world.indexOf('fill="#d68c88"')>backdrop);
+ assert.doesNotMatch(world,/Swirling red and white Carve sigils/);
+ assert.equal(markup(CarveDarkness,{elapsed:1.2,viewTop:100,viewHeight:410}),'');
+ for(const [quality,count] of [[45,24],[60,40],[70,60],[80,84]] as const){
+  const props={quality,elapsed:1.5,viewTop:100,viewHeight:410};
   const rendered=markup(CarveArt,props);
   assert.equal((rendered.match(/stroke-width="3.8"/g)??[]).length,count);
-  assert.equal((rendered.match(/stroke="#fff"/g)??[]).length,count/2);
-  assert.equal((rendered.match(/stroke="#111"/g)??[]).length,count/2);
-  assert.equal(markup(CarveArt,{...props,time:1.5}),'');
+  assert.equal((rendered.match(/stroke="#fff" stroke-width="3.8"/g)??[]).length,count/2);
+  assert.equal((rendered.match(/stroke="#e52c3e" stroke-width="3.8"/g)??[]).length,count/2);
+  assert.equal(markup(CarveArt,{...props,elapsed:1.199}),'');
+  assert.equal(markup(CarveArt,{...props,elapsed:2.7}),'');
  }
 });

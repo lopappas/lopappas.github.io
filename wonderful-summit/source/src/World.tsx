@@ -1,4 +1,4 @@
-import {CarveArt} from './CarveArt';
+import {CarveArt,CarveDarkness,useCarveElapsed} from './CarveArt';
 import {EnemyNameplate,EnemyIndicators} from './EnemyUI';
 import {FilaBody,SlimeBody,GoblinBody,CrownBody,GoblinHelmet} from './CharacterBodies';
 import {chronosClockFrame} from './chronosClock';
@@ -13,6 +13,7 @@ import {GOBLIN_KING_SCALE,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_CHARGE_VIBRATI
 import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
+import {CARVE_DARKNESS_SECONDS} from './carve';
 import {CONSTELLATION_SILHOUETTE_SECONDS} from './constellation';
 import {BogArt} from './BogArt';
 import {TidalcrestArt} from './TidalcrestArt';
@@ -34,6 +35,8 @@ const KING_STAT_CARD_SECONDS=.8;
 export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false,paused=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean;paused?:boolean}){
 const [sad,setSad]=useState(false),[viewHeight,setViewHeight]=useState(410),[cloudY,setCloudY]=useState(210);
 const worldRef=useRef<HTMLDivElement>(null);
+const carveElapsed=useCarveElapsed(battle.carvePulse,battle.time,battle.phase!=='active',paused);
+const carveDark=carveElapsed<CARVE_DARKNESS_SECONDS-1e-9;
 const [flashBurst,setFlashBurst]=useState<Battle['blackFlashBurst']>(null);
 useEffect(()=>{
  if(!battle.blackFlashBurst)return;
@@ -97,6 +100,7 @@ function colorForEnemy(e:Battle["enemies"][number]){
 }
 return <><div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice" aria-label={practice?"Fila practices spells with a golden slime":"Fila faces the enemies, paintbrush in hand"} role="img">
 <StaticScenery gray={0}/>
+<CarveDarkness elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>
 {battle.constellation&&<ConstellationArt castAt={battle.constellation.castAt} time={battle.time} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+106}/>}
 {kingFirework&&king&&<GoblinKingFirework {...kingFirework} time={battle.time} repeat={(king.kingOrders?.boostCount??0)>1} startY={enemyArtY(king,battle.encounter)-116} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+146}/>}
 <TorrentArt torrent={battle.torrent} time={battle.time} gray={0}/>
@@ -170,7 +174,7 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
  </g>;
 })()}
 <NearSpellArt battle={battle} gray={0}/>
-{battle.carvePulse&&<CarveArt key={`${battle.carvePulse.started}-${battle.carvePulse.serial}`} pulse={battle.carvePulse} time={battle.time} terminal={battle.phase!=='active'} paused={paused} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
+{battle.carvePulse&&<CarveArt quality={battle.carvePulse.quality} elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
 {orb&&battle.projectile&&battle.projectile.spellId!=='chronos'&&(battle.projectile.spellId==='leaf'?<g transform={`translate(${orb.x} ${orb.y}) rotate(${Math.sin((battle.time-battle.projectile.started)*20)*14}) scale(2.4)`} aria-label="Bramble Leaf, a drifting green diamond"><path d="M0-9 9 0 0 9-9 0Z" fill="#8fbe64" stroke="#d0e4a3" strokeWidth="1.5"/><path d="M0-6V6M-6 0H6" stroke="#4e833f" strokeWidth="1"/></g>:battle.projectile.spellId==='bolt'?<g transform={`translate(${orb.x} ${orb.y})`} shapeRendering="crispEdges" aria-label="Retro red-orange fire lightning bolt">
  <path d="M-42-12H-10L-20 0H12L-2 14 43-4H13L25-16H-5L5-27Z" fill="#df3f24"/>
  <path d="M-28-9H-3L-13 3H14L-2 10 30-1H5L15-12H-10Z" fill="#ff9639"/>
@@ -181,7 +185,7 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 
 
 
-<PaletteGroup className="chronos-environment" amount={0} fill="#2a4939"><path d="M0 600V550q42-22 73 5l34 45zM720 600V520q-69-5-119 80z"/></PaletteGroup>
+{!carveDark&&<PaletteGroup className="chronos-environment" amount={0} fill="#2a4939"><path d="M0 600V550q42-22 73 5l34 45zM720 600V520q-69-5-119 80z"/></PaletteGroup>}
 {battle.vineGrab&&<g key={`vine-${battle.vineGrab.started}`} className="sneaky-vine-grab" pointerEvents="none" aria-label="Sneaky Vine grabs the furthest enemy from behind and drags them backwards">{(()=>{const grab=battle.vineGrab,x=battle.enemies.find(e=>e.id===grab.targetId)?.x??grab.x,y=grab.y;return <><path d={`M760 ${y-16} C700 ${y-50} ${x+75} ${y+24} ${x+18} ${y}`} fill="none" stroke="#263e28" strokeWidth="12"/><path d={`M760 ${y-16} C700 ${y-50} ${x+75} ${y+24} ${x+18} ${y}`} fill="none" stroke="#88ad58" strokeWidth="6"/><ellipse cx={x} cy={y} rx="36" ry="20" fill="none" stroke="#263e28" strokeWidth="11"/><ellipse cx={x} cy={y} rx="36" ry="20" fill="none" stroke="#88ad58" strokeWidth="5"/><path d={`M${x+48} ${y-4}q-9-34 18-28q4 20-18 28M${x+83} ${y}q8 29 28 15q-3-18-28-15`} fill="#9bbe72" stroke="#365a37" strokeWidth="2"/></>;})()}</g>}
 {flashBurst&&<g key={flashBurst.serial} transform={`translate(${flashBurst.x} 410) scale(0.75)`} pointerEvents="none" aria-label="Black Flash explosion"><g className="black-flash-explosion"><circle r="78" fill="#09070c"/><path d="M0-112 18-62 62-85 50-38 116-22 66 4 104 63 45 48 22 110 0 65-43 99-39 42-109 52-64 6-112-35-51-37-60-96-18-61Z" fill="#e11c38" stroke="#10070d" strokeWidth="8"/><circle r="39" fill="#08060a"/><path d="m-16-58 28 40-23 9 30 59M-71-14l38 15-10 20 32 7M32-37l-6 25 31 4 22 24" fill="none" stroke="#ff5470" strokeWidth="7"/></g></g>}
 <SnowballArt battle={battle}/>
