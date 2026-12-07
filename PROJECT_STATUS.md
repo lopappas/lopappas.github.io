@@ -11,6 +11,10 @@ Updated: 2026-12-07
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.20-alpha: all 788 tests and the production build passed. Real-device visual playtesting of Ghost Hand is not yet complete.
+
+Act 1 only defaults to on in Game Settings and persists between sessions. While enabled, either Act 1 boss ends the run in victory after rewards; Act 2 is unavailable via the trail or developer navigation. Turning it off restores the full route, and setting changes apply until an Act 1 climb ends or enters Act 2. Glitter Powder (Common) immediately upgrades one random unupgraded eligible known spell when acquired. Ghost Hand (Rare) automatically draws and releases one random available known spell at 0.7 active combat seconds. Its exact quality odds are 79% at 70%, 20% at 80%, and 1% at 100%. It costs no player ink and does not consume drawing-only boosts (Fury, Stellar, Clover, or Robes progress), but uses normal spell upgrades, effects and cooldowns. The automatic drawing briefly occupies the canvas.
+
 Elemental advantage grants 30% extra spell damage and normal knockback. Both same-element and reverse matchups deal 75% damage and knockback. Ancient spells, neutral targets, Cursed Twig curse damage and Shroomy spore damage retain their bypasses. Existing status-effect immunities, rocky defense and shields remain unchanged; ordinary burn ticks and Eruption knockback now follow the shared elemental multipliers. The introductory tutorial slimes automatically scale to 19 HP to preserve the single Steady-cast lesson.
 
 Initial enemies hold position for two seconds at the start of each regular battle in both modes. Enemy speeds, later reinforcement arrivals and scripted tutorial timing are unchanged.
@@ -23,7 +27,7 @@ Distinct spell slows compound on remaining movement speed, capped at 75%. A spel
 
 Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in both Expert and Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
 
-Drawn spells use five base cast holds from 0.4 to 1.2 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 25%. Fizzles and Heart Rock use a base half-second hold.
+Drawn spells use five base cast holds from 0.5 to 1.3 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 12%. Fizzles and Heart Rock use a 0.6-second base hold.
 
 Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the goblin quality comparison, guaranteed Colorful Rock inspection and a final independent elemental-slime test. The main menu has one Tutorial entry opening Tutorial 2.0; the old tutorial has been removed.
 
@@ -53,7 +57,7 @@ Shroomy and Shroomy+ deal 8% more spore damage and slow enemies by an extra perc
 
 Eruption's warning follows the target for 0.8 seconds. On impact Eruption deals 1.25× Hearthspark’s base damage and simultaneously pushes the enemy 10 units and stuns it. The stun lasts 0.6 seconds at Faint, 0.85 at Steady, and 1.15 at Beautiful or Wonderful. Magma covers all three lanes, slows enemies by 15%, deals two base damage per half-second tick, and lasts 2–3, 3.5–4.5, 5–6, or 6.5–8 seconds by grade. Eruption+ deals 1.42× Hearthspark’s base damage, 2.5 base damage per tick, slows by 18%, adds one second to duration and increases both magma radii by 12%. The volcano trace is 50% larger in combat and Practice. Eruption has a 15-second cooldown.
 
-Cursed Twig targets the living, uncursed enemy with the most current health. At 80% quality its 15-second poison deals 150 damage, or 180 upgraded, regardless of elemental matchups or wooden shields. The spell has no cooldown and can curse the same enemy again after the poison expires. Both Act 1 bosses now offer a relic through the usual victory rewards.
+Cursed Twig targets the living, uncursed enemy with the most current health. At 80% quality its 15-second poison deals 135 damage, or 162 upgraded, regardless of elemental matchups or wooden shields. The spell has no cooldown and can curse the same enemy again after the poison expires. Both Act 1 bosses now offer a relic through the usual victory rewards.
 
 Shroomy and Shroomy+ fire every 2.6 seconds. Shroomy uses its 0.3.82-alpha sprite. Shroomy fires from 240 units and Shroomy+ from 270. He stays planted ahead of Filadora with 15 HP. Spore damage is independent of Fire, Water, and Nature matchups.
 

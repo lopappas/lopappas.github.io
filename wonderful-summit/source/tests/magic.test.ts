@@ -9,11 +9,11 @@ test('poorly proportioned shapes score below faithful shapes',()=>{const s=SPELL
 test('ink follows length and lasts 40% longer with the same 100-ink capacity',()=>{const cost=inkCost({x:0,y:0},{x:100,y:0},100);assert.ok(Math.abs(cost-(17.6/1.4))<1e-9);assert.ok(Math.abs((17.6/cost)-1.4)<1e-9);assert.equal(inkCost({x:0,y:0},{x:200,y:0},100),cost*2);assert.ok(strokeLength(SPELLS[0].strokes)>0);});
 test('each spell takes its full hold time to charge',()=>{
  const expected=[
-  [400,['Cursed Twig','Shroomy','Puddle Guard','Flame Blade']],
-  [600,['Dewdrop','Hearthspark','Little Sprout','Sneaky Vine','Scorchy','Ender']],
-  [800,['Flare Bolt','Firestorm','Bramble Leaf','Aquaspout','Eruption','Alchemize','Thistle Bush']],
-  [1000,['Snowman','Torrent']],
-  [1200,['Chronos Denalis','Tidalcrest','Drudge Bog','Wish']],
+  [500,['Cursed Twig','Shroomy','Puddle Guard','Flame Blade']],
+  [700,['Dewdrop','Hearthspark','Little Sprout','Sneaky Vine','Scorchy','Ender']],
+  [900,['Flare Bolt','Firestorm','Bramble Leaf','Aquaspout','Eruption','Alchemize','Thistle Bush']],
+  [1100,['Snowman','Torrent']],
+  [1300,['Chronos Denalis','Tidalcrest','Drudge Bog','Wish']],
  ] as const;
  assert.deepEqual(expected.flatMap(([,names])=>[...names]).sort(),SPELLS.map(spell=>spell.name).sort());
  for(const [duration,names] of expected){
@@ -24,7 +24,7 @@ test('each spell takes its full hold time to charge',()=>{
    assert.equal(castChargeProgress(1000,1000+duration,duration),1,name);
   }
  }
- assert.equal(castHoldMs(null),500);
+ assert.equal(castHoldMs(null),600);
  assert.equal(castChargeProgress(1000,999,500),0);
  assert.equal(castChargeProgress(1000,1600,500),1);
 });

@@ -12,7 +12,7 @@ import {actEncounters,trailAct,TRAIL_ACTS} from './trailActs';
 import {TRAIL_EVENTS,type TrailEventId} from './events';
 import {LessonText} from './LessonText';
 import {parseDeveloperCommand,type DeveloperCommand} from './developerCommands';
-type DeveloperTrail={onOpen:()=>void;canTravel:boolean;node:number;eventId?:TrailEventId};
+type DeveloperTrail={onOpen:()=>void;canTravel:boolean;node:number;actOneOnly?:boolean;eventId?:TrailEventId};
 type DeveloperTarget={execute:(command:DeveloperCommand)=>string|void;trail:()=>DeveloperTrail|undefined};
 const spellGroups=combatSpellColumns(SPELLS.map(spell=>spell.id));
 const quickActions=[
@@ -30,7 +30,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
  const [spellDetailsEnabled,setSpellDetailsEnabled]=useState(false);
  const [spellScoringEnabled,setSpellScoringEnabled]=useState(false);
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const [trail,setTrail]=useState<{act:(typeof TRAIL_ACTS)[number]['number'];eventId?:TrailEventId}|null>(null);
+ const [trail,setTrail]=useState<{act:(typeof TRAIL_ACTS)[number]['number'];actOneOnly?:boolean;eventId?:TrailEventId}|null>(null);
  const targets=useRef(new Map<number,DeveloperTarget>()),dialog=useRef<HTMLElement>(null);
  useEffect(()=>{if(!open)return;const previous=document.activeElement as HTMLElement|null;dialog.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();setOpen(false);}if(e.key==='Tab'){const items=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[]),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};window.addEventListener('keydown',key);return()=>{window.removeEventListener('keydown',key);if(previous?.isConnected)previous.focus({preventScroll:true});};},[open]);
  async function grant(command:DeveloperCommand){if(busy)return;setBusy(true);setMessage('');try{const verified=parseDeveloperCommand(command);if(!verified)throw new Error('Invalid command.');const target=[...targets.current.entries()].sort((a,b)=>b[0]-a[0])[0]?.[1];if(!target)throw new Error('No active game.');const response=target.execute(verified);if(verified.type==='travel'&&!response)setOpen(false);setMessage(response??successMessages[verified.type]);}catch(error){setMessage(error instanceof Error?error.message:'Please try again.');}finally{setBusy(false);}}
@@ -39,7 +39,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
   const navigation=target?.trail();
   if(navigation?.canTravel){
    navigation.onOpen();
-   setTrail({act:trailAct(navigation.node).number,eventId:navigation.eventId});
+   setTrail({act:trailAct(navigation.node).number,actOneOnly:navigation.actOneOnly,eventId:navigation.eventId});
   }else setTrail(null);
   setMessage('');
   setOpen(true);
@@ -74,7 +74,7 @@ export function DeveloperProvider({children}:{children:ReactNode}){
        </button>;
       })}</div>
       <div className="developer-options developer-trail-acts" role="group" aria-label="Trail act">
-       {TRAIL_ACTS.map(({number})=><button type="button" key={number} aria-pressed={trail.act===number} onClick={()=>setTrail({...trail,act:number})}>Act {number}</button>)}
+       {TRAIL_ACTS.filter(act=>!trail.actOneOnly||act.number===1).map(({number})=><button type="button" key={number} aria-pressed={trail.act===number} onClick={()=>setTrail({...trail,act:number})}>Act {number}</button>)}
       </div>
      </>}
      <h3>Spells</h3>

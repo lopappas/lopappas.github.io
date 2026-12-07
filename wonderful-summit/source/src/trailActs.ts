@@ -1,6 +1,5 @@
-import {ROUTE} from './run.ts';
-// The run-specific boss can be Slime Mother or Goblin King at this same stop.
-export const ACT_ONE_BOSS=ROUTE.findIndex(node=>node.kind==='battle'&&node.encounter==='mother');
+import {ROUTE,ACT_ONE_BOSS} from './run.ts';
+export {ACT_ONE_BOSS};
 export const TRAIL_ACTS=[
  {number:1,title:'The Summit Skirt',start:0,end:ACT_ONE_BOSS},
  {number:2,title:'The Summit Saddle',start:ACT_ONE_BOSS+1,end:ROUTE.length-1},

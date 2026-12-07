@@ -10,10 +10,10 @@ test('new relics are common, cannot duplicate, and Black Flash resets for each e
  for(const id of ['blackFlash','mindRune'] as const){assert.equal(RELICS[id].rarity,'Common');const run=acquireRelic(acquireRelic(newRun(),id),id);assert.equal(run.relics.filter(r=>r===id).length,1);}
  assert.deepEqual(field().blackFlash,{enabled:true,chain:false});assert.deepEqual(newBattle().blackFlash,{enabled:false,chain:false});
 });
-test('Mind Rune reduces every spell hold and the fizzle hold by 25 percent',()=>{
+test('Mind Rune reduces every spell hold and the fizzle hold by 12 percent',()=>{
  for(const id of [...SPELLS.map(spell=>spell.id),null]){
   const duration=castHoldMs(id,true);
-  assert.equal(duration,castHoldMs(id)*.75,id??'fizzle');
+  assert.equal(duration,castHoldMs(id)*.88,id??'fizzle');
   assert.ok(castChargeProgress(100,100+duration-1,duration)<1);
   assert.equal(castChargeProgress(100,100+duration,duration),1);
  }

@@ -1,0 +1,111 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ACT_ONE_BOSS,RELICS,acquireRelic,battleForRun,buy,claimGold,claimRelic,enterNode,finishBattle,leaveNode,newRun,selectTrailNode,unlockDeveloperTrail,type Run} from '../src/run.ts';
+import {createBooleanSetting} from '../src/booleanSetting.ts';
+import {ACT_ONE_ONLY_KEY} from '../src/actOneOnly.ts';
+import {newBattle,scheduleGhostHand,stepBattle,launchSpell,spellCooldownRemaining,GHOST_HAND_DRAW_SECONDS,type Battle} from '../src/battle.ts';
+import {SPELLS} from '../src/magic.ts';
+import {applyDeveloperCommand} from '../src/developerCommands.ts';
+
+test('Act 1 only is enabled by default, saves and restores player preference',()=>{
+ const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}};
+ const option=createBooleanSetting(ACT_ONE_ONLY_KEY,true,storage);
+ assert.equal(newRun().actOneOnly,true);assert.equal(option.getSnapshot(),true);
+ option.setEnabled(false);assert.equal(createBooleanSetting(ACT_ONE_ONLY_KEY,true,storage).getSnapshot(),false);
+});
+test('both bosses end the default climb after claiming required rewards in both modes',()=>{
+ for(const playMode of ['apprentice','expert'] as const)for(const bossEncounter of ['mother','goblinKing'] as const){
+  const run:Run={...newRun(),playMode,bossEncounter,screen:'battle',node:ACT_ONE_BOSS,combats:6};
+  const reward=finishBattle(run,{...battleForRun(run,()=>.9),phase:'victory'},()=>.9);
+  assert.equal(leaveNode(reward),reward);
+  const complete=leaveNode(claimRelic(claimGold(reward),()=>0));
+  assert.equal(complete.screen,'complete');assert.equal(complete.node,ACT_ONE_BOSS);
+  assert.equal(enterNode(complete),complete);
+ }
+});
+test('Act 2 is inaccessible by normal or developer travel when Act 1 only is enabled',()=>{
+ const run=unlockDeveloperTrail({...newRun(),screen:'map'});
+ for(const node of [12,13,14]){
+  assert.equal(selectTrailNode(run,node),run);
+  assert.equal(applyDeveloperCommand(run,{type:'travel',node}),run);
+  const invalid={...run,node};assert.equal(enterNode(invalid),invalid);
+  assert.equal(selectTrailNode({...run,actOneOnly:false},node).screen,'battle');
+ }
+});
+test('Glitter Powder upgrades exactly one randomly selected eligible known spell once',()=>{
+ const run:Run={...newRun(),spells:['water','fire','nature','ender'],upgrades:{fire:1}};
+ assert.equal(RELICS.glitterPowder.rarity,'Common');
+ for(const [roll,expected] of [[0,'water'],[.4999,'water'],[.5,'nature'],[.9999,'nature']] as const){
+  const upgraded=acquireRelic(run,'glitterPowder',()=>roll);
+  assert.equal(upgraded.glitterUpgradedSpell,expected);
+  assert.deepEqual(upgraded.upgrades,{fire:1,[expected]:1});
+  assert.equal(acquireRelic(upgraded,'glitterPowder',()=>{throw Error('duplicate roll');}),upgraded);
+ }
+ const full={...run,upgrades:{water:1,fire:1,nature:1}};
+ assert.deepEqual(acquireRelic(full,'glitterPowder',()=>{throw Error('no eligible spell');}).upgrades,full.upgrades);
+});
+test('Glitter Powder works for rewards, shop purchases and developer grants',()=>{
+ const run=newRun();
+ const reward:Run={...run,screen:'rewards',reward:{gold:0,potion:null,offers:[],relic:'glitterPowder',goldClaimed:true,potionStatus:'skipped',relicClaimed:false,learned:null}};
+ assert.equal(claimRelic(reward,()=>.5).upgrades.fire,1);
+ const shop:Run={...run,screen:'shop',gold:50,stock:[{id:'glitter',kind:'relic',item:'glitterPowder',price:50,sold:false}]};
+ const bought=buy(shop,'glitter',()=>.99);
+ assert.equal(bought.upgrades.nature,1);assert.equal(bought.gold,0);
+ assert.equal(applyDeveloperCommand(run,{type:'relic',id:'glitterPowder'},()=>0).upgrades.water,1);
+});
+function advance(battle:Battle,to:number,step=.05){
+ while(battle.time<to-1e-9)battle=stepBattle(battle,Math.min(step,to-battle.time),()=>.99);
+ return battle;
+}
+function field():Battle{
+ const b=newBattle('active','slime',()=>0);
+ return {...b,approachAt:Infinity,potions:{heal:0,freeze:0,ink:0},enemies:b.enemies.map(e=>({...e,element:'Neutral',hp:1000,maxHP:1000}))};
+}
+test('Ghost Hand uses the exact 79/20/1 distribution and uniform spellbook selection',()=>{
+ assert.equal(RELICS.ghostHand.rarity,'Rare');assert.equal(GHOST_HAND_DRAW_SECONDS,.7);
+ const counts={70:0,80:0,100:0};
+ for(let i=0;i<100;i++){
+  const rolls=[.5,(i+.5)/100];
+  const ghost=scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand!;
+  assert.equal(ghost.spellId,'fire');counts[ghost.quality]++;
+ }
+ assert.deepEqual(counts,{70:79,80:20,100:1});
+ for(const [roll,id] of [[0,'water'],[1/3,'fire'],[2/3,'nature']] as const){
+  const rolls=[roll,.79];assert.equal(scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand?.spellId,id);
+ }
+});
+test('Ghost Hand releases once at 0.7 active seconds with the exact quality and ordinary spell effects',()=>{
+ const run:Run={...newRun(),spells:['fire'],relics:['ghostHand'],upgrades:{fire:1}};
+ const ready=battleForRun(run,()=>.995),b={...ready,approachAt:Infinity,enemies:field().enemies};
+ assert.deepEqual(b.ghostHand,{spellId:'fire',quality:100,castAt:.7,cast:false});
+ const before=advance(b,.699,.09);assert.equal(before.projectile,null);assert.equal(before.ghostHand?.cast,false);
+ assert.equal(launchSpell(before,80,'orange','fire'),before);
+ const released=advance(before,.7);assert.equal(released.ghostHand?.cast,true);assert.equal(released.projectile?.quality,100);assert.equal(released.projectile?.inkUsed,0);
+ assert.ok(Math.abs(released.projectile!.started-.7)<1e-9);
+ const done=advance(released,3);
+ const normal=advance(launchSpell(advance({...b,ghostHand:undefined},.7),100,'orange','fire'),3);
+ assert.equal(done.enemies[0].hp,normal.enemies[0].hp);assert.equal(done.casts,1);
+ assert.equal(scheduleGhostHand(done,['water']),done);
+ assert.equal(battleForRun({...run,relics:[]},()=>0).ghostHand,undefined);
+ assert.equal(battleForRun(run,()=>0).ghostHand?.cast,false);
+});
+test('Ghost Hand respects cooldowns, fixed quality, and preserves drawing-only boosts',()=>{
+ const b=field();b.stellarReady=true;b.furyReady=true;b.castingRelics={...b.castingRelics,calculus:true,clover:true,steadyCasts:6};b.robes={enabled:true,artisan:false,spells:[]};
+ const hand=scheduleGhostHand(b,['snowman'],()=>.995);
+ const next=advance(hand,.7);
+ assert.equal(next.ghostHand?.quality,100);assert.ok(next.snowman);assert.ok(spellCooldownRemaining(next,'snowman')>0);
+ assert.equal(next.stellarReady,true);assert.equal(next.furyReady,true);assert.equal(next.castingRelics.steadyCasts,6);assert.deepEqual(next.robes.spells,[]);
+ assert.equal(stepBattle({...hand,phase:'ready'},.1).ghostHand?.cast,false);
+});
+test('Ghost Hand can autonomously cast every spell in the known spellbook, including special spells',()=>{
+ for(const spell of SPELLS){
+  const initial=scheduleGhostHand(field(),[spell.id],()=>.1);
+  const after=advance(initial,.7);
+  assert.equal(after.ghostHand?.cast,true,spell.id);
+  assert.ok(after.casts>0||after.projectile,spell.id);
+ }
+ const full={...field(),potions:{heal:3,freeze:0,ink:0}};
+ const hand=scheduleGhostHand(full,['alchemize','water'],()=>0);
+ assert.equal(hand.ghostHand?.spellId,'water');
+ assert.equal(scheduleGhostHand(full,['alchemize'],()=>0),full);
+});

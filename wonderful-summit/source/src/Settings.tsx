@@ -4,6 +4,7 @@ import {Credits} from './Credits';
 import {VersionHistory} from './VersionHistory';
 import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type AudioPreferences} from './audioPreferences';
 import {DEFAULT_SPELL_SCORING_BOOST,difficultSpellForgiveness,spellScoringBoost} from './spellScoringBoost';
+import {actOneOnly} from './actOneOnly';
 import {staleSpellCasts} from './staleSpellCasts';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 import {LessonText} from './LessonText';
@@ -18,6 +19,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const preferences=useSyncExternalStore(audioPreferences.subscribe,audioPreferences.getSnapshot,()=>DEFAULT_AUDIO_PREFERENCES);
  const boost=useSyncExternalStore(spellScoringBoost.subscribe,spellScoringBoost.getSnapshot,()=>DEFAULT_SPELL_SCORING_BOOST);
  const forgiveness=useSyncExternalStore(difficultSpellForgiveness.subscribe,difficultSpellForgiveness.getSnapshot,()=>false);
+ const actOne=useSyncExternalStore(actOneOnly.subscribe,actOneOnly.getSnapshot,()=>true);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
@@ -43,6 +45,11 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={actOne} aria-describedby="act-one-only-description" onClick={()=>actOneOnly.setEnabled(!actOne)}>
+       Act 1 only <span aria-hidden="true">{actOne?'On':'Off'}</span>
+      </button>
+      <p id="act-one-only-description" className="settings-toggle-description">End the climb in victory after the Act 1 boss. Turn off to continue into Act 2. Changes apply while your climb is still in Act 1.</p>
+     </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-checked={boost} onClick={()=>spellScoringBoost.setEnabled(!boost)}>
        Spell Scoring Boost <span aria-hidden="true">{boost?'On':'Off'}</span>
       </button>

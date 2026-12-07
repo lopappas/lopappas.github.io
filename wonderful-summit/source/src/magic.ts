@@ -469,7 +469,7 @@ export function starterKnockback(quality:number){
  const [lo,hi,min,max]=q<70?[60,69,38,46]:q<80?[70,79,58,66]:q<90?[80,89,78,90]:[90,100,104,120];
  return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
-const CAST_HOLD_MS={veryFast:400,fast:600,normal:800,slow:1000,verySlow:1200};
+const CAST_HOLD_MS={veryFast:500,fast:700,normal:900,slow:1100,verySlow:1300};
 const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
  toxicTwig:'veryFast',shroomy:'veryFast',puddleGuard:'veryFast',flameBlade:'veryFast',
  water:'fast',fire:'fast',nature:'fast',sneakyVine:'fast',scorchy:'fast',ender:'fast',
@@ -477,10 +477,10 @@ const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
  snowman:'slow',torrent:'slow',
  chronos:'verySlow',tidalcrest:'verySlow',bog:'verySlow',constellation:'verySlow',
 };
-const FIZZLE_HOLD_MS=500;
+const FIZZLE_HOLD_MS=600;
 export function castHoldMs(spellId:SpellId|null|undefined,mindRune=false){
  const hold=spellId==null?FIZZLE_HOLD_MS:CAST_HOLD_MS[SPELL_CAST_SPEED[spellId]];
- return hold*(mindRune?.75:1);
+ return hold*(mindRune?.88:1);
 }
 export function castChargeProgress(start:number,now:number,holdMs:number){return Math.max(0,Math.min(1,(now-start)/holdMs));}
 export function spellInkColor(progress:number,elementColor?:string){

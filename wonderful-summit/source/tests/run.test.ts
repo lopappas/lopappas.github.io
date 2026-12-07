@@ -16,7 +16,7 @@ test('checkmark accepts scale and translation and rejects spell shapes and flat 
 test('every run starts with all three beginner spells and a valid starter relic',()=>{const r=start();assert.deepEqual(newRun().spells,['water','fire','nature']);assert.deepEqual(r.spells,['water','fire','nature']);assert.deepEqual(r.relics,['filadoraRobes','amber']);assert.equal(r.health,100);assert.equal(r.screen,'map');assert.equal(potionCount(r),1);assert.deepEqual(startRun({...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'},'bell'),{...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'});});
 test('unlearned sigils do not cast, and learned spells remain recognizable',()=>{assert.equal(recognize(SPELLS[1].strokes,['fire']).spell?.id,'fire');assert.equal(recognize(SPELLS[3].strokes,['fire']).spell,null);});
 test('complete route has ten combats, merchant, camp and final victory',()=>{
- let r=start();const screens:string[]=[];
+ let r={...start(),actOneOnly:false};const screens:string[]=[];
  for(let i=0;i<ROUTE.length;i++){
   r=enterNode(r,rng);screens.push(r.screen);
   if(r.screen==='battle')r=collect(won(r));else if(r.screen==='shop'||r.screen==='event')r=leaveNode(r);else r=leaveNode(camp(r));

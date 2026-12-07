@@ -32,10 +32,10 @@ export function applyDeveloperCommand(run:Run,command:DeveloperCommand,random:()
  }
  if(command.type==='randomRelic'){
   const id=rollUnownedRelic(run,random);
-  return id?applyDeveloperCommand(run,{type:'relic',id}):run;
+  return id?applyDeveloperCommand(run,{type:'relic',id},random):run;
  }
  if(command.type==='spell')return run.spells.includes(command.id)?run:{...run,spells:[...run.spells,command.id]};
- const next=acquireRelic(run,command.id);return next===run?run:{...next,...(command.id==='impossibleShale'?{shaleContacts:0}:{})};
+ const next=acquireRelic(run,command.id,random);return next===run?run:{...next,...(command.id==='impossibleShale'?{shaleContacts:0}:{})};
 }
 
 

@@ -21,7 +21,7 @@ test('each trail view receives only the current act, including boss and final sc
 });
 test('both first-boss variants stay in Act 1 through rewards and Continue enters Act 2 without resetting resources',()=>{
  for(const bossEncounter of ['mother','goblinKing'] as const){
-  const run={...newRun(),screen:'battle' as const,node:ACT_ONE_BOSS,combats:6,bossEncounter,gold:87,health:73};
+  const run={...newRun(),actOneOnly:false,screen:'battle' as const,node:ACT_ONE_BOSS,combats:6,bossEncounter,gold:87,health:73};
   const victory=claimGold(finishBattle(run,{...battleForRun(run),phase:'victory',playerHP:61},()=>.99));
   const relic=victory.reward?.relic;
   assert.ok(relic);
@@ -35,7 +35,7 @@ test('both first-boss variants stay in Act 1 through rewards and Continue enters
  }
 });
 test('developer travel retains global route numbering when crossing acts',()=>{
- const first=unlockDeveloperTrail({...newRun(),screen:'map' as const,node:0});
+ const first=unlockDeveloperTrail({...newRun(),actOneOnly:false,screen:'map' as const,node:0});
  const second=selectTrailNode(first,12);assert.equal(second.node,12);assert.equal(trailAct(second.node).number,2);
  const back=selectTrailNode({...second,screen:'map'},3);assert.equal(back.node,3);assert.equal(trailAct(back.node).number,1);
 });
