@@ -125,3 +125,20 @@ test('Ghost Hand rerolls per combat and cannot replace existing player records o
  assert.deepEqual(after.robes.spells,['nature']);assert.deepEqual(after.stale,before.stale);
  const manual=advance(launchSpell(after,80,'orange','fire'),1.8);assert.equal(manual.casts,5);
 });
+
+test('Ghost Hand displays its actual fixed quality and spell preview only on release, independently of player statistics',async()=>{
+ const {ghostHandResult}=await import('../src/ghostHandResult.ts');
+ const {spellDamage,releaseMultiplier}=await import('../src/battle.ts');
+ const base=field();base.furyReady=true;base.stellarReady=true;base.castingRelics.calculus=true;base.lotus=true;base.lotusReady=true;
+ const hand=scheduleGhostHand(base,['water'],()=>.8);
+ assert.equal(ghostHandResult(hand,advance(hand,.6)),null);
+ const released=advance(hand,.7),display=ghostHandResult(hand,released)!;
+ assert.equal(display.quality,90);assert.equal(display.power,Number((spellDamage(base.enemies[0],90,'water')*releaseMultiplier(base,'water','ghost')).toFixed(2)));
+ assert.equal(display.assisted,true);assert.equal(display.goldGain,0);assert.equal(display.name,'Dewdrop');
+ assert.equal(ghostHandResult(released,advance(released,1.2)),null);
+ assert.equal(released.casts,0);assert.equal(released.bestDrawing,base.bestDrawing);assert.equal(released.furyReady,true);assert.equal(released.stellarReady,true);
+ for(const spell of SPELLS){
+  const before=scheduleGhostHand(field(),[spell.id],()=>0),after=advance(before,.7),result=ghostHandResult(before,after)!;
+  assert.equal(result.quality,80,spell.name);assert.ok(Number.isFinite(result.power)&&result.power>=0,spell.name);
+ }
+});

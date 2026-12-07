@@ -68,7 +68,7 @@ test('Carve hits all and only present living enemies at release, with no project
   assert.deepEqual(after.enemies.slice(2),b.enemies.slice(2));
   const t=advance(after,2);
   assert.equal(t.enemies[2].hp,1000);assert.equal(t.enemies[2].impactStunUntil,undefined);
-  assert.ok(t.carvePulse);assert.ok(t.enemies[0].impactStunUntil!>t.time);assert.equal(advance(t,2.8).carvePulse,undefined);
+  assert.equal(t.carvePulse,undefined);assert.ok(t.enemies[0].impactStunUntil!>t.time);
  }
 });
 test('Carve stuns movement until the exact combat-clock boundary, clears pending attacks and never shortens a stronger stun',()=>{
@@ -112,14 +112,14 @@ test('Carve Practice uses actual upgraded effects while allowing repeat casts',(
  assert.equal(b.enemies[0].hp-cast.enemies[0].hp,92);assert.ok(practiceEffects(cast).includes('Stunned 3.0s'));
  assert.equal(spellCooldownRemaining(cast,'carve'),0);
 });
-test('Carve waits through the blackout then swirls twice as many red and white sigils for 1.5 seconds',()=>{
- assert.equal(CARVE_DARKNESS_SECONDS,1.2);assert.equal(CARVE_SWARM_SECONDS,1.5);assert.equal(CARVE_VISUAL_SECONDS,2.7);
+test('Carve swirls red and white sigils during the 1.2-second blackout',()=>{
+ assert.equal(CARVE_DARKNESS_SECONDS,1.2);assert.equal(CARVE_SWARM_SECONDS,1.2);assert.equal(CARVE_VISUAL_SECONDS,1.2);
  for(const [q,count] of [[45,24],[60,40],[70,60],[100,84]]){
-  assert.deepEqual(carveParticleFrame(q,0),[]);assert.deepEqual(carveParticleFrame(q,1.199),[]);
-  const first=carveParticleFrame(q,1.45),later=carveParticleFrame(q,1.7);
+  assert.equal(carveParticleFrame(q,0).length,count);
+  const first=carveParticleFrame(q,.25),later=carveParticleFrame(q,.5);
   assert.equal(first.length,count);assert.equal(first.filter(p=>p.color==='#fff').length,count/2);assert.equal(first.filter(p=>p.color==='#e52c3e').length,count/2);
-  assert.deepEqual(first,carveParticleFrame(q,1.45));assert.notDeepEqual(first,later);
-  assert.ok(carveParticleFrame(q,2.69).every(p=>p.opacity<.1));
-  assert.deepEqual(carveParticleFrame(q,2.7),[]);
+  assert.deepEqual(first,carveParticleFrame(q,.25));assert.notDeepEqual(first,later);
+  assert.ok(carveParticleFrame(q,1.19).every(p=>p.opacity<.1));
+  assert.deepEqual(carveParticleFrame(q,1.2),[]);
  }
 });

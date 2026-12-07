@@ -101,7 +101,7 @@ test('two spore stacks double the visible particles around an enemy',()=>{
  assert.deepEqual(counts,[0,6,12]);
 });
 
-test('Carve blackout lies behind characters and health bars; the swarm starts afterward and disappears at its deadline',()=>{
+test('Carve blackout lies behind characters and health bars; the swarm appears at the same time behind characters and disappears with it',()=>{
  const {CarveArt,CarveDarkness}=art('CarveArt');
  const World=art('World').World;
  const battle=launchSpell(newBattle('active','pack',()=>0),70,'#888','carve');
@@ -110,15 +110,26 @@ test('Carve blackout lies behind characters and health bars; the swarm starts af
  assert.ok(backdrop>=0);assert.ok(world.indexOf('aria-label="Fila, a little pixel witch holding a paintbrush"')>backdrop);
  assert.ok(world.indexOf('aria-label="Enemy"')>backdrop);
  assert.ok(world.indexOf('fill="#d68c88"')>backdrop);
- assert.doesNotMatch(world,/Swirling red and white Carve sigils/);
+ const swarm=world.indexOf("Swirling red and white Carve sigils");assert.ok(swarm>backdrop&&swarm<world.indexOf('aria-label="Enemy"'));
  assert.equal(markup(CarveDarkness,{elapsed:1.2,viewTop:100,viewHeight:410}),'');
  for(const [quality,count] of [[45,24],[60,40],[70,60],[80,84]] as const){
-  const props={quality,elapsed:1.5,viewTop:100,viewHeight:410};
+  const props={quality,elapsed:.5,viewTop:100,viewHeight:410};
   const rendered=markup(CarveArt,props);
   assert.equal((rendered.match(/stroke-width="3.8"/g)??[]).length,count);
   assert.equal((rendered.match(/stroke="#fff" stroke-width="3.8"/g)??[]).length,count/2);
   assert.equal((rendered.match(/stroke="#e52c3e" stroke-width="3.8"/g)??[]).length,count/2);
-  assert.equal(markup(CarveArt,{...props,elapsed:1.199}),'');
-  assert.equal(markup(CarveArt,{...props,elapsed:2.7}),'');
+  assert.equal(markup(CarveArt,{...props,elapsed:-.01}),'');
+  assert.equal(markup(CarveArt,{...props,elapsed:1.2}),'');
  }
+});
+
+test('Ghost Hand renders a white hand and the spell trace, without a floating name banner',()=>{
+ const GhostHandDrawing=art('GhostHandDrawing').GhostHandDrawing;
+ const battle={...newBattle('active'),ghostHand:{spellId:'water',quality:80,castAt:.7,cast:false},time:.35};
+ const presentation={subscribe:()=>()=>{},getSnapshot:()=>battle};
+ const rendered=markup(GhostHandDrawing,{presentation});
+ assert.match(rendered,/fill="#fff" fill-opacity="1" stroke="#888"/);
+ assert.match(rendered,/<polyline/);assert.doesNotMatch(rendered,/<span/);
+ const cast=markup(GhostHandDrawing,{presentation:{...presentation,getSnapshot:()=>({...battle,time:.7,ghostHand:{...battle.ghostHand,cast:true}})}});
+ assert.doesNotMatch(cast,/<span/);assert.match(cast,/<polyline/);
 });

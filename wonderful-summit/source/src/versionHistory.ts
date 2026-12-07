@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.32-alpha", "publishedAt": "2026-12-07T19:25:21Z", "model": "GPT-6.2", "changes": ["Carve’s red and white sigils appear during the 1.2-second blackout rather than afterward.", "Ghost Hand uses a white hand without a floating spell-name label; automatically cast spells display their quality and damage in the regular result bars without affecting player drawing statistics."]},
  {"version": "0.5.31-alpha", "publishedAt": "2026-12-07T19:07:10Z", "model": "GPT-6.2", "changes": ["Carve and Carve+ stun durations are halved.", "Carve darkens the battlefield for 1.2 seconds without hiding the characters or UI, then summons twice as many red and white sigils. Its cast uses a slowed, reverberating slash sound."]},
  {"version": "0.5.30-alpha", "publishedAt": "2026-12-07T18:46:09Z", "model": "GPT-6.2", "changes": ["Carve is a new Legendary Ancient spell: draw four intersecting lines to damage and stun all enemies currently on the battlefield. Carve+ adds 15% damage and one second of stun."]},
  {"version": "0.5.21-alpha", "publishedAt": "2026-12-07T18:28:19Z", "model": "GPT-6.2", "changes": ["All manual cast holds are 0.05 seconds shorter.", "Ghost Hand rolls a new spell each combat with 79% odds of 80% quality, 20% odds of 90%, and 1% odds of 100%. Assisted spells do not advance the player cast counter or drawing records."]},

@@ -149,9 +149,9 @@ function toxicTwigDamageBonus(state:Battle,quality:number,multiplier:number,inkU
  return state.damageBonus*multiplier*amuletDamageMultiplier(quality,'toxicTwig',state.amulets)
   *(1+(state.midnightStone?midnightBonus(inkUsed):0));
 }
-export function toxicTwigCastPreview(state:Battle,quality:number,inkUsed:number){
+export function toxicTwigCastPreview(state:Battle,quality:number,inkUsed:number,source:'cast'|'ghost'='cast'){
  const target=spellTarget(state,'toxicTwig')??{element:'Neutral'};
- const bonus=toxicTwigDamageBonus(state,quality,releaseMultiplier(state,'toxicTwig'),inkUsed);
+ const bonus=toxicTwigDamageBonus(state,quality,releaseMultiplier(state,'toxicTwig',source),inkUsed);
  return toxicTwigTotalDamage(target,quality,bonus,state.upgrades.toxicTwig??0);
 }
 export function firestormTickDamage(target:Pick<Enemy,'element'>&Partial<Pick<Enemy,'rocky'|'shield'|'kingOrders'>>,quality:number,damageBonus=1,upgrade=0,multiplier=1,time=0){

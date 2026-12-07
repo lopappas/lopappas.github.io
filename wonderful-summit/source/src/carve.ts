@@ -2,8 +2,8 @@ import {MIN_CAST_QUALITY} from './quality.ts';
 
 export const CARVE_COOLDOWN=30;
 export const CARVE_DARKNESS_SECONDS=1.2;
-export const CARVE_SWARM_SECONDS=1.5;
-export const CARVE_VISUAL_SECONDS=CARVE_DARKNESS_SECONDS+CARVE_SWARM_SECONDS;
+export const CARVE_SWARM_SECONDS=CARVE_DARKNESS_SECONDS;
+export const CARVE_VISUAL_SECONDS=CARVE_DARKNESS_SECONDS;
 export const CARVE_UPGRADE_DAMAGE=.15;
 export type CarvePulse={started:number;quality:number;serial:number};
 
@@ -19,8 +19,7 @@ export function carveStats(quality:number,upgrade=0){
 /** Deterministic, distributed vortices: no gameplay RNG or per-frame random changes. */
 export function carveParticleFrame(quality:number,elapsed:number,width=720,height=410){
  const count=carveStats(quality).particles;
- if(elapsed<CARVE_DARKNESS_SECONDS||elapsed>=CARVE_VISUAL_SECONDS-1e-9||!count)return[];
- elapsed-=CARVE_DARKNESS_SECONDS;
+ if(elapsed<0||elapsed>=CARVE_VISUAL_SECONDS-1e-9||!count)return[];
  const p=elapsed/CARVE_SWARM_SECONDS;
  const fade=Math.min(1,(elapsed+.06)/.18,Math.max(0,(1-p)/.34));
  return Array.from({length:count},(_,i)=>{

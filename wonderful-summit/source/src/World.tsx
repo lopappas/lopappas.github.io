@@ -101,6 +101,7 @@ function colorForEnemy(e:Battle["enemies"][number]){
 return <><div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice" aria-label={practice?"Fila practices spells with a golden slime":"Fila faces the enemies, paintbrush in hand"} role="img">
 <StaticScenery gray={0}/>
 <CarveDarkness elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>
+{battle.carvePulse&&<CarveArt quality={battle.carvePulse.quality} elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
 {battle.constellation&&<ConstellationArt castAt={battle.constellation.castAt} time={battle.time} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+106}/>}
 {kingFirework&&king&&<GoblinKingFirework {...kingFirework} time={battle.time} repeat={(king.kingOrders?.boostCount??0)>1} startY={enemyArtY(king,battle.encounter)-116} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+146}/>}
 <TorrentArt torrent={battle.torrent} time={battle.time} gray={0}/>
@@ -174,7 +175,7 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
  </g>;
 })()}
 <NearSpellArt battle={battle} gray={0}/>
-{battle.carvePulse&&<CarveArt quality={battle.carvePulse.quality} elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
+
 {orb&&battle.projectile&&battle.projectile.spellId!=='chronos'&&(battle.projectile.spellId==='leaf'?<g transform={`translate(${orb.x} ${orb.y}) rotate(${Math.sin((battle.time-battle.projectile.started)*20)*14}) scale(2.4)`} aria-label="Bramble Leaf, a drifting green diamond"><path d="M0-9 9 0 0 9-9 0Z" fill="#8fbe64" stroke="#d0e4a3" strokeWidth="1.5"/><path d="M0-6V6M-6 0H6" stroke="#4e833f" strokeWidth="1"/></g>:battle.projectile.spellId==='bolt'?<g transform={`translate(${orb.x} ${orb.y})`} shapeRendering="crispEdges" aria-label="Retro red-orange fire lightning bolt">
  <path d="M-42-12H-10L-20 0H12L-2 14 43-4H13L25-16H-5L5-27Z" fill="#df3f24"/>
  <path d="M-28-9H-3L-13 3H14L-2 10 30-1H5L15-12H-10Z" fill="#ff9639"/>
