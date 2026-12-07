@@ -162,3 +162,7 @@ Regenerate from source/ with `python scripts/render-aurora.py` using Python/Pill
 Canvas guides center their complete shape bounds inside the existing 100-unit SVG view box, retaining size multipliers, fades and recognition geometry. Progressive tutorial/practice traces use complete-shape bounds so the drawing and brush do not drift as the trace progresses. Practice lesson paths are prepared once per selected spell.
 
 Developer panel: “999 max health” sets and refills health to 999 for the current run (including an active battle); healing, health labels and later encounters respect that cap. New runs and authored tutorial resets retain their normal defaults. “Upgrade owned spells” grants one normal upgrade to every currently owned eligible spell, without learning spells or spending gold; non-upgradable spells are skipped. Both actions also work directly in combat without a run callback.
+
+### Creator-drawn relic artwork
+
+Relic icon artwork is stored in `web/public/relics/` as small transparent 256×256 WebP files. Add the filename stem against its relic ID in `src/RelicIcon.tsx`; the shared component updates combat, rewards, merchant, encyclopedia, and ending screens. Keep the original sketch proportions and colors, crop away unrelated drawings, and remove the paper background without redrawing. A light parchment backing in the UI keeps dark ink legible. Photographs and scans should be evenly lit and named after each relic. Existing relics without custom art retain their original icon.

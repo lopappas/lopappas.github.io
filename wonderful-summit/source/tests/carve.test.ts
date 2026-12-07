@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CARVE_COOLDOWN,CARVE_DARKNESS_SECONDS,CARVE_SWARM_SECONDS,CARVE_VISUAL_SECONDS,carveParticleFrame,carveStats} from '../src/carve.ts';
+import {CARVE_COOLDOWN,CARVE_DARKNESS_SECONDS,CARVE_VISUAL_SECONDS,carveStats} from '../src/carve.ts';
 import {SPELLS,PLAYER_SPELLS,SPELL_VARIATIONS,PRACTICE_SCORING_VARIANTS,recognize,castHoldMs,damageUpgradeBonus,spellPower,strokeLength} from '../src/magic.ts';
 import {practiceLesson,lessonFrame} from '../src/practiceLessons.ts';
 import {newBattle,launchSpell,hitWithSpell,spellDamage,spellKnockback,stepBattle,spellCooldownRemaining,drinkPotion,scheduleGhostHand,type Battle} from '../src/battle.ts';
@@ -37,10 +37,10 @@ test('Carve is a player Legendary Ancient spell with one four-stroke square grid
  assert.deepEqual(rollSpellOffers(onlyCarve,()=>0),['carve']);
 });
 test('Carve has the exact four damage and stun ranges; upgraded damage is +15% and stun is +0.5 seconds',()=>{
- const rows=[[45,20,1.5,24],[59,35,1.5,24],[60,45,2,40],[69,65,2,40],[70,80,2.5,60],[79,100,2.5,60],[80,110,3,84],[100,160,3,84]];
- for(const [q,baseDamage,stun,particles] of rows){
-  assert.deepEqual(carveStats(q),{baseDamage,stun,particles});
-  assert.deepEqual(carveStats(q,1),{baseDamage,stun:stun+.5,particles});
+ const rows=[[45,20,1.5],[59,35,1.5],[60,45,2],[69,65,2],[70,80,2.5],[79,100,2.5],[80,110,3],[100,160,3]];
+ for(const [q,baseDamage,stun] of rows){
+  assert.deepEqual(carveStats(q),{baseDamage,stun});
+  assert.deepEqual(carveStats(q,1),{baseDamage,stun:stun+.5});
   assert.equal(spellPower('carve',q),baseDamage);
   for(const element of ['Fire','Water','Nature','Neutral'] as const){
    assert.equal(spellDamage({element},q,'carve'),baseDamage);
@@ -48,7 +48,7 @@ test('Carve has the exact four damage and stun ranges; upgraded damage is +15% a
    assert.equal(spellKnockback(q,'carve',100,element),0);
   }
  }
- assert.deepEqual(carveStats(44,1),{baseDamage:0,stun:0,particles:0});
+ assert.deepEqual(carveStats(44,1),{baseDamage:0,stun:0});
  assert.equal(damageUpgradeBonus('carve'),.15);assert.equal(spellDamage({element:'Neutral'},70,'carve',1,1),92);
  assert.equal(spellDamage({element:'Neutral'},70,'carve',1,2),92);
  const preview=spellUpgradePreview('carve')!;assert.equal(preview.nextBonus,15);assert.equal(preview.currentDamage,45);assert.equal(preview.nextDamage,51.75);
@@ -112,14 +112,9 @@ test('Carve Practice uses actual upgraded effects while allowing repeat casts',(
  assert.equal(b.enemies[0].hp-cast.enemies[0].hp,92);assert.ok(practiceEffects(cast).includes('Stunned 3.0s'));
  assert.equal(spellCooldownRemaining(cast,'carve'),0);
 });
-test('Carve swirls red and white sigils during the 1.2-second blackout',()=>{
- assert.equal(CARVE_DARKNESS_SECONDS,1.2);assert.equal(CARVE_SWARM_SECONDS,1.2);assert.equal(CARVE_VISUAL_SECONDS,1.2);
- for(const [q,count] of [[45,24],[60,40],[70,60],[100,84]]){
-  assert.equal(carveParticleFrame(q,0).length,count);
-  const first=carveParticleFrame(q,.25),later=carveParticleFrame(q,.5);
-  assert.equal(first.length,count);assert.equal(first.filter(p=>p.color==='#fff').length,count/2);assert.equal(first.filter(p=>p.color==='#e52c3e').length,count/2);
-  assert.deepEqual(first,carveParticleFrame(q,.25));assert.notDeepEqual(first,later);
-  assert.ok(carveParticleFrame(q,1.19).every(p=>p.opacity<.1));
-  assert.deepEqual(carveParticleFrame(q,1.2),[]);
- }
+test('Carve uses only a 1.2-second blackout and expires on the active combat clock',()=>{
+ assert.equal(CARVE_DARKNESS_SECONDS,1.2);assert.equal(CARVE_VISUAL_SECONDS,1.2);
+ const cast=launchSpell(field(),70,'#888','carve');
+ assert.ok(advance(cast,1.19).carvePulse);
+ assert.equal(advance(cast,1.21).carvePulse,undefined);
 });

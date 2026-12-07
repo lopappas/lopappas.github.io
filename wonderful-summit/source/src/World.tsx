@@ -1,4 +1,4 @@
-import {CarveArt,CarveDarkness,useCarveElapsed} from './CarveArt';
+import {CarveDarkness,useCarveElapsed} from './CarveArt';
 import {EnemyNameplate,EnemyIndicators} from './EnemyUI';
 import {FilaBody,SlimeBody,GoblinBody,CrownBody,GoblinHelmet} from './CharacterBodies';
 import {chronosClockFrame} from './chronosClock';
@@ -101,7 +101,6 @@ function colorForEnemy(e:Battle["enemies"][number]){
 return <><div className="world" ref={worldRef}><svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice" aria-label={practice?"Fila practices spells with a golden slime":"Fila faces the enemies, paintbrush in hand"} role="img">
 <StaticScenery gray={0}/>
 <CarveDarkness elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>
-{battle.carvePulse&&<CarveArt quality={battle.carvePulse.quality} elapsed={carveElapsed} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
 {battle.constellation&&<ConstellationArt castAt={battle.constellation.castAt} time={battle.time} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+106}/>}
 {kingFirework&&king&&<GoblinKingFirework {...kingFirework} time={battle.time} repeat={(king.kingOrders?.boostCount??0)>1} startY={enemyArtY(king,battle.encounter)-116} skyY={BATTLEFIELD_BOTTOM_Y-viewHeight+146}/>}
 <TorrentArt torrent={battle.torrent} time={battle.time} gray={0}/>

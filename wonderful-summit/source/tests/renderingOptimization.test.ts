@@ -101,26 +101,21 @@ test('two spore stacks double the visible particles around an enemy',()=>{
  assert.deepEqual(counts,[0,6,12]);
 });
 
-test('Carve blackout lies behind characters and health bars; the swarm appears at the same time behind characters and disappears with it',()=>{
- const {CarveArt,CarveDarkness}=art('CarveArt');
+test('Carve renders only the blackout behind characters and health bars, without attack hashtags',()=>{
+ const {CarveDarkness}=art('CarveArt');
  const World=art('World').World;
- const battle=launchSpell(newBattle('active','pack',()=>0),70,'#888','carve');
- const world=markup(World,{battle,color:'#fff',burst:0});
- const backdrop=world.indexOf('aria-label="Carve blackout backdrop"');
- assert.ok(backdrop>=0);assert.ok(world.indexOf('aria-label="Fila, a little pixel witch holding a paintbrush"')>backdrop);
- assert.ok(world.indexOf('aria-label="Enemy"')>backdrop);
- assert.ok(world.indexOf('fill="#d68c88"')>backdrop);
- const swarm=world.indexOf("Swirling red and white Carve sigils");assert.ok(swarm>backdrop&&swarm<world.indexOf('aria-label="Enemy"'));
- assert.equal(markup(CarveDarkness,{elapsed:1.2,viewTop:100,viewHeight:410}),'');
- for(const [quality,count] of [[45,24],[60,40],[70,60],[80,84]] as const){
-  const props={quality,elapsed:.5,viewTop:100,viewHeight:410};
-  const rendered=markup(CarveArt,props);
-  assert.equal((rendered.match(/stroke-width="3.8"/g)??[]).length,count);
-  assert.equal((rendered.match(/stroke="#fff" stroke-width="3.8"/g)??[]).length,count/2);
-  assert.equal((rendered.match(/stroke="#e52c3e" stroke-width="3.8"/g)??[]).length,count/2);
-  assert.equal(markup(CarveArt,{...props,elapsed:-.01}),'');
-  assert.equal(markup(CarveArt,{...props,elapsed:1.2}),'');
+ for(const quality of [45,60,70,80]){
+  const battle=launchSpell(newBattle('active','pack',()=>0),quality,'#888','carve');
+  const world=markup(World,{battle,color:'#fff',burst:0});
+  const backdrop=world.indexOf('aria-label="Carve blackout backdrop"');
+  assert.ok(backdrop>=0);assert.ok(world.indexOf('aria-label="Fila, a little pixel witch holding a paintbrush"')>backdrop);
+  assert.ok(world.indexOf('aria-label="Enemy"')>backdrop);
+  assert.ok(world.indexOf('fill="#d68c88"')>backdrop);
+  assert.doesNotMatch(world,/Carve sigils|M-5-16V16 M5-16V16/);
  }
+ assert.match(markup(CarveDarkness,{elapsed:0,viewTop:100,viewHeight:410}),/fill="#000"/);
+ assert.match(markup(CarveDarkness,{elapsed:1.19,viewTop:100,viewHeight:410}),/fill="#000"/);
+ assert.equal(markup(CarveDarkness,{elapsed:1.2,viewTop:100,viewHeight:410}),'');
 });
 
 test('Ghost Hand renders a white hand and the spell trace, without a floating name banner',()=>{
@@ -132,4 +127,18 @@ test('Ghost Hand renders a white hand and the spell trace, without a floating na
  assert.match(rendered,/<polyline/);assert.doesNotMatch(rendered,/<span/);
  const cast=markup(GhostHandDrawing,{presentation:{...presentation,getSnapshot:()=>({...battle,time:.7,ghostHand:{...battle.ghostHand,cast:true}})}});
  assert.doesNotMatch(cast,/<span/);assert.match(cast,/<polyline/);
+});
+
+
+test('all seven creator-drawn relics render their correct artwork; other relics retain their existing icons',()=>{
+ const {RelicIcon}=art('RelicIcon');
+ const names={blackFlash:'black-flash',filadoraRobes:'filadora-robes',bookWorm:'book-worm',hazardousVials:'hazardous-vials',sunAmulet:'sun-amulet',ordinaryFern:'ordinary-fern',midnightStone:'midnight-stone'};
+ for(const [relic,name] of Object.entries(names)){
+  const rendered=markup(RelicIcon,{relic});
+  assert.match(rendered,/<img/);assert.ok(rendered.includes(`src="./relics/${name}.webp"`));
+  const asset=readFileSync(new URL(`../web/public/relics/${name}.webp`,import.meta.url));
+  assert.equal(asset.subarray(0,4).toString(),'RIFF');assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ }
+ assert.doesNotMatch(markup(RelicIcon,{relic:'moonAmulet'}),/<img/);
+ assert.match(markup(RelicIcon,{relic:'blackStardust'}),/<svg/);
 });

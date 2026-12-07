@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,13 +11,11 @@ Updated: 2026-12-07
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Version 0.5.32-alpha: all 801 automated tests and production build passed; Carve blackout/swarm synchronization and Ghost Hand result bars and white drawing hand verified in tests. Physical-device playtesting remains outstanding.
-
-Version 0.5.31-alpha: 799 tests and production build passed, including Carve stun, blackout layer order, swarm timing and the processed recorded audio. Physical-device audio and visual playtesting remain outstanding.
+Version 0.5.33-alpha: Carve no longer renders attack hashtags. Black Flash, Filadora’s Robes, Book Worm, Hazardous Vials, Sun Amulet, Ordinary Fern and Midnight Stone use the creator’s original drawings, cropped with transparent backgrounds. All seven use the shared RelicIcon component across game screens; other icons are unchanged. The full automated suite and production build passed, with artwork asset mappings and blackout layer order checked. Physical-device playtesting remains outstanding.
 
 Version 0.5.30-alpha: 798 automated tests and production build passed. The full 7,360-drawing synthetic forgiveness audit confirmed Carve had 100% recognition (70.93% average quality) on 160 careful drawings, and 88.75% recognition (59.04% average quality) on 160 stressed drawings. All exact canonical traces remain recognized; real-device playtesting is still useful.
 
-Carve (Legendary Ancient, Category C) uses one original balanced four-stroke hashtag, no alternate scoring references. It has a 1.25-second cast and 30-second cooldown. It instantly damages present enemies (20–35 Faint, 45–65 Steady, 80–100 Beautiful, 110–160 Wonderful), with 1.5/2/2.5/3-second impact stuns and no knockback. Carve+ adds 15% damage and half a second of stun. Ancient damage ignores elemental resistance; shields, rocky damage defense, armor and Goblin King defense continue to apply. Like Chronos, Carve stuns rocky enemies at every successful quality. Later reinforcements are unaffected. The background turns black for 1.2 seconds while characters, enemies and UI remain visible; a red/white hashtag swarm appears during the same 1.2 seconds at 24/40/60/84 particles by quality, behind characters and health bars. The effect uses the combat clock (remaining time advances after a finishing strike). Carve plays the supplied samurai slash recording, processed offline at 80% speed with enhanced stereo reverb.
+Carve (Legendary Ancient, Category C) uses one original balanced four-stroke hashtag, no alternate scoring references. It has a 1.25-second cast and 30-second cooldown. It instantly damages present enemies (20–35 Faint, 45–65 Steady, 80–100 Beautiful, 110–160 Wonderful), with 1.5/2/2.5/3-second impact stuns and no knockback. Carve+ adds 15% damage and half a second of stun. Ancient damage ignores elemental resistance; shields, rocky damage defense, armor and Goblin King defense continue to apply. Like Chronos, Carve stuns rocky enemies at every successful quality. Later reinforcements are unaffected. The background turns black for 1.2 seconds while characters, enemies and UI remain visible; no attack hashtags appear. The effect uses the combat clock (remaining time advances after a finishing strike). Carve plays the supplied samurai slash recording, processed offline at 80% speed with enhanced stereo reverb.
 
 Version 0.5.21-alpha: cast holds shortened, Ghost Hand quality increased, and assisted casts excluded from player statistics. All 789 automated tests and production build passed. Real-device visual playtesting of Ghost Hand is not yet complete.
 
