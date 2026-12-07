@@ -11,7 +11,7 @@ export const LESSON_INSTRUCTIONS:Partial<Record<SpellId,string>>={
  water:'Start at the tip and draw the droplet counterclockwise.',fire:'Start at the top and draw the triangle counterclockwise.',nature:'Draw the sprouts from left to right, then draw the stem down.',
  wave:'Start at the tip of the water droplet and draw counterclockwise. Once the droplet is finished, start from the left of the caret and draw it from left to right.',
  bolt:'Draw it from the top to bottom.',leaf:'Draw it from the left-most corner, and go clockwise.',chronos:'From the top of the circle, draw counter-clockwise. When the circle is completed, draw down.',
- tidalcrest:'Start the draw from the bottom left then draw it clockwise.',firestorm:'Draw the horizontal line from left to right. Then draw the left triangle from top left clockwise. Repeat for the right triangle.',
+ tidalcrest:'Start the draw from the bottom left then draw it clockwise.',firestorm:'Draw the left upside-down triangle from its top left corner clockwise. Then draw the right triangle the same way.',
  bog:'From the top, draw a circle counterclockwise. Draw a bramble leaf in the center from the left corner clockwise.',
  constellation:'Draw a vertical line from top to bottom, then cross its midpoint with a horizontal line of the same length.',
  alchemize:'Start at the top left. Draw straight down, round the base, then come straight back up. Close the vial with a flat line across the top.',

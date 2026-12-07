@@ -1,3 +1,4 @@
+import {MAGIC_MISSILE_RANGE,MAGIC_MISSILE_SPEED,MAGIC_MISSILE_DAMAGE,MAGIC_MISSILE_KNOCKBACK,MAGIC_MISSILE_BURST_SECONDS,type MagicMissile} from './magicMissile.ts';
 import {COMBAT_LANE_Y,FILA_FOOT_Y,combatLane,enemyFootOffset,laneContactReach,placeLaneArrivals,spaceLaneEnemies,type CombatLane} from './combatLanes.ts';
 import {
  GUARDIAN_SHOT_FLIGHT_SECONDS,GUARDIAN_CONTACT_DISTANCE,GUARDIAN_COOLDOWN,
@@ -64,7 +65,7 @@ type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultipli
 export const GHOST_HAND_DRAW_SECONDS=.7;
 export const GHOST_HAND_AFTERGLOW_SECONDS=.6;
 export type GhostHandCast={spellId:SpellId;quality:80|90|100;castAt:number;cast:boolean};
-export type Battle={carvePulse?:CarvePulse;ghostHand?:GhostHandCast;kingRetreat?:{startedAt:number;victoryAt:number};staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
+export type Battle={magicMissile?:MagicMissile;carvePulse?:CarvePulse;ghostHand?:GhostHandCast;kingRetreat?:{startedAt:number;victoryAt:number};staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{
  const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?300:kind==='spider'?100:SLIME_MAX_HP;
  return{id,offspring:false,potionCurseTick:null,potionCurseUntil:0,curseTick:null,kind,initialElement:element,readyAt:0,rocky,shield:null,chronosStartedAt:0,stunStartedAt:0,spawnAt:0,element,hp:maxHP,maxHP,x,clock:0,attackAt:null,nextAttackAt:0,hurtUntil:0,push:null,leafSlows:[],slowUntil:0,rootUntil:0,chronosSlowUntil:0,stunUntil:0,burn:null};}
@@ -660,6 +661,33 @@ export function stepBattle(state:Battle,delta:number,random:()=>number=Math.rand
  return left>1e-9?stepBattleFrame(after,left):after;
 }
 
+// A relic shot is separate from player spell casts, damage multipliers and ink.
+function advanceMagicMissile(state:Battle,dt:number):Battle{
+ const missile=state.magicMissile;
+ if(!missile||state.phase!=='active'||state.kingRetreat)return state;
+ if(missile.phase==='spent'){
+  return missile.burst&&state.time-missile.burst.at>=MAGIC_MISSILE_BURST_SECONDS?{...state,magicMissile:{phase:'spent'}}:state;
+ }
+ const nearest=nearestEnemy(state);
+ if(missile.phase==='armed'){
+  if(!nearest||nearest.x>CONTACT_X+MAGIC_MISSILE_RANGE+1e-9)return state;
+  return {...state,magicMissile:{phase:'flying',targetId:nearest.id,x:300,y:420}};
+ }
+ // Follow the first approaching enemy, even through knockback. If it dies,
+ // redirect to the nearest remaining enemy, without launching a second shot.
+ const target=presentEnemies(state).find(e=>e.id===missile.targetId)??nearest;
+ if(!target)return {...state,magicMissile:{phase:'spent'}};
+ const x=target.x,y=enemyArtY(target,state.encounter)-15;
+ const dx=x-missile.x,dy=y-missile.y,d=Math.hypot(dx,dy),travel=MAGIC_MISSILE_SPEED*dt;
+ if(d>travel)return {...state,magicMissile:{phase:'flying',targetId:target.id,x:missile.x+dx*travel/d,y:missile.y+dy*travel/d}};
+ const enemies=state.enemies.map(e=>{
+  if(e.id!==target.id)return e;
+  const push=enemyKnockback(state,e,MAGIC_MISSILE_KNOCKBACK);
+  return {...e,...enemyDamage(e,MAGIC_MISSILE_DAMAGE),hurtUntil:state.time+.25,attackAt:kingDefending(e)?e.attackAt:null,push:push&&(push.to>(e.push?.to??e.x))?push:e.push};
+ });
+ return resolveBattleOutcome({...state,enemies,magicMissile:{phase:'spent',burst:{x,y,at:state.time}}});
+}
+
 function stepBattleFrame(state:Battle,dt:number):Battle{
  const time=state.time+dt;
  let next=resolveBattleOutcome({...state,time,carvePulse:state.carvePulse&&time-state.carvePulse.started<CARVE_VISUAL_SECONDS?state.carvePulse:undefined,vineGrab:state.vineGrab&&time-state.vineGrab.started<1.1?state.vineGrab:null});
@@ -779,7 +807,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  if(next.kingRetreat)return next;
  next=advanceNearSpells(state,advanceTorrent(advanceTidalWaves(state,next)));
  for(const id of GUARDIAN_SPELLS)next=advanceGuardian(next,id);
- return next;
+ return advanceMagicMissile(next,dt);
 }
 export function drinkPotion(state:Battle,potion:Potion,bottleIndex=0):Battle{
  if(state.phase!=='active'||state.kingRetreat||(state.potions[potion]??0)<=0)return state;

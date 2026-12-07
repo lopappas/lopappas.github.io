@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SPELLS,SPELL_VARIATIONS,PLAYER_SPELLS,recognize,type SpellId} from '../src/magic.ts';
+import {SPELLS,SPELL_VARIATIONS,PRACTICE_SCORING_VARIANTS,PLAYER_SPELLS,recognize,type SpellId} from '../src/magic.ts';
 import {firestormDuration,firestormBaseDamage} from '../src/firestorm.ts';
 import {newBattle,launchSpell,hitWithSpell,stepBattle,firestormTickDamage,spellDamage,spellKnockback,releaseMultiplier,drinkPotion} from '../src/battle.ts';
 import {woodenShield} from '../src/shields.ts';
@@ -12,25 +12,17 @@ function setup(encounter:Parameters<typeof newBattle>[1]='elite'){
  const b=newBattle('active',encounter,()=>0);b.approachAt=1000;
  b.enemies=b.enemies.map(e=>({...e,hp:10000,maxHP:10000,element:'Neutral',shield:null}));return b;
 }
-test('Firestorm has a symmetric three-stroke reference, recognizes independently of size, order and direction',()=>{
- const spell=SPELLS.find(s=>s.id==='firestorm')!;assert.equal(spell.element,'Fire');assert.equal(spell.strokes.length,3);
- const [line,left,right]=spell.strokes;assert.equal(line[0].x+line[1].x,100);
- const mirrored=left.slice(0,3).map(p=>`${100-p.x},${p.y}`).sort();assert.deepEqual(mirrored,right.slice(0,3).map(p=>`${p.x},${p.y}`).sort());
+test('Firestorm uses only two symmetric, separated upside-down triangles',()=>{
+ const spell=SPELLS.find(s=>s.id==='firestorm')!;assert.equal(spell.element,'Fire');assert.equal(spell.category,'D');assert.equal(spell.strokes.length,2);
+ assert.equal(spell.path,'M12 34 L44 34 L28 66 Z M56 34 L88 34 L72 66 Z');
+ assert.equal(SPELL_VARIATIONS.firestorm,undefined);assert.equal(PRACTICE_SCORING_VARIANTS.firestorm,undefined);
+ const [left,right]=spell.strokes;
+ assert.deepEqual(left.slice(0,3).map(p=>`${100-p.x},${p.y}`).sort(),right.slice(0,3).map(p=>`${p.x},${p.y}`).sort());
  for(const scale of [.15,1,6]){const strokes=[...spell.strokes].reverse().map(st=>[...st].reverse().map(p=>({x:321+p.x*scale,y:-80+p.y*scale})));const result=recognize(strokes);assert.equal(result.spell?.id,'firestorm');assert.equal(result.quality,100);}
- assert.notEqual(recognize([line,left]).spell?.id,'firestorm');assert.equal(recognize(spell.strokes,['fire','bolt']).spell,null);
-});
-test('approved lower triangles are canonical while the previous Firestorm remains a perfect recognition-only variation',()=>{
- const spell=SPELLS.find(s=>s.id==='firestorm')!;
- assert.equal(spell.path,'M10 18 L90 18 M12 38 L44 38 L28 70 Z M56 38 L88 38 L72 70 Z');
- const oldShape=[[{x:10,y:18},{x:90,y:18}],[{x:12,y:30},{x:44,y:30},{x:28,y:62},{x:12,y:30}],[{x:56,y:30},{x:88,y:30},{x:72,y:62},{x:56,y:30}]];
- assert.deepEqual(SPELL_VARIATIONS.firestorm,[oldShape]);
- for(const shape of [oldShape,spell.strokes])for(const scale of [.15,1,6]){
-  const drawing=[...shape].reverse().map(st=>[...st].reverse().map(p=>({x:120+p.x*scale,y:-43+p.y*scale})));
-  const result=recognize(drawing);assert.equal(result.spell,spell);assert.equal(result.quality,100);
-  assert.equal(result.candidates.filter(c=>c.spell.id==='firestorm').length,1);
-  assert.equal(recognize(drawing,['firestorm']).spell,spell);
-  assert.equal(recognize(drawing,['water','fire','nature']).spell,null);
- }
+ assert.notEqual(recognize([left]).spell?.id,'firestorm');
+ assert.equal(recognize(spell.strokes,['fire','bolt']).spell,null);
+ const result=recognize([[{x:10,y:14},{x:90,y:14}],...spell.strokes],['firestorm']);
+ assert.ok(!result.spell||result.quality<100);
 });
 test('duration follows revised endpoints and interpolates monotonically within and between grades',()=>{
  for(const [q,seconds] of [[45,4.5],[59,5.5],[60,6.5],[69,8],[70,10],[79,13],[80,15],[100,18]])assert.equal(firestormDuration(q),seconds);

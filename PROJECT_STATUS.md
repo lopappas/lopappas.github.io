@@ -11,7 +11,9 @@ Updated: 2026-12-08
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Version 0.5.33-alpha: Carve no longer renders attack hashtags. Black Flash, Filadora’s Robes, Book Worm, Hazardous Vials, Sun Amulet, Ordinary Fern and Midnight Stone use the creator’s original drawings, cropped with transparent backgrounds. All seven use the shared RelicIcon component across game screens; other icons are unchanged. The full automated suite and production build passed, with artwork asset mappings and blackout layer order checked. Physical-device playtesting remains outstanding.
+Version 0.5.40-alpha: Firestorm uses two separate inverted triangles (Category D) with no horizontal line or scoring variants, and its Practice and Encyclopedia references match. Magic Missile is a Common relic that arms once per combat, launches when a present enemy reaches 200 units from contact, homes at 140 units/sec, and deals 40 flat damage and 40 base knockback on arrival. It retargets a surviving enemy if its original target dies in flight, does not count as a player cast, and uses normal armor and boss knockback rules. All 806 automated tests and production build passed. Physical-device visual playtesting remains outstanding.
+
+Seven relics use cropped original creator artwork (Black Flash, Filadora’s Robes, Book Worm, Hazardous Vials, Sun Amulet, Ordinary Fern, Midnight Stone), through the shared RelicIcon component.
 
 Version 0.5.30-alpha: 798 automated tests and production build passed. The full 7,360-drawing synthetic forgiveness audit confirmed Carve had 100% recognition (70.93% average quality) on 160 careful drawings, and 88.75% recognition (59.04% average quality) on 160 stressed drawings. All exact canonical traces remain recognized; real-device playtesting is still useful.
 

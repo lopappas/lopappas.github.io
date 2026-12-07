@@ -28,7 +28,7 @@ test('Aquaspout, Chronos and Bog follow the approved counterclockwise curves and
 });
 test('leaf, triangles, blade and line spells follow approved starting points, order and clockwise direction',()=>{
  const leaf=practiceLesson('leaf')!.paths[0];assert.deepEqual(leaf[0],{x:15,y:50});assert.ok(area(leaf)>0);
- const rain=practiceLesson('firestorm')!.paths;assert.deepEqual(rain[0],[{x:10,y:18},{x:90,y:18}]);assert.deepEqual(rain[1][0],{x:12,y:38});assert.deepEqual(rain[2][0],{x:56,y:38});assert.ok(area(rain[1])>0&&area(rain[2])>0);
+ const rain=practiceLesson('firestorm')!.paths;assert.equal(rain.length,2);assert.deepEqual(rain[0][0],{x:12,y:34});assert.deepEqual(rain[1][0],{x:56,y:34});assert.ok(area(rain[0])>0&&area(rain[1])>0);
  const [blade,guard]=practiceLesson('flameBlade')!.paths;
  assert.ok(blade[0].y<blade.at(-1)!.y);
  assert.ok(guard[0].x<guard.at(-1)!.x);
