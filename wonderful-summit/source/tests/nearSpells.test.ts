@@ -66,7 +66,7 @@ test('all new spells retain elemental, rocky and shield defenses and upgrade dam
   assert.equal(spellDamage({element:'Neutral',rocky:true},q,id),Math.round(base*rock*precision)/precision);
   assert.equal(spellKnockback(q,id,1,'Neutral',true),nearKnockback(id,q)*(q<60?0:rock));
   const own=SPELLS.find(s=>s.id===id)!.element;
-  assert.equal(spellDamage({element:own},q,id),Math.round(base*.5*precision)/precision);
+  assert.equal(spellDamage({element:own},q,id),Math.round(base*.75*precision)/precision);
   assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},q,id),Math.round(base*.5*precision)/precision);
  }
 });

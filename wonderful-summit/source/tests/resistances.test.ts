@@ -8,7 +8,7 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
  const beats={Water:'Fire',Fire:'Nature',Nature:'Water'} as const;
  for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const element of ['Water','Fire','Nature','Neutral'] as const){
   const own=element===spell.element,weak=element!=='Neutral'&&beats[element]===spell.element;
-  const factor=element==='Neutral'?1:own?.5:weak?.75:1.5;
+  const factor=element==='Neutral'?1:own||weak?.75:1.3;
   const base=spellDamage({element:'Neutral'},100,spell.id,1.15,2);
   // Use a value with the game's full damage modifiers before its single rounding.
   const spellFactor=spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'?.9:spell.id==='bolt'?1.3:spell.id==='leaf'?.75:1;
@@ -21,7 +21,7 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
   if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);
   const enemy=hit.enemies[0];
   assert.ok(Math.abs(1000-enemy.hp-expected)<1e-8);
-  const push=spell.id==='eruption'?10:spellKnockback(100,spell.id,1.25)*(own?.7:weak?.85:1);
+  const push=(spell.id==='eruption'?10:spellKnockback(100,spell.id,1.25))*(own||weak?.75:1);
   assert.equal(spellKnockback(100,spell.id,1.25,element),push);
   assert.ok(Math.abs(enemy.push!.to-Math.min(640,330+push))<1e-8);
   assert.ok(base>0);
@@ -35,7 +35,7 @@ test('same-element spells cannot burn or slow; normal resistance preserves full 
   b.enemies[0]={...b.enemies[0],burn:{damage:7,nextTick:1,ticks:2},slowUntil:2};
   hit=hitWithSpell(b,100,id);assert.deepEqual(hit.enemies[0].burn,b.enemies[0].burn);assert.equal(hit.enemies[0].slowUntil,2);
  }
- assert.equal(burnDamage(100,'Fire'),0);assert.equal(burnDamage(100,'Water'),16);assert.equal(burnDamage(100,'Nature'),24);assert.equal(burnDamage(100,'Neutral'),16);
+ assert.equal(burnDamage(100,'Fire'),0);assert.equal(burnDamage(100,'Water'),12);assert.equal(burnDamage(100,'Nature'),21);assert.equal(burnDamage(100,'Neutral'),16);
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire'};
  assert.equal(hitWithSpell(b,60,'leaf').enemies[0].slowUntil,4.1);
  const frozen=drinkPotion(b,'freeze');let next=frozen;for(let i=0;i<70;i++)next=stepBattle(next,.01);assert.ok(next.freezeUntil>next.time);
@@ -69,15 +69,15 @@ test('normal resistance reduces direct damage and push but preserves full slow a
  let slowed=hitWithSpell(fire,100,'leaf');
  assert.equal(slowed.enemies[0].hp,84); // 48 base leaf damage, reduced to 36.
  assert.equal(slowed.enemies[0].slowUntil,8);
- assert.ok(Math.abs(slowed.enemies[0].push!.to-400-160*.65*.85)<1e-8);
+ assert.ok(Math.abs(slowed.enemies[0].push!.to-400-160*.65*.75)<1e-8);
  // Once the push ends, movement still uses the full 55% speed reduction.
  for(let i=0;i<30;i++)slowed=stepBattle(slowed,.01);
  const start=slowed.enemies[0].x;slowed=stepBattle(slowed,.1);
  assert.ok(Math.abs(start-slowed.enemies[0].x-21.6*.45*.1)<1e-8);
  const water=newBattle('active','slime',()=>.4);water.enemies[0].hp=1000;water.enemies[0].maxHP=1000;
- let burning=hitWithSpell(water,100,'bolt');assert.equal(burning.enemies[0].burn!.ticks,3);assert.equal(burning.enemies[0].burn!.damage,16);
+ let burning=hitWithSpell(water,100,'bolt');assert.equal(burning.enemies[0].burn!.ticks,3);assert.equal(burning.enemies[0].burn!.damage,12);
  const afterDirect=burning.enemies[0].hp;for(let i=0;i<310;i++)burning=stepBattle(burning,.01);
- assert.equal(afterDirect-burning.enemies[0].hp,48);assert.equal(burning.enemies[0].burn,null);
+ assert.equal(afterDirect-burning.enemies[0].hp,36);assert.equal(burning.enemies[0].burn,null);
 });
 
 
@@ -97,4 +97,11 @@ test('Nature slows are halved after multiplicative stacking and the cap',()=>{
  assert.equal(spellSlow({...battle,snaily:true},{...enemy,element:'Nature'},0),.225);
  const thistles=launchSpell(battle,80,'#000','thistleBush');
  assert.equal(spellSlow(thistles,{...enemy,leafSlows:[],element:'Nature'},0),.1);
+});
+
+test('Torrent orbs use the same damage and knockback factors as other Water attacks',()=>{
+ for(const [element,damage,knockback] of [['Fire',19.5,1],['Water',11.25,.75],['Nature',11.25,.75],['Neutral',15,1]] as const){
+  assert.equal(spellDamage({element},73,'torrent'),damage);
+  assert.ok(Math.abs(spellKnockback(73,'torrent',1,element)-31.2*knockback)<1e-8);
+ }
 });

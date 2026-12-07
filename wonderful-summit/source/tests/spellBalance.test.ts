@@ -22,7 +22,7 @@ test('Aquaspout uses its approved droplet-and-caret at all sizes, preserving dam
  for(const scale of [.15,1,5]){const strokes=fin.strokes.map(st=>[...st].reverse().map(p=>({x:p.x*scale+23,y:p.y*scale-42})));assert.equal(recognize(strokes).spell?.id,'wave');assert.ok(recognize(strokes).quality>=98);}
  assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),54*.65);assert.equal(spellKnockback(60,'wave'),58*1.7*.65);
  for(const q of [45,59,60,100]){assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(power(q)*.9));assert.equal(spellDamage({element:'Neutral'},q,'bolt'),Math.round(power(q)*1.3));}
- assert.equal(spellKnockback(59,'wave',1,'Water'),54*.65*.7);assert.equal(spellKnockback(59,'wave',1,'Neutral',true),0);
+ assert.equal(spellKnockback(59,'wave',1,'Water'),54*.65*.75);assert.equal(spellKnockback(59,'wave',1,'Neutral',true),0);
 });
 test('Chronos reinforcements receive the remaining freeze duration at every quality, including rocky enemies',()=>{
  for(const q of [45,60,70,100])for(const upgrade of [0,1])for(const rocky of [false,true]){

@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {version:'0.5.12-alpha',publishedAt:'2026-12-07T11:02:26Z',model:'GPT-6.2',changes:['Elemental advantage now grants 30% extra damage. Ineffective elemental spells deal 25% less damage and knockback. Ancient spells, Cursed Twig, Shroomy and existing status immunities retain their special rules.']},
  {version:'0.5.11-alpha',publishedAt:'2026-12-05T12:10:43Z',model:'GPT-6.2',changes:['Enemies begin approaching after two seconds instead of five in Apprentice and Expert. Reinforcement timing is unchanged.']},
  {version:'0.5.10-alpha',publishedAt:'2026-12-03T19:17:42Z',model:'GPT-6.2',changes:['Spell shapes are now classified into four categories. Connected and intersecting player sigils receive up to 15 additional quality points for accurate individual strokes, while recognition and ink-length penalties stay unchanged.','The Spell Scoring inspector shows shape categories and component accuracy.']},
  {version:'0.5.2-alpha',publishedAt:'2026-12-03T16:20:58Z',model:'GPT-6.2',changes:['Removed the small-offset shape tolerance and restored the original geometric scoring.']},

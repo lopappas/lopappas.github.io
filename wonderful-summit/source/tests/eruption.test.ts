@@ -124,11 +124,11 @@ test('Eruption+ deals 1.42 times Hearthspark damage and fifteen 2.5-damage ticks
  assert.equal(at(impact,8.3).enemies[1].hp,112.5);
 });
 
-test('Eruption knockback stays at 10 units while stun duration follows the cast grade',()=>{
+test('Eruption knockback is 10 units before elemental resistance while stun follows the grade',()=>{
  for(const upgrade of [0,1])for(const [quality,stun] of [[45,.6],[59,.6],[60,.85],[69,.85],[70,1.15],[79,1.15],[80,1.15],[100,1.15]]){
   const battle={...field(),upgrades:{eruption:upgrade}};
   const enemy=at(cast(battle,quality),.8).enemies[0];
-  assert.equal(spellKnockback(quality,'eruption',1.5,'Fire',true,null,0,upgrade),10);
+  assert.equal(spellKnockback(quality,'eruption',1.5,'Fire',true,null,0,upgrade),7.5);
   assert.equal(enemy.push?.to,enemy.x+10);
   assert.ok(Math.abs((enemy.impactStunUntil??0)-enemy.push!.started-stun)<1e-9);
  }
@@ -176,4 +176,15 @@ test('bottled Eruption uses the same ground hit and adds magma on impact',()=>{
  const impact=at(warning,hitAt);
  assert.equal(impact.magma.length,1);
  assert.equal(impact.enemies[0].hp,100-spellDamage({element:'Neutral'},80,'eruption'));
+});
+
+test('magma ticks use the new elemental multipliers without changing the pool or its slow',()=>{
+ for(const [element,factor] of [['Fire',.75],['Water',.75],['Nature',1.3],['Neutral',1]] as const){
+  const battle=field();
+  battle.enemies=battle.enemies.map(e=>({...e,element,hp:1000,maxHP:1000}));
+  const impact=at(cast(battle),.8);
+  const tick=at(impact,1.3);
+  assert.ok(Math.abs(impact.enemies[1].hp-tick.enemies[1].hp-2*factor)<1e-8);
+  assert.equal(impact.magma[0].slow,.15);
+ }
 });

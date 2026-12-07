@@ -36,7 +36,7 @@ test('the S1 lesson keeps the eye corners aligned to the grin and recognizes Sco
 });
 
 test('Scorchy fires at 40 units every 1.4 seconds with Fire damage and a small push',()=>{
- for(const [element,damage] of [['Nature',27],['Fire',9],['Water',13.5]] as const){
+ for(const [element,damage] of [['Nature',23.4],['Fire',13.5],['Water',13.5]] as const){
   const field=newBattle('active');
   field.enemies[0].element=element;
   field.enemies[0].x=CONTACT_X+40;
@@ -162,7 +162,7 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
 
  const impact=advance(flying,.01);
  const burning=impact.enemies[0];
- assert.equal(burning.hp,120-4.5);
+ assert.equal(burning.hp,120-6.75);
  assert.equal(burning.shield?.burnUntil,impact.time+SHIELD_BURN_SECONDS);
  assert.equal(burning.burn,null);
  const push=burning.push!;
@@ -170,13 +170,13 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
 
  const next=advance(impact,1.4);
  assert.equal(next.enemies[0].shield?.burnUntil,burning.shield?.burnUntil);
- assert.ok(Math.abs(next.enemies[0].hp-(120-9))<1e-8);
+ assert.ok(Math.abs(next.enemies[0].hp-(120-13.5))<1e-8);
  assert.equal(next.enemies[0].clock,burning.clock);
  assert.equal(advance(next,.6).enemies[0].shield,null);
 
  const unarmored=advance(next,1.4);
  assert.equal(unarmored.enemies[0].shield,null);
- assert.ok(Math.abs(unarmored.enemies[0].hp-(120-18))<1e-8);
+ assert.ok(Math.abs(unarmored.enemies[0].hp-(120-27))<1e-8);
 });
 
 test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of damage within its base or upgraded radius',()=>{

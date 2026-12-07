@@ -91,9 +91,8 @@ export function targetedEnemy(state:Battle){return presentEnemies(state).find(e=
 export function advantage(element:Enemy['element'],target:Enemy['element']){return(element==='Water'&&target==='Fire')||(element==='Fire'&&target==='Nature')||(element==='Nature'&&target==='Water');}
 export function elementalMatchup(element:Element,target:Enemy['element']){
  if(element==='Ancient'||target==='Neutral')return{damage:1,knockback:1,immuneEffects:false};
- if(element===target)return{damage:.5,knockback:.7,immuneEffects:true};
- if(advantage(target,element))return{damage:.75,knockback:.85,immuneEffects:false};
- return{damage:1.5,knockback:1,immuneEffects:false};
+ if(advantage(element,target))return{damage:1.3,knockback:1,immuneEffects:false};
+ return{damage:.75,knockback:.75,immuneEffects:element===target};
 }
 export function rockyDefense(rocky:boolean,quality:number){return !rocky||quality>=70?{damage:1,knockback:1,immuneEffects:false}:quality>=60?{damage:.75,knockback:.75,immuneEffects:false}:{damage:.5,knockback:0,immuneEffects:true};}
 type SpellDamageTarget=Pick<Enemy,'element'>&Partial<Pick<Enemy,'rocky'|'shield'|'kingOrders'>>;
@@ -107,7 +106,7 @@ export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=
 export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.3:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'?.9:spellId==='leaf'?.75:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','eruption'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
 export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
- if(spellId==='eruption')return ERUPTION_KNOCKBACK;
+ if(spellId==='eruption')return ERUPTION_KNOCKBACK*elementalMatchup('Fire',target).knockback;
  if(spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='ender'||spellId==='firestorm')return 0;
  const ward=rockyDefense(rocky,quality).knockback;
  const shieldMultiplier=spellId==='sneakyVine'?1:shieldProtection(shield,time);
@@ -240,7 +239,7 @@ function advanceEruptions(state:Battle):Battle{
    const shield=updateShield(target.shield,started);
    const damage=spellDamage({...target,shield},quality,'eruption',damageBonus,upgrade,started);
    const damageResult=enemyDamage(target,damage),{hp}=damageResult;
-   const push=hp>0?extendEnemyKnockback(state,target,spellKnockback(quality,'eruption')):null;
+   const push=hp>0?extendEnemyKnockback(state,target,spellKnockback(quality,'eruption',1,target.element)):null;
    const hit={...target,...damageResult,push,hurtUntil:started+.25,attackAt:null,shield:igniteShield(shield,'Fire',quality,started)};
    const knocked=hp===0?hit:{...hit,impactStunUntil:Math.max(target.impactStunUntil??0,state.time+kingStunDuration(target,eruptionStunSeconds(quality)))};
    enemies=enemies.map(e=>e.id===target.id?knocked:e);
@@ -548,7 +547,7 @@ function advanceTidalWaves(previous:Battle,state:Battle):Battle{
 export function projectilePosition(state:Battle){const p=state.projectile;if(!p)return null;const target=presentEnemies(state).find(e=>e.id===p.targetId)??nearestEnemy(state);if(!target)return null;const t=Math.min(1,Math.max(0,(state.time-p.started)/p.duration));const wobble=p.spellId==='leaf'?Math.sin(Math.PI*t)*(Math.sin(t*17)*13+Math.sin(t*29)*4):0;return{x:300+(target.x-300)*t,y:420+(enemyArtY(target,state.encounter)-15-420)*t+wobble};}
 export function enemyY(id:number,encounter:Encounter='slime',lane?:CombatLane){return COMBAT_LANE_Y[combatLane(id,encounter,lane)];}
 export function enemyArtY(enemy:Enemy,encounter:Encounter){return enemyY(enemy.id,encounter,enemy.lane)-enemyFootOffset(enemy);}
-export function burnDamage(quality:number,element:Enemy['element'],rocky=false){const match=elementalMatchup('Fire',element);return match.immuneEffects||rockyDefense(rocky,quality).immuneEffects?0:Math.round(power(quality)*.25*(advantage('Fire',element)?1.5:1)*rockyDefense(rocky,quality).damage);}
+export function burnDamage(quality:number,element:Enemy['element'],rocky=false){const match=elementalMatchup('Fire',element);return match.immuneEffects||rockyDefense(rocky,quality).immuneEffects?0:Math.round(power(quality)*.25*match.damage*rockyDefense(rocky,quality).damage);}
 export function potionPosition(flight:PotionFlight,time:number){const t=Math.max(0,Math.min(1,(time-flight.started)/POTION_FLIGHT_SECONDS));return{x:160+(flight.toX-160)*t,y:383+(flight.toY-383)*t-440*t*(1-t),rotation:-30+330*t,progress:t};}
 export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
  return time<freezeUntil&&freezeUntil>(enemy.freezeClearedUntil??0);

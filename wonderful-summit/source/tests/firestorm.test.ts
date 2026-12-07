@@ -52,7 +52,7 @@ test('rain damages all living present foes, including reinforcements at a tick, 
  b=setup();b.enemies[0].spawnAt=3;b=launchSpell(b,45,'#f0a068','firestorm');assert.ok(b.firestorm);b=advance(b,3);assert.equal(b.enemies[0].hp,9997.2);
 });
 test('ticks use full elemental, rocky and wooden-shield defenses without rounding away small resistances',()=>{
- for(const [element,factor] of [['Fire',.5],['Water',.75],['Nature',1.5],['Neutral',1]] as const)for(const [q,rockFactor] of [[45,.5],[60,.75],[70,1],[100,1]])for(const shield of [false,true]){
+ for(const [element,factor] of [['Fire',.75],['Water',.75],['Nature',1.3],['Neutral',1]] as const)for(const [q,rockFactor] of [[45,.5],[60,.75],[70,1],[100,1]])for(const shield of [false,true]){
   const target={element,rocky:true,shield:shield?woodenShield():null};assert.equal(firestormTickDamage(target,q),Math.round(2.8*factor*rockFactor*(shield?.5:1)*1e6)/1e6);
   let b=setup();b.enemies[0]={...b.enemies[0],...target};b=advance(launchSpell(b,q,'#f0a068','firestorm'),2.5);assert.ok(Math.abs(10000-b.enemies[0].hp-firestormTickDamage(target,q))<1e-8);
  }

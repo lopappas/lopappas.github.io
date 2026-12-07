@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-05
+Updated: 2026-12-07
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-05
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Elemental advantage grants 30% extra spell damage and normal knockback. Both same-element and reverse matchups deal 75% damage and knockback. Ancient spells, neutral targets, Cursed Twig curse damage and Shroomy spore damage retain their bypasses. Existing status-effect immunities, rocky defense and shields remain unchanged; ordinary burn ticks and Eruption knockback now follow the shared elemental multipliers. The introductory tutorial slimes automatically scale to 19 HP to preserve the single Steady-cast lesson.
+
 Initial enemies hold position for two seconds at the start of each regular battle in both modes. Enemy speeds, later reinforcement arrivals and scripted tutorial timing are unchanged.
 
 Spell shapes have mandatory A (continuous/flowing), B (single-stroke geometric), C (connected/intersecting) or D (separate/nested) category metadata. Classify new spells and re-evaluate categories and logical components when changing shapes (see AGENTS.md). Category C player spells now blend 65% whole-shape and 35% ink-length-weighted individual component accuracy, retaining the original length penalty and limiting the intrinsic grade increase to 15 points. Ender is classified C but retains its developer-only original scorer. Original recognition thresholds and margins remain unchanged, as does the authored 45% Faint tutorial cast. The Spell Scoring inspector reports categories, component accuracy and the intrinsic grade.

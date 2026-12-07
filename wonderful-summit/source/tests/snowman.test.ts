@@ -203,8 +203,8 @@ test('freeze pauses the enemy cooldown and a recast starts with full health',()=
 
 test('snowballs apply Water matchups and rocky defenses to damage and knockback',()=>{
  const examples=[
-  {quality:80,element:'Fire',rocky:false,damage:24},
-  {quality:80,element:'Water',rocky:false,damage:8},
+  {quality:80,element:'Fire',rocky:false,damage:20.8},
+  {quality:80,element:'Water',rocky:false,damage:12},
   {quality:80,element:'Nature',rocky:false,damage:12},
   {quality:48,element:'Neutral',rocky:true,damage:4.5},
   {quality:60,element:'Neutral',rocky:true,damage:9},
@@ -214,7 +214,7 @@ test('snowballs apply Water matchups and rocky defenses to damage and knockback'
   const enemy=field.enemies[0];
   Object.assign(enemy,{element,rocky,x:CONTACT_X+8});
   const hit=advance(summon(field,quality),.29).enemies[0];
-  assert.equal(enemy.hp-hit.hp,damage);
+  assert.ok(Math.abs(enemy.hp-hit.hp-damage)<1e-8);
   const distance=spellKnockback(quality,'snowman',1,element,rocky);
   assert.ok(Math.abs((hit.push?hit.push.to-hit.push.from:0)-distance)<1e-8);
   assert.equal(hit.push===null,rocky&&quality<60);
