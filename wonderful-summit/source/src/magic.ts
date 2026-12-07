@@ -469,7 +469,7 @@ export function starterKnockback(quality:number){
  const [lo,hi,min,max]=q<70?[60,69,38,46]:q<80?[70,79,58,66]:q<90?[80,89,78,90]:[90,100,104,120];
  return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
-const CAST_HOLD_MS={veryFast:500,fast:700,normal:900,slow:1100,verySlow:1300};
+const CAST_HOLD_MS={veryFast:450,fast:650,normal:850,slow:1050,verySlow:1250};
 const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
  toxicTwig:'veryFast',shroomy:'veryFast',puddleGuard:'veryFast',flameBlade:'veryFast',
  water:'fast',fire:'fast',nature:'fast',sneakyVine:'fast',scorchy:'fast',ender:'fast',
@@ -477,7 +477,7 @@ const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
  snowman:'slow',torrent:'slow',
  chronos:'verySlow',tidalcrest:'verySlow',bog:'verySlow',constellation:'verySlow',
 };
-const FIZZLE_HOLD_MS=600;
+const FIZZLE_HOLD_MS=550;
 export function castHoldMs(spellId:SpellId|null|undefined,mindRune=false){
  const hold=spellId==null?FIZZLE_HOLD_MS:CAST_HOLD_MS[SPELL_CAST_SPEED[spellId]];
  return hold*(mindRune?.88:1);

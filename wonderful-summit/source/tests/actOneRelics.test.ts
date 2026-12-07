@@ -5,6 +5,7 @@ import {createBooleanSetting} from '../src/booleanSetting.ts';
 import {ACT_ONE_ONLY_KEY} from '../src/actOneOnly.ts';
 import {newBattle,scheduleGhostHand,stepBattle,launchSpell,spellCooldownRemaining,GHOST_HAND_DRAW_SECONDS,type Battle} from '../src/battle.ts';
 import {SPELLS} from '../src/magic.ts';
+import {snapshotDrawing} from '../src/drawings.ts';
 import {applyDeveloperCommand} from '../src/developerCommands.ts';
 
 test('Act 1 only is enabled by default, saves and restores player preference',()=>{
@@ -54,7 +55,7 @@ test('Glitter Powder works for rewards, shop purchases and developer grants',()=
  assert.equal(applyDeveloperCommand(run,{type:'relic',id:'glitterPowder'},()=>0).upgrades.water,1);
 });
 function advance(battle:Battle,to:number,step=.05){
- while(battle.time<to-1e-9)battle=stepBattle(battle,Math.min(step,to-battle.time),()=>.99);
+ while(battle.phase==='active'&&battle.time<to-1e-9)battle=stepBattle(battle,Math.min(step,to-battle.time),()=>.99);
  return battle;
 }
 function field():Battle{
@@ -63,13 +64,13 @@ function field():Battle{
 }
 test('Ghost Hand uses the exact 79/20/1 distribution and uniform spellbook selection',()=>{
  assert.equal(RELICS.ghostHand.rarity,'Rare');assert.equal(GHOST_HAND_DRAW_SECONDS,.7);
- const counts={70:0,80:0,100:0};
+ const counts={80:0,90:0,100:0};
  for(let i=0;i<100;i++){
   const rolls=[.5,(i+.5)/100];
   const ghost=scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand!;
   assert.equal(ghost.spellId,'fire');counts[ghost.quality]++;
  }
- assert.deepEqual(counts,{70:79,80:20,100:1});
+ assert.deepEqual(counts,{80:79,90:20,100:1});
  for(const [roll,id] of [[0,'water'],[1/3,'fire'],[2/3,'nature']] as const){
   const rolls=[roll,.79];assert.equal(scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand?.spellId,id);
  }
@@ -84,7 +85,7 @@ test('Ghost Hand releases once at 0.7 active seconds with the exact quality and 
  assert.ok(Math.abs(released.projectile!.started-.7)<1e-9);
  const done=advance(released,3);
  const normal=advance(launchSpell(advance({...b,ghostHand:undefined},.7),100,'orange','fire'),3);
- assert.equal(done.enemies[0].hp,normal.enemies[0].hp);assert.equal(done.casts,1);
+ assert.equal(done.enemies[0].hp,normal.enemies[0].hp);assert.equal(done.casts,0);assert.equal(normal.casts,1);assert.equal(done.bestDrawing,b.bestDrawing);assert.equal(done.worstDrawing,b.worstDrawing);
  assert.equal(scheduleGhostHand(done,['water']),done);
  assert.equal(battleForRun({...run,relics:[]},()=>0).ghostHand,undefined);
  assert.equal(battleForRun(run,()=>0).ghostHand?.cast,false);
@@ -102,10 +103,25 @@ test('Ghost Hand can autonomously cast every spell in the known spellbook, inclu
   const initial=scheduleGhostHand(field(),[spell.id],()=>.1);
   const after=advance(initial,.7);
   assert.equal(after.ghostHand?.cast,true,spell.id);
-  assert.ok(after.casts>0||after.projectile,spell.id);
+  assert.equal(after.casts,0,spell.id);assert.equal(after.bestDrawing,initial.bestDrawing);assert.equal(after.worstDrawing,initial.worstDrawing);assert.equal(advance(after,1.5).casts,0,spell.id);
  }
  const full={...field(),potions:{heal:3,freeze:0,ink:0}};
  const hand=scheduleGhostHand(full,['alchemize','water'],()=>0);
  assert.equal(hand.ghostHand?.spellId,'water');
  assert.equal(scheduleGhostHand(full,['alchemize'],()=>0),full);
+});
+
+test('Ghost Hand rerolls per combat and cannot replace existing player records or alter drawing progression',()=>{
+ const oldBest=snapshotDrawing('water',77,SPELLS.find(s=>s.id==='water')!.strokes,100,100);
+ const oldWorst=snapshotDrawing('fire',48,SPELLS.find(s=>s.id==='fire')!.strokes,100,100);
+ const run:Run={...newRun(),relics:['ghostHand','filadoraRobes','sevenLeafClover'],bestDrawing:oldBest,worstDrawing:oldWorst,wonderfulSpells:['nature']};
+ const first=battleForRun(run,()=>0),second=battleForRun({...run,node:1},()=>.995);
+ assert.equal(first.ghostHand?.spellId,'water');assert.equal(first.ghostHand?.quality,80);
+ assert.equal(second.ghostHand?.spellId,'nature');assert.equal(second.ghostHand?.quality,100);
+ const before={...field(),casts:4,bestDrawing:oldBest,worstDrawing:oldWorst,robes:{enabled:true,artisan:false,spells:['nature' as const]},staleSpellsEnabled:true,stale:{spellId:'fire' as const,count:3}};
+ const hand=scheduleGhostHand(before,['water'],()=>.995);
+ const after=advance(hand,1.2);
+ assert.equal(after.casts,4);assert.equal(after.bestDrawing,oldBest);assert.equal(after.worstDrawing,oldWorst);
+ assert.deepEqual(after.robes.spells,['nature']);assert.deepEqual(after.stale,before.stale);
+ const manual=advance(launchSpell(after,80,'orange','fire'),1.8);assert.equal(manual.casts,5);
 });

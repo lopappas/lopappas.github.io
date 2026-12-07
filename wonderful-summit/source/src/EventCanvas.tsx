@@ -13,7 +13,7 @@ type EventCanvasProps=
  | {onHeartCast:(quality:number)=>void};
 
 const HEART_INK='#cc759d';
-const HEART_ROCK_HOLD_MS=600;
+const HEART_ROCK_HOLD_MS=550;
 
 /** Preparing and clearing are free; only a completed hold spends the event attempt. */
 export function EventCanvas(props:EventCanvasProps){
