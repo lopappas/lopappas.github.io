@@ -100,3 +100,15 @@ test('two spore stacks double the visible particles around an enemy',()=>{
  const counts=[0,1,2].map(count=>(markup(shroomy.ShroomySporesArt,{enemy:{...enemy,spores:Array(count).fill(spore)},time:1}).match(/<circle/g)??[]).length);
  assert.deepEqual(counts,[0,6,12]);
 });
+
+test('Carve art renders both colors at the quality tier count and disappears at its deadline',()=>{
+ const CarveArt=art('CarveArt').CarveArt;
+ for(const [quality,count] of [[45,12],[60,20],[70,30],[80,42]] as const){
+  const props={pulse:{started:0,serial:1,quality},time:.5,terminal:false,paused:false,viewTop:100,viewHeight:410};
+  const rendered=markup(CarveArt,props);
+  assert.equal((rendered.match(/stroke-width="3.8"/g)??[]).length,count);
+  assert.equal((rendered.match(/stroke="#fff"/g)??[]).length,count/2);
+  assert.equal((rendered.match(/stroke="#111"/g)??[]).length,count/2);
+  assert.equal(markup(CarveArt,{...props,time:1.5}),'');
+ }
+});

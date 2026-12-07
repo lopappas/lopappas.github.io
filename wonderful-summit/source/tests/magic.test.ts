@@ -13,7 +13,7 @@ test('each spell takes its full hold time to charge',()=>{
   [650,['Dewdrop','Hearthspark','Little Sprout','Sneaky Vine','Scorchy','Ender']],
   [850,['Flare Bolt','Firestorm','Bramble Leaf','Aquaspout','Eruption','Alchemize','Thistle Bush']],
   [1050,['Snowman','Torrent']],
-  [1250,['Chronos Denalis','Tidalcrest','Drudge Bog','Wish']],
+  [1250,['Chronos Denalis','Tidalcrest','Drudge Bog','Wish','Carve']],
  ] as const;
  assert.deepEqual(expected.flatMap(([,names])=>[...names]).sort(),SPELLS.map(spell=>spell.name).sort());
  for(const [duration,names] of expected){

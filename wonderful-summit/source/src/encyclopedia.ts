@@ -11,6 +11,7 @@ export const RARITY_ORDER:Rarity[]=['Starter','Common','Uncommon','Rare','Legend
 // Temporary until journey discoveries can be saved between visits.
 export const ENCYCLOPEDIA_PREVIEW=true;
 export const CASTING_TIPS:Record<SpellId,string>={
+ carve:'Draw two equal vertical lines, then two equal horizontal lines that cross both. Leave balanced space around the four intersections.',
  shroomy:'Draw a wide dome with a flat bottom. Add a rounded stem underneath.',
  scorchy:'Draw a circle, two upward triangles, and a wide flat-topped grin. Line up the outside corners of the eyes with the ends of the grin.',
  snowman:'Draw an open-bottom rectangular crown, then a long horizontal brim across its two lower ends. Keep the corners square.',

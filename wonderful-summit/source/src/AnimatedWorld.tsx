@@ -6,5 +6,5 @@ type Props=Omit<ComponentProps<typeof World>,'battle'>&{presentation:BattlePrese
 export const AnimatedWorld=memo(function AnimatedWorld({presentation,paused,...props}:Props){
  const battle=useSyncExternalStore(presentation.subscribe,presentation.getSnapshot);
  useLayoutEffect(()=>{if(!paused&&battle.phase==='active'&&!document.hidden)performanceMetrics.recordWorldCommit();});
- return <World {...props} battle={battle}/>;
+ return <World {...props} battle={battle} paused={paused}/>;
 });

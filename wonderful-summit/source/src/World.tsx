@@ -1,3 +1,4 @@
+import {CarveArt} from './CarveArt';
 import {EnemyNameplate,EnemyIndicators} from './EnemyUI';
 import {FilaBody,SlimeBody,GoblinBody,CrownBody,GoblinHelmet} from './CharacterBodies';
 import {chronosClockFrame} from './chronosClock';
@@ -30,7 +31,7 @@ import {EnemyEffects} from './EnemyEffects';
 import {BATTLEFIELD_BOTTOM_Y,FILA_ART_SCALE,FILA_ART_Y,MOTHER_ART_SCALE,SLIME_FOOT_OFFSET,enemyFootOffset} from './combatLanes';
 import {CONTACT_X,enemyElementColor,enemyFrozen,presentEnemies,projectilePosition,enemyArtY,enemyY,targetedEnemy,potionPosition,POTION_FLIGHT_SECONDS,POTION_BREAK_SECONDS,type Battle} from './battle';
 const KING_STAT_CARD_SECONDS=.8;
-export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean}){
+export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false,paused=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean;paused?:boolean}){
 const [sad,setSad]=useState(false),[viewHeight,setViewHeight]=useState(410),[cloudY,setCloudY]=useState(210);
 const worldRef=useRef<HTMLDivElement>(null);
 const [flashBurst,setFlashBurst]=useState<Battle['blackFlashBurst']>(null);
@@ -169,6 +170,7 @@ return <g key={e.id} transform={`translate(${e.x} ${bodyY-240*(1-fall*fall)})`} 
  </g>;
 })()}
 <NearSpellArt battle={battle} gray={0}/>
+{battle.carvePulse&&<CarveArt key={`${battle.carvePulse.started}-${battle.carvePulse.serial}`} pulse={battle.carvePulse} time={battle.time} terminal={battle.phase!=='active'} paused={paused} viewTop={BATTLEFIELD_BOTTOM_Y-viewHeight} viewHeight={viewHeight}/>}
 {orb&&battle.projectile&&battle.projectile.spellId!=='chronos'&&(battle.projectile.spellId==='leaf'?<g transform={`translate(${orb.x} ${orb.y}) rotate(${Math.sin((battle.time-battle.projectile.started)*20)*14}) scale(2.4)`} aria-label="Bramble Leaf, a drifting green diamond"><path d="M0-9 9 0 0 9-9 0Z" fill="#8fbe64" stroke="#d0e4a3" strokeWidth="1.5"/><path d="M0-6V6M-6 0H6" stroke="#4e833f" strokeWidth="1"/></g>:battle.projectile.spellId==='bolt'?<g transform={`translate(${orb.x} ${orb.y})`} shapeRendering="crispEdges" aria-label="Retro red-orange fire lightning bolt">
  <path d="M-42-12H-10L-20 0H12L-2 14 43-4H13L25-16H-5L5-27Z" fill="#df3f24"/>
  <path d="M-28-9H-3L-13 3H14L-2 10 30-1H5L15-12H-10Z" fill="#ff9639"/>

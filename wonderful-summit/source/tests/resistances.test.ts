@@ -6,7 +6,7 @@ import {newBattle,hitWithSpell,launchSpell,stepBattle,spellDamage,spellKnockback
 
 test('direct spells respect the complete elemental damage and knockback matrix, including neutral enemies',()=>{
  const beats={Water:'Fire',Fire:'Nature',Nature:'Water'} as const;
- for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const element of ['Water','Fire','Nature','Neutral'] as const){
+ for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&s.id!=='carve'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const element of ['Water','Fire','Nature','Neutral'] as const){
   const own=element===spell.element,weak=element!=='Neutral'&&beats[element]===spell.element;
   const factor=element==='Neutral'?1:own||weak?.75:1.3;
   const base=spellDamage({element:'Neutral'},100,spell.id,1.15,2);
@@ -51,7 +51,7 @@ test('goblin elites are neutral and take 15% less knockback while walking and re
  for(const roll of [0,.4,.8]){
   const battle=newBattle('active','elite',()=>roll),goblin=battle.enemies[0];
   assert.equal(goblin.kind,'goblin');assert.equal(goblin.element,'Neutral');assert.equal(goblin.maxHP,210);
-  for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id))){
+  for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&s.id!=='carve'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id))){
    const b={...battle,enemies:[{...goblin,x:330}]};
    let hit=hitWithSpell(b,60,spell.id);
    if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);

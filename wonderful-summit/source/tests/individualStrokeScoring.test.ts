@@ -6,7 +6,7 @@ import {practiceLesson} from '../src/practiceLessons.ts';
 const categories={
  A:['water','puddleGuard','alchemize','sneakyVine','tidalcrest','eruption'],
  B:['fire','leaf','bolt','thistleBush','toxicTwig'],
- C:['nature','flameBlade','constellation','snowman','torrent','shroomy','ender'],
+ C:['nature','flameBlade','constellation','snowman','torrent','shroomy','ender','carve'],
  D:['wave','bog','firestorm','chronos','scorchy'],
 } as const;
 const spell=(id:SpellId)=>SPELLS.find(s=>s.id===id)!;

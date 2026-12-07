@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react';
-import {FrameLoop,bindFrameVisibility} from './frameLoop';
+import {FrameLoop,bindFrameVisibility} from './frameLoop.ts';
 /** No animation callbacks while disabled or hidden; resume with a fresh time origin. */
 export function useActiveFrame(callback:(delta:number,now:number)=>boolean|void,active:boolean){
  const latest=useRef(callback);latest.current=callback;

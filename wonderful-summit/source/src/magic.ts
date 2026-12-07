@@ -1,3 +1,4 @@
+import {CARVE_UPGRADE_DAMAGE,carveStats} from './carve.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {ERUPTION_DAMAGE_MULTIPLIER,UPGRADED_ERUPTION_DAMAGE_MULTIPLIER} from './eruption.ts';
 import {guardianStats,guardianUpgradeDamageBonus,isGuardianSpell,type GuardianSpell} from './guardian.ts';
@@ -6,7 +7,7 @@ export type Point = {x:number;y:number};
 export type Strokes = Point[][];
 export type Element = 'Water'|'Fire'|'Nature'|'Ancient';
 export const ELEMENT_COLORS={Water:'#69c2d6',Fire:'#f0a068',Nature:'#9bbe72',Ancient:'#8b9099'} as const;
-export type SpellId = GuardianSpell|'torrent'|'water'|'fire'|'nature'|'wave'|'bolt'|'leaf'|'chronos'|'ender'|'firestorm'|'eruption'|'tidalcrest'|'bog'|'flameBlade'|'puddleGuard'|'thistleBush'|'alchemize'|'sneakyVine'|'toxicTwig'|'constellation';
+export type SpellId = GuardianSpell|'torrent'|'water'|'fire'|'nature'|'wave'|'bolt'|'leaf'|'chronos'|'ender'|'firestorm'|'eruption'|'tidalcrest'|'bog'|'flameBlade'|'puddleGuard'|'thistleBush'|'alchemize'|'sneakyVine'|'toxicTwig'|'constellation'|'carve';
 export const SPELL_SHAPE_CATEGORIES={
  A:'Continuous, flowing shapes',
  B:'Single-stroke geometric shapes',
@@ -57,6 +58,14 @@ const flameBladeStrokes:Strokes=[
 ];
 const flameBladePath=flameBladeStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
 
+const carveStrokes:Strokes=[
+ [{x:34,y:10},{x:34,y:90}],
+ [{x:66,y:10},{x:66,y:90}],
+ [{x:10,y:34},{x:90,y:34}],
+ [{x:10,y:66},{x:90,y:66}],
+];
+const carvePath=carveStrokes.map(stroke=>stroke.map(({x,y},i)=>`${i?'L':'M'}${x} ${y}`).join(' ')).join(' ');
+
 const constellationStrokes:Strokes=[
  [{x:50,y:10},{x:50,y:90}],
  [{x:10,y:50},{x:90,y:50}],
@@ -99,10 +108,11 @@ export const SPELLS:Spell[]=[
  {id:'scorchy',category:'D',rarity:'Legendary',name:'Scorchy',element:'Fire',color:ELEMENT_COLORS.Fire,description:'Summon Scorchy, a mischievous pumpkin spirit to battle enemies. If defeated, Scorchy gets the last laugh... 30s cooldown.',path:scorchyPath,strokes:scorchyStrokes},
  {id:'shroomy',category:'C',rarity:'Legendary',name:'Shroomy',element:'Nature',color:ELEMENT_COLORS.Nature,description:'Summon Shroomy, a fragile nature guardian that fires long range spores to damage and disrupt enemies. Spore Spore stacks up to 2 times. Spore damage ignores elemental matchups. 30s cooldown.',path:shroomyPath,strokes:shroomyStrokes},
  {id:'constellation',category:'C',rarity:'Legendary',name:'Wish',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Attune yourself to magic itself. Once per battle, grant yourself armor, bonus spell damage, and bonus knockback for the rest of combat.',path:constellationPath,strokes:constellationStrokes},
+ {id:'carve',category:'C',rarity:'Legendary',name:'Carve',element:'Ancient',color:ELEMENT_COLORS.Ancient,description:'Uses pure magical force to obliterate reality. Believed to be the last ancient spell discovered... before ancient magic was buried in the past.',path:carvePath,strokes:carveStrokes},
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
+export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -452,6 +462,7 @@ function accuracyStrength(quality:number){
 }
 export function power(quality:number){return accuracyStrength(quality).damage;}
 export function spellPower(id:SpellId,quality:number):number{
+ if(id==='carve')return carveStats(quality).baseDamage;
  if(id==='eruption')return ERUPTION_DAMAGE_MULTIPLIER*spellPower('fire',quality);
  if(id==='constellation'||id==='toxicTwig')return 0;
  if(isGuardianSpell(id))return guardianStats(id,quality).baseDamage;
@@ -475,7 +486,7 @@ const SPELL_CAST_SPEED:Record<SpellId,keyof typeof CAST_HOLD_MS>={
  water:'fast',fire:'fast',nature:'fast',sneakyVine:'fast',scorchy:'fast',ender:'fast',
  bolt:'normal',firestorm:'normal',leaf:'normal',wave:'normal',eruption:'normal',alchemize:'normal',thistleBush:'normal',
  snowman:'slow',torrent:'slow',
- chronos:'verySlow',tidalcrest:'verySlow',bog:'verySlow',constellation:'verySlow',
+ chronos:'verySlow',tidalcrest:'verySlow',bog:'verySlow',constellation:'verySlow',carve:'verySlow',
 };
 const FIZZLE_HOLD_MS=550;
 export function castHoldMs(spellId:SpellId|null|undefined,mindRune=false){

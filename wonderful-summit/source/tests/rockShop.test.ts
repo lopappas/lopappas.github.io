@@ -33,7 +33,7 @@ test('new trail encounter spawns one neutral rocky slime with 165 HP and opening
  for(const spell of SPELLS)assert.equal(spellDamage(b.enemies[0],80,spell.id),spellDamage({element:'Neutral'},80,spell.id));
 });
 test('rocky trait halves Faint direct damage and removes all Faint knockback, even with bonuses, except fixed Eruption push',()=>{
- for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const quality of [48,59,60,69,70,79,80,100]){
+ for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&s.id!=='carve'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const quality of [48,59,60,69,70,79,80,100]){
   const b=newBattle('active','rock');b.enemies[0].x=350;
   let hit=hitWithSpell(b,quality,spell.id);
   if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);
@@ -57,7 +57,7 @@ test('any rocky enemy ignores Faint spell effects but still accepts potions',()=
 });
 
 test('Steady rocky defense reduces damage and knockback by exactly 25 percent before rounding',()=>{
- for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const q of [60,69,70,79,80,100]){
+ for(const spell of PLAYER_SPELLS.filter(s=>!isGuardianSpell(s.id)&&s.id!=='torrent'&&s.id!=='alchemize'&&s.id!=='constellation'&&s.id!=='chronos'&&s.id!=='firestorm'&&s.id!=='bog'&&s.id!=='toxicTwig'&&s.id!=='carve'&&!['flameBlade','puddleGuard','thistleBush'].includes(s.id)))for(const q of [60,69,70,79,80,100]){
   const b=newBattle('active','rock'),e=b.enemies[0];e.x=350;
   let hit=hitWithSpell(b,q,spell.id);
   if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);
