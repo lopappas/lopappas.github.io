@@ -127,18 +127,54 @@ test('taking contact damage pushes only the attacker back smoothly without negat
  const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+200);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+200))<.2);assert.equal(end.playerHP,63);
 });
 
-test('pairs start at the back with a stagger and walk at full speed regardless of enemy count',()=>{
+test('pairs start at the back with a stagger and move 5% slower; survivors regain full speed',()=>{
  const pair=newBattle('active','pack'),solo=newBattle('active');
  assert.ok(pair.enemies[0].x>=solo.enemies[0].x);
  assert.ok(pair.enemies[1].x>pair.enemies[0].x);
  assert.ok(pair.enemies[1].x-pair.enemies[0].x<=80);
  const walked=advance(pair,1),soloWalk=advance(solo,1);
  const normalDistance=solo.enemies[0].x-soloWalk.enemies[0].x;
- for(let i=0;i<2;i++)assert.ok(Math.abs(pair.enemies[i].x-walked.enemies[i].x-normalDistance)<1e-8);
+ for(let i=0;i<2;i++)assert.ok(Math.abs(pair.enemies[i].x-walked.enemies[i].x-normalDistance*.95)<1e-8);
  const survivor={...pair,enemies:pair.enemies.map((e,i)=>i===1?{...e,hp:0}:e)};
  assert.ok(Math.abs(survivor.enemies[0].x-advance(survivor,1).enemies[0].x-normalDistance)<1e-8);
  const final={...pair,difficulty:1.2};
- assert.ok(Math.abs(final.enemies[0].x-advance(final,1).enemies[0].x-normalDistance*1.2)<1e-8);
+ assert.ok(Math.abs(final.enemies[0].x-advance(final,1).enemies[0].x-normalDistance*.95*1.2)<1e-8);
+});
+
+test('crowd speed scales by 5% per additional living present enemy, caps at 15%, and recovers after deaths',()=>{
+ const initial=newBattle('active','pack');
+ const enemies=Array.from({length:6},(_,i)=>({...initial.enemies[0],id:i+1,x:600-i*20,lane:(i%3) as 0|1|2}));
+ for(const count of [1,2,3,4,5,6]){
+  const state={...initial,enemies:enemies.map((enemy,i)=>({...enemy,hp:i===5&&count<6?0:120,spawnAt:i>=count?10:0}))};
+  const multiplier=1-Math.min(3,count-1)*.05;
+  const moved=stepBattle(state,.1);
+  for(let i=0;i<count;i++)assert.ok(Math.abs(state.enemies[i].x-moved.enemies[i].x-23*.1*multiplier)<1e-8);
+ }
+ // Deaths remove the penalty on the next movement frame, without waiting for a respawn or reset.
+ let state={...initial,enemies:enemies.slice(0,4)};
+ for(const remaining of [4,3,2,1]){
+  state={...state,enemies:state.enemies.map((enemy,i)=>({...enemy,hp:i<remaining?120:0}))};
+  const moved=stepBattle(state,.1);
+  assert.ok(Math.abs(state.enemies[0].x-moved.enemies[0].x-23*.1*(1-(remaining-1)*.05))<1e-8);
+  state=moved;
+ }
+});
+test('elemental, offspring and currently shielded slimes have distinct base speeds, retaining the rocky 10% penalty and neutral speed',()=>{
+ const initial=newBattle('active','slime');
+ const shield=newBattle('active','shieldPack').enemies[0].shield;
+ for(const [patch,speed] of [
+  [{element:'Fire'},23],[{element:'Water'},23],[{element:'Nature'},23],
+  [{element:'Neutral',offspring:true},23],[{shield},22],
+  [{element:'Neutral',rocky:true},20.7],[{element:'Neutral'},21.6],
+ ] as [Partial<Enemy>,number][]){
+  const state=firstEnemy(initial,{...patch,x:580});
+  const moved=stepBattle({...state,difficulty:1.2},.1);
+  assert.ok(Math.abs(580-moved.enemies[0].x-speed*1.2*.1)<1e-8,JSON.stringify(patch));
+ }
+ const burning=firstEnemy(initial,{shield:{material:'wood',burnUntil:.05},x:580});
+ const normal=stepBattle(burning,.1);
+ assert.equal(normal.enemies[0].shield,null);
+ assert.ok(Math.abs(580-normal.enemies[0].x-23*.05)<1e-8);
 });
 
 test('accuracy curve flows through direct hits, spell push modifiers and burn',()=>{
@@ -178,7 +214,7 @@ test('all encounters hold position and action clocks for two seconds before appr
 });
 test('a frame crossing the opening deadline advances only the time after two seconds',()=>{
  const start={...makeBattle('active','slime',()=>.4),time:1.98};
- const moved=stepBattle(start,.05);assert.ok(Math.abs(start.enemies[0].x-moved.enemies[0].x-21.6*.03)<1e-8);assert.ok(Math.abs(moved.enemies[0].clock-.03)<1e-8);
+ const moved=stepBattle(start,.05);assert.ok(Math.abs(start.enemies[0].x-moved.enemies[0].x-23*.03)<1e-8);assert.ok(Math.abs(moved.enemies[0].clock-.03)<1e-8);
 });
 test('player spells and potions work during the opening pause',()=>{
  let s=makeBattle('active','slime',()=>.4);s=launchSpell(s,70,'#abc','water');s=advance(s,.4);

@@ -21,7 +21,8 @@ import type {PlayerDrawing} from './drawings.ts';
 import {spellPower,power,knockback,starterKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
 export const PLAYER_MAX_HP=BASE_PLAYER_HEALTH,SLIME_MAX_HP=120;
-export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=21.6;
+export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=23,SHIELDED_SLIME_SPEED=22;
+const NEUTRAL_SLIME_SPEED=21.6,ROCKY_SLIME_SPEED=SLIME_SPEED*.9;
 const MOTHER_SPEED=20.7,MOTHER_SPELL_KNOCKBACK_MULTIPLIER=.65,GOBLIN_KING_SPEED=16.2,GOBLIN_SPEED=25.3,SPIDER_SPEED=30.6;
 export const CONTACT_DAMAGE=7,ATTACK_COOLDOWN=1.5,ATTACK_WINDUP=.45,PUSH_DURATION=.28;
 export const ENEMY_BACK_X=640;
@@ -704,6 +705,8 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  next=resolveBattleOutcome(bogRain(stormRain(next,time),time));if(next.kingRetreat||next.phase==='victory')return next;
  for(const id of GUARDIAN_SPELLS)next[id]=moveGuardian(next,id,next[id]===state[id]?dt:0);
  const live=presentEnemies(next);
+ // Only living, already-spawned enemies contribute to the capped crowd penalty.
+ const groupSpeed=1-Math.min(3,Math.max(0,live.length-1))*.05;
  const marchOrder=live.length>1?live.sort((a,b)=>a.x-b.x||a.id-b.id):[];
  next.chronosFields=(next.chronosFields??[]).filter(f=>f.until>time);
  function advanceEnemy(original:Enemy):Enemy{
@@ -740,7 +743,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
    return e;
   }
   if(frozen||actionDelta<=1e-9)return e;
-  const rush=eliteRush(e);const speed=e.goblinKing?GOBLIN_KING_SPEED*kingMarchMultiplier(e):e.kind==='goblin'?(rush==='warning'?0:rush==='rush'?52:GOBLIN_SPEED):e.kind==='spider'?SPIDER_SPEED:e.kind==='mother'?MOTHER_SPEED:SLIME_SPEED*(e.rocky?.9:1);
+  const rush=eliteRush(e);const speed=e.goblinKing?GOBLIN_KING_SPEED*kingMarchMultiplier(e):e.kind==='goblin'?(rush==='warning'?0:rush==='rush'?52:GOBLIN_SPEED):e.kind==='spider'?SPIDER_SPEED:e.kind==='mother'?MOTHER_SPEED:e.rocky?ROCKY_SLIME_SPEED:e.shield?SHIELDED_SLIME_SPEED:e.offspring||e.element!=='Neutral'?SLIME_SPEED:NEUTRAL_SLIME_SPEED;
   // Enemies engage the furthest-forward guardian they have not passed.
   const guardianSpell=frontGuardian(next,e.x);
   const guardian=guardianSpell?next[guardianSpell]:null;
@@ -750,7 +753,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   const furthestX=targetsGuardian?frontX+GUARDIAN_MAX_CONTACT_REACH:Infinity;
   const reach=Math.min(furthestX,laneContactReach(e,marchOrder,next.encounter,frontX,contactX));
   const stopX=Math.max(CONTACT_X,Math.min(e.x,reach));
-  e.x=Math.max(stopX,e.x-speed*state.difficulty*(1-spellSlow(next,{...e,leafSlows:old.leafSlows,spores:old.spores},state.time))*actionDelta);
+  e.x=Math.max(stopX,e.x-speed*groupSpeed*state.difficulty*(1-spellSlow(next,{...e,leafSlows:old.leafSlows,spores:old.spores},state.time))*actionDelta);
   if(guardianSpell&&guardian&&e.x<=reach+1e-9){
    e.attackAt=null;
    if(e.clock+1e-9>=(e.nextGuardianAttackAt??0)){
