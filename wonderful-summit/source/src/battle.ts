@@ -8,7 +8,7 @@ import {
 } from './guardian.ts';
 import {CARVE_COOLDOWN,CARVE_VISUAL_SECONDS,carveStats,type CarvePulse} from './carve.ts';
 import {constellationBonus,type Constellation} from './constellation.ts';
-import {playerMaxHealth} from './playerHealth.ts';
+import {BASE_PLAYER_HEALTH,HEALING_POTION_HEALTH,THEODORA_HEALING_HEALTH,healingPotionAmount,playerMaxHealth} from './playerHealth.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
 import {KING_APPLE_HEAL,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,KING_MINION_LANDING_STUN,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStandardKnockbackReduction,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
@@ -20,16 +20,15 @@ import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestor
 import type {PlayerDrawing} from './drawings.ts';
 import {spellPower,power,knockback,starterKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
-export const PLAYER_MAX_HP=100,SLIME_MAX_HP=120;
+export const PLAYER_MAX_HP=BASE_PLAYER_HEALTH,SLIME_MAX_HP=120;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=21.6;
 const MOTHER_SPEED=20.7,MOTHER_SPELL_KNOCKBACK_MULTIPLIER=.65,GOBLIN_KING_SPEED=16.2,GOBLIN_SPEED=25.3,SPIDER_SPEED=30.6;
-export const CONTACT_DAMAGE=12,ATTACK_COOLDOWN=1.5,ATTACK_WINDUP=.45,PUSH_DURATION=.28;
+export const CONTACT_DAMAGE=7,ATTACK_COOLDOWN=1.5,ATTACK_WINDUP=.45,PUSH_DURATION=.28;
 export const ENEMY_BACK_X=640;
 export const MOTHER_SPLIT_SECONDS=2;
 const KING_RETREAT_EXIT_X=760,KING_RETREAT_SPEED=225,KING_RETREAT_VICTORY_DELAY=1;
 export const ENEMY_RUNWAY_SIZE=ENEMY_BACK_X-CONTACT_X;
 export const PLAYER_HIT_PUSH=200;
-const PLAYER_CONTACT_DAMAGE_MULTIPLIER=.5;
 const RANGED_SPELL_KNOCKBACK_MULTIPLIER=.65;
 const REJECTION_CONTACT_PUSH=80;
 export const ENEMY_APPROACH_DELAY=2;
@@ -50,7 +49,7 @@ export function rollRewardPotion(random:()=>number=Math.random):Potion{const poo
 export function enemyElementColor(element:Enemy['element']){return element==='Neutral'?'#45474c':ELEMENT_COLORS[element];}
 export const ENCOUNTERS:Record<Encounter,string>={goblinKing:'Goblin King',slime:'Meadow slime',pack:'Elemental pack',elite:'Elite goblin',rock:'Rock slime',shieldPack:'Woodland barricade',mother:'Slime Mother',rockSpider:'Rock and web',rockWebNest:'Rockweb nest',spiderGoblinElite:'Webbed ambush',upperMeadow:'The upper meadow'};
 export const FREEZE_SECONDS=6,UNLIMITED_INK_SECONDS=15;
-export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma',icon:'☠',detail:'A forgotten evil potion that curses all present enemies for 3 damage per second for 12 seconds. Repeated doses refresh the duration without stacking damage.'},stellar:{name:'Stellar',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s healing",icon:'💗',detail:'Restore 35 health. A homemade gift from Theodora.'},heal:{name:'Healing',icon:'♥',detail:'Restore 30 health'},freeze:{name:'Freeze',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless ink',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection',icon:'✧',detail:'Imbue your skin with a powerful repelling magic for 15 seconds. During this time, attackers get sent soaring on contact and deal reduced damage.'},spellBottle:{name:'Spell in a bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};
+export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma',icon:'☠',detail:'A forgotten evil potion that curses all present enemies for 3 damage per second for 12 seconds. Repeated doses refresh the duration without stacking damage.'},stellar:{name:'Stellar',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s healing",icon:'💗',detail:`Restore ${THEODORA_HEALING_HEALTH} health. A homemade gift from Theodora.`},heal:{name:'Healing',icon:'♥',detail:`Restore ${HEALING_POTION_HEALTH} health`},freeze:{name:'Freeze',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless ink',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection',icon:'✧',detail:'Imbue your skin with a powerful repelling magic for 15 seconds. During this time, attackers get sent soaring on contact and deal reduced damage.'},spellBottle:{name:'Spell in a bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};
 export const POTION_FLIGHT_SECONDS=.65,POTION_BREAK_SECONDS=.35;
 export type PotionFlight={spell?:BottledSpell;id:number;potion:Potion;started:number;toX:number;toY:number;applied:boolean};
 export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
@@ -574,8 +573,12 @@ export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
  return time<freezeUntil&&freezeUntil>(enemy.freezeClearedUntil??0);
 }
 
-function enemyContactDamage(enemy:Enemy,difficulty:number,target:'player'|'guardian'){
- return enemy.goblinKing?(target==='player'?30:34)*(1+kingBonuses(enemy).damage/100):enemy.kind==='spider'?10:enemy.kind==='mother'?20:enemy.offspring?12:(enemy.kind==='goblin'?18:CONTACT_DAMAGE)*difficulty;
+function enemyContactDamage(enemy:Enemy,target:'player'|'guardian'){
+ if(enemy.goblinKing)return (target==='player'?15:34)*(1+kingBonuses(enemy).damage/100);
+ // Guardian contact uses its existing distinct base damage. Neither target
+ // takes extra damage from later trail nodes; the stage movement bonus is separate.
+ if(target==='guardian')return enemy.kind==='spider'?10:enemy.kind==='mother'?20:enemy.offspring?12:enemy.kind==='goblin'?18:12;
+ return enemy.kind==='spider'?7:enemy.kind==='mother'?16:enemy.offspring?7:enemy.kind==='goblin'?12:enemy.rocky?9:CONTACT_DAMAGE;
 }
 
 function nextKingEvent(orders:KingOrders){return orders.summonAt||orders.holdUntil||orders.nextAt;}
@@ -696,7 +699,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  const potionFlights=state.potionFlights.map(f=>{if(!f.applied&&time-f.started>=POTION_FLIGHT_SECONDS){if(f.potion==='miasma'){
  const ids=new Set(presentEnemies(next).map(e=>e.id));
  next.enemies=next.enemies.map(e=>ids.has(e.id)?{...e,potionCurseTick:e.potionCurseTick??time+1,potionCurseUntil:time+12}:e);
- }if(f.potion==='heal'||f.potion==='theodoraHeal')next.playerHP=Math.min(playerMaxHealth(next),next.playerHP+(f.potion==='theodoraHeal'?35:30));if(f.potion==='freeze')next.freezeUntil=time+FREEZE_SECONDS;if(f.potion==='ink')next.unlimitedUntil=time+UNLIMITED_INK_SECONDS;if(f.potion==='rejection')next.rejectionUntil=time+15;if(f.potion==='fury')next.furyReady=true;if(f.potion==='stellar')next.stellarReady=true;if(f.potion==='spellBottle'&&f.spell?.spellId){const stellarReady=next.stellarReady;const drawStreak=next.castingRelics.steadyCasts;const bottleQuality=Math.min(100,f.spell.quality+(next.castingRelics.calculus?3:0));next=prepareRelicCast(next,bottleQuality,f.spell.spellId,f.spell.drawing?.quality??f.spell.quality);next={...next,stellarReady,castingRelics:{...next.castingRelics,steadyCasts:drawStreak}};const multiplier=releaseMultiplier(next,f.spell.spellId,'bottle');const released=releaseSpell(next,f.spell.spellId,'bottle');next=f.spell.spellId==='tidalcrest'?beginTidalWave(released,bottleQuality,multiplier,f.spell.inkUsed??0):hitWithSpell(released,bottleQuality,f.spell.spellId,undefined,Math.random,multiplier,f.spell.inkUsed??0);}if(next.hazardousVials){const live=new Set(presentEnemies(next).map(e=>e.id));next.enemies=next.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,10),hurtUntil:time+.25,attackAt:null,push:enemyKnockback(next,e,Math.max(25,(e.push?.to??e.x)-e.x))}:e);}return{...f,applied:true};}return f;}).filter(f=>time-f.started<POTION_FLIGHT_SECONDS+POTION_BREAK_SECONDS);
+ }if(f.potion==='heal'||f.potion==='theodoraHeal')next.playerHP=Math.min(playerMaxHealth(next),next.playerHP+healingPotionAmount(f.potion));if(f.potion==='freeze')next.freezeUntil=time+FREEZE_SECONDS;if(f.potion==='ink')next.unlimitedUntil=time+UNLIMITED_INK_SECONDS;if(f.potion==='rejection')next.rejectionUntil=time+15;if(f.potion==='fury')next.furyReady=true;if(f.potion==='stellar')next.stellarReady=true;if(f.potion==='spellBottle'&&f.spell?.spellId){const stellarReady=next.stellarReady;const drawStreak=next.castingRelics.steadyCasts;const bottleQuality=Math.min(100,f.spell.quality+(next.castingRelics.calculus?3:0));next=prepareRelicCast(next,bottleQuality,f.spell.spellId,f.spell.drawing?.quality??f.spell.quality);next={...next,stellarReady,castingRelics:{...next.castingRelics,steadyCasts:drawStreak}};const multiplier=releaseMultiplier(next,f.spell.spellId,'bottle');const released=releaseSpell(next,f.spell.spellId,'bottle');next=f.spell.spellId==='tidalcrest'?beginTidalWave(released,bottleQuality,multiplier,f.spell.inkUsed??0):hitWithSpell(released,bottleQuality,f.spell.spellId,undefined,Math.random,multiplier,f.spell.inkUsed??0);}if(next.hazardousVials){const live=new Set(presentEnemies(next).map(e=>e.id));next.enemies=next.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,10),hurtUntil:time+.25,attackAt:null,push:enemyKnockback(next,e,Math.max(25,(e.push?.to??e.x)-e.x))}:e);}return{...f,applied:true};}return f;}).filter(f=>time-f.started<POTION_FLIGHT_SECONDS+POTION_BREAK_SECONDS);
  next.potionFlights=potionFlights;
  next=resolveBattleOutcome(bogRain(stormRain(next,time),time));if(next.kingRetreat||next.phase==='victory')return next;
  for(const id of GUARDIAN_SPELLS)next[id]=moveGuardian(next,id,next[id]===state[id]?dt:0);
@@ -752,7 +755,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   if(guardianSpell&&guardian&&e.x<=reach+1e-9){
    e.attackAt=null;
    if(e.clock+1e-9>=(e.nextGuardianAttackAt??0)){
-    const hp=guardian.hp-enemyContactDamage(e,state.difficulty,'guardian')*GUARDIAN_DAMAGE_TAKEN;
+    const hp=guardian.hp-enemyContactDamage(e,'guardian')*GUARDIAN_DAMAGE_TAKEN;
     if(guardianSpell==='scorchy'&&hp<=0){
      next.scorchyDeaths=[...(next.scorchyDeaths??[]),{
       x:guardian.x,started:time,quality:guardian.quality,upgrade:guardian.upgrade,
@@ -769,7 +772,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   if(e.attackAt===null){
    if(e.clock>=e.nextAttackAt)e.attackAt=e.clock+(e.kind==='goblin'?.65:ATTACK_WINDUP);
   }else if(e.clock>=e.attackAt){
-   const damage=enemyContactDamage(e,state.difficulty,'player')*PLAYER_CONTACT_DAMAGE_MULTIPLIER;
+   const damage=enemyContactDamage(e,'player');
    const incoming=Math.round(damage*(kingDefending(e)?.8:1)*(next.rejectionUntil>time?.5:1));
    const absorbed=Math.min(next.constellation?.armor??0,incoming);
    if(next.constellation&&absorbed>0)next.constellation={...next.constellation,armor:next.constellation.armor-absorbed};

@@ -100,11 +100,11 @@ test('the hat assembles, dims to 20% at four seconds and remains there',()=>{
 
 test('drawn Wish applies additive buffs once even when no enemy is present',()=>{
  const field=newBattle('active');field.enemies[0].spawnAt=10;
- field.damageBonus=1.2;field.pushBonus=1.15;field.playerHP=72;
+ field.damageBonus=1.2;field.pushBonus=1.15;field.playerHP=62;
  field.lotus=true;field.lotusReady=true;
  assert.equal(summon(field,44).constellation,null);
  const cast=summon(field);
- assert.equal(cast.playerHP,72);
+ assert.equal(cast.playerHP,62);
  assert.equal(cast.constellation?.armor,11);
  assert.equal(cast.damageBonus,1.42);
  assert.ok(Math.abs(cast.pushBonus-1.3)<1e-9);
@@ -123,7 +123,7 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  const cast=summon(field,45);
  Object.assign(cast.enemies[0],{x:CONTACT_X,attackAt:0,clock:1});
  const hit=stepBattle(cast,.01);
- assert.equal(hit.playerHP,67);
+ assert.equal(hit.playerHP,66);
  assert.equal(hit.constellation?.armor,0);
  assert.equal(hit.damageBonus,1.05);
  assert.strictEqual(summon(hit),hit);
@@ -131,7 +131,7 @@ test('armor absorbs contact first, damage spills into health, and buffs survive 
  Object.assign(guard.enemies[0],{x:CONTACT_X,attackAt:0,clock:1});
  const shielded=stepBattle(guard,.01);
  assert.equal(shielded.playerHP,70);
- assert.equal(shielded.constellation?.armor,9);
+ assert.equal(shielded.constellation?.armor,8);
  const baseEnemy={element:'Neutral' as const};
  assert.equal(spellDamage(baseEnemy,80,'constellation'),0);
  assert.equal(spellKnockback(80,'constellation'),0);

@@ -22,14 +22,14 @@ function advance(state:Battle,seconds:number){for(let i=0;i<Math.round(seconds*1
 function firstEnemy(state:Battle,patch:Partial<Enemy>):Battle{return{...state,enemies:state.enemies.map((e,i)=>i===0?{...e,...patch}:e)};}
 test('slime has 120 health and contact attack warns before damage with cooldown',()=>{
  let s=firstEnemy(newBattle('active'),{x:CONTACT_X});assert.equal(s.enemies[0].hp,120);s=stepBattle(s,.01);
- assert.ok(s.enemies[0].attackAt!==null);assert.equal(s.playerHP,100);
- s=advance(s,.5);assert.equal(s.playerHP,94);
- s=advance(s,1.4);assert.equal(s.playerHP,94);
- s=advance(s,.6);assert.equal(s.playerHP,94);s=advance(s,9);assert.equal(s.playerHP,88);
+ assert.ok(s.enemies[0].attackAt!==null);assert.equal(s.playerHP,70);
+ s=advance(s,.5);assert.equal(s.playerHP,63);
+ s=advance(s,1.4);assert.equal(s.playerHP,63);
+ s=advance(s,.6);assert.equal(s.playerHP,63);s=advance(s,9);assert.equal(s.playerHP,56);
 });
 test('quality improves damage and smooth knockback while interrupting attacks',()=>{
  const s=firstEnemy(newBattle('active'),{x:CONTACT_X,attackAt:.2});const rough=hitWithSpell(s,50),good=hitWithSpell(s,100);
- assert.ok(good.enemies[0].hp<rough.enemies[0].hp);assert.ok(good.enemies[0].push!.to>rough.enemies[0].push!.to);assert.equal(good.enemies[0].x,s.enemies[0].x);assert.equal(good.enemies[0].attackAt,null);assert.equal(advance(good,1).playerHP,100);
+ assert.ok(good.enemies[0].hp<rough.enemies[0].hp);assert.ok(good.enemies[0].push!.to>rough.enemies[0].push!.to);assert.equal(good.enemies[0].x,s.enemies[0].x);assert.equal(good.enemies[0].attackAt,null);assert.equal(advance(good,1).playerHP,70);
 });
 test('a killing hit produces victory and terminal states cannot deal or take damage',()=>{
  const s=hitWithSpell(firstEnemy(newBattle('active'),{hp:5}),100);assert.equal(s.phase,'victory');assert.equal(s.enemies[0].hp,0);assert.deepEqual(advance(s,10),s);assert.deepEqual(hitWithSpell(s,100),s);
@@ -39,9 +39,9 @@ test('unattended combat reaches defeat, clamps HP, and cancels projectiles',()=>
 });
 test('ready state remains safe and restarting resets encounters and all consumables',()=>{
  const ready=newBattle();assert.deepEqual(advance(ready,5),ready);
- for(const id of ['slime','pack','elite'] as Encounter[]){const fresh=newBattle('active',id);assert.equal(fresh.playerHP,100);assert.equal(fresh.casts,0);assert.equal(fresh.time,0);assert.deepEqual(fresh.potions,{heal:1,freeze:1,ink:1});assert.equal(fresh.freezeUntil,0);assert.equal(fresh.unlimitedUntil,0);assert.ok(fresh.enemies.every(e=>e.hp===e.maxHP));}
+ for(const id of ['slime','pack','elite'] as Encounter[]){const fresh=newBattle('active',id);assert.equal(fresh.playerHP,70);assert.equal(fresh.casts,0);assert.equal(fresh.time,0);assert.deepEqual(fresh.potions,{heal:1,freeze:1,ink:1});assert.equal(fresh.freezeUntil,0);assert.equal(fresh.unlimitedUntil,0);assert.ok(fresh.enemies.every(e=>e.hp===e.maxHP));}
 });
-test('long background gaps never cause catch-up contact damage',()=>{const s=stepBattle(firstEnemy(newBattle('active'),{x:CONTACT_X}),60);assert.equal(s.playerHP,100);assert.equal(s.time,.1);});
+test('long background gaps never cause catch-up contact damage',()=>{const s=stepBattle(firstEnemy(newBattle('active'),{x:CONTACT_X}),60);assert.equal(s.playerHP,70);assert.equal(s.time,.1);});
 test('real recognized sigils win the reduced-health slime encounter',()=>{
  let s=newBattle('active');for(let i=0;i<8&&s.phase==='active';i++){s=advance(s,3);const match=recognize(SPELLS[i%3].strokes);assert.ok(match.spell);s=hitWithSpell(s,match.quality,match.spell!.id);}assert.equal(s.phase,'victory');assert.equal(s.enemies[0].hp,0);assert.ok(s.playerHP>0);
 });
@@ -66,7 +66,7 @@ test('advanced spells trade damage and knockback and leaf applies timed slow',()
  const slowed=firstEnemy(base,{slowUntil:4}),regular=advance(base,1),slow=advance(slowed,1);assert.ok(slow.enemies[0].x>regular.enemies[0].x);assert.ok(advance(slowed,5).enemies[0].x<slow.enemies[0].x);
 });
 test('healing applies on bottle impact, is single-use, and cannot exceed max health',()=>{
- let s={...newBattle('active'),playerHP:90};s=drinkPotion(s,'heal');assert.equal(s.playerHP,90);assert.equal(s.potions.heal,0);assert.deepEqual(drinkPotion(s,'heal'),s);s=advance(s,.66);assert.equal(s.playerHP,100);assert.equal(advance(drinkPotion({...newBattle('active'),playerHP:20},'heal'),.66).playerHP,50);
+ let s={...newBattle('active'),playerHP:60};s=drinkPotion(s,'heal');assert.equal(s.playerHP,60);assert.equal(s.potions.heal,0);assert.deepEqual(drinkPotion(s,'heal'),s);s=advance(s,.66);assert.equal(s.playerHP,70);assert.equal(advance(drinkPotion({...newBattle('active'),playerHP:20},'heal'),.66).playerHP,35);
 });
 test('freeze applies on impact, pauses enemy action clocks, and resumes without instant attack',()=>{
  let s=drinkPotion(newBattle('active'),'freeze');assert.equal(s.freezeUntil,0);s=advance(s,.66);assert.ok(s.freezeUntil>s.time);const clock=s.enemies[0].clock,x=s.enemies[0].x;s=advance(s,5.8);assert.equal(s.enemies[0].clock,clock);assert.equal(s.enemies[0].x,x);s=advance(s,.5);assert.ok(s.enemies[0].clock>clock);
@@ -75,7 +75,7 @@ test('projectiles can hit while enemies are frozen',()=>{let s=advance(drinkPoti
 test('unlimited ink starts on impact and lasts fifteen seconds, without double use',()=>{let s=drinkPotion(newBattle('active'),'ink');assert.equal(s.unlimitedUntil,0);assert.equal(s.potions.ink,0);assert.deepEqual(drinkPotion(s,'ink'),s);s=advance(s,.66);assert.ok(Math.abs(s.unlimitedUntil-s.time-15)<.02);assert.ok(advance(s,14.9).time<s.unlimitedUntil);assert.ok(advance(s,15.1).time>s.unlimitedUntil);});
 test('potions do nothing outside active combat',()=>{for(const phase of ['ready','victory','defeat'] as const){const s=newBattle(phase);assert.deepEqual(drinkPotion(s,'heal'),s);assert.deepEqual(drinkPotion(s,'freeze'),s);}});
 test('elite goblin warns before rushing and deals heavier contact damage',()=>{
- let s=newBattle('active','elite');assert.equal(s.enemies[0].maxHP,210);const e=s.enemies[0];assert.equal(eliteRush({...e,clock:6.5}),'warning');assert.equal(eliteRush({...e,clock:7.5}),'rush');const walking=advance(s,.5),rushing=advance(firstEnemy(s,{clock:7.1}),.5);assert.ok(rushing.enemies[0].x<walking.enemies[0].x);s=stepBattle(firstEnemy(s,{x:CONTACT_X,attackAt:0}),.01);assert.equal(s.playerHP,91);
+ let s=newBattle('active','elite');assert.equal(s.enemies[0].maxHP,210);const e=s.enemies[0];assert.equal(eliteRush({...e,clock:6.5}),'warning');assert.equal(eliteRush({...e,clock:7.5}),'rush');const walking=advance(s,.5),rushing=advance(firstEnemy(s,{clock:7.1}),.5);assert.ok(rushing.enemies[0].x<walking.enemies[0].x);s=stepBattle(firstEnemy(s,{x:CONTACT_X,attackAt:0}),.01);assert.equal(s.playerHP,58);
 });
 test('elemental pack is winnable using counter-elements and potions',()=>{
  let s=newBattle('active','pack');
@@ -118,13 +118,13 @@ test('potion arc starts at purse, rises, and ends on Fila or the enemy field',()
  for(const kind of ['heal','ink','freeze'] as const){let s=drinkPotion(newBattle('active'),kind);const f=s.potionFlights[0],start=potionPosition(f,0),mid=potionPosition(f,POTION_FLIGHT_SECONDS/2),end=potionPosition(f,POTION_FLIGHT_SECONDS);assert.equal(start.x,160);assert.equal(start.y,383);assert.ok(mid.y<start.y);assert.equal(end.x,f.toX);assert.equal(end.y,f.toY);assert.equal(f.toX,kind==='freeze'?580:245);s=advance(s,.66);assert.equal(s.potionFlights[0].applied,true);s=advance(s,.4);assert.equal(s.potionFlights.length,0);}
 });
 test('multiple potion throws are independent and effects cannot activate before impact',()=>{
- let s={...newBattle('active'),playerHP:50};s=drinkPotion(drinkPotion(drinkPotion(s,'heal'),'freeze'),'ink');assert.equal(new Set(s.potionFlights.map(f=>f.id)).size,3);s=advance(s,.5);assert.equal(s.playerHP,50);assert.equal(s.freezeUntil,0);assert.equal(s.unlimitedUntil,0);s=advance(s,.2);assert.equal(s.playerHP,80);assert.ok(s.freezeUntil>s.time&&s.unlimitedUntil>s.time);
+ let s={...newBattle('active'),playerHP:50};s=drinkPotion(drinkPotion(drinkPotion(s,'heal'),'freeze'),'ink');assert.equal(new Set(s.potionFlights.map(f=>f.id)).size,3);s=advance(s,.5);assert.equal(s.playerHP,50);assert.equal(s.freezeUntil,0);assert.equal(s.unlimitedUntil,0);s=advance(s,.2);assert.equal(s.playerHP,65);assert.ok(s.freezeUntil>s.time&&s.unlimitedUntil>s.time);
 });
 
 test('taking contact damage pushes only the attacker back smoothly without negating damage',()=>{
  let s=newBattle('active','pack');s.enemies=s.enemies.map((e,i)=>({...e,x:i===0?CONTACT_X:590,attackAt:i===0?0:null}));
- s=stepBattle(s,.01);assert.equal(s.playerHP,94);assert.equal(s.playerHits,1);assert.equal(s.enemies[0].x,CONTACT_X);assert.equal(s.enemies[0].push!.to,CONTACT_X+200);assert.equal(s.enemies[1].push,null);
- const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+200);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+200))<.2);assert.equal(end.playerHP,94);
+ s=stepBattle(s,.01);assert.equal(s.playerHP,63);assert.equal(s.playerHits,1);assert.equal(s.enemies[0].x,CONTACT_X);assert.equal(s.enemies[0].push!.to,CONTACT_X+200);assert.equal(s.enemies[1].push,null);
+ const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+200);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+200))<.2);assert.equal(end.playerHP,63);
 });
 
 test('pairs start at the back with a stagger and walk 20 percent slower while both are alive',()=>{
@@ -161,7 +161,7 @@ test('contact push is unaffected by goblin spell resistance and only the first h
  for(const encounter of ['slime','pack','elite'] as const){
   let s=firstEnemy(newBattle('active',encounter),{x:CONTACT_X,attackAt:0});
   s=stepBattle(s,.01);assert.equal(s.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);
-  assert.ok(s.playerHP<100);assert.equal(s.enemies[0].x,CONTACT_X);
+  assert.ok(s.playerHP<70);assert.equal(s.enemies[0].x,CONTACT_X);
  }
  let s={...firstEnemy(newBattle('active'),{x:CONTACT_X,attackAt:0}),firstHitPush:80};
  s=stepBattle(s,.01);assert.equal(s.enemies[0].push!.to,CONTACT_X+PLAYER_HIT_PUSH+80);
@@ -171,7 +171,7 @@ test('contact push is unaffected by goblin spell resistance and only the first h
 test('all encounters hold position and action clocks for two seconds before approaching',()=>{
  for(const encounter of ['slime','pack','elite'] as const){
   const start=makeBattle('active',encounter,()=>.4),waiting=advance(start,2);
-  assert.equal(start.approachAt,2);assert.equal(waiting.playerHP,100);
+  assert.equal(start.approachAt,2);assert.equal(waiting.playerHP,70);
   waiting.enemies.forEach((e,i)=>{assert.equal(e.x,start.enemies[i].x);assert.ok(Math.abs(e.clock)<1e-8);assert.equal(e.attackAt,null);});
   const moving=advance(waiting,.02);assert.ok(moving.enemies.every((e,i)=>e.x<waiting.enemies[i].x));
  }
@@ -183,5 +183,5 @@ test('a frame crossing the opening deadline advances only the time after two sec
 test('player spells and potions work during the opening pause',()=>{
  let s=makeBattle('active','slime',()=>.4);s=launchSpell(s,70,'#abc','water');s=advance(s,.4);
  assert.ok(s.enemies[0].hp<s.enemies[0].maxHP);assert.equal(s.enemies[0].clock,0);assert.ok(s.enemies[0].x>=580);
- s=advance(drinkPotion({...s,playerHP:50},'heal'),.7);assert.equal(s.playerHP,80);assert.equal(s.enemies[0].clock,0);
+ s=advance(drinkPotion({...s,playerHP:50},'heal'),.7);assert.equal(s.playerHP,65);assert.equal(s.enemies[0].clock,0);
 });

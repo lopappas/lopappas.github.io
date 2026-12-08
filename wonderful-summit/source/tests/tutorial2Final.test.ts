@@ -17,7 +17,7 @@ test('final slime is uniformly chosen from normal full health elemental slimes w
  const elements=new Set();
  for(const r of [0,.34,.67,.999]){const b=finalBattle(()=>r),normal=newBattle('active','slime',()=>r);elements.add(b.enemies[0].element);
  assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].hp,normal.enemies[0].maxHP);assert.equal(b.enemies[0].hp,b.enemies[0].maxHP);
- assert.equal(b.playerHP,100);assert.equal(b.colorful,true);assert.deepEqual(b.potions,{heal:1,freeze:0,ink:0});assert.ok(Number.isFinite(b.approachAt));}
+ assert.equal(b.playerHP,70);assert.equal(b.colorful,true);assert.deepEqual(b.potions,{heal:1,freeze:0,ink:0});assert.ok(Number.isFinite(b.approachAt));}
  assert.deepEqual([...elements].sort(),['Fire','Nature','Water']);
 });
 test('independent combat allows all learned spells and ordinary controls without advancing on input',()=>{
@@ -29,7 +29,7 @@ test('independent combat allows all learned spells and ordinary controls without
 test('final fight runs normal damage and can be lost; retry resets only final encounter',()=>{
  let b=finalBattle(()=>0);for(let i=0;i<3000&&b.phase==='active';i++)b=stepBattle(b,.1);assert.equal(b.phase,'defeat');
  const s=at('final-battle'),retry=retryFinal(s);assert.equal(retry.index,FINAL_START);assert.equal(retry.resetSerial,s.resetSerial+1);assert.ok(relicAwarded(retry));assert.equal(retry.token,s.token+1);
- const fresh=finalBattle(()=>0);assert.equal(fresh.playerHP,100);assert.equal(fresh.enemies[0].hp,fresh.enemies[0].maxHP);assert.equal(fresh.potions.heal,1);
+ const fresh=finalBattle(()=>0);assert.equal(fresh.playerHP,70);assert.equal(fresh.enemies[0].hp,fresh.enemies[0].maxHP);assert.equal(fresh.potions.heal,1);
  assert.equal(retryFinal({...s,...pauseTutorial2(s)}).index,s.index);
 });
 test('real victory alone advances final combat, followed by pause-safe 1.8 second settling',()=>{

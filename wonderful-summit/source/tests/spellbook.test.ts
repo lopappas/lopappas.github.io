@@ -42,10 +42,10 @@ test('upgrade previews preserve the campsite choice until confirmation and match
  }
 });
 
-test('rest restores up to 60 health, consumes one campsite action, and keeps spells unchanged',()=>{
- for(const health of [1,45,99,100]){
+test('rest restores 35% of max health, consumes one campsite action, and keeps spells unchanged',()=>{
+ for(const health of [1,45,69,70]){
   const run:Run={...newRun(),screen:'camp',health,upgrades:{fire:1}};
-  const rested=camp(run);assert.equal(rested.health,Math.min(100,health+60));assert.equal(rested.campUsed,true);assert.deepEqual(rested.upgrades,run.upgrades);
+  const rested=camp(run);assert.equal(rested.health,Math.min(70,health+25));assert.equal(rested.campUsed,true);assert.deepEqual(rested.upgrades,run.upgrades);
   assert.strictEqual(camp(rested,'water'),rested);
  }
  const maxed:Run={...newRun(),screen:'camp',upgrades:{fire:2}};

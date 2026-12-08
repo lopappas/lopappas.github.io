@@ -13,11 +13,11 @@ test('developer max health persists between battles and healing respects the inc
  const before={...newRun(),screen:'battle' as const,health:31};
  const run=applyDeveloperCommand(before,{type:'maxHealth'});assert.equal(run.health,999);assert.equal(playerMaxHealth(run),999);assert.equal(before.health,31);
  let b=battleForRun(run,()=>0);assert.equal(b.playerHP,999);assert.equal(playerMaxHealth(b),999);
- b={...b,playerHP:980,potions:{...b.potions,heal:1},approachAt:1000};b=drinkPotion(b,'heal');for(let i=0;i<8;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,999);
+ b={...b,playerHP:990,potions:{...b.potions,heal:1},approachAt:1000};b=drinkPotion(b,'heal');for(let i=0;i<8;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,999);
  const won=finishBattle(run,{...b,phase:'victory'},()=>0);assert.equal(won.health,999);assert.equal(playerMaxHealth(battleForRun(won)),999);
- const trail={...run,screen:'map' as const,health:980,potions:{...run.potions,heal:1}};assert.equal(drinkTrailHealing(trail).health,999);
+ const trail={...run,screen:'map' as const,health:990,potions:{...run.potions,heal:1}};assert.equal(drinkTrailHealing(trail).health,999);
  assert.equal(camp({...trail,screen:'camp',campUsed:false}).health,999);
- assert.equal(playerMaxHealth(newRun()),100);
+ assert.equal(playerMaxHealth(newRun()),70);
 });
 test('upgrade owned spells grants one valid upgrade without adding unknown or non-upgradable spells',()=>{
  assert.deepEqual(parseDeveloperCommand({type:'upgradeSpells'}),{type:'upgradeSpells'});

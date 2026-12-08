@@ -1,4 +1,4 @@
-import {playerMaxHealth} from './playerHealth.ts';
+import {BASE_PLAYER_HEALTH,healingPotionAmount,campHealingAmount,playerMaxHealth} from './playerHealth.ts';
 import {MIN_CAST_QUALITY} from './quality.ts';
 import {pickByRarity,type RelicRarity,type SpellRarity} from './rarity.ts';
 import {rollTrailEvent,forgottenCampsiteOutcome,heartRockReward,type TrailEventId,type TrailEventState} from './events.ts';
@@ -22,7 +22,7 @@ export type RunScreen='opening'|'menu'|'tutorial'|'sister'|'map'|'battle'|'rewar
 export type Stock={id:string;kind:'spell'|'potion'|'relic'|'randomSpell';item:SpellId|Potion|RelicId|'randomSpell';price:number;sold:boolean};
 export type Reward={spellSkipped?:boolean;gold:number;potion:Potion|null;offers:SpellId[];relic:RelicId|null;goldClaimed:boolean;potionStatus:'pending'|'collected'|'skipped';relicClaimed:boolean;learned:SpellId|null};
 export type Run={actOneOnly:boolean;glitterUpgradedSpell?:SpellId;maxHealth?:number;playMode?:'apprentice'|'expert';bossEncounter?:'mother'|'goblinKing';trailEventId?:TrailEventId;pendingSpellOffers?:SpellId[];reviewedSpells:SpellId[];keepsakeOffers:RelicId[];wonderfulSpells:SpellId[];stellarReady:boolean;developerTrailUnlocked:boolean;event:TrailEventState|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;shaleContacts:number;screen:RunScreen;node:number;health:number;gold:number;combats:number;spells:SpellId[];upgrades:Partial<Record<SpellId,number>>;relics:RelicId[];potions:PotionCounts;bottledSpells:BottledSpell[];pendingBottle:boolean;furyReady:boolean;reward:Reward|null;stock:Stock[];campUsed:boolean};
-export function newRun():Run{return{actOneOnly:true,pendingSpellOffers:[],reviewedSpells:[...BEGINNER_SPELLS],keepsakeOffers:[],wonderfulSpells:[],stellarReady:false,developerTrailUnlocked:false,event:null,bestDrawing:null,worstDrawing:null,shaleContacts:0,screen:'opening',node:0,health:100,gold:0,combats:0,spells:[...BEGINNER_SPELLS],upgrades:{},relics:['filadoraRobes'],potions:{theodoraHeal:1,heal:0,freeze:0,ink:0},bottledSpells:[],pendingBottle:false,furyReady:false,reward:null,stock:[],campUsed:false};}
+export function newRun():Run{return{actOneOnly:true,pendingSpellOffers:[],reviewedSpells:[...BEGINNER_SPELLS],keepsakeOffers:[],wonderfulSpells:[],stellarReady:false,developerTrailUnlocked:false,event:null,bestDrawing:null,worstDrawing:null,shaleContacts:0,screen:'opening',node:0,health:BASE_PLAYER_HEALTH,gold:0,combats:0,spells:[...BEGINNER_SPELLS],upgrades:{},relics:['filadoraRobes'],potions:{theodoraHeal:1,heal:0,freeze:0,ink:0},bottledSpells:[],pendingBottle:false,furyReady:false,reward:null,stock:[],campUsed:false};}
 export function finishOpening(run:Run):Run{return run.screen==='opening'?{...run,screen:'menu'}:run;}
 export function rollKeepsakeOffers(random:()=>number=Math.random):RelicId[]{
  const pool=[...STARTER_RELICS],offers:RelicId[]=[];
@@ -126,11 +126,11 @@ export function discardPotion(run:Run,id:Potion,bottleIndex=0):Run{
 }
 export function drinkTrailHealing(run:Run,id:Potion='heal'):Run{
  if(['opening','menu','battle','defeat'].includes(run.screen)||run.pendingBottle||(run.pendingSpellOffers?.length??0)>0||run.health<=0||run.health>=playerMaxHealth(run)||(id!=='heal'&&id!=='theodoraHeal')||(run.potions[id]??0)<1)return run;
- return{...run,health:Math.min(playerMaxHealth(run),run.health+(id==='theodoraHeal'?35:30)),potions:{...run.potions,[id]:(run.potions[id]??0)-1}};
+ return{...run,health:Math.min(playerMaxHealth(run),run.health+healingPotionAmount(id)),potions:{...run.potions,[id]:(run.potions[id]??0)-1}};
 }
 export function camp(run:Run,spell?:SpellId):Run{if(run.pendingBottle||(run.pendingSpellOffers?.length??0)>0||!(run.screen==='camp'||run.screen==='event'&&run.event?.outcome==='lit')||run.campUsed||spell&&(!run.spells.includes(spell)||!isUpgradableSpell(spell)))return run;
  if(spell&&((run.upgrades[spell]??0)>=1))return run;
- return spell?{...run,campUsed:true,upgrades:{...run.upgrades,[spell]:(run.upgrades[spell]??0)+1}}:{...run,campUsed:true,health:Math.min(playerMaxHealth(run),run.health+60)};
+ return spell?{...run,campUsed:true,upgrades:{...run.upgrades,[spell]:(run.upgrades[spell]??0)+1}}:{...run,campUsed:true,health:Math.min(playerMaxHealth(run),run.health+campHealingAmount(run))};
 }
 
 export function sealBottle(run:Run,spell:BottledSpell):Run{

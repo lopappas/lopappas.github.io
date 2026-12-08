@@ -1,3 +1,4 @@
+import {playerMaxHealth} from './playerHealth.ts';
 import {SPELLS,isUpgradableSpell} from './magic.ts';
 import {newBattle,stepBattle,spellSlow,type Battle} from './battle.ts';
 import {newRun,type Run} from './run.ts';
@@ -8,7 +9,7 @@ export function newPracticeBattle(journey:Run):Battle{
  const battle=newBattle('active','slime',()=>0);
  return {...battle,cooldownsDisabled:true,repeatAlchemize:true,robes:{enabled:journey.relics.includes('filadoraRobes')||journey.relics.includes('artisanRobes'),artisan:journey.relics.includes('artisanRobes'),spells:[...journey.wonderfulSpells]},approachAt:0,potions:{heal:0,freeze:0,ink:0},upgrades:{...journey.upgrades},enemies:[{...battle.enemies[0],element:'Neutral',initialElement:'Neutral',hp:SCARECROW_HEALTH,maxHP:SCARECROW_HEALTH,x:560}]};
 }
-export function restoreScarecrow(battle:Battle,mobile:boolean,close=false):Battle{return {...battle,phase:'active',playerHP:100,playerHits:0,enemies:battle.enemies.map(e=>({...e,hp:SCARECROW_HEALTH,maxHP:SCARECROW_HEALTH,attackAt:null,x:mobile?Math.max(close?345:420,Math.min(640,e.x)):close?355:560,push:mobile?e.push:null}))};}
+export function restoreScarecrow(battle:Battle,mobile:boolean,close=false):Battle{return {...battle,phase:'active',playerHP:playerMaxHealth(battle),playerHits:0,enemies:battle.enemies.map(e=>({...e,hp:SCARECROW_HEALTH,maxHP:SCARECROW_HEALTH,attackAt:null,x:mobile?Math.max(close?345:420,Math.min(640,e.x)):close?355:560,push:mobile?e.push:null}))};}
 export function practiceDamage(battle:Battle){return Math.max(0,SCARECROW_HEALTH-battle.enemies[0].hp);}
 export function stepPracticeBattle(battle:Battle,delta:number,mobile:boolean,direction:1|-1,close=false){
  const next=stepBattle(battle,delta);if(next===battle)return {battle,direction};

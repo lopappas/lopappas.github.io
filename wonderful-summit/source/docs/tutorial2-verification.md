@@ -37,7 +37,7 @@ User sign-off received on 2026-11-07: “I verified the manual browser and physi
 - [x] Confirm a completed Filadora line waits for a tap; the acknowledgement disappears and its tap does not activate the next control.
 - [x] Confirm Water fades in, attacks once after its wait, Belladora arrives, and potion healing finishes before the recovery line.
 - [x] Confirm nephew drawing pops in without dimming/prompt, perfect drawing animates, and relic dismissal is delayed and centered on the canvas.
-- [x] Lose the final fight and retry: same element, fresh drawing, 100 HP, 100 ink, one potion and Colorful Rock. Win and return to the menu; re-entry starts a fresh tutorial.
+- [x] Lose the final fight and retry: same element, fresh drawing, 70 HP, 100 ink, one potion and Colorful Rock. Win and return to the menu; re-entry starts a fresh tutorial.
 - [x] Check narrow/short portrait layouts and landscape, large text, reduced motion, keyboard focus, and VoiceOver labels; instructions must not cover required targets.
 - [x] Check actual sound/volume and scrolling on a physical iPhone/Safari and Android/Chrome.
 

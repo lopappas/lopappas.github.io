@@ -64,7 +64,7 @@ export function resolveElementCast(s:Tutorial2FireState,o:Tutorial2CastOutcome){
 }
 export const finishAmbush=(s:Tutorial2FireState,token:number)=>s.phase==='running'&&s.token===token&&elementStep(s).id==='water-ambush'?jump(s,'water-hit-wait'):s;
 export function elementBattle(lesson:number,ambush=false){
- const b=tutorial2FireBattle();return{...b,playerHP:100,potions:{...b.potions,heal:lesson===2&&!ambush?0:1},approachAt:ambush?0:Infinity,enemies:b.enemies.map(e=>({...e,element:lesson===1?'Nature' as const:lesson===2?'Water' as const:'Fire' as const,x:ambush?CONTACT_X:e.x}))};
+ const b=tutorial2FireBattle();return{...b,potions:{...b.potions,heal:lesson===2&&!ambush?0:1},approachAt:ambush?0:Infinity,enemies:b.enemies.map(e=>({...e,element:lesson===1?'Nature' as const:lesson===2?'Water' as const:'Fire' as const,x:ambush?CONTACT_X:e.x}))};
 }
 export function elementTrace(spellId:SpellId,progress:number){
  const spell=SPELLS.find(s=>s.id===spellId)!;

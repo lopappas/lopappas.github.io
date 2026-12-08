@@ -17,7 +17,7 @@ test('crude and perfect authored triangles score 45 and 100 at real canvas sizes
 });
 test('the real 45 and 100 percent casts exactly exhaust goblin health with no elemental advantage',()=>{
  let b=goblinBattle();assert.equal(b.enemies[0].kind,'goblin');assert.equal(b.enemies[0].element,'Neutral');assert.equal(b.enemies[0].hp,54);
- for(let i=0;i<100;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,100);
+ for(let i=0;i<100;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,70);
  b=hit(b,45);assert.equal(b.enemies[0].hp,48);assert.equal(b.phase,'active');b=hit(b,100);assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'victory');
 });
 test('elemental milestone hands off into the goblin rather than ending the preview',()=>{

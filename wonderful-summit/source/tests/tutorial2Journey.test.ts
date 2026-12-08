@@ -24,7 +24,7 @@ for(const roll of [0,.34,.67])test(`full tutorial reaches completion with real c
   assert.equal(transitionM5(s,{type:'continue',token:s.token-1}),s);
   if(step.id==='water-ambush'){
    for(let i=0;i<100&&!b.playerHits;i++)b=stepBattle(b,.05);
-   assert.equal(b.playerHits,1);assert.equal(b.playerHP,94);b={...b,approachAt:Infinity};s=finishAmbush(s,s.token);continue;
+   assert.equal(b.playerHits,1);assert.equal(b.playerHP,63);b={...b,approachAt:Infinity};s=finishAmbush(s,s.token);continue;
   }
   if(step.id==='final-battle'){
    const spell=({Fire:'water',Nature:'fire',Water:'nature'} as const)[b.enemies[0].element as 'Fire'|'Water'|'Nature'];
@@ -34,7 +34,7 @@ for(const roll of [0,.34,.67])test(`full tutorial reaches completion with real c
   if(step.kind==='action'){
    assert.equal(m5ActionAllowed(s,step.action,step.spellId),true);
    const token=s.token;s=transitionM5(s,{type:'action',action:step.action,spellId:step.spellId,token});
-   if(step.action==='heal'){b=settle(drinkPotion(b,'heal'),1.8);assert.equal(b.playerHP,100);assert.equal(b.potions.heal,0);}
+   if(step.action==='heal'){b=settle(drinkPotion(b,'heal'),1.8);assert.equal(b.playerHP,70);assert.equal(b.potions.heal,0);}
    if(step.action==='cast'){
     const goblin=lesson===3,perfect=step.id.includes('perfect');
     const match=recognize(goblin?goblinDrawing(perfect):SPELLS.find(x=>x.id===LESSONS[lesson].spell)!.strokes,['fire','water','nature']);

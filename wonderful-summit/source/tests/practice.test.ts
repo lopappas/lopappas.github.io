@@ -24,7 +24,7 @@ test('every spell can hit the stationary neutral scarecrow repeatedly without en
    for(let frame=0;frame<200;frame++){
     const next=stepPracticeBattle(battle,.1,false,-1,close).battle;
     total+=practiceDamage(next);battle=restoreScarecrow(next,false,close);
-    assert.equal(battle.phase,'active');assert.equal(battle.playerHP,100);assert.equal(battle.enemies[0].hp,SCARECROW_HEALTH);assert.equal(battle.enemies[0].x,close?355:560);assert.equal(battle.enemies[0].element,'Neutral');
+    assert.equal(battle.phase,'active');assert.equal(battle.playerHP,70);assert.equal(battle.enemies[0].hp,SCARECROW_HEALTH);assert.equal(battle.enemies[0].x,close?355:560);assert.equal(battle.enemies[0].element,'Neutral');
    }
   }
   assert.ok(spell.id==='alchemize'||spell.id==='chronos'||total>0,spell.name+' deals damage');

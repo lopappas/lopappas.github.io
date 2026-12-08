@@ -11,6 +11,8 @@ Updated: 2026-12-08
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.41-alpha: Filadora starts with 70 HP; Theodora’s healing restores 20 HP and Healing restores 15 HP. Regular and rekindled Forgotten Campsite rest restores 35% of current max HP, rounded to the nearest whole point (25 at base). Heart Rock max-health rewards remain. Player contact damage is fixed across play modes and trail stages: regular/elemental/shielded slimes 7, rocky slimes 9, goblins/minions 12, spiders 7, Slime Mother 16, offspring 7, Goblin King 15 normally/offensively and 12 defensively before existing boosts. Upper Meadow speed scaling is unchanged, separate guardian damage bases remain, and stage damage scaling is removed. All 809 automated tests, release-version checks and production build passed. Physical-device balance playtesting remains outstanding.
+
 Version 0.5.40-alpha: Firestorm uses two separate inverted triangles (Category D) with no horizontal line or scoring variants, and its Practice and Encyclopedia references match. Magic Missile is a Common relic that arms once per combat, launches when a present enemy reaches 200 units from contact, homes at 140 units/sec, and deals 40 flat damage and 40 base knockback on arrival. It retargets a surviving enemy if its original target dies in flight, does not count as a player cast, and uses normal armor and boss knockback rules. All 806 automated tests and production build passed. Physical-device visual playtesting remains outstanding.
 
 Seven relics use cropped original creator artwork (Black Flash, Filadora’s Robes, Book Worm, Hazardous Vials, Sun Amulet, Ordinary Fern, Midnight Stone), through the shared RelicIcon component.
@@ -33,7 +35,7 @@ Version 0.5.10 validation: 777 tests and production build passed. The repeatable
 
 Distinct spell slows compound on remaining movement speed, capped at 75%. A spell contributes only its strongest active slow, while Shroomy retains its two-spore stack mechanic. Snaily adds its existing five percentage points once to regular slowing effects. Nature resistance still halves the combined result. Thistle Bush's base and upgraded slows are 20% and 25%.
 
-Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Enemy contact damage to Filadora is halved across enemies and bosses. Contact recoil is 200 units in both Expert and Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
+Ranged spell knockback is 35% lower, and Bramble Leaf and Drudge Bog have weaker slows at the same durations. Contact recoil is 200 units in both Expert and Apprentice before modifiers. Playtest contact frequency and crowd pressure in both modes.
 
 Drawn spells use five base cast holds from 0.45 to 1.25 seconds in combat, Practice, Forgotten Campsite, and bottle capture. The Encyclopedia lists each base hold. Mind Rune reduces combat hold times by 12%. Fizzles and Heart Rock use a 0.55-second base hold.
 
@@ -167,7 +169,7 @@ Version rules: small releases add 1; bigger releases advance to the next ten (0.
 
 Ending relic text remains black. Birkin-stock enlarges Belladora by 15% in combat and the merchant scene; her defeat frown persists.
 
-Opening starter sigils remain removed; the checkmark fades in after the title-screen tap. Theodora's heading is “Choose a keepsake:”. Regular and lit Forgotten Campsite rest restores 60 health, capped at 100, consuming the single camp action.
+Opening starter sigils remain removed; the checkmark fades in after the title-screen tap. Theodora's heading is “Choose a keepsake:”. Regular and lit Forgotten Campsite rest restores 35% of current max health, rounded and capped at the maximum, consuming the single camp action.
 
 Home action is “Play”. Theodora's run-opening dialogue retains the 15% slowdown from version 0.1.1; tutorial timing is unchanged. Shared spellbook subtitle, encyclopedia tab numbers and “Before you climb…” remain removed.
 

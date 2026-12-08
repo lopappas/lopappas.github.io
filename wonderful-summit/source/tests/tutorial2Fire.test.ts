@@ -8,7 +8,7 @@ function at(id:string){return{...newTutorial2Fire(),index:steps.findIndex(s=>s.i
 function outcome(quality:number){let b=launchSpell(tutorial2FireBattle(),quality,'blue','water');for(let i=0;i<10;i++)b=stepBattle(b,.1);return b;}
 test('the first lesson always starts with one 19 HP Fire slime and no attacks or relic modifiers',()=>{
  const b=tutorial2FireBattle();assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Fire');assert.equal(b.enemies[0].hp,19);assert.equal(b.enemies[0].maxHP,19);assert.equal(b.damageBonus,1);assert.equal(b.lotus,false);
- let next=b;for(let i=0;i<1000;i++)next=stepBattle(next,.1);assert.equal(next.playerHP,100);assert.equal(next.playerHits,0);assert.equal(next.enemies[0].x,b.enemies[0].x);
+ let next=b;for(let i=0;i<1000;i++)next=stepBattle(next,.1);assert.equal(next.playerHP,70);assert.equal(next.playerHits,0);assert.equal(next.enemies[0].x,b.enemies[0].x);
 });
 test('a 60 percent advantageous Dewdrop kills in one hit while all successful Faint scores cannot',()=>{
  for(let q=45;q<60;q++){assert.ok(spellDamage({element:'Fire'},q,'water')<19);assert.ok(outcome(q).enemies[0].hp>0);}

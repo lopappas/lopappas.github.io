@@ -14,8 +14,8 @@ test('Spider moves at 30.6 units per second and slime at 21.6 under the same enc
   const n=advance(b,1);assert.ok(Math.abs(500-n.enemies[0].x-21.6*.8*difficulty)<1e-8);assert.ok(Math.abs(500-n.enemies[1].x-30.6*.8*difficulty)<1e-8);
  }
 });
-test('Spider contact deals 5 damage, respects rejection, and retains normal contact knockback',()=>{
- for(const rejection of [false,true]){const b=newBattle('active');b.difficulty=1.2;b.approachAt=0;b.enemies=[{...createSpider(1,CONTACT_X),attackAt:0}];b.rejectionUntil=rejection?10:0;const n=stepBattle(b,.01);assert.equal(n.playerHP,rejection?97:95);assert.ok(n.enemies[0].push);assert.equal(n.playerHits,1);}
+test('Spider contact deals 7 damage, respects rejection, and retains normal contact knockback',()=>{
+ for(const rejection of [false,true]){const b=newBattle('active');b.difficulty=1.2;b.approachAt=0;b.enemies=[{...createSpider(1,CONTACT_X),attackAt:0}];b.rejectionUntil=rejection?10:0;const n=stepBattle(b,.01);assert.equal(n.playerHP,rejection?66:63);assert.ok(n.enemies[0].push);assert.equal(n.playerHits,1);}
 });
 test('rock slime opens the encounter and Spider arrives at six seconds, even if the slime lives',()=>{
  let b=newBattle('active','rockSpider');assert.equal(b.enemies[0].rocky,true);assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[1].kind,'spider');assert.equal(b.enemies[1].spawnAt,6);assert.equal(presentEnemies(b).length,1);

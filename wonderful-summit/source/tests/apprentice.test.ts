@@ -97,9 +97,9 @@ test('both modes have 200 units of base contact recoil with the existing bonuses
  for(const mode of ['expert','apprentice'] as const){
   const basePush=200;
   for(const [relics,rejection,expectedDamage,expectedPush] of [
-   [[],false,6,basePush],
-   [[],true,3,basePush+80],
-   [['bell','moon'],true,3,(basePush+160)*1.1],
+   [[],false,7,basePush],
+   [[],true,4,basePush+80],
+   [['bell','moon'],true,4,(basePush+160)*1.1],
   ] as const){
    const battle=battleForRun({...newRun(),playMode:mode,relics:[...relics]});
    battle.approachAt=0;
@@ -107,7 +107,7 @@ test('both modes have 200 units of base contact recoil with the existing bonuses
    battle.enemies[0]={...battle.enemies[0],x:CONTACT_X,clock:1,attackAt:0};
    const hit=stepBattle(battle,.016);
    assert.equal(hit.playerHits,1);
-   assert.equal(hit.playerHP,100-expectedDamage);
+   assert.equal(hit.playerHP,70-expectedDamage);
    assert.ok(Math.abs(hit.enemies[0].push!.to-CONTACT_X-Math.min(ENEMY_RUNWAY_SIZE,expectedPush))<1e-8);
   }
  }

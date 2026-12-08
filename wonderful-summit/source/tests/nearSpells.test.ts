@@ -88,7 +88,7 @@ test('new spells are learnable, sold, upgraded and grouped by element in book or
 test('near-distance practice makes melee and placed spells reachable without changing the journey',()=>{
  for(const id of ids){let b=restoreScarecrow(newPracticeBattle(practiceJourney()),false,true);b=launchSpell(b,100,'#fff',id);let damage=practiceDamage(b);b=restoreScarecrow(b,false,true);
   for(let i=0;i<60;i++){b=stepPracticeBattle(b,.01,false,-1,true).battle;damage+=practiceDamage(b);b=restoreScarecrow(b,false,true);}
-  assert.ok(damage>0,id);if(id==='puddleGuard')assert.equal(b.puddle,null);assert.equal(b.enemies[0].x,355);assert.equal(b.playerHP,100);
+  assert.ok(damage>0,id);if(id==='puddleGuard')assert.equal(b.puddle,null);assert.equal(b.enemies[0].x,355);assert.equal(b.playerHP,70);
  }
 });
 

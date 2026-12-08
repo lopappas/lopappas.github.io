@@ -13,7 +13,7 @@ test('checkmark accepts scale and translation and rejects spell shapes and flat 
  for(const s of SPELLS)assert.equal(isCheckmark(s.strokes),false);
  assert.equal(isCheckmark([[{x:1,y:1},{x:20,y:1},{x:80,y:1}]]),false);
 });
-test('every run starts with all three beginner spells and a valid starter relic',()=>{const r=start();assert.deepEqual(newRun().spells,['water','fire','nature']);assert.deepEqual(r.spells,['water','fire','nature']);assert.deepEqual(r.relics,['filadoraRobes','amber']);assert.equal(r.health,100);assert.equal(r.screen,'map');assert.equal(potionCount(r),1);assert.deepEqual(startRun({...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'},'bell'),{...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'});});
+test('every run starts with all three beginner spells and a valid starter relic',()=>{const r=start();assert.deepEqual(newRun().spells,['water','fire','nature']);assert.deepEqual(r.spells,['water','fire','nature']);assert.deepEqual(r.relics,['filadoraRobes','amber']);assert.equal(r.health,70);assert.equal(r.screen,'map');assert.equal(potionCount(r),1);assert.deepEqual(startRun({...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'},'bell'),{...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'});});
 test('unlearned sigils do not cast, and learned spells remain recognizable',()=>{assert.equal(recognize(SPELLS[1].strokes,['fire']).spell?.id,'fire');assert.equal(recognize(SPELLS[3].strokes,['fire']).spell,null);});
 test('complete route has ten combats, merchant, camp and final victory',()=>{
  let r={...start(),actOneOnly:false};const screens:string[]=[];
@@ -37,7 +37,7 @@ test('shop charges exact prices, cannot overspend or buy sold stock twice',()=>{
  let r={...start(),node:2,gold:110};r=enterNode(r,rng);const item=r.stock.find(s=>s.kind==='randomSpell')!;const paid=buy(r,item.id,rng);const bought=chooseShopSpell(paid,paid.pendingSpellOffers![0]);assert.equal(bought.gold,10);assert.ok(bought.spells.includes(paid.pendingSpellOffers![0]));assert.deepEqual(buy(bought,item.id),bought);const relic=r.stock.find(s=>s.kind==='relic')!;assert.deepEqual(buy({...r,gold:0},relic.id),{...r,gold:0});
  const full={...r,potions:{heal:1,freeze:1,ink:1}};const potion=r.stock.find(s=>s.kind==='potion')!;assert.deepEqual(buy(full,potion.id),full);assert.equal(potionCount(discardPotion(full,'heal')),2);
 });
-test('camp allows one heal OR one upgrade, and only for a known spell',()=>{const r={...start(),screen:'camp' as const,health:45};assert.equal(camp(r).health,100);assert.deepEqual(camp(camp(r),'fire'),camp(r));assert.equal(camp(r,'fire').upgrades.fire,1);assert.deepEqual(camp(r,'bolt'),r);assert.deepEqual(leaveNode(r),r);});
+test('camp allows one heal OR one upgrade, and only for a known spell',()=>{const r={...start(),screen:'camp' as const,health:45};assert.equal(camp(r).health,70);assert.deepEqual(camp(camp(r),'fire'),camp(r));assert.equal(camp(r,'fire').upgrades.fire,1);assert.deepEqual(camp(r,'bolt'),r);assert.deepEqual(leaveNode(r),r);});
 test('battle carries health, potions, upgrades and relics without refilling inventory',()=>{
  const r={...start(),screen:'battle' as const,health:44,potions:{heal:0,freeze:1,ink:0},upgrades:{fire:1}};const b=battleForRun(r,rng);assert.equal(b.playerHP,44);assert.deepEqual(b.potions,r.potions);assert.equal(b.upgrades.fire,1);assert.equal(b.damageBonus,1.05);const hit=hitWithSpell(b,100,'fire');assert.ok(Math.abs(hit.enemies[0].hp-(b.enemies[0].maxHP-45.36))<1e-8);
 });
@@ -46,8 +46,8 @@ test('defeat ends run, restart clears all run power, elite relic excludes owned 
  const elite={...r,node:3,relics:['amber','moss'] as (keyof typeof RELICS)[]};const reward=won(elite).reward!;assert.ok(reward.relic&&!elite.relics.includes(reward.relic));
 });
 test('moss locket heals after victories and glass bell affects only first incoming hit',()=>{
- const r={...enterNode(start(),rng),relics:['moss'] as (keyof typeof RELICS)[]};assert.equal(won(r).health,75);
- const b=battleForRun({...r,relics:['bell']},rng);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:325,attackAt:0};const hit=stepBattle(b,.01);assert.equal(hit.enemies[0].push?.to,605);assert.equal(hit.playerHP,b.playerHP-6);
+ const r={...enterNode(start(),rng),relics:['moss'] as (keyof typeof RELICS)[]};assert.equal(won(r).health,70);
+ const b=battleForRun({...r,relics:['bell']},rng);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:325,attackAt:0};const hit=stepBattle(b,.01);assert.equal(hit.enemies[0].push?.to,605);assert.equal(hit.playerHP,b.playerHP-7);
 });
 
 test('first spell reward lets each intermediate be chosen and never offers a beginner',()=>{
@@ -131,7 +131,7 @@ test('tutorial and new-game routes are guarded, isolated, and return to a fresh 
  const opening=newRun(),menu=finishOpening(opening);
  assert.equal(selectMode(opening,'tutorial'),opening);
  const tutorial=selectMode({...menu,gold:999,health:1},'tutorial');
- assert.equal(tutorial.screen,'tutorial');assert.equal(tutorial.gold,0);assert.equal(tutorial.health,100);
+ assert.equal(tutorial.screen,'tutorial');assert.equal(tutorial.gold,0);assert.equal(tutorial.health,70);
  assert.deepEqual(selectMode(tutorial,'new'),tutorial);
  const returned=returnToMenu();assert.equal(returned.screen,'menu');
  assert.equal(selectMode(returned,'tutorial').screen,'tutorial');

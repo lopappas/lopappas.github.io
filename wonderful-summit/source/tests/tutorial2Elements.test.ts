@@ -30,9 +30,9 @@ test('each 19 HP slime requires Steady or better with the correct advantageous s
 });
 test('water ambush deals real contact damage before the potion lesson and stops further attacks',()=>{
  let b=elementBattle(2,true);for(let i=0;i<50&&!b.playerHits;i++)b=stepBattle(b,.05);
- assert.equal(b.playerHits,1);assert.equal(b.playerHP,94);b.approachAt=Infinity;
+ assert.equal(b.playerHits,1);assert.equal(b.playerHP,63);b.approachAt=Infinity;
  const s=at('water-ambush');assert.equal(finishAmbush(s,s.token-1),s);assert.equal(elementStep(finishAmbush(s,s.token)).id,'water-hit-wait');
- b=drinkPotion(b,'heal');for(let i=0;i<100;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,100);assert.equal(b.playerHits,1);assert.equal(b.potions.heal,0);
+ b=drinkPotion(b,'heal');for(let i=0;i<100;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,70);assert.equal(b.playerHits,1);assert.equal(b.potions.heal,0);
 });
 test('new lessons demonstrate canonical paths in the agreed direction and duration',()=>{
  assert.deepEqual(LESSONS.map(l=>l.duration),[4500,4000,4000]);
@@ -69,7 +69,7 @@ test('potion press starts an explicit 1.8 second wait before the next spell less
  s=transitionElement(s,{type:'tick',deltaMs:1799,token:s.token});assert.equal(elementStep(s).id,'water-potion-wait');
  s=transitionElement(s,{type:'tick',deltaMs:1,token:s.token});assert.equal(elementStep(s).id,'water-recovered');assert.equal(elementStep(s).text,'Much better. You’ll pay for this water slime!');
  s=transitionElement(s,{type:'continue',token:s.token});assert.equal(elementStep(s).id,'water-book');
- let b=elementBattle(2,true);b.playerHP=88;b.approachAt=Infinity;b=drinkPotion(b,'heal');for(let i=0;i<18;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,100);
+ let b=elementBattle(2,true);b.playerHP=58;b.approachAt=Infinity;b=drinkPotion(b,'heal');for(let i=0;i<18;i++)b=stepBattle(b,.1);assert.equal(b.playerHP,70);
 });
 
 test('sub-Steady casts show Try again for one active second, then return to the static guide',()=>{

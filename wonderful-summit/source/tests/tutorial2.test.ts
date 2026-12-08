@@ -59,6 +59,6 @@ test('invalid or ambiguous step definitions fail immediately',()=>{
  assert.throws(()=>newTutorial2([]));assert.throws(()=>newTutorial2([steps[0],steps[0]]));assert.throws(()=>newTutorial2([{id:'bad',kind:'settling',text:'',durationMs:NaN}]));
 });
 test('the foundation uses a safe isolated battle without changing journey state or old tutorial',()=>{
- const journey=tutorial2Journey(),battle=tutorial2FoundationBattle(),snapshot=structuredClone(journey);assert.deepEqual(journey.relics,[]);assert.equal(journey.health,100);assert.equal(battle.enemies[0].element,'Fire');
- let next=battle;for(let i=0;i<1000;i++)next=stepBattle(next,.1);assert.equal(next.playerHP,100);assert.equal(next.enemies[0].x,battle.enemies[0].x);assert.equal(next.playerHits,0);assert.deepEqual(journey,snapshot);
+ const journey=tutorial2Journey(),battle=tutorial2FoundationBattle(),snapshot=structuredClone(journey);assert.deepEqual(journey.relics,[]);assert.equal(journey.health,70);assert.equal(battle.enemies[0].element,'Fire');
+ let next=battle;for(let i=0;i<1000;i++)next=stepBattle(next,.1);assert.equal(next.playerHP,70);assert.equal(next.enemies[0].x,battle.enemies[0].x);assert.equal(next.playerHits,0);assert.deepEqual(journey,snapshot);
 });

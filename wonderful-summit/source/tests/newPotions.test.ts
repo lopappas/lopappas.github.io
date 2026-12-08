@@ -8,7 +8,7 @@ function shop(){return {...newRun(),screen:'shop' as const,gold:100,stock:[{id:'
 test('second merchant and a fresh Mossy grove campsite sit between barricade and boss',()=>{
  assert.deepEqual(ROUTE.slice(-7).map(n=>n.name),['Woodland barricade','Sea Merchant','Mossy grove campsite','Slime Mother','Rock and web','Rockweb nest','Webbed ambush']);
  assert.equal(merchantDialogue(ROUTE.findLastIndex(n=>n.kind==='shop')),"I'm saving money to buy a cozy sweater for winter. How are you staying warm?");
- const node=ROUTE.findIndex(n=>n.name==='Mossy grove campsite');const r=enterNode({...newRun(),screen:'map',node,campUsed:true,health:13});assert.equal(r.campUsed,false);assert.equal(camp(r).health,73);assert.equal(leaveNode(camp(r)).node,node+1);
+ const node=ROUTE.findIndex(n=>n.name==='Mossy grove campsite');const r=enterNode({...newRun(),screen:'map',node,campUsed:true,health:13});assert.equal(r.campUsed,false);assert.equal(camp(r).health,38);assert.equal(leaveNode(camp(r)).node,node+1);
 });
 test('both shops keep two potions, two relics and one random spell offer',()=>{
  for(const node of ROUTE.flatMap((n,i)=>n.kind==='shop'?[i]:[]))for(const missing of [0,1,2,4])for(const roll of [0,.4,.99]){
@@ -41,8 +41,8 @@ test('bottled intermediate and Ancient spells retain their special effects; fizz
  let b=newBattle('active');b.potions.spellBottle=1;b.bottledSpells=[{spellId:null,quality:20}];const hp=b.enemies[0].hp;b=advance(drinkPotion(b,'spellBottle'),.66);assert.equal(b.enemies[0].hp,hp);assert.equal(b.casts,0);assert.equal(b.potions.spellBottle,0);
 });
 test('Rejection applies on impact for 15 seconds: half contact damage and 80 extra push with relics',()=>{
- for(const encounter of ['slime','mother'] as const){let b=newBattle('active',encounter);b.potions.rejection=1;b.firstHitPush=80;b=drinkPotion(b,'rejection');assert.equal(b.rejectionUntil,0);b=advance(b,.66);assert.ok(Math.abs(b.rejectionUntil-b.time-15)<.02);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};b=stepBattle(b,.01);assert.equal(b.playerHP,encounter==='mother'?95:97);assert.equal(b.enemies[0].push!.to-CONTACT_X,Math.min(ENEMY_RUNWAY_SIZE,PLAYER_HIT_PUSH+80+80));
- b=advance(b,15.1);b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};const hp=b.playerHP;b=stepBattle(b,.01);assert.equal(hp-b.playerHP,encounter==='mother'?10:6);assert.equal(b.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);}
+ for(const encounter of ['slime','mother'] as const){let b=newBattle('active',encounter);b.potions.rejection=1;b.firstHitPush=80;b=drinkPotion(b,'rejection');assert.equal(b.rejectionUntil,0);b=advance(b,.66);assert.ok(Math.abs(b.rejectionUntil-b.time-15)<.02);b.approachAt=0;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};b=stepBattle(b,.01);assert.equal(b.playerHP,encounter==='mother'?62:66);assert.equal(b.enemies[0].push!.to-CONTACT_X,Math.min(ENEMY_RUNWAY_SIZE,PLAYER_HIT_PUSH+80+80));
+ b=advance(b,15.1);b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0,push:null};const hp=b.playerHP;b=stepBattle(b,.01);assert.equal(hp-b.playerHP,encounter==='mother'?16:7);assert.equal(b.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH);}
 });
 test('Freeze lasts six seconds and caret colors follow elemental identity',()=>{
  assert.equal(FREEZE_SECONDS,6);let b=advance(drinkPotion(newBattle('active'),'freeze'),.66);assert.ok(Math.abs(b.freezeUntil-b.time-6)<.02);const x=b.enemies[0].x;b=advance(b,5.98);assert.equal(b.enemies[0].x,x);b=advance(b,.1);assert.ok(b.enemies[0].x<x);

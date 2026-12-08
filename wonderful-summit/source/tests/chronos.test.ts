@@ -25,7 +25,7 @@ test('rocky enemies receive full freeze duration at every Chronos quality',()=>{
  for(const q of [45,59,60,69,70,79,80,100]){const b=newBattle('active','rock');const hit=hitWithSpell(b,q,'chronos');assert.equal(hit.enemies[0].hp,165);assert.equal(hit.enemies[0].stunUntil,chronosEffect(q).duration);}
 });
 test('freeze stops movement, windups and elite action clocks at every successful quality, then resumes safely',()=>{
- for(const encounter of ['slime','elite'] as const){let b=newBattle('active',encounter);b.approachAt=0;b.enemies[0].x=400;const clock=b.enemies[0].clock;b=hitWithSpell(b,70,'chronos');b=advance(b,5.09);assert.equal(b.enemies[0].x,400);assert.equal(b.enemies[0].clock,clock);assert.equal(b.playerHP,100);b=advance(b,.1);assert.ok(b.enemies[0].x<400);}
+ for(const encounter of ['slime','elite'] as const){let b=newBattle('active',encounter);b.approachAt=0;b.enemies[0].x=400;const clock=b.enemies[0].clock;b=hitWithSpell(b,70,'chronos');b=advance(b,5.09);assert.equal(b.enemies[0].x,400);assert.equal(b.enemies[0].clock,clock);assert.equal(b.playerHP,70);b=advance(b,.1);assert.ok(b.enemies[0].x<400);}
  let b=newBattle('active');b.approachAt=0;b=hitWithSpell(b,60,'chronos');const x=b.enemies[0].x;b=stepBattle(b,.1);assert.equal(b.enemies[0].x,x);
 });
 test('Chronos impacts all present enemies on orb arrival, skips reinforcements/dead enemies and never shortens statuses',()=>{
