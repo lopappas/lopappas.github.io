@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.57-alpha", "publishedAt": "2026-12-08T18:09:44Z", "model": "GPT-6.2", "changes": ["Removed the automatic 20% movement slowdown for groups of enemies in every encounter. Twin Thicket’s second slime now appears at 2.5 seconds instead of 10."]},
  {"version": "0.5.56-alpha", "publishedAt": "2026-12-08T18:02:42Z", "model": "GPT-6.2", "changes": ["New Apprentice and Expert runs start with 50 gold, before keepsake bonuses."]},
  {"version": "0.5.55-alpha", "publishedAt": "2026-12-08T17:59:33Z", "model": "GPT-6.2", "changes": ["Wish and Alchemize now have zero filled cooldown bars. Apprentice trace recharge is reduced from 3 seconds to 2 seconds."]},
  {"version": "0.5.54-alpha", "publishedAt": "2026-12-08T17:40:08Z", "model": "GPT-6.2", "changes": ["Cooldown bars now indicate spell availability: no cooldown fills all five bars, and long or once-per-combat cooldowns fill one."]},

@@ -87,14 +87,14 @@ test('elite relic collects independently once and all pickups resolve before con
  for(const wrongScreen of ['map','battle','defeat'] as const){const wrong={...r,screen:wrongScreen};assert.deepEqual(claimGold(wrong),wrong);assert.deepEqual(claimPotion(wrong),wrong);assert.deepEqual(claimRelic(wrong),wrong);}
 });
 
-test('only the first two-slime encounter delays its second enemy until combat second ten',()=>{
+test('Twin Thicket reveals its second enemy at 2.5 seconds while Upper Meadow retains its own timing',()=>{
  const run={...start(),node:1};let b=battleForRun(run,rng);
- const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,10);assert.equal(presentEnemies(b).length,1);
- for(let i=0;i<999;i++)b=stepBattle(b,.01);
+ const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,2.5);assert.equal(presentEnemies(b).length,1);
+ for(let i=0;i<249;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].x,back);assert.equal(b.enemies[1].clock,0);
- assert.ok(Math.abs(b.enemies[0].x-(580-21.6*7.99))<1e-6); // Hidden slime does not slow the first.
+ assert.ok(Math.abs(b.enemies[0].x-(580-21.6*.49))<1e-6); // The first slime moves at full speed.
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[1].x,back);
- const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-21.6*.8*.02)<1e-6);
+ const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-21.6*.02)<1e-6);
  const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,2);assert.equal(final.enemies[1].spawnAt,7);assert.ok(final.enemies[1].shield);
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
@@ -102,7 +102,7 @@ test('a hidden reinforcement cannot be targeted or damaged and prevents early vi
  b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,120);assert.ok(b.enemies[0].hp<120); // Explicit hidden ID falls back to present target.
  b=hitWithSpell(b,100,'water');assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');assert.equal(nearestEnemy(b),undefined);assert.equal(targetedEnemy(b),undefined);
  assert.deepEqual(launchSpell(b,100,'#abc'),b);assert.equal(drinkPotion({...b,potions:{...b.potions,freeze:1}},'freeze').potionFlights[0].toX,640);
- for(let i=0;i<999;i++)b=stepBattle(b,.01);
+ for(let i=0;i<249;i++)b=stepBattle(b,.01);
  assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,1);assert.equal(nearestEnemy(b)!.id,2);
  for(let i=0;i<3&&b.phase==='active';i++)b=hitWithSpell(b,100,'nature');assert.equal(b.phase,'victory');
@@ -110,7 +110,7 @@ test('a hidden reinforcement cannot be targeted or damaged and prevents early vi
 test('burn can kill the first slime before reinforcement, and freeze does not delay arrival',()=>{
  let b=battleForRun({...start(),node:1},rng);b.enemies[0]={...b.enemies[0],hp:1,burn:{damage:1,nextTick:1,ticks:1}};
  for(let i=0;i<100;i++)b=stepBattle(b,.01);assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');
- b={...b,time:9.9,freezeUntil:12};for(let i=0;i<20;i++)b=stepBattle(b,.01);
+ b={...b,time:2.4,freezeUntil:4.5};for(let i=0;i<20;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].clock,0);assert.equal(b.enemies[1].x,640);
 });
 

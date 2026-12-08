@@ -127,18 +127,18 @@ test('taking contact damage pushes only the attacker back smoothly without negat
  const middle=advance(s,.1);assert.ok(middle.enemies[0].x>CONTACT_X&&middle.enemies[0].x<CONTACT_X+200);const end=advance(s,.28);assert.ok(Math.abs(end.enemies[0].x-(CONTACT_X+200))<.2);assert.equal(end.playerHP,63);
 });
 
-test('pairs start at the back with a stagger and walk 20 percent slower while both are alive',()=>{
+test('pairs start at the back with a stagger and walk at full speed regardless of enemy count',()=>{
  const pair=newBattle('active','pack'),solo=newBattle('active');
  assert.ok(pair.enemies[0].x>=solo.enemies[0].x);
  assert.ok(pair.enemies[1].x>pair.enemies[0].x);
  assert.ok(pair.enemies[1].x-pair.enemies[0].x<=80);
  const walked=advance(pair,1),soloWalk=advance(solo,1);
  const normalDistance=solo.enemies[0].x-soloWalk.enemies[0].x;
- for(let i=0;i<2;i++)assert.ok(Math.abs(pair.enemies[i].x-walked.enemies[i].x-normalDistance*.8)<1e-8);
+ for(let i=0;i<2;i++)assert.ok(Math.abs(pair.enemies[i].x-walked.enemies[i].x-normalDistance)<1e-8);
  const survivor={...pair,enemies:pair.enemies.map((e,i)=>i===1?{...e,hp:0}:e)};
  assert.ok(Math.abs(survivor.enemies[0].x-advance(survivor,1).enemies[0].x-normalDistance)<1e-8);
  const final={...pair,difficulty:1.2};
- assert.ok(Math.abs(final.enemies[0].x-advance(final,1).enemies[0].x-normalDistance*.8*1.2)<1e-8);
+ assert.ok(Math.abs(final.enemies[0].x-advance(final,1).enemies[0].x-normalDistance*1.2)<1e-8);
 });
 
 test('accuracy curve flows through direct hits, spell push modifiers and burn',()=>{

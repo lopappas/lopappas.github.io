@@ -704,7 +704,6 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  next=resolveBattleOutcome(bogRain(stormRain(next,time),time));if(next.kingRetreat||next.phase==='victory')return next;
  for(const id of GUARDIAN_SPELLS)next[id]=moveGuardian(next,id,next[id]===state[id]?dt:0);
  const live=presentEnemies(next);
- const groupSpeed=live.length>=2?.8:1;
  const marchOrder=live.length>1?live.sort((a,b)=>a.x-b.x||a.id-b.id):[];
  next.chronosFields=(next.chronosFields??[]).filter(f=>f.until>time);
  function advanceEnemy(original:Enemy):Enemy{
@@ -751,7 +750,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   const furthestX=targetsGuardian?frontX+GUARDIAN_MAX_CONTACT_REACH:Infinity;
   const reach=Math.min(furthestX,laneContactReach(e,marchOrder,next.encounter,frontX,contactX));
   const stopX=Math.max(CONTACT_X,Math.min(e.x,reach));
-  e.x=Math.max(stopX,e.x-speed*groupSpeed*state.difficulty*(1-spellSlow(next,{...e,leafSlows:old.leafSlows,spores:old.spores},state.time))*actionDelta);
+  e.x=Math.max(stopX,e.x-speed*state.difficulty*(1-spellSlow(next,{...e,leafSlows:old.leafSlows,spores:old.spores},state.time))*actionDelta);
   if(guardianSpell&&guardian&&e.x<=reach+1e-9){
    e.attackAt=null;
    if(e.clock+1e-9>=(e.nextGuardianAttackAt??0)){
