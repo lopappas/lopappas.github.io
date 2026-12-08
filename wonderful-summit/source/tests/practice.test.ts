@@ -6,7 +6,7 @@ import {newPracticeBattle,practiceJourney,restoreScarecrow,stepPracticeBattle,pr
 
 test('practice grants every spell and toggles only valid upgrades without altering the journey',()=>{
  const base=practiceJourney(),upgraded=practiceJourney(true);
- assert.equal(base.playMode,'apprentice');
+ assert.equal(base.playMode,'apprentice');assert.equal(base.gold,0);
  assert.equal(upgraded.playMode,'apprentice');
  assert.deepEqual(base.spells,SPELLS.map(s=>s.id));
  assert.deepEqual(base.upgrades,{});

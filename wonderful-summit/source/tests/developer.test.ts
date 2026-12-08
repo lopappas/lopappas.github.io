@@ -10,7 +10,7 @@ test('local developer grants validate spell and relic IDs without requiring a ne
  for(const command of [null,{type:'spell',id:'unknown'},{type:'relic',id:'__proto__'}])assert.equal(parseDeveloperCommand(command),null);
 });
 test('developer grants are immediate, preserve run state, and cannot duplicate spells or relics',()=>{
- const start={...newRun(),node:3,health:41,screen:'battle' as const},gold=applyDeveloperCommand(start,{type:'gold'});assert.equal(gold.gold,1000);assert.equal(gold.health,41);assert.equal(gold.node,3);
+ const start={...newRun(),node:3,health:41,screen:'battle' as const},gold=applyDeveloperCommand(start,{type:'gold'});assert.equal(gold.gold,start.gold+1000);assert.equal(gold.health,41);assert.equal(gold.node,3);
  const spell=applyDeveloperCommand(gold,{type:'spell',id:'bolt'});assert.ok(spell.spells.includes('bolt'));assert.equal(applyDeveloperCommand(spell,{type:'spell',id:'bolt'}),spell);
  const relic=applyDeveloperCommand(spell,{type:'relic',id:'birkinStock'});assert.ok(relic.relics.includes('birkinStock'));assert.equal(applyDeveloperCommand(relic,{type:'relic',id:'birkinStock'}),relic);
 });

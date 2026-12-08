@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.56-alpha", "publishedAt": "2026-12-08T18:02:42Z", "model": "GPT-6.2", "changes": ["New Apprentice and Expert runs start with 50 gold, before keepsake bonuses."]},
  {"version": "0.5.55-alpha", "publishedAt": "2026-12-08T17:59:33Z", "model": "GPT-6.2", "changes": ["Wish and Alchemize now have zero filled cooldown bars. Apprentice trace recharge is reduced from 3 seconds to 2 seconds."]},
  {"version": "0.5.54-alpha", "publishedAt": "2026-12-08T17:40:08Z", "model": "GPT-6.2", "changes": ["Cooldown bars now indicate spell availability: no cooldown fills all five bars, and long or once-per-combat cooldowns fill one."]},
  {"version": "0.5.53-alpha", "publishedAt": "2026-12-08T16:58:30Z", "model": "GPT-6.2", "changes": ["Details buttons use an oblong Trebuchet MS style. The hold-to-learn ring and selected color now cover the full spell offer card, including the Details area.", "Encyclopedia spell entries display the shared stat table below Spell notes."]},

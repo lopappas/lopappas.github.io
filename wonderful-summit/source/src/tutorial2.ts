@@ -50,7 +50,7 @@ export const TUTORIAL2_FOUNDATION_STEPS:readonly Tutorial2Step[]=[
  {id:'clear-mark',kind:'action',action:'clear',target:'clear',text:'Tap the highlighted clear button to erase your mark.'},
  {id:'preview-finished',kind:'dialogue',text:'You followed every highlighted action. This completes the Tutorial 2.0 preview.'}
 ];
-export function tutorial2Journey(){return{...newRun(),playMode:'apprentice' as const,screen:'battle' as const,relics:[],potions:{heal:1,freeze:0,ink:0}};}
+export function tutorial2Journey(){return{...newRun(),gold:0,playMode:'apprentice' as const,screen:'battle' as const,relics:[],potions:{heal:1,freeze:0,ink:0}};}
 export function tutorial2FoundationBattle():Battle{
  return{...newBattle('active','slime',()=>0),approachAt:Infinity,potions:{heal:1,freeze:0,ink:0}};
 }

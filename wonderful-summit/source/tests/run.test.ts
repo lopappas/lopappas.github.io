@@ -13,7 +13,7 @@ test('checkmark accepts scale and translation and rejects spell shapes and flat 
  for(const s of SPELLS)assert.equal(isCheckmark(s.strokes),false);
  assert.equal(isCheckmark([[{x:1,y:1},{x:20,y:1},{x:80,y:1}]]),false);
 });
-test('every run starts with all three beginner spells and a valid starter relic',()=>{const r=start();assert.deepEqual(newRun().spells,['water','fire','nature']);assert.deepEqual(r.spells,['water','fire','nature']);assert.deepEqual(r.relics,['filadoraRobes','amber']);assert.equal(r.health,70);assert.equal(r.screen,'map');assert.equal(potionCount(r),1);assert.deepEqual(startRun({...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'},'bell'),{...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'});});
+test('every run starts with all three beginner spells and a valid starter relic',()=>{const r=start();assert.deepEqual(newRun().spells,['water','fire','nature']);assert.deepEqual(r.spells,['water','fire','nature']);assert.deepEqual(r.relics,['filadoraRobes','amber']);assert.equal(r.health,70);assert.equal(r.gold,50);assert.equal(r.screen,'map');assert.equal(potionCount(r),1);assert.deepEqual(startRun({...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'},'bell'),{...newRun(),keepsakeOffers:['amber','moss','feather'],screen:'sister'});});
 test('unlearned sigils do not cast, and learned spells remain recognizable',()=>{assert.equal(recognize(SPELLS[1].strokes,['fire']).spell?.id,'fire');assert.equal(recognize(SPELLS[3].strokes,['fire']).spell,null);});
 test('complete route has ten combats, merchant, camp and final victory',()=>{
  let r={...start(),actOneOnly:false};const screens:string[]=[];
@@ -21,10 +21,10 @@ test('complete route has ten combats, merchant, camp and final victory',()=>{
   r=enterNode(r,rng);screens.push(r.screen);
   if(r.screen==='battle')r=collect(won(r));else if(r.screen==='shop'||r.screen==='event')r=leaveNode(r);else r=leaveNode(camp(r));
  }
- assert.deepEqual(screens,['battle','battle','shop','battle','camp','battle','battle','event','battle','shop','camp','battle','battle','battle','battle']);assert.equal(r.screen,'complete');assert.equal(r.combats,10);assert.equal(r.gold,297);assert.equal(r.relics.length,6);assert.equal(r.spells.length,6);
+ assert.deepEqual(screens,['battle','battle','shop','battle','camp','battle','battle','event','battle','shop','camp','battle','battle','battle','battle']);assert.equal(r.screen,'complete');assert.equal(r.combats,10);assert.equal(r.gold,347);assert.equal(r.relics.length,6);assert.equal(r.spells.length,6);
 });
 test('rewards are rolled once, claim only once, and spell choice waits for learning or skipping',()=>{
- let r=won(enterNode(start(),rng));assert.equal(r.reward?.potion,'heal');const first=skipRewardSpell(claimPotion(claimGold(r)));assert.equal(first.gold,24);assert.deepEqual(claimGold(first),first);assert.deepEqual(finishBattle(first,{...battleForRun(first),phase:'victory'}),first);
+ let r=won(enterNode(start(),rng));assert.equal(r.reward?.potion,'heal');const first=skipRewardSpell(claimPotion(claimGold(r)));assert.equal(first.gold,74);assert.deepEqual(claimGold(first),first);assert.deepEqual(finishBattle(first,{...battleForRun(first),phase:'victory'}),first);
  r=won({...enterNode(leaveNode(first),rng),combats:4});r=claimPotion(claimGold(r));assert.equal(r.reward?.offers.length,2);assert.equal(new Set(r.reward?.offers).size,2);assert.ok(r.reward?.offers.every(id=>!r.spells.includes(id)));assert.deepEqual(leaveNode(r),r);const id=r.reward!.offers[0];r=learnReward(r,id);assert.equal(r.spells.filter(s=>s===id).length,1);assert.deepEqual(learnReward(r,id),r);assert.equal(leaveNode(r).screen,'map');
 });
 test('potion drop boundary is 35 percent and capacity never exceeds three',()=>{
@@ -42,7 +42,7 @@ test('battle carries health, potions, upgrades and relics without refilling inve
  const r={...start(),screen:'battle' as const,health:44,potions:{heal:0,freeze:1,ink:0},upgrades:{fire:1}};const b=battleForRun(r,rng);assert.equal(b.playerHP,44);assert.deepEqual(b.potions,r.potions);assert.equal(b.upgrades.fire,1);assert.equal(b.damageBonus,1.05);const hit=hitWithSpell(b,100,'fire');assert.ok(Math.abs(hit.enemies[0].hp-(b.enemies[0].maxHP-45.36))<1e-8);
 });
 test('defeat ends run, restart clears all run power, elite relic excludes owned relics',()=>{
- const r=enterNode(start(),rng);const dead=finishBattle(r,{...battleForRun(r),phase:'defeat',playerHP:0});assert.equal(dead.screen,'defeat');assert.deepEqual(enterNode(dead),dead);assert.equal(newRun().gold,0);assert.deepEqual(newRun().relics,['filadoraRobes']);
+ const r=enterNode(start(),rng);const dead=finishBattle(r,{...battleForRun(r),phase:'defeat',playerHP:0});assert.equal(dead.screen,'defeat');assert.deepEqual(enterNode(dead),dead);assert.equal(newRun().gold,50);assert.deepEqual(newRun().relics,['filadoraRobes']);
  const elite={...r,node:3,relics:['amber','moss'] as (keyof typeof RELICS)[]};const reward=won(elite).reward!;assert.ok(reward.relic&&!elite.relics.includes(reward.relic));
 });
 test('moss locket heals after victories and glass bell affects only first incoming hit',()=>{
@@ -75,13 +75,13 @@ test('gold and potion pickups are independent, support either order, and cannot 
 test('a full purse never blocks gold, and leaving a potion never silently claims other rewards',()=>{
  const battle=enterNode({...start(),potions:{heal:1,freeze:1,ink:1}},rng);
  const r=won(battle),gold=claimGold(r);
- assert.equal(gold.gold,24);assert.equal(potionCount(gold),3);assert.equal(gold.reward!.potionStatus,'pending');assert.deepEqual(claimPotion(gold),gold);
- const skipped=skipRewardPotion(r);assert.equal(skipped.gold,0);assert.equal(potionCount(skipped),3);assert.equal(skipped.reward!.potionStatus,'skipped');assert.deepEqual(claimPotion(skipped),skipped);assert.deepEqual(leaveNode(skipped),skipped);
- const replaced=claimPotion(gold,'freeze');assert.equal(replaced.gold,24);assert.equal(replaced.potions.freeze,0);assert.equal(replaced.potions.heal,2);assert.deepEqual(claimPotion(replaced,'heal'),replaced);assert.equal(potionCount(replaced),3);
+ assert.equal(gold.gold,74);assert.equal(potionCount(gold),3);assert.equal(gold.reward!.potionStatus,'pending');assert.deepEqual(claimPotion(gold),gold);
+ const skipped=skipRewardPotion(r);assert.equal(skipped.gold,50);assert.equal(potionCount(skipped),3);assert.equal(skipped.reward!.potionStatus,'skipped');assert.deepEqual(claimPotion(skipped),skipped);assert.deepEqual(leaveNode(skipped),skipped);
+ const replaced=claimPotion(gold,'freeze');assert.equal(replaced.gold,74);assert.equal(replaced.potions.freeze,0);assert.equal(replaced.potions.heal,2);assert.deepEqual(claimPotion(replaced,'heal'),replaced);assert.equal(potionCount(replaced),3);
 });
 test('elite relic collects independently once and all pickups resolve before continuing',()=>{
  const active={...enterNode(start(),rng),node:3,combats:1};let r=won(active);
- const relic=r.reward!.relic!;r=claimRelic(r);assert.ok(r.relics.includes(relic));assert.equal(r.gold,0);assert.equal(potionCount(r),1);assert.deepEqual(claimRelic(r),r);assert.deepEqual(leaveNode(r),r);
+ const relic=r.reward!.relic!;r=claimRelic(r);assert.ok(r.relics.includes(relic));assert.equal(r.gold,50);assert.equal(potionCount(r),1);assert.deepEqual(claimRelic(r),r);assert.deepEqual(leaveNode(r),r);
  r=claimGold(skipRewardPotion(r));assert.equal(rewardsComplete(r.reward!),true);assert.equal(leaveNode(r).screen,'map');
  const noPotion=finishBattle(active,{...battleForRun(active),phase:'victory'},()=>.9);assert.equal(noPotion.reward!.potion,null);assert.equal(noPotion.reward!.potionStatus,'skipped');assert.deepEqual(claimPotion(noPotion),noPotion);
  for(const wrongScreen of ['map','battle','defeat'] as const){const wrong={...r,screen:wrongScreen};assert.deepEqual(claimGold(wrong),wrong);assert.deepEqual(claimPotion(wrong),wrong);assert.deepEqual(claimRelic(wrong),wrong);}
@@ -118,7 +118,7 @@ test('Continue leaves uncollected potions behind without granting or replacing i
  for(const potions of [{heal:1,freeze:0,ink:0},{heal:1,freeze:1,ink:1}]){
   const active=enterNode({...start(),potions,combats:1},rng),r=claimGold(won(active));
   assert.equal(r.reward!.potionStatus,'pending');assert.equal(rewardsComplete(r.reward!),true);
-  const continued=leaveNode(r);assert.equal(continued.screen,'map');assert.equal(continued.gold,24);assert.deepEqual(continued.potions,potions);assert.equal(continued.reward,null);
+  const continued=leaveNode(r);assert.equal(continued.screen,'map');assert.equal(continued.gold,74);assert.deepEqual(continued.potions,potions);assert.equal(continued.reward,null);
  }
  const elite=claimGold(won({...enterNode(start(),rng),node:3}));assert.equal(rewardsComplete(elite.reward!),false);assert.deepEqual(leaveNode(elite),elite);
  let second=collect(won(enterNode(start(),rng)));second=claimGold(won({...enterNode(second,rng),combats:4}));assert.equal(rewardsComplete(second.reward!),false);assert.deepEqual(leaveNode(second),second);
@@ -135,6 +135,6 @@ test('tutorial and new-game routes are guarded, isolated, and return to a fresh 
  assert.deepEqual(selectMode(tutorial,'new'),tutorial);
  const returned=returnToMenu();assert.equal(returned.screen,'menu');
  assert.equal(selectMode(returned,'tutorial').screen,'tutorial');
- const normal=selectMode(returned,'new',()=>0);assert.equal(normal.screen,'sister');assert.equal(normal.keepsakeOffers.length,3);
+ const normal=selectMode(returned,'new',()=>0);assert.equal(normal.screen,'sister');assert.equal(normal.gold,50);assert.equal(normal.keepsakeOffers.length,3);
  assert.equal(selectMode(normal,'tutorial'),normal);
 });

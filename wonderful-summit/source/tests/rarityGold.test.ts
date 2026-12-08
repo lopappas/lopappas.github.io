@@ -19,12 +19,12 @@ test('every normal and elite encounter has six equally selectable, inclusive int
 test('gold rolls anew per encounter, is stored once in its reward, and cannot be rerolled or collected twice',()=>{
  const run={...newRun(),screen:'battle' as const,combats:1};
  let reward=finishBattle(run,{...battleForRun(run),phase:'victory'},()=>0);
- assert.equal(reward.reward?.gold,24);assert.equal(reward.gold,0);
+ assert.equal(reward.reward?.gold,24);assert.equal(reward.gold,50);
  assert.equal(finishBattle(reward,{...battleForRun(run),phase:'victory'},()=>{throw Error('a reward cannot be rerolled');}),reward);
- reward=claimGold(reward);assert.equal(reward.gold,24);assert.equal(claimGold(reward),reward);
+ reward=claimGold(reward);assert.equal(reward.gold,74);assert.equal(claimGold(reward),reward);
  const next=enterNode(leaveNode(reward)),second=finishBattle(next,{...battleForRun(next),phase:'victory'},()=>.999999);
- assert.equal(second.reward?.gold,29);assert.equal(second.gold,24);assert.equal(claimGold(second).gold,53);
- const dead=finishBattle(run,{...battleForRun(run),phase:'defeat',playerHP:0},()=>{throw Error('defeat should not roll rewards');});assert.equal(dead.gold,0);assert.equal(dead.reward,null);
+ assert.equal(second.reward?.gold,29);assert.equal(second.gold,74);assert.equal(claimGold(second).gold,103);
+ const dead=finishBattle(run,{...battleForRun(run),phase:'defeat',playerHP:0},()=>{throw Error('defeat should not roll rewards');});assert.equal(dead.gold,50);assert.equal(dead.reward,null);
 });
 test('relic rarities exactly match the approved labeling and keepsakes stay exclusive to Theodora',()=>{
  assert.deepEqual(Object.fromEntries(Object.entries(RELICS).map(([id,r])=>[id,r.rarity])),{

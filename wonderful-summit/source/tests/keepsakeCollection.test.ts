@@ -5,9 +5,9 @@ import {applyDeveloperCommand} from '../src/developerCommands.ts';
 import {spellDamage,launchSpell} from '../src/battle.ts';
 test('coinpurse grants exactly 60 gold once, both at the start and through collection',()=>{
  const start={...newRun(),keepsakeOffers:['coinpurse','amber','moss'] as RelicId[],screen:'sister' as const};const r=startRun(start,'coinpurse');
- assert.equal(r.gold,60);assert.deepEqual(r.relics,['filadoraRobes','coinpurse']);assert.equal(startRun(r,'coinpurse'),r);assert.equal(acquireRelic(r,'coinpurse'),r);
+ assert.equal(r.gold,110);assert.deepEqual(r.relics,['filadoraRobes','coinpurse']);assert.equal(startRun(r,'coinpurse'),r);assert.equal(acquireRelic(r,'coinpurse'),r);
  const richer=acquireRelic({...newRun(),gold:37},'coinpurse');assert.equal(richer.gold,97);assert.equal(applyDeveloperCommand(richer,{type:'relic',id:'coinpurse'}),richer);
- assert.equal(start.gold,0);
+ assert.equal(start.gold,50);
 });
 test('Unopened Box grants one unowned normal relic once and retains its own keepsake entry',()=>{
  const tiers=new Set<string>();
