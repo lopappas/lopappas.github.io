@@ -34,7 +34,14 @@ test('all enemy types deal the requested contact damage, with no early/late vari
   }
  }
  assert.equal(ROUTE[5].name,'The upper meadow');
- assert.equal(battleForRun({...newRun(),node:5}).difficulty,1.2); // speed bonus unchanged
+ for(const playMode of ['apprentice','expert'] as const)for(const [node,entry] of ROUTE.entries()){
+  if(entry.kind!=='battle')continue;
+  const battle=battleForRun({...newRun(),playMode,node},()=>0);
+  assert.equal(battle.difficulty,1,`No speed scaling at ${entry.name} in ${playMode}`);
+  // Isolate the same elemental slime to verify equal actual speed on every trail node.
+  const same={...battle,approachAt:0,enemies:[{...slime,x:580}]};
+  assert.ok(Math.abs(580-stepBattle(same,.1).enemies[0].x-2.3)<1e-8);
+ }
 });
 test('camp rest scales with maximum health, including Heart Rock and Forgotten Campsite',()=>{
  for(const maxHealth of [70,75,85,95,999])for(const screen of ['camp','event'] as const){
