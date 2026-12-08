@@ -543,7 +543,7 @@
 .paper-heading .trace-duration-clock{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:18px;height:18px;pointer-events:none}
 
 /* Shared spell details, matching the paper spellbook in offers and owned spells. */
-.spell-details-button{display:block;margin:8px auto 6px;padding:5px 13px;border:1px solid #a99bb5;border-radius:6px;background:#f7efd8;color:#6b4c8b;font-size:12px;line-height:1.25;text-align:center;touch-action:manipulation}
+.spell-details-button{display:block;margin:8px auto 6px;padding:5px 13px;border:1px solid #a99bb5;border-radius:999px;background:#f7efd8;color:#6b4c8b;font-family:"Trebuchet MS",Arial,sans-serif;font-size:12px;line-height:1.25;text-align:center;touch-action:manipulation}
 .spell-details-button[aria-expanded=true]{background:#e6d7ed;border-color:#8f6eac}
 .spell-details-content{margin:7px 0 9px;padding:9px 10px;background:#f6edd6;border:1px solid #c7b99c;border-radius:7px;text-align:left}
 .spell-stat-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#574b49}
@@ -561,9 +561,13 @@
 .spell-stat-effects strong{color:#684a86;font-weight:500}
 .spell-details-modal{width:min(400px,100%);max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain}
 .spell-details-modal .book-rarity{margin-top:14px}
-.reward-spells .spell-offer-card{min-width:0;display:flex;flex-direction:column;padding:0 0 8px;border:1px solid #b8a780;border-radius:9px;background-color:#ebdfbc;background-image:var(--spell-paper-texture)}
+.reward-spells .spell-offer-card{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;padding:0 0 8px;border:1px solid #b8a780;border-radius:9px;background-color:#ebdfbc;background-image:var(--spell-paper-texture)}
 .reward-spells .spell-offer-card .spell-acquire-button{flex:1;width:100%;padding:12px 6px 5px;border:0!important;background:transparent!important;min-width:0}
-.reward-spells .spell-offer-card.selected{border-color:#9165b8}
+.reward-spells .spell-offer-card.selected{border-color:#d9c18d}
+.reward-spells .spell-offer-card.selected .offer-details-button{background:#4a5540;border-color:#d9c18d;color:#f7efd8}
+.reward-spells .spell-offer-card.selected .spell-acquire-button,.reward-spells .spell-offer-card.selected .spell-acquire-button small{color:#ebdfbc}
+.reward-spells .spell-offer-card>.spell-acquire-ring{inset:-2px;z-index:2}
+.journal-notes .spell-details-content .spell-stat-effects{font-size:12px;line-height:1.5;margin:8px 0 0}
 .reward-spells .spell-acquire-button .rarity-label{font-size:12px}
 .offer-details-button{margin:3px auto 0;font-size:11px;padding:5px 13px}
 @media(max-width:374px){.spell-stat-icon{margin-right:3px;width:14px;height:14px}.spell-stat-table{font-size:11px}.spell-details-content{padding:7px 6px}.spell-stat-bar{gap:2px}}

@@ -4,6 +4,8 @@ import {createPortal} from 'react-dom';
 import {CHAPTERS,ENCYCLOPEDIA_PREVIEW,encyclopediaGroups,isEntryRevealed,type Chapter,type Discoveries,type EncyclopediaEntry} from './encyclopedia';
 import {rarityClass,spellRarityClass} from './rarity';
 import {PotionIcon} from './PotionIcon';
+import {SPELLS} from './magic';
+import {SpellStatTable} from './SpellDetails';
 import type {Potion} from './battle';
 import './encyclopedia.css';
 
@@ -13,6 +15,12 @@ function EntryArt({entry}:{entry:EncyclopediaEntry}){
  if(entry.path)return <svg viewBox="0 0 100 100" role="img" aria-label={`${entry.name} drawing shape`}><path d={entry.path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
  if(entry.chapter==='potions')return <PotionIcon potion={entry.id as Potion}/>;
  return <span className="journal-relic-art" aria-hidden="true"><RelicIcon relic={entry.id as import('./run').RelicId}/></span>;
+}
+export function EncyclopediaEntryNotes({entry}:{entry:EncyclopediaEntry}){
+ const spell=entry.chapter==='spells'?SPELLS.find(s=>s.id===entry.id):undefined;
+ return <>
+  <section className="journal-notes"><h3>{entry.chapter==='spells'?'Spell notes':'Effect'}</h3><p>{entry.description}</p>{spell&&<SpellStatTable spell={spell}/>}</section>
+ </>;
 }
 export function EncyclopediaButton({discoveries}:{discoveries:Discoveries}){
  const [open,setOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
@@ -54,7 +62,7 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
      <div className={`journal-art ${known?(entry.chapter==='spells'?spellRarityClass(entry.rarity as import('./rarity').SpellRarity):rarityClass(entry.rarity)):''}`} style={{color:known?inkColor(entry):undefined}}>{known?<EntryArt entry={entry}/>:<span className="journal-question" aria-hidden="true">?</span>}</div>
      <h2 className="journal-entry-title" tabIndex={-1} style={{color:known&&entry.chapter==='spells'?inkColor(entry):undefined}}>{known?entry.name:'???'}</h2>
      <p className="journal-entry-kind">{known?`${entry.rarity}${entry.element?` · ${entry.element} magic`:''}`:'Undiscovered'}</p>
-     {known?<><section className="journal-notes"><h3>{chapter==='spells'?'Spell notes':'Effect'}</h3><p>{entry.description}</p></section>{entry.tips&&<section className="journal-notes"><h3>Tips for casting</h3><p>{entry.tips}</p><p>Keep the overall shape and proportions. Any size or position works, and stroke order does not matter. Hold Cast for {entry.castSeconds} {entry.castSeconds===1?'second':'seconds'} to release your spell.</p></section>}{entry.lore&&<blockquote className="journal-lore">{entry.lore}</blockquote>}</>:<p className="journal-undiscovered">Collect this {chapter==='spells'?'spell':chapter==='relics'?'relic':'potion'} on your journey to reveal its journal entry.</p>}
+     {known?<><EncyclopediaEntryNotes entry={entry}/>{entry.tips&&<section className="journal-notes"><h3>Tips for casting</h3><p>{entry.tips}</p><p>Keep the overall shape and proportions. Any size or position works, and stroke order does not matter. Hold Cast for {entry.castSeconds} {entry.castSeconds===1?'second':'seconds'} to release your spell.</p></section>}{entry.lore&&<blockquote className="journal-lore">{entry.lore}</blockquote>}</>:<p className="journal-undiscovered">Collect this {chapter==='spells'?'spell':chapter==='relics'?'relic':'potion'} on your journey to reveal its journal entry.</p>}
     </article>:<>
      <div className="journal-chapter-heading"><h2>{TITLES[chapter]}</h2><span>{revealed} / {entries.length} revealed</span></div>
      {groups.map(group=><section className="journal-rarity-group" key={group.rarity} aria-label={`${group.rarity} ${TITLES[chapter].toLowerCase()}`}><h3>{group.rarity}<span>{group.entries.length}</span></h3><div className="journal-entry-grid">{group.entries.map(item=>{const visible=isEntryRevealed(item,discoveries,preview);return <button key={item.key} data-entry={item.key} className={`journal-item ${visible?(item.chapter==='spells'?spellRarityClass(item.rarity as import('./rarity').SpellRarity):rarityClass(item.rarity)):'journal-locked'}`} aria-label={visible?`${item.name}, ${item.rarity}: read entry`:'Undiscovered entry: read notes'} onClick={()=>{indexScroll.current=scroll.current?.scrollTop??0;setEntry(item);}}><span className="journal-item-art" style={{color:visible?inkColor(item):undefined}}>{visible?<EntryArt entry={item}/>:<span className="journal-question" aria-hidden="true">?</span>}</span><strong style={{color:visible&&item.chapter==='spells'?inkColor(item):undefined}}>{visible?item.name:'???'}</strong></button>;})}</div></section>)}

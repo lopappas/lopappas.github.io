@@ -6,7 +6,8 @@ import {SPELL_INTENSITIES,spellDetails} from '../src/spellRatings.ts';
 import {SPELL_STAT_ICONS} from '../src/spellStatIcons.ts';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {loadArt} from './helpers/loadArt.ts';
+import {loadArt,loadArtSource} from './helpers/loadArt.ts';
+import {ENCYCLOPEDIA_ENTRIES} from '../src/encyclopedia.ts';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 
@@ -60,4 +61,25 @@ test('spell offer Details is a separate sibling button, never a nested acquisiti
  assert.match(html,/<\/button><button type="button" class="spell-details-button offer-details-button"/);
  assert.match(html,/aria-label="Carve details"/);assert.match(html,/aria-haspopup="dialog"/);
  assert.doesNotMatch(html,/spell-stat-table/);
+ const ring='<span class="spell-acquire-ring" aria-hidden="true"></span>';
+ assert.equal((html.match(/class="spell-acquire-ring"/g)??[]).length,1);
+ assert.ok(html.endsWith(`</button>${ring}</div>`),'the progress ring belongs to the outer card, after both sibling buttons');
+ assert.match(html,/class="spell-offer-card" style="[^"]*--acquire-angle:0deg/);
+ const learned=renderToStaticMarkup(React.createElement(SpellOfferCard,{spell,selected:true,disabled:true,onAcquire:()=>{}}));
+ assert.match(learned,/class="spell-offer-card selected" style="[^"]*--acquire-angle:360deg/);
+ assert.ok(learned.endsWith(`</button>${ring}</div>`),'completed hold still surrounds the full card');
+ assert.match(learned,/aria-label="Carve details"/);
+});
+test('revealed Encyclopedia spell notes render the shared five-bar table directly below the description',()=>{
+ const path=fileURLToPath(new URL('../src/Encyclopedia.tsx',import.meta.url));
+ const {EncyclopediaEntryNotes}=loadArtSource(readFileSync(path,'utf8').replace("import './encyclopedia.css';",''),path);
+ for(const entry of ENCYCLOPEDIA_ENTRIES){
+  const html=renderToStaticMarkup(React.createElement(EncyclopediaEntryNotes,{entry}));
+  if(entry.chapter==='spells'){
+   assert.match(html,/<h3>Spell notes<\/h3><p>/);
+   assert.match(html,/<\/p><div class="spell-details-content">/);
+   assert.equal((html.match(/aria-label="\d of 5"/g)??[]).length,4);
+   assert.match(html,/Effects:/);
+  }else assert.doesNotMatch(html,/spell-stat-table/);
+ }
 });
