@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.52-alpha", "publishedAt": "2026-12-08T16:47:08Z", "model": "GPT-6.2", "changes": ["Restored the original spell Details styling while keeping five-segment ratings and updated Effects. Handmade relics now use a 0.7 CSS pixel outline."]},
  {"version": "0.5.51-alpha", "publishedAt": "2026-12-08T16:07:56Z", "model": "GPT-6.2", "changes": ["Spell details now use recalibrated five-segment ratings, parchment styling, and larger rarity labels. Effects only describes secondary effects; straightforward damage/knockback spells show None.", "Handmade relic outlines reduced to 1 CSS pixel."]},
  {"version": "0.5.50-alpha", "publishedAt": "2026-12-08T15:48:13Z", "model": "GPT-6.2", "changes": ["Spellbook entries and spell offers now include expandable or pop-up Details with purple cooldown, damage, knockback and cast-speed ratings, and special effects.", "Handmade relic outlines are 2 CSS pixels.", "Difficult Spell Forgiveness now applies only to Drudge Bog."]},
  {"version": "0.5.44-alpha", "publishedAt": "2026-12-08T13:14:12Z", "model": "GPT-6.2", "changes": ["Wish shows its armor, damage and knockback bonuses as rising stat cards above Filadora, matching the Goblin King's boost presentation. The old corner notice is removed.", "Handmade relics have thin black outlines around their drawings, retaining transparent backgrounds."]},
