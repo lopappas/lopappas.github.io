@@ -18,7 +18,7 @@ test('every spell including Ender has four valid ratings, exact base cooldown/ca
   for(const n of [detail.cooldown,detail.damage,detail.knockback,detail.castSpeed])assert.ok(Number.isInteger(n)&&n>=0&&n<=5,spell.id);
   assert.equal(Number(detail.castText.slice(0,-1))*1000,castHoldMs(spell.id));
   const once=['alchemize','constellation'].includes(spell.id),cd=SPELL_COOLDOWNS[spell.id]??0;
-  assert.equal(detail.cooldown,once?5:cd===0?0:cd===8?1:cd===10?2:cd===12?3:cd===15?4:5);
+  assert.equal(detail.cooldown,once?1:cd===0?5:cd===8||cd===10?4:cd===12?3:cd===15?2:1);
   assert.equal(detail.cooldownText,once?'Once / battle':cd?`${cd}s`:'None');
   assert.ok(detail.effects.trim().length);
  }
@@ -46,7 +46,7 @@ test('collapsed spell entry hides details; expanded entry uses four five-segment
  const html=renderToStaticMarkup(React.createElement(SpellEntry,{spell,expanded:true,onToggle:()=>{}}));
  assert.match(html,/aria-expanded="true"/);assert.match(html,/Effects:<\/strong> None/);
  assert.equal((html.match(/class="spell-stat-bar"/g)??[]).length,4);
- assert.equal((html.match(/class="filled"/g)??[]).length,10);
+ assert.equal((html.match(/class="filled"/g)??[]).length,15);
  assert.equal((html.match(/class="spell-stat-icon"/g)??[]).length,4);
  assert.match(html,/Cooldown/);assert.match(html,/Knockback/);assert.match(html,/Cast speed/);assert.doesNotMatch(html,/More cooldown bars|approximate ratings/);
  assert.equal((html.match(/aria-label="\d of 5"/g)??[]).length,4);
