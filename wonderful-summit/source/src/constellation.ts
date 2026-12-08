@@ -18,10 +18,6 @@ export function constellationHatFrame(burstAge:number){
  };
 }
 
-export function constellationNoticeOpacity(age:number){
- return 1-hatFadeProgress(age-CONSTELLATION_FLIGHT_SECONDS);
-}
-
 export type ConstellationBonus={armor:number;damage:number;knockback:number};
 export type Constellation=ConstellationBonus&{castAt:number;maxArmor:number};
 

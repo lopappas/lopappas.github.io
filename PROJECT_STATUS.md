@@ -11,6 +11,8 @@ Updated: 2026-12-08
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.44-alpha: Wish now shows three rising 0.8-second cards above Filadora for granted armor, damage, and knockback, matching the Goblin King’s boost style and timing. The upper-right Wish box is removed. All handmade relics have a thin black silhouette outline with transparent backgrounds. The sprite atlas/cache fingerprint and combat balance are unchanged; 41 focused tests and production build passed.
+
 Version 0.5.43-alpha: All handmade relics now display without their colored parchment backing in every view. The shared sprite sheet and cache fingerprint are unchanged; 18 focused tests and production build passed.
 
 Version 0.5.42-alpha: Seven creator-drawn relics share one transparent 768×384 WebP atlas (192px cells, quality 85, 36.5 KB versus 125.4 KB). The main menu preloads and decodes the atlas; content-fingerprinted Cache Storage keeps the binary across visits and replaces outdated artwork, with ordinary HTTP caching fallback. Original lossless masters are preserved outside the playable build in source/art/relics; regenerate via source/scripts/build-relic-atlas.mjs. Old deployed asset URLs are retained for older running sessions, but the new build requests only the atlas. All 810 automated tests and production build passed, including simulated cache reuse and storage-disabled fallback; browser/device verification remains outstanding (local Chromium executable unavailable).
@@ -61,7 +63,7 @@ Spell and upgrade descriptions may be updated directly to reflect changed stat v
 
 Torrent drops one orb per second. One randomly chosen slot per group of four can aim at a random present enemy and track it until impact. Other orbs land at random points on walkable enemy lanes. Each elliptical splash damages and knocks back nearby foes.
 
-Constellation’s sky hat is 20% smaller and its popup finishes fading when the hat reaches 20% opacity. Alchemize uses its original Ancient cast sound.
+Constellation’s sky hat is 20% smaller, settling at 20% opacity. Its three rising bonus cards are shown above Filadora. Alchemize uses its original Ancient cast sound.
 
 Puddle Guard bubbles rapidly and deals 1–5 base damage on its first contact. Thistle Bush slows enemies within reach by 20%, or 25% with its upgrade. Eruption has a heavier blast. Snowman uses its original Water cast sound. Constellation plays a confetti pop at burst and forms Filadora’s hat.
 
@@ -83,7 +85,7 @@ Heart Rock and Forgotten Campsite each have a 50% chance in the Act 1 random eve
 
 Guardian projectiles render over enemies. Firestorm rain samples battle time at 60 Hz. Spells hides drawn ink until its picker closes. Practice uses the shared picker, Apprentice traces, and optional drawing lessons.
 
-Constellation's 45–49% and 50–59% tiers grant 3/5 armor, +5/+8% spell damage, and +5/+7% knockback. At 80%, it grants 11 armor, +22% spell damage, and +15% knockback. Constellation+ adds 3 armor, 5 spell damage points, and 3 knockback points. The pixel witch hat settles at 20% opacity four seconds after the burst and stays in the sky. The popup displays damage and knockback.
+Constellation's 45–49% and 50–59% tiers grant 3/5 armor, +5/+8% spell damage, and +5/+7% knockback. At 80%, it grants 11 armor, +22% spell damage, and +15% knockback. Constellation+ adds 3 armor, 5 spell damage points, and 3 knockback points. The pixel witch hat settles at 20% opacity four seconds after the burst and stays in the sky. The rising cards display granted armor, damage, and knockback.
 
 Constellation is a once-per-battle Legendary Ancient spell with a single-stroke cursive L. Armor extends the player's health bar and absorbs damage first. Damage and knockback bonuses stack additively. Drawn and bottled casts share the same limit. Successful Constellation and Alchemize casts dismiss their selected traces. Snowman and Scorchy render in front of Filadora.
 

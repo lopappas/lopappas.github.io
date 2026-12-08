@@ -11,6 +11,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {loadArt} from './helpers/loadArt.ts';
 import {decorativeTime} from '../src/visualCadence.ts';
 import {launchSpell,newBattle} from '../src/battle.ts';
+import {CONSTELLATION_SILHOUETTE_SECONDS} from '../src/constellation.ts';
 import {TargetCaret} from '../src/TargetCaret.ts';
 const art=(name:string)=>loadArt(fileURLToPath(new URL('../src/'+name+'.tsx',import.meta.url)));
 const ui=art('EnemyUI'),fire=art('FirestormArt'),bog=art('BogArt'),burn=art('EnemyEffects'),torrent=art('TorrentArt');
@@ -156,4 +157,23 @@ test('all seven creator-drawn relics render the correct cell of one compact cont
  assert.equal(relicAtlasStyle('moonAmulet'),undefined);
  assert.doesNotMatch(markup(RelicIcon,{relic:'moonAmulet'}),/relic-custom-art/);
  assert.match(markup(RelicIcon,{relic:'blackStardust'}),/<svg/);
+});
+
+
+test('Wish shows the same rising stat cards as the Goblin King over Filadora, once each, then disappears',()=>{
+ const {World}=art('World');
+ const cast=launchSpell(newBattle('active'),80,'#888','constellation');
+ assert.ok(cast.constellation);
+ // Armor may already have been spent by the time the notice appears: report the grant.
+ const battle={...cast,constellation:{...cast.constellation!,armor:0}};
+ const render=(age:number)=>markup(World,{battle:{...battle,time:battle.constellation.castAt+CONSTELLATION_SILHOUETTE_SECONDS+age},color:'#fff',burst:0});
+ assert.doesNotMatch(render(-.01),/goblin-king-buff-notice/);
+ const labels=['Bonus Armor +11','Dmg+22%','Knockback+15%'];
+ for(const [i,label] of labels.entries()){
+  const html=render(i*.8+.1);
+  assert.ok(html.includes(label));assert.match(html,/goblin-king-buff-rise/);assert.match(html,/goblin-king-buff-notice/);
+  assert.match(html,/<foreignObject x="143" y="270" width="204" height="36">/);
+  for(const other of labels.filter(x=>x!==label))assert.ok(!html.includes(other));
+ }
+ assert.doesNotMatch(render(2.41),/goblin-king-buff-notice/);
 });

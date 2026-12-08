@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTACT_X,drinkPotion,hitWithSpell,launchSpell,newBattle,spellCastBlockReason,spellDamage,spellKnockback,stepBattle,type Battle} from '../src/battle.ts';
 import {constellationJustBurst,soundSamples,spellCastSound} from '../src/sound.ts';
-import {CONSTELLATION_FLIGHT_SECONDS,constellationBonus,constellationHatFrame,constellationNoticeOpacity} from '../src/constellation.ts';
+import {CONSTELLATION_FLIGHT_SECONDS,constellationBonus,constellationHatFrame} from '../src/constellation.ts';
 import {gradeDrawnCast,PLAYER_SPELLS,recognize,scoreDrawingAgainst,shape,SPELL_VARIATIONS} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
@@ -65,14 +65,12 @@ test('Wish scales between the selected anchors and Wish+ adds fixed points',()=>
  });
 });
 
-test('the boost notice fades with the hat and disappears when the hat reaches 20%',()=>{
- for(const age of [0,.85,1.35,2,3.99,4,5]){
-  const popup=constellationNoticeOpacity(CONSTELLATION_FLIGHT_SECONDS+age);
-  const hat=constellationHatFrame(age).opacity;
-  assert.ok(Math.abs(hat-(.2+.8*popup))<1e-12);
- }
- assert.ok(constellationNoticeOpacity(CONSTELLATION_FLIGHT_SECONDS+3.99)>0);
- assert.equal(constellationNoticeOpacity(CONSTELLATION_FLIGHT_SECONDS+4),0);
+test('the hat still fades to 20 percent and remains visible for the rest of combat',()=>{
+ assert.equal(constellationHatFrame(.85).opacity,1);
+ assert.ok(constellationHatFrame(2).opacity<1&&constellationHatFrame(2).opacity>.2);
+ assert.ok(constellationHatFrame(3.99).opacity>.2);
+ assert.equal(constellationHatFrame(4).opacity,.2);
+ assert.equal(constellationHatFrame(5).opacity,.2);
 });
 test('Wish pops on the firework burst, Alchemize uses its original cast sound, and Snowman uses its water cast sound',()=>{
  const battle=summon(newBattle('active'),80);

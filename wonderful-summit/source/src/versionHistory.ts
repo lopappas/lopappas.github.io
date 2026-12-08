@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.44-alpha", "publishedAt": "2026-12-08T13:14:12Z", "model": "GPT-6.2", "changes": ["Wish shows its armor, damage and knockback bonuses as rising stat cards above Filadora, matching the Goblin King's boost presentation. The old corner notice is removed.", "Handmade relics have thin black outlines around their drawings, retaining transparent backgrounds."]},
  {"version": "0.5.43-alpha", "publishedAt": "2026-12-08T13:04:30Z", "model": "GPT-6.2", "changes": ["Hand-drawn relic icons now have transparent backgrounds throughout the game."]},
  {"version": "0.5.42-alpha", "publishedAt": "2026-12-08T12:19:11Z", "model": "GPT-6.2", "changes": ["Creator-drawn relics use one compressed sprite sheet, prepared in the background on the main menu and cached across visits for faster loading. The original drawings are preserved."]},
  {"version": "0.5.41-alpha", "publishedAt": "2026-12-08T10:37:18Z", "model": "GPT-6.2", "changes": ["Filadora starts with 70 maximum health. Theodora’s healing restores 20 HP, Healing potions restore 15 HP, and camping restores 35% of maximum health (rounded to whole HP).", "Enemy contact damage no longer increases at the Upper Meadow. Regular and elemental slimes deal 7, rocky slimes 9, goblins 12, spiders 7, Slime Mother 16 and her offspring 7. Goblin King remains at 15 normally and 12 defensively before his existing boosts."]},

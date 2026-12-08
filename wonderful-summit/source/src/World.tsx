@@ -15,7 +15,7 @@ import {SpiderArt} from './SpiderArt';
 import {NearSpellArt} from './NearSpellArt';
 import {playUISound} from './sound';
 import {CARVE_DARKNESS_SECONDS} from './carve';
-import {CONSTELLATION_SILHOUETTE_SECONDS} from './constellation';
+import {CONSTELLATION_SILHOUETTE_SECONDS,type Constellation} from './constellation';
 import {BogArt} from './BogArt';
 import {TidalcrestArt} from './TidalcrestArt';
 import {EruptionArt,MagmaArt} from './MagmaArt';
@@ -32,7 +32,7 @@ import {enemyStatusLabel} from './timeVisuals';
 import {EnemyEffects} from './EnemyEffects';
 import {BATTLEFIELD_BOTTOM_Y,FILA_ART_SCALE,FILA_ART_Y,MOTHER_ART_SCALE,SLIME_FOOT_OFFSET,enemyFootOffset} from './combatLanes';
 import {CONTACT_X,enemyElementColor,enemyFrozen,presentEnemies,projectilePosition,enemyArtY,enemyY,targetedEnemy,potionPosition,POTION_FLIGHT_SECONDS,POTION_BREAK_SECONDS,type Battle} from './battle';
-const KING_STAT_CARD_SECONDS=.8;
+const BUFF_STAT_CARD_SECONDS=.8;
 export function World({burst,color,battle,hasRelics=false,purseExpanded=false,practice=false,companion=true,companionPaused=false,enemyEntrance,showSpellDetails=false,paused=false}:{burst:number;color:string;battle:Battle;hasRelics?:boolean;purseExpanded?:boolean;practice?:boolean;companion?:boolean;companionPaused?:boolean;enemyEntrance?:'slide'|'fade';showSpellDetails?:boolean;paused?:boolean}){
 const [sad,setSad]=useState(false),[viewHeight,setViewHeight]=useState(410),[cloudY,setCloudY]=useState(210);
 const worldRef=useRef<HTMLDivElement>(null);
@@ -76,7 +76,9 @@ const king=battle.enemies.find(e=>e.goblinKing);
 const activeKing=battle.phase==='active'&&king&&king.hp>0?king:null;
 const healAge=battle.time-(activeKing?.kingHeal?.at??-Infinity);
 const boostAge=battle.time-((activeKing?.kingFirework?.castAt??Infinity)+CONSTELLATION_SILHOUETTE_SECONDS);
-const hasBoostNotice=boostAge>=0&&boostAge<4*KING_STAT_CARD_SECONDS;
+const hasBoostNotice=boostAge>=0&&boostAge<4*BUFF_STAT_CARD_SECONDS;
+const wishAge=battle.time-((battle.constellation?.castAt??Infinity)+CONSTELLATION_SILHOUETTE_SECONDS);
+const hasWishNotice=battle.phase==='active'&&!!battle.constellation&&wishAge>=0&&wishAge<3*BUFF_STAT_CARD_SECONDS;
 const healing=!!activeKing?.kingHeal&&activeKing.kingHeal.amount>0&&healAge<1.15;
 const kingFirework=battle.phase==='active'?king?.kingFirework:undefined;
 const grouped=battle.enemies.length>1&&!practice;
@@ -197,10 +199,11 @@ const t=Math.min(1,age/POTION_BREAK_SECONDS);return <g key={f.id} opacity={1-t} 
 <ChronosClock frame={chronosClockFrame(battle)} y={BATTLEFIELD_BOTTOM_Y-viewHeight+140}/>
 </svg>
 </div>
-{activeKing&&(hasBoostNotice||healing)&&<div className="world goblin-king-notice-layer">
+{(hasWishNotice||activeKing&&(hasBoostNotice||healing))&&<div className="world goblin-king-notice-layer">
  <svg viewBox={`0 ${BATTLEFIELD_BOTTOM_Y-viewHeight} 720 ${viewHeight}`} preserveAspectRatio="xMidYMax slice">
-  {hasBoostNotice&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={boostAge}/>}
-  {healing&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${Math.round(activeKing.kingHeal!.amount)} HP`} progress={healAge/1.15}/>}
+  {hasWishNotice&&battle.constellation&&<WishBuffNotice boost={battle.constellation} age={wishAge}/>}
+  {activeKing&&hasBoostNotice&&<GoblinKingBuffNotice king={activeKing} y={enemyArtY(activeKing,battle.encounter)-218} age={boostAge}/>}
+  {activeKing&&healing&&<GoblinKingNotice x={activeKing.x} y={enemyArtY(activeKing,battle.encounter)-207} label={`+${Math.round(activeKing.kingHeal!.amount)} HP`} progress={healAge/1.15}/>}
  </svg>
 </div>}
 </>;
@@ -222,7 +225,7 @@ function FallenGoblinKing({king,laneY,age}:{king:Battle['enemies'][number];laneY
 }
 
 function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:number;age:number}){
- const index=Math.floor(age/KING_STAT_CARD_SECONDS);
+ const index=Math.floor(age/BUFF_STAT_CARD_SECONDS);
  if(index<0||index>=4)return null;
  const buffs=kingBonuses(king);
  const labels=[
@@ -231,5 +234,13 @@ function GoblinKingBuffNotice({king,y,age}:{king:Battle['enemies'][number];y:num
   `Sturdiness+${buffs.knockback}%`,
   `Bonus Armor +${KING_BOOST.armor}`,
  ];
- return <GoblinKingNotice key={index} x={king.x} y={y} label={labels[index]} progress={age/KING_STAT_CARD_SECONDS-index}/>;
+ return <GoblinKingNotice key={index} x={king.x} y={y} label={labels[index]} progress={age/BUFF_STAT_CARD_SECONDS-index}/>;
+}
+
+/** Wish uses exactly the King's rising stat cards, centered over Filadora. */
+function WishBuffNotice({boost,age}:{boost:Constellation;age:number}){
+ const index=Math.floor(age/BUFF_STAT_CARD_SECONDS);
+ const labels=[`Bonus Armor +${boost.maxArmor}`,`Dmg+${boost.damage}%`,`Knockback+${boost.knockback}%`];
+ if(index<0||index>=labels.length)return null;
+ return <GoblinKingNotice key={index} x={245} y={FILA_ART_Y-50} label={labels[index]} progress={age/BUFF_STAT_CARD_SECONDS-index}/>;
 }
