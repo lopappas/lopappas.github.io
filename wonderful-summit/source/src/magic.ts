@@ -442,7 +442,7 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
  return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.',...(strokeScoring?{strokeScoring}:{})};
 }
 
-export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','firestorm'];
+export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog'];
 
 export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
  if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;

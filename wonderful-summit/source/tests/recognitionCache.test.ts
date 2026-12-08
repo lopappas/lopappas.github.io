@@ -110,7 +110,7 @@ test('Snowman keeps the full normalized recognition error and length penalty, th
  assert.equal(applyRecognitionBonus(result,0).quality,66);
 });
 test('each scoring toggle applies to its own spells, both together add one bonus, and fizzles keep their recognition score',()=>{
- const eligible=['Drudge Bog','Firestorm'];
+ const eligible=['Drudge Bog'];
  for(const spell of SPELLS){
   for(const [raw,expected] of [[45,50],[55,60],[65,70],[77,80],[90,92],[99,99],[100,100]]){
    const rawMatch={spell:null,quality:0,candidates:[{spell,quality:raw,error:0}],reason:''};

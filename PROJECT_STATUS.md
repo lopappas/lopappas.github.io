@@ -11,7 +11,9 @@ Updated: 2026-12-08
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Version 0.5.44-alpha: Wish now shows three rising 0.8-second cards above Filadora for granted armor, damage, and knockback, matching the Goblin King’s boost style and timing. The upper-right Wish box is removed. All handmade relics have a thin black silhouette outline with transparent backgrounds. The sprite atlas/cache fingerprint and combat balance are unchanged; 41 focused tests and production build passed.
+Version 0.5.50-alpha: Every spell has a shared four-segment purple stat table (cooldown, damage, knockback, cast speed) and Effects text. Owned spellbook Details expands the current entry and resets on close; reward/merchant spell offers open the same expanded entry in a dismissible popup without starting the hold-to-learn action. Ratings are editable in src/spellRatings.ts; cooldown and base cast speed derive from combat data. The supplied Font Awesome SVGs are inlined without extra asset requests. Handmade relic outlines are 2 CSS pixels; the atlas fingerprint is unchanged. Difficult Spell Forgiveness applies only to Drudge Bog. All 815 automated tests and production build passed; on-device UI review remains outstanding.
+
+Version 0.5.44-alpha: Wish now shows three rising 0.8-second cards above Filadora for granted armor, damage, and knockback, matching the Goblin King’s boost style and timing. The upper-right Wish box is removed. All handmade relics have a black silhouette outline with transparent backgrounds. The sprite atlas/cache fingerprint and combat balance are unchanged; 41 focused tests and production build passed.
 
 Version 0.5.43-alpha: All handmade relics now display without their colored parchment backing in every view. The shared sprite sheet and cache fingerprint are unchanged; 18 focused tests and production build passed.
 
@@ -49,7 +51,7 @@ Tutorial 2.0 milestones 1–7 are complete: Fire/Nature/Water lessons, the gobli
 
 Spell Scoring sits beside Spell Details in the developer panel. Combat and Practice can show the latest cast’s scoring samples, its matching template and variant, distance and ink length, and bonuses. While Drawing shows captured input points. In 0.4.31-alpha, its controls sit above the battlefield and the ink fades while Spell Scoring is active. The inspector uses the normal recognition results.
 
-Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies to Drudge Bog and Firestorm. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
+Stale Spell Casts, Spell Scoring Boost, and Difficult Spell Forgiveness start off and can be enabled in Game Settings. Spell Scoring Boost applies to all successful draws, and Difficult Spell Forgiveness applies only to Drudge Bog. The bonus applies once per cast when both options are enabled. Choices persist between sessions.
 
 Line-Based Scoring is a test option in Game Settings and defaults to off. It grades sampled points against stroke segments and uses those distances in the inspector. Ending drawings retain the mode used when cast.
 

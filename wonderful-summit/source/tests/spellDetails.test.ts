@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SPELLS,castHoldMs} from '../src/magic.ts';
+import {SPELL_COOLDOWNS} from '../src/battle.ts';
+import {SPELL_INTENSITIES,spellDetails} from '../src/spellRatings.ts';
+import {SPELL_STAT_ICONS} from '../src/spellStatIcons.ts';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {loadArt} from './helpers/loadArt.ts';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+
+test('every spell including Ender has four valid ratings, exact base cooldown/cast time, and effects',()=>{
+ assert.deepEqual(Object.keys(SPELL_INTENSITIES).sort(),SPELLS.map(s=>s.id).sort());
+ for(const spell of SPELLS)for(const level of [0,1]){
+  const detail=spellDetails(spell.id,level);
+  for(const n of [detail.cooldown,detail.damage,detail.knockback,detail.castSpeed])assert.ok(Number.isInteger(n)&&n>=0&&n<=4,spell.id);
+  assert.equal(Number(detail.castText.slice(0,-1))*1000,castHoldMs(spell.id));
+  const once=['alchemize','constellation'].includes(spell.id),cd=SPELL_COOLDOWNS[spell.id]??0;
+  assert.equal(detail.cooldownText,once?'Once / battle':cd?`${cd}s`:'None');
+  assert.ok(detail.effects.trim().length);
+ }
+ assert.equal(spellDetails('water').effects,'None');
+ assert.equal(spellDetails('chronos').damage,0);assert.equal(spellDetails('carve').knockback,0);
+ assert.equal(spellDetails('flameBlade').castSpeed,4);assert.equal(spellDetails('carve').castSpeed,0);
+ assert.match(spellDetails('thistleBush',1).effects,/25%/);assert.match(spellDetails('carve',1).effects,/2–3.5/);
+ assert.match(spellDetails('alchemize',1).effects,/two random potions/);
+});
+test('the four inline symbols preserve the supplied SVG paths',()=>{
+ for(const [name,paths] of Object.entries(SPELL_STAT_ICONS)){
+  const source=readFileSync(new URL(`../src/art/spell-stats/${name}.svg`,import.meta.url),'utf8');
+  assert.match(source,/viewBox="0 0 640 640"/);
+  for(const d of paths)assert.ok(source.includes(`d="${d}"`));
+ }
+});
+test('collapsed spell entry hides details; expanded entry uses four four-segment bars and effects',()=>{
+ const {SpellEntry}=loadArt(fileURLToPath(new URL('../src/SpellDetails.tsx',import.meta.url)));
+ const spell=SPELLS.find(s=>s.id==='water')!;
+ const collapsed=renderToStaticMarkup(React.createElement(SpellEntry,{spell,expanded:false,onToggle:()=>{}}));
+ assert.match(collapsed,/aria-expanded="false"/);assert.doesNotMatch(collapsed,/spell-stat-table/);
+ const html=renderToStaticMarkup(React.createElement(SpellEntry,{spell,expanded:true,onToggle:()=>{}}));
+ assert.match(html,/aria-expanded="true"/);assert.match(html,/Effects:<\/strong> None/);
+ assert.equal((html.match(/class="spell-stat-bar"/g)??[]).length,4);
+ assert.equal((html.match(/class="filled"/g)??[]).length,7);
+ assert.equal((html.match(/class="spell-stat-icon"/g)??[]).length,4);
+ assert.match(html,/Cooldown/);assert.match(html,/Knockback/);assert.match(html,/Cast speed/);
+ // A detailed standalone offered entry starts fully expanded, without a trace-selection button.
+ const offered=renderToStaticMarkup(React.createElement(SpellEntry,{spell:SPELLS.find(s=>s.id==='firestorm'),expanded:true}));
+ assert.match(offered,/Firestorm spell statistics/);assert.match(offered,/Recasting extends/);assert.doesNotMatch(offered,/View Firestorm sigil/);
+});
+test('spell offer Details is a separate sibling button, never a nested acquisition trigger',()=>{
+ const {SpellOfferCard}=loadArt(fileURLToPath(new URL('../src/SpellOfferCard.tsx',import.meta.url)));
+ const spell=SPELLS.find(s=>s.id==='carve')!;
+ const html=renderToStaticMarkup(React.createElement(SpellOfferCard,{spell,onAcquire:()=>{throw Error('should not acquire during rendering')}}));
+ assert.match(html,/<\/button><button type="button" class="spell-details-button offer-details-button"/);
+ assert.match(html,/aria-label="Carve details"/);assert.match(html,/aria-haspopup="dialog"/);
+ assert.doesNotMatch(html,/spell-stat-table/);
+});
