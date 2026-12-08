@@ -3,7 +3,7 @@ import type {SpellId} from './magic.ts';
 export type PlayMode='apprentice'|'expert';
 type TraceMode=PlayMode|'guided'|'practice';
 const TIMING={
- apprentice:{duration:5,cooldown:3},
+ apprentice:{duration:5,cooldown:2},
  expert:{duration:2.5,cooldown:10},
  guided:{duration:Infinity,cooldown:0},
  practice:{duration:Infinity,cooldown:0},

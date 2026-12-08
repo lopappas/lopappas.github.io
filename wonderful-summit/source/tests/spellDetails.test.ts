@@ -18,7 +18,7 @@ test('every spell including Ender has four valid ratings, exact base cooldown/ca
   for(const n of [detail.cooldown,detail.damage,detail.knockback,detail.castSpeed])assert.ok(Number.isInteger(n)&&n>=0&&n<=5,spell.id);
   assert.equal(Number(detail.castText.slice(0,-1))*1000,castHoldMs(spell.id));
   const once=['alchemize','constellation'].includes(spell.id),cd=SPELL_COOLDOWNS[spell.id]??0;
-  assert.equal(detail.cooldown,once?1:cd===0?5:cd===8||cd===10?4:cd===12?3:cd===15?2:1);
+  assert.equal(detail.cooldown,once?0:cd===0?5:cd===8||cd===10?4:cd===12?3:cd===15?2:1);
   assert.equal(detail.cooldownText,once?'Once / battle':cd?`${cd}s`:'None');
   assert.ok(detail.effects.trim().length);
  }

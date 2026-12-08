@@ -52,7 +52,7 @@ export function spellDetails(id:SpellId,level=0){
  const stats=SPELL_INTENSITIES[id],upgrade=level>=1;
  const cooldown=SPELL_COOLDOWNS[id]??0,once=id==='alchemize'||id==='constellation';
  // Higher cooldown ratings mean better availability, not longer waits.
- const cooldownRating:Intensity=once?1:cooldown===0?5:cooldown<=10?4:cooldown<=12?3:cooldown<=15?2:1;
+ const cooldownRating:Intensity=once?0:cooldown===0?5:cooldown<=10?4:cooldown<=12?3:cooldown<=15?2:1;
  const hold=castHoldMs(id);
  const castSpeed:Intensity=hold<=450?5:hold<=650?4:hold<=850?3:hold<=1050?2:1;
  return {

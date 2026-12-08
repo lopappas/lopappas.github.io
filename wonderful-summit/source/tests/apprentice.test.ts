@@ -8,7 +8,7 @@ test('both modes enter the same adventure, preserve mode across battles, and res
  for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.approachAt,2);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
-test('Apprentice guides last five seconds and recharge for three seconds',()=>{
+test('Apprentice guides last five seconds and recharge for two seconds',()=>{
  const trace=new CombatTrace();
  assert.equal(trace.select('fire',['fire','water'],'apprentice',0),true);
  assert.equal(trace.durationFraction(0),1);
@@ -16,8 +16,8 @@ test('Apprentice guides last five seconds and recharge for three seconds',()=>{
  assert.equal(trace.advance(4.999),false);
  assert.equal(trace.advance(5),true);
  assert.equal(trace.durationFraction(5),0);
- assert.equal(trace.select('water',['fire','water'],'apprentice',7.999),false);
- assert.equal(trace.select('water',['fire','water'],'apprentice',8),true);
+ assert.equal(trace.select('water',['fire','water'],'apprentice',6.999),false);
+ assert.equal(trace.select('water',['fire','water'],'apprentice',7),true);
 });
 test('a successful long-cooldown cast hides only its own Apprentice trace',()=>{
  const trace=new CombatTrace(),known=['firestorm','snowman'] as const;
@@ -25,14 +25,14 @@ test('a successful long-cooldown cast hides only its own Apprentice trace',()=>{
  assert.equal(trace.dismissAfterCast('snowman',30),false);
  assert.equal(trace.dismissAfterCast('firestorm',10),false);
  assert.equal(trace.spellId,'firestorm');
- trace.select('snowman',[...known],'apprentice',8);
+ trace.select('snowman',[...known],'apprentice',7);
  assert.equal(trace.dismissAfterCast('snowman',30),true);
  assert.equal(trace.spellId,null);
- assert.equal(trace.canSelect(15.999),false);
- trace.select('snowman',[...known],'expert',16);
+ assert.equal(trace.canSelect(13.999),false);
+ trace.select('snowman',[...known],'expert',14);
  assert.equal(trace.dismissAfterCast('snowman',30),false);
  assert.equal(trace.spellId,'snowman');
- assert.equal(trace.advance(18.5),true);
+ assert.equal(trace.advance(16.5),true);
 });
 test('once-per-battle traces disappear only after their own successful drawn or bottled cast',()=>{
  const known=['constellation','alchemize','firestorm'] as const;
@@ -127,7 +127,7 @@ test('quick spell table shows only acquired shapes and names, gates Expert trace
 });
 
 test('Spells button progress reflects the trace recharge in each mode',()=>{
- for(const [mode,duration,cooldown] of [['expert',2.5,10],['apprentice',5,3]] as const){
+ for(const [mode,duration,cooldown] of [['expert',2.5,10],['apprentice',5,2]] as const){
   const trace=new CombatTrace();
   trace.select('water',['water'],mode,3);
   assert.equal(trace.buttonProgress(3),0);
