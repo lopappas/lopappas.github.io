@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {RELIC_ATLAS_URL,RELIC_ATLAS_CELLS,RELIC_ATLAS_COLUMNS,RELIC_ATLAS_ROWS,RELIC_ATLAS_CELL_SIZE} from '../src/relicAtlasManifest.ts';
+import {relicAtlasStyle} from '../src/relicAtlas.ts';
+import type {RelicId} from '../src/run.ts';
 import {fileURLToPath} from 'node:url';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {loadArt} from './helpers/loadArt.ts';
@@ -130,15 +134,26 @@ test('Ghost Hand renders a white hand and the spell trace, without a floating na
 });
 
 
-test('all seven creator-drawn relics render their correct artwork; other relics retain their existing icons',()=>{
+test('all seven creator-drawn relics render the correct cell of one compact content-fingerprinted atlas',()=>{
  const {RelicIcon}=art('RelicIcon');
- const names={blackFlash:'black-flash',filadoraRobes:'filadora-robes',bookWorm:'book-worm',hazardousVials:'hazardous-vials',sunAmulet:'sun-amulet',ordinaryFern:'ordinary-fern',midnightStone:'midnight-stone'};
- for(const [relic,name] of Object.entries(names)){
-  const rendered=markup(RelicIcon,{relic});
-  assert.match(rendered,/<img/);assert.ok(rendered.includes(`src="./relics/${name}.webp"`));
-  const asset=readFileSync(new URL(`../web/public/relics/${name}.webp`,import.meta.url));
-  assert.equal(asset.subarray(0,4).toString(),'RIFF');assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ const names={blackFlash:[0,0],bookWorm:[1,0],filadoraRobes:[2,0],hazardousVials:[3,0],midnightStone:[0,1],ordinaryFern:[1,1],sunAmulet:[2,1]};
+ assert.deepEqual(RELIC_ATLAS_CELLS,names);
+ assert.equal(RELIC_ATLAS_CELL_SIZE,192);assert.equal(RELIC_ATLAS_COLUMNS,4);assert.equal(RELIC_ATLAS_ROWS,2);
+ for(const [relic,[col,row]] of Object.entries(names)){
+  const rendered=markup(RelicIcon,{relic}),style=relicAtlasStyle(relic as RelicId)!;
+  assert.match(rendered,/class="relic-custom-art"/);assert.doesNotMatch(rendered,/<img/);
+  assert.match(rendered,/aria-hidden="true"/);
+  assert.ok(style.backgroundImage.includes(RELIC_ATLAS_URL));
+  assert.equal(style.backgroundSize,'400% 200%');
+  assert.equal(style.backgroundPosition,`${col*100/3}% ${row*100}%`);
  }
- assert.doesNotMatch(markup(RelicIcon,{relic:'moonAmulet'}),/<img/);
+ const dir=new URL('../web/public/relics/',import.meta.url),filename=RELIC_ATLAS_URL.split('/').at(-1)!;
+ assert.deepEqual(readdirSync(dir),[filename]);
+ const asset=readFileSync(new URL(filename,dir));
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(filename,`atlas-${createHash('sha256').update(asset).digest('hex').slice(0,16)}.webp`);
+ assert.ok(asset.length<50000);
+ assert.equal(relicAtlasStyle('moonAmulet'),undefined);
+ assert.doesNotMatch(markup(RelicIcon,{relic:'moonAmulet'}),/relic-custom-art/);
  assert.match(markup(RelicIcon,{relic:'blackStardust'}),/<svg/);
 });

@@ -1,0 +1,14 @@
+{
+  "cellSize": 192,
+  "columns": 4,
+  "quality": 85,
+  "relics": {
+    "blackFlash": "black-flash.webp",
+    "bookWorm": "book-worm.webp",
+    "filadoraRobes": "filadora-robes.webp",
+    "hazardousVials": "hazardous-vials.webp",
+    "midnightStone": "midnight-stone.webp",
+    "ordinaryFern": "ordinary-fern.webp",
+    "sunAmulet": "sun-amulet.webp"
+  }
+}

@@ -165,7 +165,7 @@ Developer panel: “999 max health” sets and refills health to 999 for the cur
 
 ### Creator-drawn relic artwork
 
-Relic icon artwork is stored in `web/public/relics/` as small transparent 256×256 WebP files. Add the filename stem against its relic ID in `src/RelicIcon.tsx`; the shared component updates combat, rewards, merchant, encyclopedia, and ending screens. Keep the original sketch proportions and colors, crop away unrelated drawings, and remove the paper background without redrawing. A light parchment backing in the UI keeps dark ink legible. Photographs and scans should be evenly lit and named after each relic. Existing relics without custom art retain their original icon.
+Keep creator-drawn transparent, lossless WebP masters in `art/relics/` (outside the deployed build). Add each relic ID and filename to `art/relics/manifest.json`, then run `node scripts/build-relic-atlas.mjs` with ImageMagick 7. It generates a single 192×192-per-cell, quality-85 transparent WebP sprite sheet and its layout manifest, using a content-fingerprinted filename. Commit both the original and generated changes. Normal builds use the committed generated assets and do not require ImageMagick. The shared RelicIcon renders the correct tile in every view; the main menu prepares and decodes the sheet in the background. A dedicated browser Cache Storage entry retains it across visits and replaces it when the artwork changes, with ordinary HTTP caching as a fallback. Keep the original sketch proportions and colors, crop away unrelated drawings, and remove the paper background without redrawing. The UI provides a parchment backing for dark ink. Existing relics without custom art retain their original icon.
 
 ### Player health and contact balance
 

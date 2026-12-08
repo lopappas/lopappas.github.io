@@ -299,7 +299,7 @@
 
 .spheredust-icon{display:inline-block;width:1em;height:1em;vertical-align:-.1em;overflow:visible}
 /* A small parchment backing keeps the creator’s black-ink drawings legible on dark combat tiles. */
-.relic-custom-art{display:inline-block;width:1.18em;height:1.18em;object-fit:contain;vertical-align:-.18em;background:#f2e5c8;border-radius:.16em}
+.relic-custom-art{display:inline-block;width:1.18em;height:1.18em;flex-shrink:0;vertical-align:-.18em;background-color:#f2e5c8;background-repeat:no-repeat;border-radius:.16em}
 .journal-item .relic-custom-art{width:60px;height:60px}
 
 .shape-score.calculus-equipped .decorative-cap{position:absolute;top:0;bottom:0}.shape-score .score-track i{transition:width .35s ease}

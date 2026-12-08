@@ -12,6 +12,7 @@ import {MenuTutorial} from './MenuTutorial';
 import {formatGameVersion} from './gameVersion';
 import packageInfo from '../package.json';
 import {RelicIcon} from './RelicIcon';
+import {scheduleRelicAtlasPreload} from './relicAtlas';
 import {Practice} from './Practice';
 import {EncyclopediaButton} from './Encyclopedia';
 import {recordDiscoveries,type Discoveries} from './encyclopedia';
@@ -75,7 +76,7 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
  const [run,setRun]=useState<Run>(()=>newRun()),[relic,setRelic]=useState<RelicId>('amber'),[replacingPotion,setReplacingPotion]=useState(false),[bottleReturning,setBottleReturning]=useState(false);
  const actOnePreference=useSyncExternalStore(actOneOnly.subscribe,actOneOnly.getSnapshot,()=>true);
  useEffect(()=>setRun(current=>current.node<=ACT_ONE_BOSS&&current.screen!=='complete'&&current.screen!=='defeat'&&current.actOneOnly!==actOnePreference?{...current,actOneOnly:actOnePreference}:current),[actOnePreference]);
- useEffect(()=>{if(run.screen!=='menu')setModeSelection(false);},[run.screen]);
+ useEffect(()=>{if(run.screen!=='menu')setModeSelection(false);else scheduleRelicAtlasPreload();},[run.screen]);
  function runDeveloperCommand(command:Parameters<typeof applyDeveloperCommand>[1]){
   const next=applyDeveloperCommand(run,command);
   setRun(next);
