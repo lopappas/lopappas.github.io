@@ -8,6 +8,26 @@ test('both modes enter the same adventure, preserve mode across battles, and res
  for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');assert.equal(run.gold,50);run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.approachAt,2);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
  assert.equal(selectMode(finishOpening(newRun()),'new',()=>.5).playMode,'expert');assert.notEqual(returnToMenu().playMode,'apprentice');
 });
+test('Apprentice doubles the per-enemy crowd slowdown, capped at 30%, while Expert and legacy runs retain 15%',()=>{
+ for(const [mode,penalty] of [['apprentice',.1],['expert',.05],[undefined,.05]] as const){
+  const battle=battleForRun({...newRun(),playMode:mode,node:1},()=>0);
+  const initial={...battle,approachAt:0};
+  const enemies=Array.from({length:6},(_,i)=>({...initial.enemies[0],id:i+1,x:600-20*i,lane:(i%3) as 0|1|2,spawnAt:0}));
+  for(const count of [1,2,3,4,5,6]){
+   const field={...initial,enemies:enemies.map((e,i)=>({...e,spawnAt:i<count?0:10}))};
+   const moved=stepBattle(field,.1);
+   const expected=23*.1*(1-Math.min(3,count-1)*penalty);
+   for(const [i,e] of field.enemies.entries())assert.ok(Math.abs(e.x-moved.enemies[i].x-(i<count?expected:0))<1e-8);
+  }
+  let field={...initial,enemies:enemies.slice(0,4)};
+  for(const living of [4,3,2,1]){
+   field={...field,enemies:field.enemies.map((e,i)=>({...e,hp:i<living?120:0}))};
+   const moved=stepBattle(field,.1);
+   assert.ok(Math.abs(field.enemies[0].x-moved.enemies[0].x-23*.1*(1-(living-1)*penalty))<1e-8);
+   field=moved;
+  }
+ }
+});
 test('Apprentice guides last five seconds and recharge for two seconds',()=>{
  const trace=new CombatTrace();
  assert.equal(trace.select('fire',['fire','water'],'apprentice',0),true);

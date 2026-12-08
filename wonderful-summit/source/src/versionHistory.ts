@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.60-alpha", "publishedAt": "2026-12-08T21:51:28Z", "model": "GPT-6.2", "changes": ["Apprentice crowd movement slowdown is now 10% per additional living enemy on screen, up to 30%. Expert remains at 5% per additional enemy, up to 15%."]},
  {"version": "0.5.59-alpha", "publishedAt": "2026-12-08T21:44:02Z", "model": "GPT-6.2", "changes": ["Removed the 20% movement speed bonus from Upper Meadow and all later encounters. Enemies use consistent base speeds throughout the trail."]},
  {"version": "0.5.58-alpha", "publishedAt": "2026-12-08T18:33:42Z", "model": "GPT-6.2", "changes": ["Enemy groups now slow by 5% per additional living enemy on screen, capped at 15%. Elemental and offspring slimes move at 23 units per second; shielded slimes move at 22. Rocky slimes retain their 10% relative speed penalty."]},
  {"version": "0.5.57-alpha", "publishedAt": "2026-12-08T18:09:44Z", "model": "GPT-6.2", "changes": ["Removed the automatic 20% movement slowdown for groups of enemies in every encounter. Twin Thicket’s second slime now appears at 2.5 seconds instead of 10."]},
