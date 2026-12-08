@@ -298,8 +298,8 @@
 .spell-cooldowns>span{display:flex;align-items:center;gap:5px}.spell-cooldowns svg{width:22px;height:22px;flex:none;color:var(--cooldown-color,#d9dce0)}.spell-cooldowns svg path{stroke-width:6}.spell-cooldowns strong{margin-left:0}
 
 .spheredust-icon{display:inline-block;width:1em;height:1em;vertical-align:-.1em;overflow:visible}
-/* A small parchment backing keeps the creator’s black-ink drawings legible on dark combat tiles. */
-.relic-custom-art{display:inline-block;width:1.18em;height:1.18em;flex-shrink:0;vertical-align:-.18em;background-color:#f2e5c8;background-repeat:no-repeat;border-radius:.16em}
+/* Creator-drawn relics retain their transparent background in every view. */
+.relic-custom-art{display:inline-block;width:1.18em;height:1.18em;flex-shrink:0;vertical-align:-.18em;background-color:transparent;background-repeat:no-repeat;border-radius:.16em}
 .journal-item .relic-custom-art{width:60px;height:60px}
 
 .shape-score.calculus-equipped .decorative-cap{position:absolute;top:0;bottom:0}.shape-score .score-track i{transition:width .35s ease}
