@@ -12,10 +12,10 @@ test('Bramble interpolates duration and slowdown at all eight endpoints',()=>{
 test('Bramble strength actually changes movement and coexists with Chronos without weakening a stronger slow',()=>{
  for(const q of [45,59,60,69,70,79,80,100]){
   let b=newBattle('active','elite');b.approachAt=0;b.enemies[0].hp=10000;b=hitWithSpell(b,q,'leaf');b.enemies[0].push=null;const x=b.enemies[0].x;b=stepBattle(b,.1);
-  assert.ok(Math.abs(x-b.enemies[0].x-25.3*(1-brambleEffect(q).amount)*.1)<1e-8);
+  assert.ok(Math.abs(x-b.enemies[0].x-25*(1-brambleEffect(q).amount)*.1)<1e-8);
  }
- let b=newBattle('active','elite');b.approachAt=0;b.enemies[0].hp=10000;b=hitWithSpell(b,100,'leaf');b=hitWithSpell(b,45,'leaf');b=hitWithSpell(b,69,'chronos');b.enemies[0].push=null;b=advance(b,5.1);const x=b.enemies[0].x;b=stepBattle(b,.1);assert.ok(Math.abs(x-b.enemies[0].x-25.3*.45*.1)<1e-8);
- b=advance(b,5);const end=b.enemies[0].x;b=stepBattle(b,.1);assert.ok(Math.abs(end-b.enemies[0].x-25.3*.1)<1e-8);
+ let b=newBattle('active','elite');b.approachAt=0;b.enemies[0].hp=10000;b=hitWithSpell(b,100,'leaf');b=hitWithSpell(b,45,'leaf');b=hitWithSpell(b,69,'chronos');b.enemies[0].push=null;b=advance(b,5.1);const x=b.enemies[0].x;b=stepBattle(b,.1);assert.ok(Math.abs(x-b.enemies[0].x-25*.45*.1)<1e-8);
+ b=advance(b,5);const end=b.enemies[0].x;b=stepBattle(b,.1);assert.ok(Math.abs(end-b.enemies[0].x-25*.1)<1e-8);
 });
 test('Aquaspout uses its approved droplet-and-caret at all sizes, preserving damage with reduced knockback',()=>{
  const fin=SPELLS.find(s=>s.id==='wave')!;assert.equal(fin.name,'Aquaspout');

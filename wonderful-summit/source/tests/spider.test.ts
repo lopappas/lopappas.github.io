@@ -8,10 +8,10 @@ test('Spider has 100 HP and is neutral by default, with explicit elemental suppo
  assert.equal(createSpider().element,'Neutral');
  for(const element of ['Neutral','Water','Fire','Nature'] as const){const e=createSpider(7,500,element);assert.equal(e.hp,100);assert.equal(e.maxHP,100);assert.equal(e.kind,'spider');assert.equal(e.element,element);assert.equal(e.initialElement,element);assert.equal(e.rocky,false);assert.equal(e.id,7);}
 });
-test('Spider moves at 30.6 units per second and elemental slime at 23 under the same group and stage modifiers',()=>{
+test('Spider moves at 32 units per second and elemental slime at 23 under the same group and stage modifiers',()=>{
  for(const difficulty of [1,1.2]){
   const b=newBattle('active','pack');b.approachAt=0;b.difficulty=difficulty;b.enemies=[{...b.enemies[0],x:500},createSpider(2,500)];
-  const n=advance(b,1);assert.ok(Math.abs(500-n.enemies[0].x-23*.95*difficulty)<1e-8);assert.ok(Math.abs(500-n.enemies[1].x-30.6*.95*difficulty)<1e-8);
+  const n=advance(b,1);assert.ok(Math.abs(500-n.enemies[0].x-23*.95*difficulty)<1e-8);assert.ok(Math.abs(500-n.enemies[1].x-32*.95*difficulty)<1e-8);
  }
 });
 test('Spider contact deals 7 damage, respects rejection, and retains normal contact knockback',()=>{

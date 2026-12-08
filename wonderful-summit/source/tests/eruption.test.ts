@@ -105,7 +105,7 @@ test('smoke tracks its target, and the stun runs concurrently with knockback',()
  const stunEnds=impact.time+1.15;
  assert.equal(afterPush.impactStunUntil,stunEnds);
  assert.equal(at(impact,stunEnds).enemies[0].x,x+10);
- assert.ok(Math.abs(x+10-at(impact,stunEnds+.1).enemies[0].x-30.6*.85*.1)<1e-7);
+ assert.ok(Math.abs(x+10-at(impact,stunEnds+.1).enemies[0].x-32*.85*.1)<1e-7);
  const outside={...impact.enemies[0],x:x-impact.magma[0].radiusX-1};
  assert.equal(spellSlow(impact,outside,1.8),0);
 });

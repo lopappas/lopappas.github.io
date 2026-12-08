@@ -77,12 +77,12 @@ test('rocky Faint immunity never applies or refreshes statuses, and does not cle
  for(const q of [60,69,70]){assert.ok(hitWithSpell(b,q,'bolt').enemies[0].burn);assert.equal(hitWithSpell(b,q,'nature',1,()=>0).enemies[0].rootUntil,1.5);assert.equal(hitWithSpell(b,q,'leaf').enemies[0].slowUntil,q===60?4.1:q===69?5:5.1);}
  assert.equal(burnDamage(60,'Neutral',true),Math.round(power(60)*.25*.75));
 });
-test('rock slimes move 10 percent slower than regular slimes at the same difficulty, including while slowed',()=>{
+test('rock slimes have 20 base speed compared with elemental slime 23, including while slowed',()=>{
  for(const slow of [false,true])for(const difficulty of [1,1.2]){
   const rock=newBattle('active','rock'),regular=newBattle('active','slime',()=>0);
   for(const b of [rock,regular]){b.approachAt=0;b.difficulty=difficulty;if(slow)b.enemies[0].slowUntil=4;}
   const rockTravel=rock.enemies[0].x-stepBattle(rock,.1).enemies[0].x,regularTravel=regular.enemies[0].x-stepBattle(regular,.1).enemies[0].x;
-  assert.ok(Math.abs(rockTravel-regularTravel*.9)<1e-8);
+  assert.ok(Math.abs(rockTravel-regularTravel*20/23)<1e-8);
  }
 });
 

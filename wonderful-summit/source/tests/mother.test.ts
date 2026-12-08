@@ -56,9 +56,9 @@ test('children can be targeted during their arrival pause and final victory requ
  const e=presentEnemies(b)[0];b.enemies=b.enemies.map(x=>x.id===e.id?{...x,hp:1}:x);b=hitWithSpell(b,100,'water');assert.equal(b.phase,'victory');
 });
 
-test('Slime Mother moves 20.7 units per second at base difficulty',()=>{
+test('Slime Mother moves 20 units per second at base difficulty',()=>{
  const battle=newBattle('active','mother',()=>0);
  battle.approachAt=0;
  const x=battle.enemies[0].x;
- assert.ok(Math.abs((x-advance(battle,1).enemies[0].x)-20.7)<1e-8);
+ assert.ok(Math.abs((x-advance(battle,1).enemies[0].x)-20)<1e-8);
 });

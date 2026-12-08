@@ -159,13 +159,13 @@ test('crowd speed scales by 5% per additional living present enemy, caps at 15%,
   state=moved;
  }
 });
-test('elemental, offspring and currently shielded slimes have distinct base speeds, retaining the rocky 10% penalty and neutral speed',()=>{
+test('elemental, offspring and currently shielded slimes have distinct base speeds, with the fixed rocky and neutral speeds',()=>{
  const initial=newBattle('active','slime');
  const shield=newBattle('active','shieldPack').enemies[0].shield;
  for(const [patch,speed] of [
   [{element:'Fire'},23],[{element:'Water'},23],[{element:'Nature'},23],
   [{element:'Neutral',offspring:true},23],[{shield},22],
-  [{element:'Neutral',rocky:true},20.7],[{element:'Neutral'},21.6],
+  [{element:'Neutral',rocky:true},20],[{element:'Neutral'},21.6],
  ] as [Partial<Enemy>,number][]){
   const state=firstEnemy(initial,{...patch,x:580});
   const moved=stepBattle({...state,difficulty:1.2},.1);
