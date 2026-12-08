@@ -27,13 +27,12 @@ function StatIcon({icon}:{icon:keyof typeof SPELL_STAT_ICONS}){
  return <svg className="spell-stat-icon" viewBox="0 0 640 640" fill="currentColor" aria-hidden="true" focusable="false">{SPELL_STAT_ICONS[icon].map(d=><path key={d} d={d}/>)}</svg>;
 }
 function IntensityBar({value}:{value:Intensity}){
- return <span className="spell-stat-bar" role="img" aria-label={`${value} of 4`}>{[1,2,3,4].map(segment=><span key={segment} className={segment<=value?'filled':''}/>)}</span>;
+ return <span className="spell-stat-bar" role="img" aria-label={`${value} of 5`}>{[1,2,3,4,5].map(segment=><span key={segment} className={segment<=value?'filled':''}/>)}</span>;
 }
 export function SpellStatTable({spell,level=0}:{spell:Spell;level?:number}){
  const detail=spellDetails(spell.id,level);
  return <div className="spell-details-content">
   <table className="spell-stat-table" aria-label={`${spell.name} spell statistics`}><tbody>{ROWS.map(row=><tr key={row.key}><th scope="row"><StatIcon icon={row.icon}/><span>{row.label}</span></th><td><IntensityBar value={detail[row.key]}/></td><td className="spell-stat-value">{'text' in row?detail[row.text]:null}</td></tr>)}</tbody></table>
-  <p className="spell-stat-note">More cooldown bars = longer wait. More cast speed bars = faster cast. Damage and knockback are approximate ratings.</p>
   <p className="spell-stat-effects"><strong>Effects:</strong> {detail.effects}</p>
  </div>;
 }
