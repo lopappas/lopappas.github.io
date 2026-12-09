@@ -33,3 +33,10 @@ test('dialogue measurement coalesces layout events, stays idle without changes a
  const start=new Event('animationstart');Object.defineProperty(start,'animationName',{value:'fila-recoil'});motion.dispatchEvent(start);flush();assert.equal(jobs.size,1);const end=new Event('animationend');Object.defineProperty(end,'animationName',{value:'fila-recoil'});motion.dispatchEvent(end);flush();assert.equal(jobs.size,0);
  hidden=true;events.dispatchEvent(new Event('visibilitychange'));assert.equal(jobs.size,0);hidden=false;events.dispatchEvent(new Event('visibilitychange'));assert.equal(jobs.size,1);dispose();assert.equal(jobs.size,0);assert.equal(disconnected,true);events.dispatchEvent(new Event('resize'));resized();assert.equal(jobs.size,0);
 });
+
+test('expanded inkwell starts full and enables refill below its actual capacity',()=>{
+ const store=new DrawingPresentation(120);
+ assert.equal(store.getInk(),120);assert.equal(inkControlBand(store.getInk(),120),'full');
+ for(const ink of [119,100,99,1]){store.setInk(ink);assert.equal(inkControlBand(store.getInk(),120),'partial');}
+ store.setInk(0);assert.equal(inkControlBand(store.getInk(),120),'empty');
+});

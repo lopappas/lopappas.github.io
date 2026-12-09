@@ -1,4 +1,5 @@
 import {RelicIcon} from './RelicIcon';
+import {RelicDescription} from './LessonText';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {CHAPTERS,ENCYCLOPEDIA_PREVIEW,encyclopediaGroups,isEntryRevealed,type Chapter,type Discoveries,type EncyclopediaEntry} from './encyclopedia';
@@ -19,7 +20,7 @@ function EntryArt({entry}:{entry:EncyclopediaEntry}){
 export function EncyclopediaEntryNotes({entry}:{entry:EncyclopediaEntry}){
  const spell=entry.chapter==='spells'?SPELLS.find(s=>s.id===entry.id):undefined;
  return <>
-  <section className="journal-notes"><h3>{entry.chapter==='spells'?'Spell notes':'Effect'}</h3><p>{entry.description}</p>{spell&&<SpellStatTable spell={spell}/>}</section>
+  <section className="journal-notes"><h3>{entry.chapter==='spells'?'Spell notes':'Effect'}</h3><p>{entry.chapter==='relics'?<RelicDescription text={entry.description}/>:entry.description}</p>{spell&&<SpellStatTable spell={spell}/>}</section>
  </>;
 }
 export function EncyclopediaButton({discoveries}:{discoveries:Discoveries}){

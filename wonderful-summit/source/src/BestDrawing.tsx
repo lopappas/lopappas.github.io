@@ -2,7 +2,7 @@ import React,{useCallback,useId,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {grade,recognize,SPELLS,spellScoringOverlay,type SpellId,type Strokes} from './magic';
 import type {PlayerDrawing} from './drawings';
-import {SpellGrade} from './SpellGrade';
+import {SpellGrade,RainbowLetters} from './SpellGrade';
 import {LessonText} from './LessonText';
 import {SpellScoringLegend,SpellScoringMarks} from './SpellScoring';
 import {SummitWindow} from './SummitWindow';
@@ -64,9 +64,9 @@ export function EndingDrawingReview({best,worst,known,scope}:{best:PlayerDrawing
   requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
  },[]);
  return <div className="ending-drawing-review">
-  {(best||worst)&&<button ref={trigger} type="button" className="ending-scoring-toggle" aria-haspopup="dialog" aria-expanded={showScoring} onClick={()=>setShowScoring(true)}>
+  {(best||worst)&&<button ref={trigger} type="button" className="ending-scoring-toggle" aria-label="Tap to review spells" aria-haspopup="dialog" aria-expanded={showScoring} onClick={()=>setShowScoring(true)}>
    <span className="theodora-reveal" aria-hidden="true">🔮</span>
-   <span>Tap to review spells</span>
+   <span className="grade-wonderful ending-review-letters" aria-hidden="true"><RainbowLetters text="Tap to review spells"/></span>
   </button>}
   <div className="drawing-pair">
    <DrawingCard drawing={best} kind="best" scope={scope} known={known} showScoring={false}/>

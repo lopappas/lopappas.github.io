@@ -277,7 +277,7 @@ function advanceMagma(state:Battle,time:number):Battle{
  });
  return {...state,enemies,magma};
 }
-export function twilightRootDuration(enemy:Pick<Enemy,'kind'|'goblinKing'>){return (enemy.kind==='mother'||enemy.goblinKing) ? .75 : 1.5;}
+export function twilightRootDuration(enemy:Pick<Enemy,'kind'|'goblinKing'|'element'>){return (enemy.kind==='mother'||enemy.goblinKing? .75 : 1.5)*(enemy.element==='Nature'?.5:1);}
 export function eliteRush(e:Enemy){if(e.kind!=='goblin'||e.goblinKing)return 'none';const cycle=e.clock%10;return cycle>=6&&cycle<7?'warning':cycle>=7&&cycle<9?'rush':'none';}
 export function chronosEffect(quality:number,upgrade=0){
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return{kind:'slow' as const,duration:0};
@@ -429,7 +429,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
  const immuneEffects=elementalMatchup(element,target.element).immuneEffects||rockyDefense(target.rocky,q).immuneEffects;
  const casting=bonuses??{damageBonus:state.damageBonus,pushBonus:state.pushBonus,upgrade:state.upgrades[spellId]??0,midnightStone:state.midnightStone,moon:state.amulets.moon};
  const steady=q>=60,moon=steady&&element==='Water'&&casting.moon,twilight=steady&&element==='Nature'&&state.amulets.twilight;
- const rooted=twilight&&spellId==='nature'&&!immuneEffects&&target.element!=='Nature'&&!kingDefending(target)&&random()<.5;
+ const rooted=twilight&&spellId==='nature'&&!rockyDefense(target.rocky,q).immuneEffects&&!kingDefending(target)&&random()<.5;
  const enemies=state.enemies.map(e=>{
   if(e.id!==target.id)return e;
   const rockyFaint=e.rocky&&q<60;
@@ -437,7 +437,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
   const precision=['thistleBush','puddleGuard','water','fire','nature'].includes(spellId)?1e6:1;const damage=Math.round(precision*spellDamage(e,q,spellId,bonus,level,state.time)*damageMultiplier*(1+(casting.midnightStone?midnightBonus(inkUsed):0)))/precision*flash.multiplier;
   const shield=igniteShield(updateShield(e.shield,state.time),element,q,state.time),shieldBurning=spellId!=='sneakyVine'&&(shield?.burnUntil??0)>state.time;
   // Sun grants Hearthspark its burn; Flare Bolt retains only its intrinsic burn.
-  const burnTick=((spellId==='bolt'&&!immuneEffects?burnDamage(q,e.element,e.rocky)*damageMultiplier*amuletDamageMultiplier(q,spellId,state.amulets):0)+(steady&&spellId==='fire'&&state.amulets.sun&&e.element!=='Fire'?Math.round(spellDamage({...e,shield:null,kingOrders:undefined},q,spellId,bonus,level,state.time)*.3)*damageMultiplier/3:0))*(state.fireFriend?1.5:1);
+  const burnTick=((spellId==='bolt'&&!immuneEffects?burnDamage(q,e.element,e.rocky)*damageMultiplier*amuletDamageMultiplier(q,spellId,state.amulets):0)+(steady&&spellId==='fire'&&state.amulets.sun&&e.element!=='Fire'?Math.round(spellDamage({...e,shield:null,kingOrders:undefined},q,spellId,bonus,level,state.time)*.3)*damageMultiplier/3:0))*(state.fireFriend?1.4:1);
   const damageResult=enemyDamage(e,damage),{hp}=damageResult;
   let push=e.push;
   if(hp<=0&&spellId==='puddleGuard')push=null;

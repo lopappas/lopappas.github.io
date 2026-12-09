@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {chargeColor,SPELLS,refillDurationMs,refillInk} from '../src/magic.ts';
+import {chargeColor,SPELLS,refillDurationMs,refillInk,inkCapacity} from '../src/magic.ts';
 import {castVolume,soundSamples,SOUND_RATE,type CastSound} from '../src/sound.ts';
 
 test('charge stays purple until halfway, then uses the recognized element',()=>{
@@ -39,4 +39,17 @@ test('player hurt cue is brief, finite, and silent at its boundaries',()=>{
 test('partial refills progress at one percentage point per 10 milliseconds',()=>{
  for(const initial of [0,40,75,95,55.7]){const duration=refillDurationMs(initial);assert.ok(Math.abs(duration-(100-initial)*10)<1e-9);assert.ok(Math.abs(refillInk(initial,10)-Math.min(100,initial+1))<1e-9);assert.ok(Math.abs(refillInk(initial,duration/2)-(initial+(100-initial)/2))<1e-9);assert.equal(refillInk(initial,duration),100);assert.equal(refillInk(initial,duration+1000),100);}
  assert.equal(refillDurationMs(100),0);assert.equal(refillInk(40,0),40);
+});
+
+test('arbitrary maximum ink refills from empty within one second; Giant Inkwell adds 20 units',()=>{
+ assert.equal(inkCapacity(),100);assert.equal(inkCapacity(true),120);
+ for(const capacity of [100,120,160,250]){
+  for(const percent of [0,.25,.5,.75,1]){
+   const ink=capacity*percent,duration=refillDurationMs(ink,capacity);
+   assert.equal(duration,(1-percent)*1000);
+   assert.equal(refillInk(ink,duration,capacity),capacity);
+   assert.equal(refillInk(ink,duration/2,capacity),(ink+capacity)/2);
+  }
+  assert.equal(refillDurationMs(-2,capacity),1000);assert.equal(refillDurationMs(capacity+5,capacity),0);
+ }
 });

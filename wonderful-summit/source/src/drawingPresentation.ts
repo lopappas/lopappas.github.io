@@ -1,6 +1,7 @@
 /** Independent drawing signals: progress and ink do not invalidate the combat component. */
 export class DrawingPresentation{
- private ink=100;
+ private ink:number;
+ constructor(initialInk=100){this.ink=initialInk;}
  private charge=0;
  private inkListeners=new Set<()=>void>();
  private chargeListeners=new Set<()=>void>();
@@ -11,7 +12,7 @@ export class DrawingPresentation{
  setInk(value:number){if(value===this.ink)return;this.ink=value;this.inkListeners.forEach(fn=>fn());}
  setCharge(value:number){if(value===this.charge)return;this.charge=value;this.chargeListeners.forEach(fn=>fn());}
 }
-export function inkControlBand(value:number){return value<=0?'empty':value>=99.99?'full':'partial';}
+export function inkControlBand(value:number,capacity=100){return value<=0?'empty':value>=capacity-.01?'full':'partial';}
 export type CanvasRect={left:number;top:number;width:number;height:number};
 export class CanvasLayout{
  private rect:CanvasRect|null=null;

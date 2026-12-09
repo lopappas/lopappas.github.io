@@ -501,8 +501,10 @@ export function spellInkColor(progress:number,elementColor?:string){
 }
 export function chargeColor(progress:number,elementColor?:string){return progress>=.5&&elementColor?elementColor:'#d9b9ff';}
 export const REFILL_MS=1000;
-export function refillDurationMs(ink:number){return Math.max(0,100-Math.max(0,Math.min(100,ink)))*10;}
-export function refillInk(ink:number,elapsedMs:number){return Math.min(100,Math.max(0,ink)+Math.max(0,elapsedMs)/10);}
+export const BASE_INK_CAPACITY=100;
+export function inkCapacity(giantInkwell=false){return BASE_INK_CAPACITY+(giantInkwell?20:0);}
+export function refillDurationMs(ink:number,capacity=BASE_INK_CAPACITY){return (capacity-Math.max(0,Math.min(capacity,ink)))/capacity*REFILL_MS;}
+export function refillInk(ink:number,elapsedMs:number,capacity=BASE_INK_CAPACITY){return Math.min(capacity,Math.max(0,ink)+Math.max(0,elapsedMs)*capacity/REFILL_MS);}
 export function isCheckmark(strokes:Strokes){
  if(strokes.length!==1||strokes[0].length<3)return false;
  let points=strokes[0];if(points[0].x>points.at(-1)!.x)points=[...points].reverse();

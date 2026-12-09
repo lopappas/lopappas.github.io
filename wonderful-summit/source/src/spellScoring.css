@@ -79,6 +79,7 @@
  color: #eee0ba;
  font-size: 14px;
 }
+.ending-review-letters .grade-letter { white-space: pre; }
 .ending-scoring-toggle[aria-expanded="true"] .theodora-reveal { background: #456451; }
 .drawing-pair .drawing-grade { display: contents; }
 .best-drawing .drawing-quality { font-size: 14px; color: #ddd2b6; }

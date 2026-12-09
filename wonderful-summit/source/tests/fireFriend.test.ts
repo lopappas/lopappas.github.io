@@ -9,7 +9,7 @@ function field(fireFriend=true){const b=newBattle('active');b.fireFriend=fireFri
 function advance(b:ReturnType<typeof field>,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
 function near(a:number,b:number){assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);}
 test('Fire Friend enters uncommon relic systems, grants once and equips in combat',()=>{
- assert.equal(RELICS.fireFriend.rarity,'Uncommon');assert.equal(RELICS.fireFriend.description,'Increase burn damage by 50%.');
+ assert.equal(RELICS.fireFriend.rarity,'Uncommon');assert.equal(RELICS.fireFriend.description,'Increase burn damage by 40%.');
  assert.ok(ENCYCLOPEDIA_ENTRIES.some(e=>e.id==='fireFriend'&&e.chapter==='relics'));
  const r=applyDeveloperCommand(newRun(),{type:'relic',id:'fireFriend'});assert.ok(r.relics.includes('fireFriend'));assert.equal(acquireRelic(r,'fireFriend').relics.filter(id=>id==='fireFriend').length,1);
  assert.equal(battleForRun(r).fireFriend,true);assert.equal(battleForRun(newRun()).fireFriend,false);
@@ -17,23 +17,23 @@ test('Fire Friend enters uncommon relic systems, grants once and equips in comba
  assert.ok(enterNode(pool,()=>0).stock.some(s=>s.item==='fireFriend'));
  assert.equal(finishBattle({...pool,screen:'battle',node:3},{...newBattle('active'),phase:'victory'},()=>0).reward?.relic,'fireFriend');
 });
-test('Flare Bolt and Sun-Amulet Hearthspark burn get fifty percent more damage before rounding',()=>{
+test('Flare Bolt and Sun-Amulet Hearthspark burn get forty percent more damage before rounding',()=>{
  for(const spell of ['bolt','fire'] as const)for(const quality of [48,59,60,70,80,100])for(const element of ['Neutral','Water','Nature','Fire'] as const){
   const b=field();b.amulets.sun=true;b.upgrades[spell]=1;b.enemies[0].element=element;
   const base=hitWithSpell({...b,fireFriend:false},quality,spell),boost=hitWithSpell(b,quality,spell);
   assert.equal(boost.enemies[0].hp,base.enemies[0].hp);assert.deepEqual(boost.enemies[0].push,base.enemies[0].push);
   if(!base.enemies[0].burn){assert.equal(boost.enemies[0].burn,null);continue;}
-  near(boost.enemies[0].burn!.damage,base.enemies[0].burn!.damage*1.5);
+  near(boost.enemies[0].burn!.damage,base.enemies[0].burn!.damage*1.4);
   assert.equal(boost.enemies[0].burn!.ticks,3);assert.equal(boost.enemies[0].burn!.nextTick,1);
-  const after=advance(boost,3.01);assert.equal(boost.enemies[0].hp-after.enemies[0].hp,Math.round(base.enemies[0].burn!.damage*3*1.5));assert.equal(after.enemies[0].burn,null);
+  const after=advance(boost,3.01);assert.equal(boost.enemies[0].hp-after.enemies[0].hp,Math.round(base.enemies[0].burn!.damage*3*1.4));assert.equal(after.enemies[0].burn,null);
  }
 });
-test('Wonderful neutral Flare Bolt deals 72 burn damage instead of 48',()=>{
- const b=hitWithSpell(field(),100,'bolt');assert.equal(b.enemies[0].burn!.damage,24);assert.equal(b.enemies[0].hp-advance(b,3.01).enemies[0].hp,72);
+test('Wonderful neutral Flare Bolt deals 67 burn damage instead of 48',()=>{
+ const b=hitWithSpell(field(),100,'bolt');near(b.enemies[0].burn!.damage,22.4);assert.equal(b.enemies[0].hp-advance(b,3.01).enemies[0].hp,67);
 });
 test('burn refreshes retain the strongest burn without repeatedly multiplying Fire Friend',()=>{
- let b=hitWithSpell(field(),100,'bolt');b=advance(b,.5);b=hitWithSpell(b,100,'bolt');assert.equal(b.enemies[0].burn!.damage,24);
- b=hitWithSpell(b,48,'bolt');assert.equal(b.enemies[0].burn!.damage,24);assert.equal(b.enemies[0].burn!.ticks,3);
+ let b=hitWithSpell(field(),100,'bolt');b=advance(b,.5);b=hitWithSpell(b,100,'bolt');near(b.enemies[0].burn!.damage,22.4);
+ b=hitWithSpell(b,48,'bolt');near(b.enemies[0].burn!.damage,22.4);assert.equal(b.enemies[0].burn!.ticks,3);
  near(b.enemies[0].burn!.nextTick,1.5);
 });
 test('Fire Friend adds no new burns or shield damage and preserves rocky immunity and Black Flash behavior',()=>{
@@ -45,5 +45,5 @@ test('Fire Friend adds no new burns or shield damage and preserves rocky immunit
 test('Fire Friend boosts bottled burns and continues ticking during freeze',()=>{
  const b=field();b.potions.spellBottle=1;b.bottledSpells=[{spellId:'bolt',quality:100}];
  let cast=advance(drinkPotion(b,'spellBottle'),.7);cast.freezeUntil=20;
- const hp=cast.enemies[0].hp;cast=advance(cast,3.01);assert.equal(hp-cast.enemies[0].hp,72);
+ const hp=cast.enemies[0].hp;cast=advance(cast,3.01);assert.equal(hp-cast.enemies[0].hp,67);
 });

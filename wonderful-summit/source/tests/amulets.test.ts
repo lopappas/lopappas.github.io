@@ -19,11 +19,11 @@ test('Sun adds 15 percent fire damage but grants bonus burn only to Hearthspark'
 test('Moon boosts both water spells before elemental resistance and preserves knockback resistance',()=>{
  for(const id of ['water','wave'] as const)for(const element of ['Neutral','Water','Nature','Fire'] as const){const b=setup(element);b.enemies[0].x=350;const hit=hitWithSpell(b,60,id);assert.equal(hit.enemies[0].hp,1000-spellDamage(b.enemies[0],60,id,1.15));assert.equal(hit.enemies[0].push?.to,Math.min(640,b.enemies[0].x+spellKnockback(60,id,id==='water'?1.15:1,element)*.85));}
 });
-test('Twilight rolls once at 50 percent, roots for 1.5 seconds, and Nature resists roots but takes bonus damage',()=>{
+test('Twilight rolls once at 50 percent, roots for 1.5 seconds, and Nature escapes roots twice as fast but takes bonus damage',()=>{
  for(const id of ['nature'] as const){const b=setup(),hit=hitWithSpell(b,60,id,1,()=>.499);assert.equal(hit.enemies[0].rootUntil,1.5);
  const pushed=advance(hit,.4),held=advance(pushed,1.09);assert.equal(held.enemies[0].x,pushed.enemies[0].x);assert.equal(held.enemies[0].clock,pushed.enemies[0].clock);assert.ok(advance(held,.1).enemies[0].x<held.enemies[0].x);
  assert.equal(hitWithSpell(b,60,id,1,()=>.5).enemies[0].rootUntil,0);
- const nature=hitWithSpell(setup('Nature'),60,id,1,()=>0);assert.equal(nature.enemies[0].rootUntil,0);assert.equal(nature.enemies[0].hp,1000-spellDamage({element:'Nature'},60,id,1.15));
+ const nature=hitWithSpell(setup('Nature'),60,id,1,()=>0);assert.equal(nature.enemies[0].rootUntil,.75);assert.equal(nature.enemies[0].hp,1000-spellDamage({element:'Nature'},60,id,1.15));
  const fire=hitWithSpell(setup('Fire'),60,id,1,()=>0);assert.equal(fire.enemies[0].rootUntil,1.5);
  }
 });
