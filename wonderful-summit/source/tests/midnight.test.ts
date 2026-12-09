@@ -31,7 +31,7 @@ test('ink is retained by projectiles and bottled spells',()=>{
  b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(120-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.20)<1e-8);
 });
 test('Firestorm snapshots its percentage per cast and preserves fractional boosted ticks without causing burns',()=>{
- let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,993.28);assert.equal(b.enemies[0].burn,null);
+ let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,992.8);assert.equal(b.enemies[0].burn,null);
 });
 test('Midnight is available from merchants, elite drops and the live battle relic state',()=>{
  const relics=(Object.keys(RELICS) as Array<keyof typeof RELICS>).filter(id=>id!=='midnightStone');const r={...newRun(),screen:'map' as const,node:2,relics};assert.ok(enterNode(r,()=>0).stock.some(s=>s.item==='midnightStone'));
@@ -63,6 +63,6 @@ test('Midnight never reduces Firestorm damage at any valid ink boost and preserv
   const b=newBattle('active');b.approachAt=1000;b.midnightStone=true;
   Object.assign(b.enemies[0],{element:'Neutral',hp:1000,maxHP:1000});
   const after=advance(launchSpell(b,80,'#fff','firestorm',ink),2.5);
-  assert.ok(Math.abs(1000-after.enemies[0].hp-2.8*(1+bonus))<1e-8);
+  assert.ok(Math.abs(1000-after.enemies[0].hp-3*(1+bonus))<1e-8);
  }
 });

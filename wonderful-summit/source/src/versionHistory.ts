@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.70-alpha", "publishedAt": "2026-12-09T18:29:35Z", "model": "GPT-6.2", "changes": ["Adjusted Firestorm and Drudge Bog damage, Eruption's initial hit, and Snowman's health and knockback across cast qualities."]},
  {"version": "0.5.69-alpha", "publishedAt": "2026-12-09T17:25:45Z", "model": "GPT-6.2", "changes": ["Balanced Eruption, Cursed Twig, Tidalcrest, Flare Bolt, Drudge Bog and Firestorm. Fire enemies can burn at reduced damage. Practice traces hide during spell selection."]},
  {"version": "0.5.68-alpha", "publishedAt": "2026-12-09T16:31:15Z", "model": "GPT-6.2", "changes": ["Rebalanced the Goblin King and Slime Mother, seven spell upgrades/effects and Alchemize rarity odds. Fury is preserved by non-damaging casts and fizzles; Midnight Stone retains fractional damage ticks."]},
  {"version": "0.5.67-alpha", "publishedAt": "2026-12-09T12:42:08Z", "model": "GPT-6.2", "changes": ["Standardized spell, relic and potion names in title case. Knockback requests round to the nearest half unit after applicable modifiers. Miasma Potion lasts 13 seconds and Rejection and Miasma descriptions are updated. Aquaspout and Bramble Leaf deal 110% of base Dewdrop damage; Aquaspout+ gains 20% damage."]},

@@ -12,7 +12,7 @@ export function bogEffect(quality:number,upgrade=0){
  const [lowerQuality,lowerSlow]=BOG_SLOW_BY_QUALITY[upper-1];
  const [upperQuality,upperSlow]=BOG_SLOW_BY_QUALITY[upper];
  const slow=lowerSlow+(upperSlow-lowerSlow)*(castQuality-lowerQuality)/(upperQuality-lowerQuality);
- return{duration:Math.round(((up?u0:d0)+((up?u1:d1)-(up?u0:d0))*t)*1000)/1000,slow:(slow+up*8)/100,damage:damage+up*.5};
+ return{duration:Math.round(((up?u0:d0)+((up?u1:d1)-(up?u0:d0))*t)*1000)/1000,slow:(slow+up*8)/100,damage:damage*.9+up*.5};
 }
 export function extendBog(bog:Bog|null,time:number,portion:Omit<BogPortion,'until'|'hitIds'>):Bog|null{
  const effect=bogEffect(portion.quality,portion.upgrade);if(!effect.duration)return bog;
