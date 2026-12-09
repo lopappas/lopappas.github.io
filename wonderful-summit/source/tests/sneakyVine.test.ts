@@ -15,10 +15,10 @@ test('Sneaky Vine targets only the furthest living, present enemy and breaks tie
  const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[0].hp,1000);assert.equal(hit.enemies[1].hp,973);assert.equal(hit.vineGrab?.targetId,2);assert.equal(hit.projectile,null);
  const tie={...b,enemies:b.enemies.slice(0,2).map(e=>({...e,x:450}))};assert.equal(spellTarget(tie,'sneakyVine')?.id,1);
 });
-test('Sneaky Vine deals 27 at Steady, scales with accuracy and has the normal 25 percent damage upgrade',()=>{
+test('Sneaky Vine deals 27 at Steady, scales with accuracy and has the 20 percent damage upgrade',()=>{
  assert.equal(spellDamage({element:'Neutral'},60,'sneakyVine'),27);assert.equal(spellPower('sneakyVine',44),0);
  let last=0;for(let q=45;q<=100;q++){const damage=spellPower('sneakyVine',q);assert.ok(damage>=last);last=damage;}
- assert.equal(spellUpgradePreview('sneakyVine')?.nextDamage,34);
+ assert.equal(spellUpgradePreview('sneakyVine')?.nextDamage,32);
 });
 test('the vine drags backwards over 0.9 seconds, never exceeds the runway, and expires',()=>{
  let b=launchSpell(field(),60,'green','sneakyVine',0,()=>.99);const e=b.enemies[1];assert.equal(e.push?.ends,.9);assert.ok(e.push!.to>450);assert.ok(e.push!.to<=ENEMY_BACK_X);

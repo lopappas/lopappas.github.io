@@ -158,7 +158,7 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  assert.equal(spellSlow(battle,{...king,leafSlows:[{until:20,amount:.55}]},17),0);
  assert.equal(enemyFrozen(king,20,17),true);
  battle.amulets.twilight=true;
- assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,0);
+ assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,17.1875);
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
  mathEqual(hit.enemies[0].push!.to-king.x,roundKnockback(rawSpellKnockback(80,'water')*.18));

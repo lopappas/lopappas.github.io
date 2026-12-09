@@ -50,7 +50,7 @@ export function rollRewardPotion(random:()=>number=Math.random):Potion{const poo
 export function enemyElementColor(element:Enemy['element']){return element==='Neutral'?'#45474c':ELEMENT_COLORS[element];}
 export const ENCOUNTERS:Record<Encounter,string>={goblinKing:'Goblin King',slime:'Meadow slime',pack:'Elemental pack',elite:'Elite goblin',rock:'Rock slime',shieldPack:'Woodland barricade',mother:'Slime Mother',rockSpider:'Rock and web',rockWebNest:'Rockweb nest',spiderGoblinElite:'Webbed ambush',upperMeadow:'The upper meadow'};
 export const FREEZE_SECONDS=6,UNLIMITED_INK_SECONDS=15,MIASMA_SECONDS=13;
-export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma Potion',icon:'☠',detail:'A dangerous potion that damages all enemies for 13 seconds.'},stellar:{name:'Stellar Potion',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s Healing Potion",icon:'💗',detail:`Restore ${THEODORA_HEALING_HEALTH} health. A homemade gift from Theodora.`},heal:{name:'Healing Potion',icon:'♥',detail:`Restore ${HEALING_POTION_HEALTH} health`},freeze:{name:'Freeze Potion',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless Ink Potion',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection Potion',icon:'✧',detail:'For 15 seconds, take half damage. Enemies that attack you during this time get knocked back farther.'},spellBottle:{name:'Spell in a Bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury Potion',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};
+export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma Potion',icon:'☠',detail:'A dangerous potion that damages all enemies for 13 seconds.'},stellar:{name:'Stellar Potion',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s Healing Potion",icon:'💗',detail:`Restore ${THEODORA_HEALING_HEALTH} health. A homemade gift from Theodora.`},heal:{name:'Healing Potion',icon:'♥',detail:`Restore ${HEALING_POTION_HEALTH} health`},freeze:{name:'Freeze Potion',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless Ink Potion',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection Potion',icon:'✧',detail:'For 15 seconds, take half damage. Enemies that attack you during this time get knocked back farther.'},spellBottle:{name:'Spell in a Bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury Potion',icon:'♨',detail:'Your next damaging spell deals twice as much damage. Make it count.'}};
 export const POTION_FLIGHT_SECONDS=.65,POTION_BREAK_SECONDS=.35;
 export type PotionFlight={spell?:BottledSpell;id:number;potion:Potion;started:number;toX:number;toY:number;applied:boolean};
 export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
@@ -67,7 +67,7 @@ export const GHOST_HAND_AFTERGLOW_SECONDS=.6;
 export type GhostHandCast={spellId:SpellId;quality:80|90|100;castAt:number;cast:boolean};
 export type Battle={magicMissile?:MagicMissile;carvePulse?:CarvePulse;ghostHand?:GhostHandCast;kingRetreat?:{startedAt:number;victoryAt:number};staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;crowdSlowPerEnemy:0.05|0.1;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{
- const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?300:kind==='spider'?100:SLIME_MAX_HP;
+ const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?450:kind==='spider'?100:SLIME_MAX_HP;
  return{id,offspring:false,potionCurseTick:null,potionCurseUntil:0,curseTick:null,kind,initialElement:element,readyAt:0,rocky,shield:null,chronosStartedAt:0,stunStartedAt:0,spawnAt:0,element,hp:maxHP,maxHP,x,clock:0,attackAt:null,nextAttackAt:0,hurtUntil:0,push:null,leafSlows:[],slowUntil:0,rootUntil:0,chronosSlowUntil:0,stunUntil:0,burn:null};}
 export function createGoblinKing():Enemy{return{...enemy(1,'Neutral',580,'goblin'),goblinKing:true,kingOrders:newKingOrders(),hp:800,maxHP:800};}
 function kingDamageMultiplier(target:KingState){return kingDefending(target)?.7:1;}
@@ -103,7 +103,7 @@ export function rockyDefense(rocky:boolean,quality:number){return !rocky||qualit
 type SpellDamageTarget=Pick<Enemy,'element'>&Partial<Pick<Enemy,'rocky'|'shield'|'kingOrders'>>;
 function sporeTickDamage(target:SpellDamageTarget,quality:number,damage:number,time:number){
  return Math.round(1e6*damage*rockyDefense(!!target.rocky,quality).damage
-  *shieldProtection(target.shield,time)*kingDamageMultiplier(target))/1e6;
+  *kingDamageMultiplier(target))/1e6;
 }
 export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=1,upgrade=0,time=0){
  return sporeTickDamage(target,quality,shroomySporePower(quality,upgrade)*bonus,time);
@@ -223,7 +223,7 @@ function stormRain(state:Battle,time:number):Battle{
    const e=old.kind==='mother'?{...old,element:ELEMENTS[(ELEMENTS.indexOf(old.initialElement as Element)+Math.floor((tick+1e-9)/15))%3]}:old;
    const oldShield=updateShield(e.shield,tick);
    const damage=firestormTickDamage({...e,shield:oldShield},portion.quality,portion.damageBonus,portion.baseDamage===firestormBaseDamage(1)?1:0,portion.multiplier,tick);
-   const boostedDamage=portion.midnightBonus?Math.floor(damage*(1+portion.midnightBonus)+1e-9):damage;
+   const boostedDamage=damage*(1+portion.midnightBonus);
    const shield=igniteShield(oldShield,'Fire',portion.quality,tick),ignited=shield!==oldShield;
    const damageResult=enemyDamage(e,boostedDamage,true),{hp}=damageResult;
    return{...e,...damageResult,shield:shield??e.shield,hurtUntil:time+.15,push:hp===0||ignited?null:e.push,attackAt:hp===0||ignited?null:e.attackAt};
@@ -281,7 +281,7 @@ function advanceMagma(state:Battle,time:number):Battle{
  });
  return {...state,enemies,magma};
 }
-export function twilightRootDuration(enemy:Pick<Enemy,'kind'|'goblinKing'|'element'>){return (enemy.kind==='mother'||enemy.goblinKing? .75 : 1.5)*(enemy.element==='Nature'?.5:1);}
+export function twilightRootDuration(enemy:Pick<Enemy,'kind'|'goblinKing'|'element'|'kingOrders'>){return (enemy.kind==='mother'||enemy.goblinKing? .75 : 1.5)*(enemy.element==='Nature'?.5:1)*(kingDefending(enemy)?.25:1);}
 export function eliteRush(e:Enemy){if(e.kind!=='goblin'||e.goblinKing)return 'none';const cycle=e.clock%10;return cycle>=6&&cycle<7?'warning':cycle>=7&&cycle<9?'rush':'none';}
 export function chronosEffect(quality:number,upgrade=0){
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return{kind:'slow' as const,duration:0};
@@ -350,7 +350,7 @@ export function fizzleSpell(state:Battle):Battle{
  const damage=shatter?25:10,push=shatter?ENEMY_RUNWAY_SIZE*.75:25;
  const live=new Set(presentEnemies(state).map(e=>e.id));
  const enemies=burst?state.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,damage),hurtUntil:state.time+.25,attackAt:kingDefending(e)?e.attackAt:null,push:enemyKnockback(state,e,push)}:e):state.enemies;
- return resolveBattleOutcome({...resetBlackFlash(state),enemies,sphereShatteredAt:shatter?state.time:state.sphereShatteredAt,furyReady:false,stellarReady:false,castingRelics:{...state.castingRelics,sphere:false,stardust:state.castingRelics.stardust||shatter,steadyCasts:0,stardustUsed:state.castingRelics.stardustUsed||burst}});
+ return resolveBattleOutcome({...resetBlackFlash(state),enemies,sphereShatteredAt:shatter?state.time:state.sphereShatteredAt,stellarReady:false,castingRelics:{...state.castingRelics,sphere:false,stardust:state.castingRelics.stardust||shatter,steadyCasts:0,stardustUsed:state.castingRelics.stardustUsed||burst}});
 }
 const BLACK_FLASH_SPELLS:SpellId[]=['water','fire','nature','wave','bolt','leaf','tidalcrest','sneakyVine','torrent','flameBlade'];
 function resetBlackFlash(state:Battle):Battle{return state.blackFlash.chain?{...state,blackFlash:{...state.blackFlash,chain:false}}:state;}
@@ -433,7 +433,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
  const immuneEffects=elementalMatchup(element,target.element).immuneEffects||rockyDefense(target.rocky,q).immuneEffects;
  const casting=bonuses??{damageBonus:state.damageBonus,pushBonus:state.pushBonus,upgrade:state.upgrades[spellId]??0,midnightStone:state.midnightStone,moon:state.amulets.moon};
  const steady=q>=60,moon=steady&&element==='Water'&&casting.moon,twilight=steady&&element==='Nature'&&state.amulets.twilight;
- const rooted=twilight&&spellId==='nature'&&!rockyDefense(target.rocky,q).immuneEffects&&!kingDefending(target)&&random()<.5;
+ const rooted=twilight&&spellId==='nature'&&!rockyDefense(target.rocky,q).immuneEffects&&random()<.5;
  const enemies=state.enemies.map(e=>{
   if(e.id!==target.id)return e;
   const rockyFaint=e.rocky&&q<60;
@@ -492,8 +492,9 @@ function resolveBattleOutcome(state:Battle):Battle{
 export const SPELL_COOLDOWNS:Partial<Record<SpellId,number>>={snowman:GUARDIAN_COOLDOWN,scorchy:GUARDIAN_COOLDOWN,shroomy:GUARDIAN_COOLDOWN,torrent:12,sneakyVine:12,chronos:30,carve:CARVE_COOLDOWN,firestorm:12,eruption:15,bog:15,tidalcrest:12,puddleGuard:10,thistleBush:12,flameBlade:8};
 export function spellCooldownRemaining(state:Battle,id:SpellId){if(state.cooldownsDisabled)return 0;const remaining=(state.cooldowns[id]??0)-state.time;return remaining>1e-9?remaining:0;}
 export function staleMultiplier(state:Battle,id:SpellId){return state.staleSpellsEnabled&&state.stale.spellId===id&&state.stale.count>=3?.75:1;}
-export function releaseMultiplier(state:Battle,spellId:SpellId,source:'cast'|'bottle'|'ghost'='cast'){const element=SPELLS.find(s=>s.id===spellId)!.element;return(source==='cast'?staleMultiplier(state,spellId):1)*(state.castingRelics.sphere?1.15:1)*(1+robesBonus(state)/100)*(source==='cast'&&state.furyReady?2:1)*(state.lotus&&state.lotusReady&&!['chronos','puddleGuard','alchemize','constellation'].includes(spellId)?1.25:1)*(state.colorful&&state.lastElement!==null&&element!==state.lastElement?1.15:1);}
-export function releaseSpell(state:Battle,spellId:SpellId,source:'cast'|'bottle'|'ghost'='cast'){return{...state,stale:source==='cast'&&state.staleSpellsEnabled?{spellId,count:state.stale.spellId===spellId?state.stale.count+1:1}:state.stale,cooldowns:!state.cooldownsDisabled&&source!=='bottle'&&SPELL_COOLDOWNS[spellId]?{...state.cooldowns,[spellId]:state.time+SPELL_COOLDOWNS[spellId]!}:state.cooldowns,furyReady:source==='cast'?false:state.furyReady,lotusReady:!['chronos','puddleGuard','alchemize','constellation'].includes(spellId)?false:state.lotusReady,lastElement:SPELLS.find(s=>s.id===spellId)!.element};}
+export function isDamagingSpell(spellId:SpellId){return !['chronos','alchemize','constellation'].includes(spellId);}
+export function releaseMultiplier(state:Battle,spellId:SpellId,source:'cast'|'bottle'|'ghost'='cast'){const element=SPELLS.find(s=>s.id===spellId)!.element;return(source==='cast'?staleMultiplier(state,spellId):1)*(state.castingRelics.sphere?1.15:1)*(1+robesBonus(state)/100)*(source==='cast'&&state.furyReady&&isDamagingSpell(spellId)?2:1)*(state.lotus&&state.lotusReady&&!['chronos','puddleGuard','alchemize','constellation'].includes(spellId)?1.25:1)*(state.colorful&&state.lastElement!==null&&element!==state.lastElement?1.15:1);}
+export function releaseSpell(state:Battle,spellId:SpellId,source:'cast'|'bottle'|'ghost'='cast'){return{...state,stale:source==='cast'&&state.staleSpellsEnabled?{spellId,count:state.stale.spellId===spellId?state.stale.count+1:1}:state.stale,cooldowns:!state.cooldownsDisabled&&source!=='bottle'&&SPELL_COOLDOWNS[spellId]?{...state.cooldowns,[spellId]:state.time+SPELL_COOLDOWNS[spellId]!}:state.cooldowns,furyReady:source==='cast'&&isDamagingSpell(spellId)?false:state.furyReady,lotusReady:!['chronos','puddleGuard','alchemize','constellation'].includes(spellId)?false:state.lotusReady,lastElement:SPELLS.find(s=>s.id===spellId)!.element};}
 export function launchSpell(state:Battle,quality:number,color:string,spellId:SpellId='water',inkUsed=0,random:()=>number=Math.random):Battle{
  return launchGradedSpell(state,{rawQuality:quality,quality:effectiveAccuracy(state,quality)},color,spellId,inkUsed,random);
 }
@@ -595,7 +596,7 @@ export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
 }
 
 function enemyContactDamage(enemy:Enemy,target:'player'|'guardian'){
- if(enemy.goblinKing)return (target==='player'?15:34)*(1+kingBonuses(enemy).damage/100);
+ if(enemy.goblinKing)return (target==='player'?15:20)*(1+kingBonuses(enemy).damage/100);
  // Guardian contact uses its existing distinct base damage. Neither target
  // takes extra damage from later trail nodes.
  if(target==='guardian')return enemy.kind==='spider'?10:enemy.kind==='mother'?20:enemy.offspring?12:enemy.kind==='goblin'?18:12;
@@ -629,7 +630,7 @@ function applyKingEvent(state:Battle,king:Enemy,orders:KingOrders,time:number,ra
  const kingOrders=chooseKingCommand(orders,king.maxHP-king.hp,time,random);
  let changed={...king,kingOrders};
  if(kingOrders.holdUntil)changed={...changed,push:null,attackAt:null};
- if(kingOrders.command==='defense')changed={...changed,leafSlows:[],slowUntil:0,chronosSlowUntil:0,rootUntil:0};
+ if(kingOrders.command==='defense')changed={...changed,leafSlows:[],slowUntil:0,chronosSlowUntil:0,rootUntil:king.rootUntil>time?time+(king.rootUntil-time)*.25:0};
  return {...state,enemies:replace(changed)};
 }
 
@@ -792,7 +793,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   }
   if(e.x>reach+1e-9){e.attackAt=null;return e;}
   if(e.attackAt===null){
-   if(e.clock>=e.nextAttackAt)e.attackAt=e.clock+(e.kind==='goblin'?.65:ATTACK_WINDUP);
+   if(e.clock>=e.nextAttackAt)e.attackAt=e.clock+(e.goblinKing?.58:e.kind==='goblin'?.65:ATTACK_WINDUP);
   }else if(e.clock>=e.attackAt){
    const damage=enemyContactDamage(e,'player');
    const incoming=Math.round(damage*(kingDefending(e)?.8:1)*(next.rejectionUntil>time?.5:1));
@@ -870,7 +871,7 @@ export function alchemizeBlockReason(state:Battle,fromBottle=false,ignoreFlight=
 }
 export function rollAlchemizePotion(quality:number,random:()=>number=Math.random):Potion|null{
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return null;
- const rareChance=quality>=80?1:quality>=70?.25:quality>=60?.1:0;
+ const rareChance=quality>=80?1:quality>=70?.5:quality>=60?.1:0;
  const roll=random(),rare=rareChance===1||(rareChance>0&&roll<rareChance),pool=rare?RARE_POTIONS.filter(id=>id!=='spellBottle'):COMMON_POTIONS.filter(id=>quality>=70||id!=='heal');
  return pool[Math.max(0,Math.min(pool.length-1,Math.floor(random()*pool.length)))];
 }
@@ -986,7 +987,7 @@ function advanceScorchyDeaths(state:Battle):Battle{
     const damage=2*spellDamage(enemy,death.quality,'scorchy',death.damageBonus,death.upgrade,burstAt);
     const damageResult=enemyDamage(enemy,damage),{hp}=damageResult;
     return {...enemy,...damageResult,attackAt:null,push:hp===0?null:enemy.push,hurtUntil:burstAt+.25,
-     impactStunUntil:Math.max(enemy.impactStunUntil??0,burstAt+kingStunDuration(enemy,1))};
+     impactStunUntil:Math.max(enemy.impactStunUntil??0,burstAt+kingStunDuration(enemy,death.upgrade>=1?1.2:1))};
    });
    return [{...death,exploded:true}];
   }

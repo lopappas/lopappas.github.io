@@ -33,10 +33,10 @@ test('starter spell knockback is reduced by 35 percent across the base curve',()
  }
 });
 
-test('Aquaspout and Bramble Leaf deal 110% of base Dewdrop at every cast quality with their respective 20% and 25% upgrades',()=>{
+test('Aquaspout and Bramble Leaf deal 110% of base Dewdrop at every cast quality with their 20% upgrades',()=>{
  for(let q=45;q<=100;q++){
   const base=spellDamage({element:'Neutral'},q,'water');
-  for(const [id,upgrade] of [['wave',1.2],['leaf',1.25]] as const){
+  for(const [id,upgrade] of [['wave',1.2],['leaf',1.2]] as const){
    for(const level of [0,1]){
     const expected=Math.round(base*1.1*(level?upgrade:1)*1e6)/1e6;
     assert.equal(spellDamage({element:'Neutral'},q,id,1,level),expected);
@@ -48,7 +48,7 @@ test('Aquaspout and Bramble Leaf deal 110% of base Dewdrop at every cast quality
   }
  }
  assert.equal(spellUpgradePreview('wave')?.nextBonus,20);
- assert.equal(spellUpgradePreview('leaf')?.nextBonus,25);
+ assert.equal(spellUpgradePreview('leaf')?.nextBonus,20);
 });
 
 test('knockback rounds to nearest half unit, including quarter-unit ties',()=>{

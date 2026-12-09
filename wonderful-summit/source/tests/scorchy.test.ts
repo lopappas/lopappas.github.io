@@ -180,7 +180,7 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
 });
 
 test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of damage within its base or upgraded radius',()=>{
- assert.deepEqual(spellUpgradePreview('scorchy')?.blastRadius,{current:78,next:93.6});
+ assert.deepEqual(spellUpgradePreview('scorchy')?.blastRadius,{current:80,next:100});
  for(const upgrade of [0,1]){
   const field=newBattle('active','pack',()=>0);
   field.upgrades.scorchy=upgrade;
@@ -198,9 +198,9 @@ test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of
   const blast=advance(battle,.01);
   const expected=upgrade?[160,160,160,200]:[164,164,200,200];
   assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),expected);
-  assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-2.51)<1e-9);
-  assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-2.51)<1e-9);
-  if(upgrade)assert.ok(Math.abs(blast.enemies[2].impactStunUntil!-2.51)<1e-9);
+  assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-(upgrade?2.71:2.51))<1e-9);
+  assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-(upgrade?2.71:2.51))<1e-9);
+  if(upgrade)assert.ok(Math.abs(blast.enemies[2].impactStunUntil!-(upgrade?2.71:2.51))<1e-9);
   else assert.equal(blast.enemies[2].impactStunUntil,undefined);
   assert.equal(blast.enemies[3].impactStunUntil,undefined);
   assert.deepEqual(guardianAttackCues(battle,blast),['scorchyExplosion']);

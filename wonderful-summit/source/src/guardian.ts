@@ -22,8 +22,8 @@ export const SHROOMY_MAX_STACKS = 2;
 export const SHROOMY_SPORE_STUN_SECONDS = .3;
 export const SCORCHY_FALL_SECONDS = .3;
 export const SCORCHY_ROLL_SECONDS = 1.2;
-const SCORCHY_BLAST_RADIUS = 78;
-export function scorchyBlastRadius(upgrade=0){return SCORCHY_BLAST_RADIUS*(upgrade>=1?1.2:1);}
+const SCORCHY_BLAST_RADIUS = 80;
+export function scorchyBlastRadius(upgrade=0){return SCORCHY_BLAST_RADIUS*(upgrade>=1?1.25:1);}
 export const SCORCHY_BLAST_VISUAL_SECONDS = .45;
 
 export type ScorchyDeath = {

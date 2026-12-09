@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.68-alpha", "publishedAt": "2026-12-09T16:31:15Z", "model": "GPT-6.2", "changes": ["Rebalanced the Goblin King and Slime Mother, seven spell upgrades/effects and Alchemize rarity odds. Fury is preserved by non-damaging casts and fizzles; Midnight Stone retains fractional damage ticks."]},
  {"version": "0.5.67-alpha", "publishedAt": "2026-12-09T12:42:08Z", "model": "GPT-6.2", "changes": ["Standardized spell, relic and potion names in title case. Knockback requests round to the nearest half unit after applicable modifiers. Miasma Potion lasts 13 seconds and Rejection and Miasma descriptions are updated. Aquaspout and Bramble Leaf deal 110% of base Dewdrop damage; Aquaspout+ gains 20% damage."]},
  {"version": "0.5.66-alpha", "publishedAt": "2026-12-09T12:22:50Z", "model": "GPT-6.2", "changes": ["Encyclopedia removes Field notes and styles its entry back link as a button. Firestorm cooldown is 12 seconds. Torrent knockback is 4 bars; Eruption and Flame Blade damage 5, Cursed Twig damage 4, Snowman damage 2, Shroomy damage 3."]},
  {"version": "0.5.65-alpha", "publishedAt": "2026-12-09T11:45:32Z", "model": "GPT-6.2", "changes": ["Revealed Encyclopedia spell entries show rarity and the supplied colored element icon above the sigil."]},

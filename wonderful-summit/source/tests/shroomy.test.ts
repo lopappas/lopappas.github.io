@@ -1,3 +1,4 @@
+import {woodenShield} from '../src/shields.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTACT_X,launchSpell,newBattle,shroomyTickDamage,spellCooldownRemaining,spellDamage,spellKnockback,spellSlow,stepBattle,type Battle} from '../src/battle.ts';
@@ -157,4 +158,12 @@ test('guardian audio plays once at launch for Scorchy and Snowman and on spore i
   const samples=soundSamples(cue);
   assert.ok(samples.every(Number.isFinite)&&samples.some(value=>Math.abs(value)>.1));
  }
+});
+
+test('spore ticks ignore wooden shield protection in preview and combat',()=>{
+ const fresh=field(CONTACT_X+140);fresh.enemies[0].shield=woodenShield();
+ assert.equal(shroomyTickDamage(fresh.enemies[0],80),shroomyTickDamage({element:'Neutral'},80));
+ const hit=at(cast(fresh),1.33);
+ assert.equal(hit.enemies[0].hp,196.864717);
+ assert.ok(hit.enemies[0].shield);
 });

@@ -56,14 +56,14 @@ test('ground spells snapshot upgrades/relic multipliers and stale casts, and pau
  let b=field([350]);b.staleSpellsEnabled=true;b.damageBonus=2;b.upgrades.thistleBush=1;
  for(let i=0;i<4;i++){if(i)b=advance(b,15);b=launchSpell(b,60,'#fff','thistleBush');}
  b.damageBonus=1;b.upgrades={};const hp=b.enemies[0].hp;b=advance(b,.5);
- assert.ok(Math.abs(hp-b.enemies[0].hp-3.975)<1e-8);assert.equal(b.thistle!.spent,3.975);
+ assert.ok(Math.abs(hp-b.enemies[0].hp-4.5)<1e-8);assert.equal(b.thistle!.spent,4.5);
  for(const phase of ['ready','victory','defeat'] as const){const paused={...b,phase};assert.equal(stepBattle(paused,1),paused);}
  assert.equal(newBattle('active').thistle,null);assert.equal(newBattle('active').puddle,null);
 });
 test('all new spells retain elemental, rocky and shield defenses and upgrade damage scaling',()=>{
  for(const id of ids)for(const q of [45,60,70,100]){
   const base=nearDamage(id,q),precision=id==='flameBlade'?1:1e6;
-  assert.equal(spellDamage({element:'Neutral'},q,id,1,1),Math.round((id==='thistleBush'?base+.4:id==='puddleGuard'?base:base*1.15)*precision)/precision);
+  assert.equal(spellDamage({element:'Neutral'},q,id,1,1),Math.round((id==='thistleBush'?base+.75:id==='puddleGuard'?base:base*1.2)*precision)/precision);
   const rock=q<60?.5:q<70?.75:1;
   assert.equal(spellDamage({element:'Neutral',rocky:true},q,id),Math.round(base*rock*precision)/precision);
   assert.equal(spellKnockback(q,id,1,'Neutral',true),roundKnockback(nearKnockback(id,q)*(q<60?0:rock)));
@@ -195,16 +195,16 @@ test('Puddle upgrade snapshots a 20 percent knockback bonus and Flame Blade reac
  const blade=launchSpell(field([435,435.01,600]),100,'#fff','flameBlade');assert.ok(blade.enemies[0].hp<10000);assert.equal(blade.enemies[1].hp,10000);
 });
 
-test('Thistle upgrade adds 0.4 per tick and 15 percent actual-damage budget at every quality',()=>{
+test('Thistle upgrade adds 0.75 per tick and 15 percent actual-damage budget at every quality',()=>{
  for(let q=45;q<=100;q++){
   const base=spellDamage({element:'Neutral'},q,'thistleBush');
-  assert.ok(Math.abs(spellDamage({element:'Neutral'},q,'thistleBush',1,1)-base-.4)<1e-8);
+  assert.ok(Math.abs(spellDamage({element:'Neutral'},q,'thistleBush',1,1)-base-.75)<1e-8);
   const normal=thistleStats(q),upgraded=thistleStats(q,1);
   assert.equal(upgraded.range,normal.range);assert.ok(Math.abs(upgraded.budget-normal.budget*1.15)<1e-6);
   assert.equal(spellDamage({element:'Neutral'},q,'thistleBush',1,99),spellDamage({element:'Neutral'},q,'thistleBush',1,1));
  }
  const preview=spellUpgradePreview('thistleBush')!;
- assert.equal(preview.currentDamage,2.25);assert.equal(preview.nextDamage,2.65);
+ assert.equal(preview.currentDamage,2.25);assert.equal(preview.nextDamage,3);
  assert.equal(preview.currentThreshold,70);assert.equal(preview.nextThreshold,80.5);
  assert.deepEqual(preview.thornSlow,{current:20,next:25});
 });

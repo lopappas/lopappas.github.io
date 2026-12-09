@@ -30,7 +30,7 @@ test('Alchemize uses one symmetrical outline in Practice and full-catalog scorin
  }
 });
 test('every tier rolls the exact common/higher-tier odds, with healing only from Beautiful upwards',()=>{
- for(const [q,rare] of [[45,0],[59,0],[60,100],[69,100],[70,250],[79,250],[80,1000],[100,1000]]){
+ for(const [q,rare] of [[45,0],[59,0],[60,100],[69,100],[70,500],[79,500],[80,1000],[100,1000]]){
   let higher=0;for(let i=0;i<1000;i++){let n=0;const result=rollAlchemizePotion(q,()=>n++?.5:(i+.5)/1000)!;assert.notEqual(result,'spellBottle');if(RARE_POTIONS.includes(result))higher++;else{assert.ok(COMMON_POTIONS.includes(result));if(q<70)assert.notEqual(result,'heal');}}assert.equal(higher,rare);
  }
  for(const q of [0,44,NaN,Infinity])assert.equal(rollAlchemizePotion(q),null);

@@ -54,9 +54,9 @@ test('direct hits apply grade-based knockback including Sneaky Vine and interrup
   if(expected){assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,king.x+expected))<1e-8,`${id} ${q}`);assert.equal(hit.enemies[0].attackAt,null);}
  }
 });
-test('King attacks for exactly 15 damage with normal goblin timing and produces normal boss rewards on victory',()=>{
+test('King attacks for exactly 15 damage with a 0.58 second windup and produces normal boss rewards on victory',()=>{
  let b=field();b.approachAt=0;b.difficulty=1.2;b.enemies[0].x=CONTACT_X;
- b=stepBattle(b,.01);assert.equal(b.enemies[0].attackAt,.66);b=advance(b,.64);assert.equal(b.playerHP,70);b=advance(b,.02);assert.equal(b.playerHP,55);
+ b=stepBattle(b,.01);assert.equal(b.enemies[0].attackAt,.59);b=advance(b,.57);assert.equal(b.playerHP,70);b=advance(b,.02);assert.equal(b.playerHP,55);
  const slain=hitWithSpell({...field(),enemies:[{...field().enemies[0],hp:1}]},100,'water');
  assert.equal(slain.phase,'active');assert.equal(slain.kingRetreat?.startedAt,slain.time);
  assert.equal(advance(slain,.5).phase,'active');
@@ -88,4 +88,12 @@ test('Bolt and Sun burns apply Defense once per tick and retain full-strength sn
   const tick=(Math.round(burn.damage*3)-Math.round(burn.damage*2))*.7;
   const after=advance(hit,1);assert.ok(Math.abs(after.enemies[0].hp-(hit.enemies[0].hp-tick))<1e-8,`${id} tick at ${q}`);
  }
+});
+
+test('Goblin King deals 30 base contact damage to guardians after their incoming-damage multiplier',()=>{
+ const b=newBattle('active','goblinKing');b.approachAt=0;b.enemies[0].x=CONTACT_X+8;
+ const summoned=launchSpell(b,80,'#fff','snowman');
+ const hp=summoned.snowman!.hp;
+ const hit=stepBattle(summoned,.01);
+ assert.ok(Math.abs(hp-hit.snowman!.hp-30)<1e-8);
 });

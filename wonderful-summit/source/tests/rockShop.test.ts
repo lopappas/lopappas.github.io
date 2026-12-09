@@ -67,7 +67,7 @@ test('Steady rocky defense reduces damage and knockback by exactly 25 percent be
   const expected=spell.id==='eruption'?10:roundKnockback(rawSpellKnockback(q,spell.id,1,'Neutral')*mult);
   assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,e.x+expected))<1e-8);
   const factor=spell.id==='bolt'?1.3:spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:1;
-  const precision=['water','fire','nature','eruption','wave','leaf'].includes(spell.id)?1e6:1;assert.equal(spellDamage(e,q,spell.id,1.15,2),Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id,q)*factor*1.15*(spell.id==='eruption'?1.136:['water','fire','nature','bolt','wave'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.15:1.25)*mult)/precision);
+  const precision=['water','fire','nature','eruption','wave','leaf'].includes(spell.id)?1e6:1;assert.equal(spellDamage(e,q,spell.id,1.15,2),Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id,q)*factor*1.15*(spell.id==='eruption'?1.136:['water','fire','nature','bolt','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.15:1.25)*mult)/precision);
  }
 });
 test('rocky Faint immunity never applies or refreshes statuses, and does not cleanse earlier good casts',()=>{

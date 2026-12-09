@@ -30,15 +30,15 @@ test('ink is retained by projectiles and bottled spells',()=>{
  let r={...newRun(),pendingBottle:true,potions:{heal:0,freeze:0,ink:0,spellBottle:1},relics:['midnightStone' as const]};const sealed=sealBottle(r,{spellId:'water',quality:60,inkUsed:50});assert.equal(sealed.bottledSpells[0].inkUsed,50);
  b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(120-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.20)<1e-8);
 });
-test('Firestorm snapshots its percentage per cast and floors boosted ticks without causing burns',()=>{
- let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,994);assert.equal(b.enemies[0].burn,null);
+test('Firestorm snapshots its percentage per cast and preserves fractional boosted ticks without causing burns',()=>{
+ let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,993.28);assert.equal(b.enemies[0].burn,null);
 });
 test('Midnight is available from merchants, elite drops and the live battle relic state',()=>{
  const relics=(Object.keys(RELICS) as Array<keyof typeof RELICS>).filter(id=>id!=='midnightStone');const r={...newRun(),screen:'map' as const,node:2,relics};assert.ok(enterNode(r,()=>0).stock.some(s=>s.item==='midnightStone'));
  const reward=finishBattle({...r,screen:'battle',node:3},{...newBattle('active'),phase:'victory'},()=>0).reward;assert.equal(reward?.relic,'midnightStone');assert.equal(battleForRun({...newRun(),relics:['midnightStone']}).midnightStone,true);
 });
-test('Fury is spent by completed fizzles and non-damaging spells; cancellations alone do not spend it',()=>{
- let b=newBattle('active');b.furyReady=true;assert.equal(fizzleSpell(b).furyReady,false);assert.equal(fizzleSpell({...b,phase:'ready'}).furyReady,true);assert.equal(launchSpell(b,12,'#fff').furyReady,false);assert.equal(launchSpell(b,70,'#fff','chronos').furyReady,false);
+test('Fury is preserved by completed fizzles, non-damaging spells and cancellations',()=>{
+ let b=newBattle('active');b.furyReady=true;assert.equal(fizzleSpell(b).furyReady,true);assert.equal(fizzleSpell({...b,phase:'ready'}).furyReady,true);assert.equal(launchSpell(b,12,'#fff').furyReady,true);assert.equal(launchSpell(b,70,'#fff','chronos').furyReady,true);
  b.potions.spellBottle=1;b.bottledSpells=[{spellId:null,quality:20}];assert.equal(advance(drinkPotion(b,'spellBottle'),.66).furyReady,true);
 });
 test('first victory and every third victory afterward offer two distinct unknown spells, or all remaining spells when fewer exist',()=>{
@@ -56,4 +56,13 @@ test('upper meadow has one random slime plus a separately rolled shield slime ar
 });
 test('target caret is thicker, non-elemental dark gray, and retains its palette boundary',()=>{
  assert.equal(enemyElementColor('Neutral'),'#45474c');const markup=renderToStaticMarkup(React.createElement('svg',null,React.createElement(TargetCaret,{element:'Neutral'})));assert.ok(markup.includes('stroke-width="4.5"'));assert.ok(markup.includes('stroke="#45474c"'));
+});
+
+test('Midnight never reduces Firestorm damage at any valid ink boost and preserves fractional ticks',()=>{
+ for(const [ink,bonus] of [[0,.03],[20,.05],[30,.07],[35,.1],[40,.15],[45,.2]]){
+  const b=newBattle('active');b.approachAt=1000;b.midnightStone=true;
+  Object.assign(b.enemies[0],{element:'Neutral',hp:1000,maxHP:1000});
+  const after=advance(launchSpell(b,80,'#fff','firestorm',ink),2.5);
+  assert.ok(Math.abs(1000-after.enemies[0].hp-2.8*(1+bonus))<1e-8);
+ }
 });

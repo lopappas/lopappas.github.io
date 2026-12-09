@@ -15,7 +15,7 @@ test('target caret retains its element color throughout partial and full Chronos
 test('each merchant guarantees a rare potion and prices all common/rare and fallback offers correctly',()=>{
  for(const node of ROUTE.flatMap((n,i)=>n.kind==='shop'?[i]:[]))for(const roll of [0,.2,.5,.7,.999])for(const all of [false,true]){const r=enterNode({...newRun(),screen:'map',node,spells:all?SPELLS.map(s=>s.id):newRun().spells},()=>roll);const bottles=r.stock.filter(s=>s.kind==='potion');assert.ok(bottles.some(s=>RARE_POTIONS.includes(s.item as any)));for(const s of bottles)assert.equal(s.price,RARE_POTIONS.includes(s.item as any)?36:18);assert.equal(r.stock.length,5);assert.equal(new Set(r.stock.map(s=>s.id)).size,5);}
  for(const id of COMMON_POTIONS)assert.equal(potionPrice(id),18);for(const id of RARE_POTIONS)assert.equal(potionPrice(id),36);
- assert.deepEqual([...RARE_POTIONS].sort(),['fury','miasma','rejection','spellBottle']);assert.equal(POTIONS.fury.detail,'Your next spell deals twice as much damage. Make it count.');
+ assert.deepEqual([...RARE_POTIONS].sort(),['fury','miasma','rejection','spellBottle']);assert.equal(POTIONS.fury.detail,'Your next damaging spell deals twice as much damage. Make it count.');
 });
 test('reward rarity is exactly 70 percent common / 30 percent rare; selection within each tier is uniform',()=>{
  let common=0,rare=0;for(let i=0;i<1000;i++){let call=0;const id=rollRewardPotion(()=>call++===0?(i+.5)/1000:.5);if(COMMON_POTIONS.includes(id))common++;else rare++;}assert.equal(common,700);assert.equal(rare,300);
@@ -30,14 +30,14 @@ test('Fury activates on potion impact and consumes on release, doubling only the
  b=advance(b,.3);b=launchSpell(b,69,'#fff',id);assert.equal(b.projectile?.damageMultiplier,1);
  }
 });
-test('fizzles consume Fury while cancelled/blocked launches and earlier in-flight spells preserve it',()=>{
- let b=setup();b.furyReady=true;assert.equal(launchSpell(b,47,'#fff').furyReady,false);assert.equal(launchSpell({...b,phase:'ready'},80,'#fff').furyReady,true);assert.equal(launchSpell({...b,enemies:[]},80,'#fff').furyReady,false);
+test('Fury is preserved by fizzles, cancelled/blocked launches and earlier in-flight spells',()=>{
+ let b=setup();b.furyReady=true;assert.equal(launchSpell(b,44,'#fff').furyReady,true);assert.equal(launchSpell({...b,phase:'ready'},80,'#fff').furyReady,true);assert.equal(launchSpell({...b,enemies:[]},80,'#fff').furyReady,true);
  b=launchSpell(setup(),60,'#fff');b.potions.fury=1;b=drinkPotion(b,'fury');b=advance(b,.66);assert.equal(b.furyReady,true);assert.equal(10000-b.enemies[0].hp,spellDamage({element:'Neutral'},60,'water'));
  b.potions.spellBottle=1;b.bottledSpells=[{spellId:null,quality:15}];b=advance(drinkPotion(b,'spellBottle'),.66);assert.equal(b.furyReady,true);
 });
-test('Fury skips stored spells and is consumed by a drawn zero-damage Chronos without increasing durations',()=>{
+test('Fury skips stored spells and drawn zero-damage Chronos without increasing durations',()=>{
  let b=setup();b.furyReady=true;b.potions.spellBottle=1;b.bottledSpells=[{spellId:'fire',quality:60}];b=advance(drinkPotion(b,'spellBottle'),.66);assert.equal(b.furyReady,true);assert.equal(10000-b.enemies[0].hp,spellDamage({element:'Neutral'},60,'fire'));
- b=setup();b.furyReady=true;b=advance(launchSpell(b,70,'#fff','chronos'),.33);assert.equal(b.furyReady,false);assert.equal(b.enemies[0].hp,10000);assert.ok(Math.abs(b.enemies[0].stunUntil-b.time-5.1)<.02);
+ b=setup();b.furyReady=true;b=advance(launchSpell(b,70,'#fff','chronos'),.33);assert.equal(b.furyReady,true);assert.equal(b.enemies[0].hp,10000);assert.ok(Math.abs(b.enemies[0].stunUntil-b.time-5.1)<.02);
 });
 test('unused Fury survives rewards and the next battle without multiplying subsequent charges',()=>{
  const run={...newRun(),screen:'battle' as const},b={...battleForRun(run),phase:'victory' as const,furyReady:true};const r=finishBattle(run,b,()=>.99);assert.equal(r.furyReady,true);assert.equal(battleForRun(r).furyReady,true);
@@ -61,3 +61,12 @@ test('every stored spell and stored fizzle leaves Fury for the next drawn cast, 
  }
 });
 
+
+test('Fury persists through every non-damaging cast and is consumed by every damaging spell, including guardians, curses and traps',()=>{
+ for(const spell of SPELLS){
+  const b=setup();b.potions={heal:0,freeze:0,ink:0};b.furyReady=true;
+  const cast=launchSpell(b,80,spell.color,spell.id,0,()=>.99);
+  assert.notEqual(cast,b,spell.name);
+  assert.equal(cast.furyReady,['chronos','alchemize','constellation'].includes(spell.id),spell.name);
+ }
+});
