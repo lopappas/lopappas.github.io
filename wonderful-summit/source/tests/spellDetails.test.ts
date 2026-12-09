@@ -24,12 +24,15 @@ test('every spell including Ender has four valid ratings, exact base cooldown/ca
  }
  for(const id of ['water','fire','nature','wave','ender','firestorm','tidalcrest','flameBlade','puddleGuard','sneakyVine','torrent'] as const)assert.equal(spellDetails(id).effects,'None',id);
  assert.match(spellDetails('constellation').effects,/armor/);
- assert.match(spellDetails('bolt').effects,/burn/);
- assert.match(spellDetails('shroomy').effects,/slows/);
+ assert.match(spellDetails('bolt').effects,/burn/i);
+ assert.match(spellDetails('shroomy').effects,/slowing/);
  assert.equal(spellDetails('chronos').damage,0);assert.equal(spellDetails('carve').knockback,0);
  assert.equal(spellDetails('flameBlade').castSpeed,5);assert.equal(spellDetails('carve').castSpeed,1);
- assert.match(spellDetails('thistleBush',1).effects,/25%/);assert.match(spellDetails('carve',1).effects,/2–3.5/);
- assert.match(spellDetails('alchemize',1).effects,/two random potions/);
+ for(const spell of SPELLS){
+  const base=spellDetails(spell.id).effects,upgraded=spellDetails(spell.id,1).effects;
+  assert.equal(base,upgraded,spell.id);
+  assert.doesNotMatch(base,/\d|%/,spell.id);
+ }
 });
 test('the four inline symbols preserve the supplied SVG paths',()=>{
  for(const [name,paths] of Object.entries(SPELL_STAT_ICONS)){

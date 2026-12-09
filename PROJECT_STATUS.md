@@ -11,6 +11,8 @@ Updated: 2026-12-10
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.73-alpha: Spell table Effects are concise, qualitative, and identical for base/upgraded spells. Eruption, Flare Bolt, Bramble Leaf, Drudge Bog, Thistle Bush, Cursed Twig, Chronos Denalis, Alchemize, Shroomy, Scorchy, Wish and Carve were updated. Detailed upgrade figures and combat balance are unchanged. All 11 focused spell table and release tests and the production build passed.
+
 Version 0.5.72-alpha: Eruption, Drudge Bog, Thistle Bush, Wish and Carve have concise upgrade summaries by default; all their prior numerical details are shown only when Upgrade details is enabled. Shroomy uses the requested spell description, with three stacks displayed for Shroomy+. No combat balance changes. All 839 automated tests and the production build passed.
 
 Version 0.5.71-alpha: Combat, practice and bottle drawings ignore taps and movement below 3 CSS pixels; zero-length scoring strokes are filtered defensively. Torrent drops deal 13 damage and 25 knockback, with 20% damage upgrade. Cursed Twig deals 90/103.5 at 80% quality; Scorchy+ gains 10% damage. Shroomy+ fires 10% faster and stacks three spores without increasing individual damage or slow. Upgrade details defaults off, persists locally, and reveals numerical guardian and steady-damage details; upgrade copy is simplified. All 839 automated tests and production build passed. Physical-device playtesting remains outstanding.
