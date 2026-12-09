@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newBattle,launchSpell,stepBattle,fizzleSpell,drinkPotion,staleMultiplier,spellCooldownRemaining,hitWithSpell,chronosEffect,type Battle} from '../src/battle.ts';
+import {newBattle,launchSpell,stepBattle,fizzleSpell,drinkPotion,staleMultiplier,spellCooldownRemaining,hitWithSpell,chronosEffect,SPELL_COOLDOWNS,type Battle} from '../src/battle.ts';
 import {newRun,battleForRun} from '../src/run.ts';
 function field():Battle{const b=newBattle('active');return {...b,staleSpellsEnabled:true,approachAt:1000,enemies:[{...b.enemies[0],element:'Neutral',x:350,hp:100000,maxHP:100000}]};}
 function advance(b:Battle,seconds:number){for(let t=0;t<Math.round(seconds*100);t++)b=stepBattle(b,.01);return b;}
@@ -40,7 +40,7 @@ test('stale projectiles snapshot their damage and rejected busy casts leave the 
 test('stale ground spells keep per-cast damage multipliers and switching spells never restores old ticks',()=>{
  for(const id of ['bog','firestorm'] as const){
   let b=field();for(let i=0;i<4;i++){
-   if(i)b=advance(b,id==='bog'?15:10);b=cast(b,id);
+   if(i)b=advance(b,SPELL_COOLDOWNS[id]!);b=cast(b,id);
    const portions=id==='bog'?b.bog!.portions:b.firestorm!.portions;assert.equal(portions.at(-1)!.multiplier,i<3?1:.75);
   }
   b=cast(b,'water');assert.equal(staleMultiplier(b,id),1);

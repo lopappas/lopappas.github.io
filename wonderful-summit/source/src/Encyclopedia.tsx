@@ -72,7 +72,7 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
      {groups.map(group=><section className="journal-rarity-group" key={group.rarity} aria-label={`${group.rarity} ${TITLES[chapter].toLowerCase()}`}><h3>{group.rarity}<span>{group.entries.length}</span></h3><div className="journal-entry-grid">{group.entries.map(item=>{const visible=isEntryRevealed(item,discoveries,preview);return <button key={item.key} data-entry={item.key} className={`journal-item ${visible?(item.chapter==='spells'?spellRarityClass(item.rarity as import('./rarity').SpellRarity):rarityClass(item.rarity)):'journal-locked'}`} aria-label={visible?`${item.name}, ${item.rarity}: read entry`:'Undiscovered entry: read notes'} onClick={()=>{indexScroll.current=scroll.current?.scrollTop??0;setEntry(item);}}><span className="journal-item-art" style={{color:visible?inkColor(item):undefined}}>{visible?<EntryArt entry={item}/>:<span className="journal-question" aria-hidden="true">?</span>}</span><strong style={{color:visible&&item.chapter==='spells'?inkColor(item):undefined}}>{visible?item.name:'???'}</strong></button>;})}</div></section>)}
     </>}
    </div>
-   <footer className="journal-footer"><span>{preview?'All entries revealed for now':'Your journey, remembered'}</span>{entry&&<span>Field notes</span>}</footer>
+   <footer className="journal-footer"><span>{preview?'All entries revealed for now':'Your journey, remembered'}</span></footer>
   </section>
  </div>,document.body);
 }

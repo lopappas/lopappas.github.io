@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CombatTrace} from '../src/combatTrace.ts';
 import {finishOpening,newRun,selectMode,startRun,battleForRun,finishBattle,returnToMenu,bookWormBonus,runDamageBonus} from '../src/run.ts';
-import {stepBattle,CONTACT_X,newBattle,ENEMY_RUNWAY_SIZE,launchSpell,drinkPotion} from '../src/battle.ts';
+import {stepBattle,CONTACT_X,newBattle,ENEMY_RUNWAY_SIZE,launchSpell,drinkPotion,SPELL_COOLDOWNS} from '../src/battle.ts';
 
 test('both modes enter the same adventure, preserve mode across battles, and reset on a fresh menu',()=>{
  for(const mode of ['apprentice','expert'] as const){let run=selectMode(finishOpening(newRun()),mode,()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'sister');assert.equal(run.gold,50);run=startRun(run,run.keepsakeOffers[0],()=>.5);assert.equal(run.playMode,mode);assert.equal(run.screen,'map');run={...run,screen:'battle'};const battle=battleForRun(run,()=>.5);assert.equal(battle.approachAt,2);const won=finishBattle(run,{...battle,phase:'victory'},()=>.5);assert.equal(won.playMode,mode);}
@@ -40,11 +40,14 @@ test('Apprentice guides last five seconds and recharge for two seconds',()=>{
  assert.equal(trace.select('water',['fire','water'],'apprentice',7),true);
 });
 test('a successful long-cooldown cast hides only its own Apprentice trace',()=>{
- const trace=new CombatTrace(),known=['firestorm','snowman'] as const;
+ const trace=new CombatTrace(),known=['firestorm','snowman','puddleGuard'] as const;
+ const short=new CombatTrace();short.select('puddleGuard',[...known],'apprentice',0);
+ assert.equal(short.dismissAfterCast('puddleGuard',SPELL_COOLDOWNS.puddleGuard!),false);
+ assert.equal(short.spellId,'puddleGuard');
  trace.select('firestorm',[...known],'apprentice',0);
  assert.equal(trace.dismissAfterCast('snowman',30),false);
- assert.equal(trace.dismissAfterCast('firestorm',10),false);
- assert.equal(trace.spellId,'firestorm');
+ assert.equal(trace.dismissAfterCast('firestorm',SPELL_COOLDOWNS.firestorm!),true);
+ assert.equal(trace.spellId,null);
  trace.select('snowman',[...known],'apprentice',7);
  assert.equal(trace.dismissAfterCast('snowman',30),true);
  assert.equal(trace.spellId,null);

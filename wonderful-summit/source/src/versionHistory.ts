@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.66-alpha", "publishedAt": "2026-12-09T12:22:50Z", "model": "GPT-6.2", "changes": ["Encyclopedia removes Field notes and styles its entry back link as a button. Firestorm cooldown is 12 seconds. Torrent knockback is 4 bars; Eruption and Flame Blade damage 5, Cursed Twig damage 4, Snowman damage 2, Shroomy damage 3."]},
  {"version": "0.5.65-alpha", "publishedAt": "2026-12-09T11:45:32Z", "model": "GPT-6.2", "changes": ["Revealed Encyclopedia spell entries show rarity and the supplied colored element icon above the sigil."]},
  {"version": "0.5.64-alpha", "publishedAt": "2026-12-09T11:01:37Z", "model": "GPT-6.2", "changes": ["Giant Inkwell adds 20 ink capacity instead of reducing consumption; reload duration remains proportional to missing ink and caps at one second. Fire Friend boosts burns by 40%. Twilight roots Nature enemies for half duration. Birkin-Stock is Common, Untouched Box is renamed, relic descriptions are revised, and the ending spell-review prompt uses Wonderful animation."]},
  {"version": "0.5.63-alpha", "publishedAt": "2026-12-09T09:40:29Z", "model": "GPT-6.2", "changes": ["Legendary replaces the Rare relic tier (14% weight, 85 gold); Common and Uncommon weights are 53% and 33%. Midnight Stone grants 3/5/7/10/15/20% bonus damage at ink expenditure 0/20/30/35/40/45. Its canvas icon glows at 20, 30 and 40 ink used."]},

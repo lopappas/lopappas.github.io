@@ -95,3 +95,12 @@ test('Mind Rune owners see the original cast time struck out and the actual redu
   assert.match(adjusted,/aria-label="Mind Rune"/);
  }
 });
+
+test('approved spell ratings and Firestorm cooldown are inherited by upgraded entries',()=>{
+ for(const level of [0,1]){
+  assert.equal(spellDetails('torrent',level).knockback,4);
+  for(const [id,rating] of [['eruption',5],['flameBlade',5],['toxicTwig',4],['snowman',2],['shroomy',3]] as const)assert.equal(spellDetails(id,level).damage,rating);
+  assert.equal(spellDetails('firestorm',level).cooldown,3);
+  assert.equal(spellDetails('firestorm',level).cooldownText,'12s');
+ }
+});
