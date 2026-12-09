@@ -6,10 +6,11 @@ import type {CombatProps} from './combatTypes';
 import {FilaDialogue} from './FilaDialogue';
 import {TutorialText} from './TutorialText';
 import {TutorialQualityExplanation} from './TutorialQualityExplanation';
+import {TutorialElementalExplanation} from './TutorialElementalExplanation';
 import {pauseTutorial2,resumeTutorial2,tutorial2Step,tutorial2Journey,type Tutorial2Target} from './tutorial2';
-import {M4_LESSONS as LESSONS,m4Battle as elementBattle,m4Lesson as elementLesson,replayM4 as replayTutorial2Fire,m4CanReplay as fireCanReplay,resolveM4Cast as resolveTutorial2FireCast,relicAwarded,goblinDrawing,QUALITY_EXPLANATION,QUALITY_LINES} from './tutorial2Goblin';
-import {M5_STEPS as steps,newM5Tutorial,m5ActionAllowed as fireActionAllowed,transitionM5 as transitionTutorial2Fire,isFinal,finalBattle,finishFinalBattle,retryFinal} from './tutorial2Final';
-import {finishAmbush} from './tutorial2Elements';
+import {M4_LESSONS as LESSONS,m4Battle as elementBattle,m4Lesson as elementLesson,replayM4 as replayTutorial2Fire,m4CanReplay as fireCanReplay,resolveM4Cast as resolveTutorial2FireCast,relicAwarded,goblinDrawing,QUALITY_EXPLANATION} from './tutorial2Goblin';
+import {M5_STEPS as steps,newM5Tutorial,m5ActionAllowed as fireActionAllowed,transitionM5 as transitionTutorial2Fire,isFinal,finalBattle,finishFinalBattle,retryFinal,FINAL_TEST_TEXT,FINAL_TEST_ENCOURAGEMENT} from './tutorial2Final';
+import {finishAmbush,ELEMENTAL_EXPLANATION} from './tutorial2Elements';
 import './tutorial2.css';
 
 type Rect={top:number;left:number;width:number;height:number};
@@ -42,7 +43,7 @@ function Tutorial2Dialog({title,text,label,onContinue,onExit}:{title:string;text
   const trap=(e:KeyboardEvent)=>{if(e.key!=='Tab')return;const items=Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('button')??[]),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}};
   document.addEventListener('keydown',trap,true);return()=>{document.removeEventListener('keydown',trap,true);};
  },[]);
- return createPortal(<div className="t2-dialog-backdrop"><section ref={ref} className={`t2-dialog${title==='Know The Elements'?' t2-elements-dialog':!text?' t2-title-only-dialog':''}`} role="dialog" aria-modal="true" aria-labelledby="t2-dialog-title" aria-describedby={text?'t2-dialog-text':undefined}><h1 id="t2-dialog-title">{title}</h1>{text&&<div id="t2-dialog-text">{text===QUALITY_EXPLANATION?<TutorialQualityExplanation/>:<p><TutorialText text={text.replace(/\.$/,'')}/></p>}</div>}<button className="primary-small" onClick={onContinue}>{label}</button>{label!=='Return to menu'&&!['Make Every Spell Count','Your Final Test','Know The Elements','Tutorial Paused'].includes(title)&&<button className="secondary-button" onClick={onExit}>Return to menu</button>}</section></div>,document.body);
+ return createPortal(<div className="t2-dialog-backdrop"><section ref={ref} className={`t2-dialog${title==='Know The Elements'?' t2-elements-dialog':!text?' t2-title-only-dialog':''}`} role="dialog" aria-modal="true" aria-labelledby="t2-dialog-title" aria-describedby={text?'t2-dialog-text':undefined}><h1 id="t2-dialog-title">{title}</h1>{text&&<div id="t2-dialog-text">{text===QUALITY_EXPLANATION?<TutorialQualityExplanation/>:text===ELEMENTAL_EXPLANATION?<TutorialElementalExplanation/>:text===FINAL_TEST_TEXT?<p><TutorialText text={text.slice(0,-FINAL_TEST_ENCOURAGEMENT.length)}/><span className="t2-final-encouragement">{FINAL_TEST_ENCOURAGEMENT}</span></p>:<p><TutorialText text={text.replace(/\.$/,'')}/></p>}</div>}<button className="primary-small" onClick={onContinue}>{label}</button>{label!=='Return to menu'&&!['Make Every Spell Count','Your Final Test','Know The Elements','Tutorial Paused'].includes(title)&&<button className="secondary-button" onClick={onExit}>Return to menu</button>}</section></div>,document.body);
 }
 function Tutorial2Content({Combat,onExit,onComplete,dialogueFont}:{Combat:ComponentType<CombatProps>;onExit:()=>void;onComplete?:()=>void;dialogueFont:string}){
  const [state,setState]=useState(()=>newM5Tutorial(new URLSearchParams(location.search).get('milestone')==='5'?'final':new URLSearchParams(location.search).get('milestone')==='4'?'goblin':'all'));

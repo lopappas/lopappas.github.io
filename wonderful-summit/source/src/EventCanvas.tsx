@@ -101,7 +101,6 @@ export function EventCanvas(props:EventCanvasProps){
    <div className="bottle-charge" style={{opacity:charge?1:0,borderColor:chargeColor(charge,color)}} aria-hidden="true"/>
   </section>
   <div className="event-cast-row">
-   <small>One casting attempt</small>
    <button type="button" className={`cast-button${ready?'':' awaiting-ready'}`} disabled={!ready||!hasDrawing}
     onPointerDown={e=>{
      if(!e.isPrimary||e.button!==0)return;

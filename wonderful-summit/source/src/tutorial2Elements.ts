@@ -12,6 +12,7 @@ function castingSteps(i:1|2):Tutorial2Step[]{const l=LESSONS[i];return[
  {id:`${l.id}-impact`,kind:'settling',durationMs:0,text:''},
  {id:`${l.id}-retry`,kind:'settling',durationMs:1000,text:'Try again'}
 ];}
+export const ELEMENTAL_EXPLANATION='Water beats Fire\nFire beats Nature\nNature beats Water\n\nUse the elements to your advantage to deal extra damage!';
 const authoredSteps:readonly Tutorial2Step[]=[
  {id:'fire-enter',kind:'settling',durationMs:800,text:''},
  {id:'fire-arrival-wait',kind:'settling',durationMs:600,text:''},...TUTORIAL2_FIRE_STEPS.flatMap(s=>s.id==='fire-impact'?[s,{id:'fire-retry',kind:'settling' as const,durationMs:1000,text:'Try again'}]:[s]),
@@ -33,7 +34,7 @@ const authoredSteps:readonly Tutorial2Step[]=[
  {id:'water-potion-wait',kind:'settling',durationMs:1800,text:''},
  {id:'water-recovered',kind:'dialogue',text:'Much better. You’ll pay for this water slime!'},
  ...castingSteps(2),{id:'water-victory',kind:'dialogue',text:"Don't mess with witches! Nature absorbs water."},
- {id:'water-elements',kind:'dialogue',presentation:'screen',text:'Water beats Fire\nFire beats Nature\nNature beats Water\n\nUse the elements to your advantage to deal extra damage!'},
+ {id:'water-elements',kind:'dialogue',presentation:'screen',text:ELEMENTAL_EXPLANATION},
 ];
 export const ELEMENT_STEPS:readonly Tutorial2Step[]=authoredSteps.map(step=>step.kind==='dialogue'?step:{...step,text:step.text.replace(/\.$/,'')});
 export const newElementTutorial=():Tutorial2FireState=>({...newTutorial2(ELEMENT_STEPS),resetSerial:0,retry:false});

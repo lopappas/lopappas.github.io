@@ -584,3 +584,24 @@
 .paper.midnight-active .canvas-spell-cooldowns{left:44px;max-width:calc(100% - 58px)}
 .paper.midnight-active .canvas-trace-controls .learn-drawing{left:44px}
 @media(prefers-reduced-motion:reduce){.midnight-canvas-icon{transition:none}}
+
+/* Match the compact combat controls without shrinking their hit area differently. */
+.studio-toolbar .book-button,.studio-toolbar .refill-button{height:28px;min-height:28px;padding-block:0;display:flex;align-items:center;justify-content:center;line-height:1}
+.studio-toolbar .book-button .spell-button-label,.studio-toolbar .spell-button-label-text{font-size:1em}
+.run-potions-inline .inventory-potion.potion-stellar .reward-potion-icon{width:20px;height:24px}
+.run-app.trail-relics-act-2>.trail-relics{background:#253c50;border-color:#5c748e;color:#d5e2ee}
+
+/* Make more of the existing event screen available for drawing. */
+.has-confirmation .event-content:has(.event-studio){padding:8px 8px calc(90px + env(safe-area-inset-bottom))}
+.event-panel:has(.event-studio){max-width:none}
+.event-panel:has(.event-studio) h1{margin:2px 0 3px}
+.event-panel:has(.event-studio) .event-description{margin:4px 0 8px}
+.event-studio{gap:6px}
+.event-paper.bottle-paper{min-height:210px}
+@media(max-height:700px){.event-panel:has(.event-studio) .forgotten-fire,.event-panel:has(.event-studio) .heart-rock-scene{height:88px}}
+
+.tips-modal .tips-section{font-size:15px;line-height:1.45;margin:18px 0 0;color:#394a38}
+.tips-modal .tips-section h3{font-size:19px;font-weight:500;margin:0 0 10px}
+.tips-modal .tips-section p{margin:10px 0}
+.tips-modal .tips-quality{text-align:left;border-top:1px solid #c6b382;padding-top:16px}
+.tips-modal .tips-quality h3{text-align:center}

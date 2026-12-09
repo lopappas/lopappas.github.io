@@ -4,11 +4,11 @@ import {newTutorial2,transitionTutorial2,type Tutorial2Step,type Tutorial2Event,
 import {ELEMENT_STEPS,LESSONS as ELEMENT_LESSONS,newElementTutorial,elementLesson,elementBattle,elementActionAllowed,elementCanReplay,replayElement,transitionElement,resolveElementCast} from './tutorial2Elements.ts';
 import type {Tutorial2FireState,Tutorial2CastOutcome} from './tutorial2Fire.ts';
 export const QUALITY_LINES=[
- 'Fizzles are your mistakes from poorly scribbled spells.',
- 'Faint spells are weak, and mean you need to draw more carefully.',
- 'Steady spells are average, and will take care of lesser foes.',
- 'Beautiful spells are amazing, and will slay greater foes.',
- 'Wonderful spells are the best... they make your mother proud!'
+ 'Fizzles are your mistakes from poorly scribbled spells. Spell quality 0% - 44%',
+ 'Faint spells are weak, and mean you need to draw more carefully. Spell quality 45% - 59%',
+ 'Steady spells are average, and will take care of lesser foes. Spell quality 60% - 69%',
+ 'Beautiful spells are amazing, and will slay greater foes. Spell quality 70% - 79%',
+ 'Wonderful spells are the best... they make your mother proud! Spell quality 80% - 100%'
 ];
 export const QUALITY_EXPLANATION='There are 5 types of spell casts:\n'+QUALITY_LINES.join('\n');
 export const RELIC_EXPLANATION='Relics are powerful talismans that give you different advantages. Tap on them to inspect their magical effects.';

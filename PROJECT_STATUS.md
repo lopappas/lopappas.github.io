@@ -11,6 +11,8 @@ Updated: 2026-12-10
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.74-alpha: Combat HUD uses Spell quality and displays damage without its denominator. The icon-free Spells button matches Refill height. Tutorial and Tips share elemental and quality explanations with grade thresholds; final tutorial encouragement is pink. Heart Rock and Forgotten Campsite have larger canvases with less spacing and no one-attempt caption. Rewards, merchant and standard campsite screens use the trail relic bar. Stellar potion artwork fits run inventory slots; Encyclopedia preview footer removed. No combat balance changes. All 839 automated tests and production build passed; shared tutorial content rendered successfully in the component smoke check. Browser visual verification remains outstanding (local Chromium binary unavailable).
+
 Version 0.5.73-alpha: Spell table Effects are concise, qualitative, and identical for base/upgraded spells. Eruption, Flare Bolt, Bramble Leaf, Drudge Bog, Thistle Bush, Cursed Twig, Chronos Denalis, Alchemize, Shroomy, Scorchy, Wish and Carve were updated. Detailed upgrade figures and combat balance are unchanged. All 11 focused spell table and release tests and the production build passed.
 
 Version 0.5.72-alpha: Eruption, Drudge Bog, Thistle Bush, Wish and Carve have concise upgrade summaries by default; all their prior numerical details are shown only when Upgrade details is enabled. Shroomy uses the requested spell description, with three stacks displayed for Shroomy+. No combat balance changes. All 839 automated tests and the production build passed.

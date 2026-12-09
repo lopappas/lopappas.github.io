@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.74-alpha", "publishedAt": "2026-12-09T23:11:32Z", "model": "GPT-6.2", "changes": ["Refined the spell HUD and buttons, simplified Tips with shared tutorial explanations and accuracy thresholds, enlarged event drawing canvases, and extended the trail relic bar to rewards, shops and campsites."]},
  {"version": "0.5.73-alpha", "publishedAt": "2026-12-09T22:33:59Z", "model": "GPT-6.2", "changes": ["Simplified the Effects descriptions in spell tables, focusing on what each spell does rather than numerical details."]},
  {"version": "0.5.72-alpha", "publishedAt": "2026-12-09T22:17:11Z", "model": "GPT-6.2", "changes": ["Simplified the Eruption, Drudge Bog, Thistle Bush, Wish and Carve upgrade previews; their detailed values remain available in Upgrade details. Updated Shroomy's spell description."]},
  {"version": "0.5.71-alpha", "publishedAt": "2026-12-09T21:43:58Z", "model": "GPT-6.2", "changes": ["Accidental canvas taps no longer affect spell scoring or consume ink. Balanced Torrent, Cursed Twig, Scorchy+ and Shroomy+; added optional expanded upgrade details and simplified upgrade descriptions."]},

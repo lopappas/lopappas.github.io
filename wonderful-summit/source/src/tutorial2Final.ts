@@ -3,9 +3,12 @@ import {newTutorial2,transitionTutorial2,type Tutorial2Step,type Tutorial2Event,
 import {M4_STEPS,newM4Tutorial,m4ActionAllowed,transitionM4} from './tutorial2Goblin.ts';
 import type {Tutorial2FireState} from './tutorial2Fire.ts';
 
+export const FINAL_TEST_ENCOURAGEMENT='Make every spell count <3';
+export const FINAL_TEST_TEXT='This is your battle. Defeat the slime. Remember your spell book. '+FINAL_TEST_ENCOURAGEMENT;
+
 export const FINAL_STEPS:readonly Tutorial2Step[]=[
  {id:'final-enter',kind:'settling',durationMs:800,text:''},
- {id:'final-intro',kind:'dialogue',presentation:'screen',text:'This is your battle. Defeat the final slime. Tap Spells and choose a spell if you want a tracing guide. And always remember, quality is always better than quantity. Make every spell count <3'},
+ {id:'final-intro',kind:'dialogue',presentation:'screen',text:FINAL_TEST_TEXT},
  {id:'final-battle',kind:'settling',durationMs:0,text:''},
  {id:'final-victory-wait',kind:'settling',durationMs:1800,text:''},
  {id:'final-complete',kind:'dialogue',presentation:'screen',text:'You defended your village! You are ready to begin your journey'}
