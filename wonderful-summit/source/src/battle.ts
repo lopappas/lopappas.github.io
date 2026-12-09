@@ -58,7 +58,7 @@ export type Push={from:number;to:number;started:number;ends:number;guarded?:true
 type ToxicTwigPoison={started:number;ticks:number;quality:number;scale:number};
 const TOXIC_TWIG_INTERVAL=1.5,TOXIC_TWIG_TICKS=10;
 export type Enemy={impactStunUntil?:number;sporeStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingMinion?:boolean;kingFirework?:{castAt:number;x:number};kingHeal?:{at:number;from:number;amount:number};kingOrders?:KingOrders;armor?:number;freezeClearedUntil?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
-export type Projectile={assisted?:true;knockbackMultiplier?:number;inkUsed:number;damageMultiplier:number;started:number;duration:number;quality:number;color:string;spellId:SpellId;targetId:number};
+export type Projectile={blackFlashMultiplier?:number;assisted?:true;knockbackMultiplier?:number;inkUsed:number;damageMultiplier:number;started:number;duration:number;quality:number;color:string;spellId:SpellId;targetId:number};
 export type TidalWave={blackFlashMultiplier?:number;id:number;started:number;duration:number;quality:number;damageMultiplier:number;inkUsed:number;hitIds:number[];bonuses:{damageBonus:number;pushBonus:number;upgrade:number;midnightStone:boolean;moon:boolean}};
 export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
 type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultiplier:number;bonuses:TidalWave['bonuses'];amulets:Battle['amulets']};
@@ -339,15 +339,23 @@ export function fizzleSpell(state:Battle):Battle{
  const damage=shatter?25:10,push=shatter?ENEMY_RUNWAY_SIZE*.75:25;
  const live=new Set(presentEnemies(state).map(e=>e.id));
  const enemies=burst?state.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,damage),hurtUntil:state.time+.25,attackAt:kingDefending(e)?e.attackAt:null,push:enemyKnockback(state,e,push)}:e):state.enemies;
- return resolveBattleOutcome({...state,enemies,sphereShatteredAt:shatter?state.time:state.sphereShatteredAt,furyReady:false,stellarReady:false,castingRelics:{...state.castingRelics,sphere:false,stardust:state.castingRelics.stardust||shatter,steadyCasts:0,stardustUsed:state.castingRelics.stardustUsed||burst}});
+ return resolveBattleOutcome({...resetBlackFlash(state),enemies,sphereShatteredAt:shatter?state.time:state.sphereShatteredAt,furyReady:false,stellarReady:false,castingRelics:{...state.castingRelics,sphere:false,stardust:state.castingRelics.stardust||shatter,steadyCasts:0,stardustUsed:state.castingRelics.stardustUsed||burst}});
 }
-export function rollBlackFlash(state:Battle,id:SpellId,quality:number,random:()=>number=Math.random,x=nearestEnemy(state)?.x??400){
- if(!state.blackFlash.enabled||!Number.isFinite(quality)||quality<60||!(['water','fire','nature','wave','bolt','leaf','tidalcrest','sneakyVine','torrent','flameBlade'] as SpellId[]).includes(id))return{state,multiplier:1};
- const success=random()<(state.blackFlash.chain?1/3:1/10);
- return{state:{...state,blackFlashBurst:success?{serial:(state.blackFlashBurst?.serial??0)+1,x}:state.blackFlashBurst,blackFlash:{...state.blackFlash,chain:success}},multiplier:success?2:1};
+const BLACK_FLASH_SPELLS:SpellId[]=['water','fire','nature','wave','bolt','leaf','tidalcrest','sneakyVine','torrent','flameBlade'];
+function resetBlackFlash(state:Battle):Battle{return state.blackFlash.chain?{...state,blackFlash:{...state.blackFlash,chain:false}}:state;}
+function canBlackFlash(id:SpellId,quality:number){return Number.isFinite(quality)&&quality>=70&&BLACK_FLASH_SPELLS.includes(id);}
+function blackFlashImpact(state:Battle,x:number):Battle{return {...state,blackFlashBurst:{serial:(state.blackFlashBurst?.serial??0)+1,x}};}
+const blackFlashPush=(multiplier:number)=>multiplier===2?1.5:1;
+export function rollBlackFlash(state:Battle,id:SpellId,quality:number,random:()=>number=Math.random,x=nearestEnemy(state)?.x??400,emit=true){
+ if(!state.blackFlash.enabled)return{state,multiplier:1};
+ if(!canBlackFlash(id,quality))return{state:resetBlackFlash(state),multiplier:1};
+ const success=random()<(state.blackFlash.chain?.3:1/15);
+ const next={...state,blackFlash:{...state.blackFlash,chain:success}};
+ return{state:success&&emit?blackFlashImpact(next,x):next,multiplier:success?2:1};
 }
 export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water',targetId?:number,random:()=>number=Math.random,damageMultiplier=1,inkUsed=0,bonuses?:TidalWave['bonuses'],knockbackMultiplier=1,blackFlashMultiplier?:number):Battle{
  if(state.kingRetreat)return state;
+ if(blackFlashMultiplier===undefined&&!canBlackFlash(spellId,quality))state=resetBlackFlash(state);
  if(spellId==='constellation'){
   if(state.phase!=='active'||state.constellation)return state;
   const bonus=constellationBonus(quality,state.upgrades.constellation??0);
@@ -430,7 +438,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
    if(shieldBurning){
     if(spellId!=='flameBlade')push=null;
    }else if(!rockyFaint){
-    const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*flash.multiplier*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
+    const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*blackFlashPush(flash.multiplier)*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
     push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
    }
   }
@@ -478,7 +486,7 @@ export function releaseSpell(state:Battle,spellId:SpellId,source:'cast'|'bottle'
 export function launchSpell(state:Battle,quality:number,color:string,spellId:SpellId='water',inkUsed=0,random:()=>number=Math.random):Battle{
  return launchGradedSpell(state,{rawQuality:quality,quality:effectiveAccuracy(state,quality)},color,spellId,inkUsed,random);
 }
-export function launchGradedSpell(state:Battle,{rawQuality,quality}:{rawQuality:number;quality:number},color:string,spellId:SpellId,inkUsed=0,random:()=>number=Math.random,source:'cast'|'ghost'='cast'):Battle{if(source==='cast'&&state.ghostHand&&!state.ghostHand.cast||spellCastBlockReason(state,spellId))return state;const target=nearestEnemy(state);if(state.phase!=='active'||state.projectile||spellCooldownRemaining(state,spellId)>0)return state;if(!target&&!isGuardianSpell(spellId)&&!['constellation','torrent','alchemize','bog','firestorm','tidalcrest','flameBlade','puddleGuard','thistleBush'].includes(spellId))return fizzleSpell(state);if(!Number.isFinite(rawQuality)||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return fizzleSpell(state);const knockbackMultiplier=source==='cast'?staleMultiplier(state,spellId):1;if(source==='cast')state=prepareRelicCast(state,quality,spellId,rawQuality);const released=releaseSpell(state,spellId,source);if(spellId==='tidalcrest')return beginTidalWave(released,quality,releaseMultiplier(state,spellId,source),inkUsed,knockbackMultiplier);if(isGuardianSpell(spellId))return beginGuardian(released,spellId,quality,guardianCastDamageBonus(state,spellId,quality,inkUsed,source));if(spellId==='torrent'||spellId==='sneakyVine'||spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='firestorm'||spellId==='eruption'||spellId==='carve'||isNearSpell(spellId))return hitWithSpell(released,quality,spellId,undefined,random,releaseMultiplier(state,spellId,source),inkUsed,undefined,knockbackMultiplier);if(!target)return fizzleSpell(state);return{...released,projectile:{...(source==='ghost'?{assisted:true}:{}),knockbackMultiplier,inkUsed,damageMultiplier:releaseMultiplier(state,spellId,source),started:state.time,duration:spellId==='leaf'?.32/.7:spellId==='wave'?.32/1.25:spellId==='bolt'?.16:.32,quality,color,spellId,targetId:target.id}};}
+export function launchGradedSpell(state:Battle,{rawQuality,quality}:{rawQuality:number;quality:number},color:string,spellId:SpellId,inkUsed=0,random:()=>number=Math.random,source:'cast'|'ghost'='cast'):Battle{if(source==='cast'&&state.ghostHand&&!state.ghostHand.cast||spellCastBlockReason(state,spellId))return state;const target=nearestEnemy(state);if(state.phase!=='active'||state.projectile||spellCooldownRemaining(state,spellId)>0)return state;if(!target&&!isGuardianSpell(spellId)&&!['constellation','torrent','alchemize','bog','firestorm','tidalcrest','flameBlade','puddleGuard','thistleBush'].includes(spellId))return fizzleSpell(state);if(!Number.isFinite(rawQuality)||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return fizzleSpell(state);const knockbackMultiplier=source==='cast'?staleMultiplier(state,spellId):1;if(source==='cast')state=prepareRelicCast(state,quality,spellId,rawQuality);if(!canBlackFlash(spellId,quality))state=resetBlackFlash(state);const released=releaseSpell(state,spellId,source);if(spellId==='tidalcrest')return beginTidalWave(released,quality,releaseMultiplier(state,spellId,source),inkUsed,knockbackMultiplier,random);if(isGuardianSpell(spellId))return beginGuardian(released,spellId,quality,guardianCastDamageBonus(state,spellId,quality,inkUsed,source));if(spellId==='torrent'||spellId==='sneakyVine'||spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='firestorm'||spellId==='eruption'||spellId==='carve'||isNearSpell(spellId))return hitWithSpell(released,quality,spellId,undefined,random,releaseMultiplier(state,spellId,source),inkUsed,undefined,knockbackMultiplier);if(!target)return fizzleSpell(state);const flash=rollBlackFlash(released,spellId,quality,random,target.x,false);return{...flash.state,projectile:{blackFlashMultiplier:flash.multiplier,...(source==='ghost'?{assisted:true}:{}),knockbackMultiplier,inkUsed,damageMultiplier:releaseMultiplier(state,spellId,source),started:state.time,duration:spellId==='leaf'?.32/.7:spellId==='wave'?.32/1.25:spellId==='bolt'?.16:.32,quality,color,spellId,targetId:target.id}};}
 
 function castNearSpell(state:Battle,quality:number,id:NearSpell,multiplier:number,inkUsed:number,knockbackMultiplier:number,random:()=>number):Battle{
  if(state.phase!=='active'||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return state;
@@ -486,12 +494,12 @@ function castNearSpell(state:Battle,quality:number,id:NearSpell,multiplier:numbe
  if(id==='puddleGuard')return{...state,casts:state.casts+1,puddle:{x:CONTACT_X+30,cast}};
  if(id==='thistleBush'){const stats=thistleStats(quality,cast.bonuses.upgrade);return{...state,casts:state.casts+1,thistle:{...stats,started:state.time,spent:0,nextTick:state.time+.5,cast}};}
  const targets=presentEnemies(state).filter(e=>e.x>=CONTACT_X&&e.x<=CONTACT_X+110);
- const flash=targets.length?rollBlackFlash(state,id,quality,random,targets[0].x):{state,multiplier:1};
+ const flash=targets.length?rollBlackFlash(state,id,quality,random,targets[0].x) :{state:resetBlackFlash(state),multiplier:1};
  let next:Battle={...flash.state,flameSwing:{started:state.time}};
  for(const e of targets)next=nearHit(next,cast,id,e.id,flash.multiplier);
  return{...next,casts:state.casts+1};
 }
-function nearHit(state:Battle,cast:NearCast,id:NearSpell,targetId:number,blackFlashMultiplier?:number){
+function nearHit(state:Battle,cast:NearCast,id:NearSpell,targetId:number,blackFlashMultiplier=1){
  const next=hitWithSpell({...state,amulets:cast.amulets},cast.quality,id,targetId,Math.random,cast.multiplier,cast.inkUsed,cast.bonuses,cast.knockbackMultiplier,blackFlashMultiplier);
  return{...next,amulets:state.amulets,casts:state.casts};
 }
@@ -529,9 +537,10 @@ function advanceNearSpells(previous:Battle,state:Battle):Battle{
 }
 
 export function tidalWavePosition(wave:TidalWave,time:number){return TIDAL_START_X+(ENEMY_BACK_X-TIDAL_START_X)*Math.max(0,Math.min(1,(time-wave.started)/wave.duration));}
-function beginTidalWave(state:Battle,quality:number,damageMultiplier=1,inkUsed=0,knockbackMultiplier=1):Battle{
+function beginTidalWave(state:Battle,quality:number,damageMultiplier=1,inkUsed=0,knockbackMultiplier=1,random:()=>number=Math.random):Battle{
  if(state.phase!=='active'||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return state;
- const wave:TidalWave={id:state.tidalSerial+1,started:state.time,duration:TIDAL_TRAVEL_SECONDS,quality,damageMultiplier,inkUsed,hitIds:[],bonuses:{damageBonus:state.damageBonus,pushBonus:state.pushBonus*knockbackMultiplier,upgrade:state.upgrades.tidalcrest??0,midnightStone:state.midnightStone,moon:state.amulets.moon}};
+ const flash=rollBlackFlash(state,'tidalcrest',quality,random,undefined,false);state=flash.state;
+ const wave:TidalWave={blackFlashMultiplier:flash.multiplier,id:state.tidalSerial+1,started:state.time,duration:TIDAL_TRAVEL_SECONDS,quality,damageMultiplier,inkUsed,hitIds:[],bonuses:{damageBonus:state.damageBonus,pushBonus:state.pushBonus*knockbackMultiplier,upgrade:state.upgrades.tidalcrest??0,midnightStone:state.midnightStone,moon:state.amulets.moon}};
  return{...state,casts:state.casts+1,tidalSerial:wave.id,tidalWaves:[...state.tidalWaves,wave]};
 }
 // Sweep the moving front against moving foes; hidden arrivals cannot be hit retroactively.
@@ -552,12 +561,12 @@ function advanceTidalWaves(previous:Battle,state:Battle):Battle{
  let next=state;const remaining:TidalWave[]=[],casts=state.casts;
  for(const wave of state.tidalWaves){
   const crossings=state.enemies.map(e=>({id:e.id,at:tidalCrossing(previous,state,wave,e)})).filter((c):c is {id:number;at:number}=>c.at!==null).sort((a,b)=>a.at-b.at||a.id-b.id);
-  const hitIds=[...wave.hitIds];let blackFlashMultiplier=wave.blackFlashMultiplier;
+  const hitIds=[...wave.hitIds];const blackFlashMultiplier=wave.blackFlashMultiplier??1;
   for(const crossing of crossings){
    if(next.phase!=='active')break;
    // An earlier wave or projectile may already have killed this exact target.
    if(!next.enemies.some(e=>e.id===crossing.id&&e.hp>0))continue;
-   if(blackFlashMultiplier===undefined){const flash=rollBlackFlash(next,'tidalcrest',wave.quality,Math.random,next.enemies.find(e=>e.id===crossing.id)!.x);next=flash.state;blackFlashMultiplier=flash.multiplier;}
+   if(blackFlashMultiplier===2&&!hitIds.length)next=blackFlashImpact(next,next.enemies.find(e=>e.id===crossing.id)!.x);
    next=hitWithSpell(next,wave.quality,'tidalcrest',crossing.id,Math.random,wave.damageMultiplier,wave.inkUsed,wave.bonuses,1,blackFlashMultiplier);
    next={...next,casts};hitIds.push(crossing.id);
   }
@@ -725,7 +734,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   const actionDelta=Math.max(0,time-Math.max(state.time,state.approachAt,old.spawnAt,old.readyAt,old.kingOrders?.holdUntil??0,old.rootUntil,old.stunUntil,old.impactStunUntil??0,old.sporeStunUntil??0,old.shield?.burnUntil??0));
   let e:Enemy={...old,leafSlows:old.leafSlows.filter(f=>f.until>time),shield:updateShield(old.shield,time),clock:old.clock+(frozen?0:actionDelta)};
   if(e.potionCurseTick!=null){while(e.potionCurseTick<=Math.min(time,e.potionCurseUntil)+1e-9&&e.hp>0){Object.assign(e,enemyDamage(e,3));e.hurtUntil=time+.15;e.potionCurseTick+=1;}if(time+1e-9>=e.potionCurseUntil)e.potionCurseTick=null;if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
-  if(e.curseTick!==null){while(e.curseTick<=time+1e-9&&e.hp>0){Object.assign(e,enemyDamage(e,5));e.hurtUntil=time+.15;e.curseTick+=1;}if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
+  if(e.curseTick!==null){while(e.curseTick<=time+1e-9&&e.hp>0){Object.assign(e,enemyDamage(e,4));e.hurtUntil=time+.15;e.curseTick+=1;}if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
   if(e.burn){let burn={...e.burn};while(burn.ticks>0&&time+1e-9>=burn.nextTick){Object.assign(e,enemyDamage(e,kingDamageMultiplier(e)*Math.round((Math.round(burn.damage*burn.ticks)-Math.round(burn.damage*(burn.ticks-1)))*shieldProtection(old.shield,burn.nextTick))));e.hurtUntil=time+.15;burn.ticks--;burn.nextTick+=1;}e.burn=burn.ticks>0&&e.hp>0?burn:null;if(e.hp===0){e.push=null;e.attackAt=null;return e;}}
   if(e.spores?.length){
    e=advanceSpores(e,time);
@@ -808,7 +817,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  next=resolveBattleOutcome(advanceScorchyDeaths(advanceEruptions(advanceMagma(next,time))));
  if(next.kingRetreat||next.phase==='victory')return next;
  if(next.playerHP===0){next.phase='defeat';next.projectile=null;next.tidalWaves=[];next.torrent=null;for(const id of GUARDIAN_SPELLS)next[id]=null;return next;}
- if(next.projectile&&time-next.projectile.started>=next.projectile.duration){const p=next.projectile,casts=next.casts;next.projectile=null;next=hitWithSpell(next,p.quality,p.spellId,p.targetId,Math.random,p.damageMultiplier??1,p.inkUsed??0,undefined,p.knockbackMultiplier??1);if(p.assisted)next={...next,casts};}
+ if(next.projectile&&time-next.projectile.started>=next.projectile.duration){const p=next.projectile,casts=next.casts;next.projectile=null;if(p.blackFlashMultiplier===2&&nearestEnemy(next))next=blackFlashImpact(next,(presentEnemies(next).find(e=>e.id===p.targetId)??nearestEnemy(next))!.x);next=hitWithSpell(next,p.quality,p.spellId,p.targetId,Math.random,p.damageMultiplier??1,p.inkUsed??0,undefined,p.knockbackMultiplier??1,p.blackFlashMultiplier);if(p.assisted)next={...next,casts};}
  if(next.kingRetreat)return next;
  next=advanceNearSpells(state,advanceTorrent(advanceTidalWaves(state,next)));
  for(const id of GUARDIAN_SPELLS)next=advanceGuardian(next,id);
@@ -858,6 +867,7 @@ export function rollAlchemizePotion(quality:number,random:()=>number=Math.random
 
 function beginTorrent(state:Battle,quality:number,multiplier:number,inkUsed:number,knockbackMultiplier:number,random:()=>number):Battle{
  const duration=torrentDuration(quality);if(state.phase!=='active'||!duration)return state;
+ const flash=rollBlackFlash(state,'torrent',quality,random,undefined,false);state=flash.state;
  const allLanes=state.encounter==='mother'||state.encounter==='rockWebNest'||state.encounter==='spiderGoblinElite';
  const lanes=allLanes?COMBAT_LANE_Y:[...new Set(state.enemies.map(e=>enemyY(e.id,state.encounter,e.lane)))];
  const unit=()=>Math.max(0,Math.min(1-Number.EPSILON,random()));
@@ -869,7 +879,7 @@ function beginTorrent(state:Battle,quality:number,multiplier:number,inkUsed:numb
   const y=lanes[Math.floor(unit()*lanes.length)]??FILA_FOOT_Y;
   return {x,y,landsAt:state.time+(i+1)*TORRENT_INTERVAL,applied:false,...(aimedSlots.has(i)?{targetRoll:unit()}:{})};
  });
- return{...state,casts:state.casts+1,torrent:{started:state.time,until:state.time+duration,quality,damageBonus:state.damageBonus*amuletDamageMultiplier(quality,'torrent',state.amulets),pushBonus:state.pushBonus*knockbackMultiplier,upgrade:state.upgrades.torrent??0,multiplier,midnight:state.midnightStone?midnightBonus(inkUsed):0,orbs}};
+ return{...state,casts:state.casts+1,torrent:{blackFlashMultiplier:flash.multiplier,started:state.time,until:state.time+duration,quality,damageBonus:state.damageBonus*amuletDamageMultiplier(quality,'torrent',state.amulets),pushBonus:state.pushBonus*knockbackMultiplier,upgrade:state.upgrades.torrent??0,multiplier,midnight:state.midnightStone?midnightBonus(inkUsed):0,orbs}};
 }
 function aimTorrentOrb(orb:TorrentOrb,state:Battle):TorrentOrb{
  if(orb.targetRoll===undefined||state.time+1e-9<orb.landsAt-TORRENT_FALL_SECONDS)return orb;
@@ -882,19 +892,20 @@ function aimTorrentOrb(orb:TorrentOrb,state:Battle):TorrentOrb{
 function advanceTorrent(state:Battle):Battle{
  const torrent=state.torrent;if(!torrent||state.phase!=='active')return state;
  let next=state;
+ let blackFlashShown=torrent.blackFlashShown??false;const flashMultiplier=torrent.blackFlashMultiplier??1;
  const orbs=torrent.orbs.map(scheduled=>{
   if(scheduled.applied)return scheduled;
   const orb=aimTorrentOrb(scheduled,next);
   if(orb.landsAt>state.time+1e-9)return orb;
   const targets=presentEnemies(next).filter(e=>torrentContains(orb,e.x,enemyY(e.id,state.encounter,e.lane)));
   if(targets.length){
-   const flash=rollBlackFlash(next,'torrent',torrent.quality,Math.random,orb.x);next=flash.state;
+   if(flashMultiplier===2&&!blackFlashShown){next=blackFlashImpact(next,orb.x);blackFlashShown=true;}
    const ids=new Set(targets.map(e=>e.id));
    next={...next,enemies:next.enemies.map(e=>{
     if(!ids.has(e.id))return e;
-    const damage=spellDamage(e,torrent.quality,'torrent',torrent.damageBonus,torrent.upgrade,next.time)*torrent.multiplier*(1+torrent.midnight)*flash.multiplier;
+    const damage=spellDamage(e,torrent.quality,'torrent',torrent.damageBonus,torrent.upgrade,next.time)*torrent.multiplier*(1+torrent.midnight)*flashMultiplier;
     const damageResult=enemyDamage(e,damage,true),{hp}=damageResult;
-    const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*flash.multiplier,e.element,e.rocky,e.shield,next.time);
+    const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*blackFlashPush(flashMultiplier),e.element,e.rocky,e.shield,next.time);
     const blocked=e.rocky&&torrent.quality<60;
     return{...e,...damageResult,hurtUntil:damage>0?next.time+.25:e.hurtUntil,attackAt:blocked||kingDefending(e)?e.attackAt:null,push:hp<=0?null:blocked?e.push:spellEnemyKnockback(next,e,push)};
    })};
@@ -902,7 +913,7 @@ function advanceTorrent(state:Battle):Battle{
   }
   return{...orb,applied:true};
  });
- return{...next,torrent:next.kingRetreat||next.phase!=='active'||state.time+1e-9>=torrent.until+TORRENT_SPLASH_SECONDS?null:{...torrent,orbs}};
+ return{...next,torrent:next.kingRetreat||next.phase!=='active'||state.time+1e-9>=torrent.until+TORRENT_SPLASH_SECONDS?null:{...torrent,orbs,blackFlashShown}};
 }
 
 function guardianDamageBonus(state:Battle,spellId:GuardianSpell,quality:number,castBoost:number,inkUsed:number):number{

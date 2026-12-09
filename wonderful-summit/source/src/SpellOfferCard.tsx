@@ -5,7 +5,7 @@ import {SpellAcquireButton,type SpellAcquireVisual} from './SpellAcquireButton';
 import {SpellDetailsPopup} from './SpellDetails';
 import {LessonText} from './LessonText';
 
-export function SpellOfferCard({spell,selected=false,disabled=false,onAcquire}:{spell:Spell;selected?:boolean;disabled?:boolean;onAcquire:()=>void}){
+export function SpellOfferCard({spell,mindRune=false,selected=false,disabled=false,onAcquire}:{spell:Spell;mindRune?:boolean;selected?:boolean;disabled?:boolean;onAcquire:()=>void}){
  const [details,setDetails]=useState(false);
  const cardRef=useRef<HTMLDivElement>(null);
  const [visual,setVisual]=useState<SpellAcquireVisual>({progress:0,holding:false});
@@ -18,6 +18,6 @@ export function SpellOfferCard({spell,selected=false,disabled=false,onAcquire}:{
   </SpellAcquireButton>
   <button type="button" className="spell-details-button offer-details-button" aria-haspopup="dialog" aria-expanded={details} aria-label={`${spell.name} details`} onClick={()=>setDetails(true)}>Details</button>
   <span className="spell-acquire-ring" aria-hidden="true"/>
-  {details&&<SpellDetailsPopup spell={spell} onClose={()=>setDetails(false)}/>}
+  {details&&<SpellDetailsPopup spell={spell} mindRune={mindRune} onClose={()=>setDetails(false)}/>}
  </div>;
 }

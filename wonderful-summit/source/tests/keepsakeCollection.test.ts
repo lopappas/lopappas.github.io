@@ -18,7 +18,7 @@ test('Unopened Box grants one unowned normal relic once and retains its own keep
   for(const gift of gifts){assert.ok(!STARTER_RELICS.includes(gift));assert.notEqual(RELICS[gift].rarity,'Starter');assert.notEqual(gift,'blackStardust');tiers.add(RELICS[gift].rarity);}
   assert.equal(acquireRelic(r,'untouchedBox',()=>{throw Error('Cannot reroll a collected box');}),r);
  }
- assert.deepEqual([...tiers].sort(),['Common','Rare','Uncommon']);
+ assert.deepEqual([...tiers].sort(),['Common','Legendary','Rare','Uncommon']);
 });
 test('box gifts cannot duplicate owned relics and safely handle an exhausted pool',()=>{
  const owned=(Object.keys(RELICS) as RelicId[]).filter(id=>id!=='untouchedBox'&&id!=='bell');

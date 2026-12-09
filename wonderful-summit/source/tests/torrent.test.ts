@@ -121,9 +121,9 @@ test('orb defenses match the full elemental matrix, shields, rocky tiers, and Ki
  assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),24*.65);
  const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.7);
 });
-test('a single Black Flash roll doubles every victim of one splash',t=>{
+test('a single Black Flash roll doubles every victim of a cast',t=>{
  t.mock.method(Math,'random',()=>0);
- let b=setup('pack');b.blackFlash.enabled=true;b.enemies=b.enemies.map((e,i)=>({...e,lane:i===0?0:1,x:CONTACT_X}));b=advance(cast(b,60,()=>0),1);
+ let b=setup('pack');b.blackFlash.enabled=true;b.enemies=b.enemies.map((e,i)=>({...e,lane:i===0?0:1,x:CONTACT_X}));b=advance(cast(b,70,()=>0),1);
  const base=spellDamage({element:'Neutral'},60,'water');assert.equal(10000-b.enemies[0].hp,base*2);assert.equal(10000-b.enemies[1].hp,base*2);assert.equal(b.blackFlashBurst?.serial,1);assert.equal(b.blackFlash.chain,true);
 });
 test('Torrent can cross half health without changing the King command and kills trigger the Slime Mother split',()=>{

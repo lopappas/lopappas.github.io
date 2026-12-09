@@ -78,7 +78,7 @@ test('Miasma affects present enemies only, ignores defenses and persists during 
 
 test('potion curses coexist with Impossible Shale and can finish combat',()=>{
  let b=field();b.enemies=b.enemies.slice(0,1);b.enemies[0].curseTick=1.65;
- b=advance(throwPotion(b,'miasma'),1.66);assert.equal(b.enemies[0].hp,992);
+ b=advance(throwPotion(b,'miasma'),1.66);assert.equal(b.enemies[0].hp,993);
  b.enemies[0].hp=3;b.enemies[0].curseTick=null;b=advance(b,1);
  assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'victory');
  assert.equal(newBattle('active').enemies[0].potionCurseTick,null);

@@ -83,3 +83,15 @@ test('revealed Encyclopedia spell notes render the shared five-bar table directl
   }else assert.doesNotMatch(html,/spell-stat-table/);
  }
 });
+
+test('Mind Rune owners see the original cast time struck out and the actual reduced time to hundredths',()=>{
+ const {SpellStatTable}=loadArt(fileURLToPath(new URL('../src/SpellDetails.tsx',import.meta.url)));
+ for(const spell of SPELLS){
+  const standard=renderToStaticMarkup(React.createElement(SpellStatTable,{spell}));
+  assert.doesNotMatch(standard,/mind-rune-time/);
+  const adjusted=renderToStaticMarkup(React.createElement(SpellStatTable,{spell,mindRune:true}));
+  assert.ok(adjusted.includes('<del>'+spellDetails(spell.id).castText+'</del>'));
+  assert.ok(adjusted.includes('class="mind-rune-adjusted">'+(castHoldMs(spell.id,true)/1000).toFixed(2)+'s'));
+  assert.match(adjusted,/aria-label="Mind Rune"/);
+ }
+});

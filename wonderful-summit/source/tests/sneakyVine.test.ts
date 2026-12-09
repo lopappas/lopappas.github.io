@@ -32,9 +32,9 @@ test('bottled Sneaky Vine targets the furthest enemy without starting a cooldown
  let b=field();b.potions.spellBottle=1;b.bottledSpells=[{spellId:'sneakyVine',quality:60}];b=drinkPotion(b,'spellBottle');for(let i=0;i<7;i++)b=stepBattle(b,.1);
  assert.equal(b.enemies[1].hp,973);assert.equal(b.enemies[0].hp,1000);assert.equal(spellCooldownRemaining(b,'sneakyVine'),0);assert.equal(b.vineGrab?.targetId,2);
 });
-test('Sneaky Vine can Black Flash at Steady but not Faint, without changing other targets',()=>{
- const b=field();b.blackFlash.enabled=true;const flash=launchSpell(b,60,'green','sneakyVine',0,()=>0);assert.equal(flash.enemies[1].hp,946);assert.equal(flash.blackFlash.chain,true);assert.equal(flash.blackFlashBurst?.x,450);
- assert.equal(launchSpell(b,59,'green','sneakyVine',0,()=>0).blackFlashBurst,null);
+test('Sneaky Vine can Black Flash at Beautiful but not Steady, without changing other targets',()=>{
+ const b=field();b.blackFlash.enabled=true;const flash=launchSpell(b,70,'green','sneakyVine',0,()=>0);assert.equal(flash.enemies[1].hp,914);assert.equal(flash.blackFlash.chain,true);assert.equal(flash.blackFlashBurst?.x,450);
+ assert.equal(launchSpell(b,69,'green','sneakyVine',0,()=>0).blackFlashBurst,null);
 });
 test('fizzles and no living target do not spend the vine cooldown or create a grab',()=>{
  const b=field();assert.equal(launchSpell(b,44,'green','sneakyVine').vineGrab,null);assert.equal(spellCooldownRemaining(launchSpell(b,44,'green','sneakyVine'),'sneakyVine'),0);
@@ -55,8 +55,8 @@ test('Sneaky Vine ignores shield reductions at every grade while preserving elem
 test('normal and Black Flash vine hits drag shield bearers including burning shields without destroying the shield',()=>{
  for(const burnUntil of [null,2])for(const flash of [false,true]){
   const b=field();b.blackFlash.enabled=flash;b.enemies[1].x=400;const shield={material:'wood' as const,burnUntil};b.enemies[1].shield=shield;
-  const hit=launchSpell(b,60,'green','sneakyVine',0,()=>0),plain={...b,enemies:b.enemies.map(e=>({...e,shield:null}))};const baseline=launchSpell(plain,60,'green','sneakyVine',0,()=>0);
+  const hit=launchSpell(b,70,'green','sneakyVine',0,()=>0),plain={...b,enemies:b.enemies.map(e=>({...e,shield:null}))};const baseline=launchSpell(plain,70,'green','sneakyVine',0,()=>0);
   assert.equal(hit.enemies[1].hp,baseline.enemies[1].hp);assert.deepEqual(hit.enemies[1].push,baseline.enemies[1].push);assert.deepEqual(hit.enemies[1].shield,shield);
-  assert.equal(hit.enemies[1].hp,flash?946:973);assert.ok(stepBattle(hit,.1).enemies[1].x>400);
+  assert.equal(hit.enemies[1].hp,flash?914:957);assert.ok(stepBattle(hit,.1).enemies[1].x>400);
  }
 });

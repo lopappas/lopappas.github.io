@@ -1,12 +1,13 @@
 import React,{useEffect,useId,useRef} from 'react';
 import {createPortal} from 'react-dom';
-import {type Spell} from './magic';
+import {castHoldMs,type Spell} from './magic';
 import {spellRarityClass} from './rarity';
 import {spellName} from './spellbook';
 import {spellDetails,type Intensity} from './spellRatings';
 import {SPELL_STAT_ICONS} from './spellStatIcons';
 import {LessonText} from './LessonText';
 import {thistleSlow} from './nearSpells';
+import {RelicIcon} from './RelicIcon';
 
 export function MarkedSpellName({name,marked}:{name:string;marked:boolean}){
  if(!marked)return <>{name}</>;
@@ -29,17 +30,17 @@ function StatIcon({icon}:{icon:keyof typeof SPELL_STAT_ICONS}){
 function IntensityBar({value}:{value:Intensity}){
  return <span className="spell-stat-bar" role="img" aria-label={`${value} of 5`}>{[1,2,3,4,5].map(segment=><span key={segment} className={segment<=value?'filled':''}/>)}</span>;
 }
-export function SpellStatTable({spell,level=0}:{spell:Spell;level?:number}){
+export function SpellStatTable({spell,level=0,mindRune=false}:{spell:Spell;level?:number;mindRune?:boolean}){
  const detail=spellDetails(spell.id,level);
  return <div className="spell-details-content">
-  <table className="spell-stat-table" aria-label={`${spell.name} spell statistics`}><tbody>{ROWS.map(row=><tr key={row.key}><th scope="row"><StatIcon icon={row.icon}/><span>{row.label}</span></th><td><IntensityBar value={detail[row.key]}/></td><td className="spell-stat-value">{'text' in row?detail[row.text]:null}</td></tr>)}</tbody></table>
+  <table className="spell-stat-table" aria-label={`${spell.name} spell statistics`}><tbody>{ROWS.map(row=><tr key={row.key}><th scope="row"><StatIcon icon={row.icon}/><span>{row.label}</span></th><td><IntensityBar value={detail[row.key]}/></td><td className="spell-stat-value">{row.key==='castSpeed'&&mindRune?<span className="mind-rune-time"><del>{detail.castText}</del><span className="mind-rune-adjusted">{(castHoldMs(spell.id,true)/1000).toFixed(2)}s <span aria-label="Mind Rune"><RelicIcon relic="mindRune"/></span></span></span>:'text' in row?detail[row.text]:null}</td></tr>)}</tbody></table>
   <p className="spell-stat-effects"><strong>Effects:</strong> {detail.effects}</p>
  </div>;
 }
 
-type EntryProps={spell:Spell;level?:number;marked?:boolean;sigilAction?:()=>void;sigilDisabled?:boolean;sigilKey?:number;celebrating?:boolean;expanded:boolean;onToggle?:()=>void;detailsDisabled?:boolean};
+type EntryProps={spell:Spell;mindRune?:boolean;level?:number;marked?:boolean;sigilAction?:()=>void;sigilDisabled?:boolean;sigilKey?:number;celebrating?:boolean;expanded:boolean;onToggle?:()=>void;detailsDisabled?:boolean};
 /** The same entry is rendered in the owned spellbook and offered-spell popup. */
-export function SpellEntry({spell,level=0,marked=false,sigilAction,sigilDisabled,sigilKey,celebrating,expanded,onToggle,detailsDisabled}:EntryProps){
+export function SpellEntry({spell,level=0,mindRune=false,marked=false,sigilAction,sigilDisabled,sigilKey,celebrating,expanded,onToggle,detailsDisabled}:EntryProps){
  const detailsId=useId();
  const className=`large-sigil page-border ${spellRarityClass(spell.rarity)}`;
  const style={color:spell.color,'--page-color':spell.color} as React.CSSProperties;
@@ -54,10 +55,10 @@ export function SpellEntry({spell,level=0,marked=false,sigilAction,sigilDisabled
   {spell.id==='thistleBush'&&<p>Slow: {thistleSlow(level)*100}%</p>}
   {spell.id==='carve'&&<p>Instant damage to all present enemies · Stun {level>=1?'2–3.5':'1.5–3'}s · 30s cooldown.{level>=1?' +15% damage.':''}</p>}
   {onToggle&&<button type="button" className="spell-details-button" disabled={detailsDisabled} aria-expanded={expanded} aria-controls={detailsId} onClick={onToggle}>{expanded?'Hide details':'Details'}</button>}
-  <div id={detailsId} hidden={!expanded}>{expanded&&<SpellStatTable spell={spell} level={level}/>}</div>
+  <div id={detailsId} hidden={!expanded}>{expanded&&<SpellStatTable spell={spell} level={level} mindRune={mindRune}/>}</div>
  </>;
 }
-export function SpellDetailsPopup({spell,onClose}:{spell:Spell;onClose:()=>void}){
+export function SpellDetailsPopup({spell,onClose,mindRune=false}:{spell:Spell;onClose:()=>void;mindRune?:boolean}){
  const modal=useRef<HTMLElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null,root=document.getElementById('root'),wasInert=root?.inert;
@@ -74,7 +75,7 @@ export function SpellDetailsPopup({spell,onClose}:{spell:Spell;onClose:()=>void}
  return createPortal(<div className="modal-backdrop spell-details-backdrop" onClick={onClose}>
   <section ref={modal} className="book-modal spell-details-modal" role="dialog" aria-modal="true" aria-label={`${spell.name} details`} onClick={e=>e.stopPropagation()}>
    <button type="button" className="close-modal" aria-label="Close spell details" onClick={onClose}>×</button>
-   <SpellEntry spell={spell} expanded/>
+   <SpellEntry spell={spell} mindRune={mindRune} expanded/>
   </section>
  </div>,document.body);
 }

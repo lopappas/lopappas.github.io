@@ -24,12 +24,12 @@ test('victory spells can be skipped once without learning, and rewards then allo
  const skipped=skipRewardSpell(r);assert.equal(rewardsComplete(skipped.reward!),true);assert.deepEqual(skipped.spells,r.spells);assert.equal(learnReward(skipped,r.reward!.offers[0]),skipped);assert.equal(skipRewardSpell(skipped),skipped);assert.equal(leaveNode(skipped).screen,'map');
  const learned=learnReward(r,r.reward!.offers[0]);assert.equal(skipRewardSpell(learned),learned);
 });
-test('Ordinary Fern is common and falls from 20 to zero by five points per nonstarter spell',()=>{
+test('Ordinary Fern is common and halves its 20% boost for each nonstarter spell',()=>{
  assert.equal(RELICS.ordinaryFern.rarity,'Common');const base=acquireRelic(newRun(),'ordinaryFern');const extra=PLAYER_SPELLS.filter(s=>!base.spells.includes(s.id));
- for(let count=0;count<=extra.length;count++){const r={...base,spells:[...base.spells,...extra.slice(0,count).map(s=>s.id)]};assert.equal(fernBonus(r),Math.max(0,20-count*5));assert.equal(battleForRun(r).damageBonus,1+Math.max(0,20-count*5)/100);}
+ for(let count=0;count<=extra.length;count++){const r={...base,spells:[...base.spells,...extra.slice(0,count).map(s=>s.id)]};assert.equal(fernBonus(r),20*.5**count);assert.equal(battleForRun(r).damageBonus,1+20*.5**count/100);}
  assert.equal(fernBonus(newRun()),0);assert.equal(fernBonus({...base,spells:[...base.spells,base.spells[0]]}),20);
 });
 test('a shop spell weakens Fern immediately and skipping preserves its bonus; Lotus is now 25 percent',()=>{
- const r=acquireRelic(shop(),'ordinaryFern'),paid=buy(r,'random-spell',()=>0);assert.equal(fernBonus(skipShopSpell(paid)),20);assert.equal(fernBonus(chooseShopSpell(paid,paid.pendingSpellOffers![0])),15);
+ const r=acquireRelic(shop(),'ordinaryFern'),paid=buy(r,'random-spell',()=>0);assert.equal(fernBonus(skipShopSpell(paid)),20);assert.equal(fernBonus(chooseShopSpell(paid,paid.pendingSpellOffers![0])),10);
  const b=battleForRun({...newRun(),relics:['lotus']});assert.equal(releaseMultiplier(b,'water'),1.25);
 });

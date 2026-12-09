@@ -571,3 +571,5 @@
 .reward-spells .spell-acquire-button .rarity-label{font-size:12px}
 .offer-details-button{margin:3px auto 0;font-size:11px;padding:5px 13px}
 @media(max-width:374px){.spell-stat-icon{margin-right:3px;width:14px;height:14px}.spell-stat-table{font-size:11px}.spell-details-content{padding:7px 6px}.spell-stat-bar{gap:2px}}
+
+.mind-rune-time{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px}.mind-rune-time del{color:#81766e}.mind-rune-adjusted{color:#79529d;font-weight:600;white-space:nowrap}

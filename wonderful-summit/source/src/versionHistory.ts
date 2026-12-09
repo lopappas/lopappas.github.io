@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.62-alpha", "publishedAt": "2026-12-09T09:05:32Z", "model": "GPT-6.2", "changes": ["Moss Locket heals 4 HP after victory. Mind Rune is Legendary and its reduced cast time appears in spell details. Black Flash requires Beautiful or better, rolls 1/15 or 30% when chained, doubles damage and adds 50% knockback; any missed cast breaks the chain. Ordinary Fern halves per additional nonstarter spell. Impossible Shale deals 4 damage per second."]},
  {"version": "0.5.61-alpha", "publishedAt": "2026-12-08T22:16:30Z", "model": "GPT-6.2", "changes": ["Base movement speeds adjusted: Goblin King 16, Slime Mother and Rocky Slime 20, Goblin and summoned Goblin 25, Spider 32 units/s. Upper Meadow’s shielded slime now spawns at 2.5 seconds; Woodland Barricade’s rocky slime at 5 seconds."]},
  {"version": "0.5.60-alpha", "publishedAt": "2026-12-08T21:51:28Z", "model": "GPT-6.2", "changes": ["Apprentice crowd movement slowdown is now 10% per additional living enemy on screen, up to 30%. Expert remains at 5% per additional enemy, up to 15%."]},
  {"version": "0.5.59-alpha", "publishedAt": "2026-12-08T21:44:02Z", "model": "GPT-6.2", "changes": ["Removed the 20% movement speed bonus from Upper Meadow and all later encounters. Enemies use consistent base speeds throughout the trail."]},

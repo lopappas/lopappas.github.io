@@ -249,7 +249,7 @@ test('each Flame Blade swing shares one Black Flash roll across enemies in range
  assert.equal(flash.blackFlashBurst?.serial,1);
  for(let i=0;i<2;i++){
   assert.equal(10000-flash.enemies[i].hp,2*(10000-normal.enemies[i].hp));
-  assert.ok(Math.abs((flash.enemies[i].push!.to-flash.enemies[i].x)-2*(normal.enemies[i].push!.to-normal.enemies[i].x))<1e-8);
+  assert.ok(Math.abs((flash.enemies[i].push!.to-flash.enemies[i].x)-1.5*(normal.enemies[i].push!.to-normal.enemies[i].x))<1e-8);
  }
  assert.equal(flash.enemies[2].hp,10000);
  assert.equal(flash.enemies[2].push,null);

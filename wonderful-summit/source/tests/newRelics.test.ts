@@ -10,7 +10,7 @@ function contact(b:ReturnType<typeof newBattle>){b={...b,approachAt:0,enemies:b.
 test('Theodora keepsakes have updated names and stats, and never enter natural relic pools',()=>{
  assert.equal(RELICS.amber.name,'Madora’s Earring');assert.equal(RELICS.feather.name,'Giant Inkwell');assert.equal(RELICS.moon.name,'Gravity Needle');
  for(let i=0;i<100;i++){const r={...newRun(),screen:'map' as const,node:2};assert.ok(enterNode(r,()=>i/100).stock.filter(s=>s.kind==='relic').every(s=>!STARTER_RELICS.includes(s.item as RelicId)));const reward=finishBattle({...r,screen:'battle',node:3},{...newBattle('active'),phase:'victory'},()=>i/100).reward!;assert.ok(!STARTER_RELICS.includes(reward.relic!));}
- const run={...newRun(),screen:'battle' as const,relics:['moss' as const]};assert.equal(finishBattle(run,{...battleForRun(run),phase:'victory',playerHP:54},()=>.99).health,64);
+ const run={...newRun(),screen:'battle' as const,relics:['moss' as const]};assert.equal(finishBattle(run,{...battleForRun(run),phase:'victory',playerHP:54},()=>.99).health,58);
  const gravity=battleForRun({...newRun(),relics:['moon']});assert.equal(gravity.pushBonus,1.1);assert.ok(Math.abs(contact(gravity).enemies[0].push!.to-CONTACT_X-PLAYER_HIT_PUSH*1.1)<1e-8);
  const ordinaryHit=hitWithSpell(setup(),80,'water').enemies[0].push!;
  const gravityHit=hitWithSpell({...setup(),pushBonus:gravity.pushBonus},80,'water').enemies[0].push!;
@@ -30,14 +30,14 @@ test('Colorful Rock compares successfully played elements and snapshots multipli
  b=setup();b.colorful=true;b.lastElement='Water';b.lotus=true;b.lotusReady=true;b.furyReady=true;assert.equal(releaseMultiplier(b,'fire'),2*1.25*1.15);
 });
 test('Impossible Shale curses attackers permanently, counts contacts across fights, breaks once, and applies its internal recovery',()=>{
- let b=setup();b.shaleActive=true;b=contact(b);assert.equal(b.shaleContacts,1);assert.ok(b.enemies[0].curseTick);const hp=b.enemies[0].hp;b.freezeUntil=100;b=advance(b,2.01);assert.equal(hp-b.enemies[0].hp,10);
+ let b=setup();b.shaleActive=true;b=contact(b);assert.equal(b.shaleContacts,1);assert.ok(b.enemies[0].curseTick);const hp=b.enemies[0].hp;b.freezeUntil=100;b=advance(b,2.01);assert.equal(hp-b.enemies[0].hp,8);
  b.freezeUntil=0;b=contact(b);assert.equal(b.shaleContacts,2);const before=b.playerHP;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.shaleActive,false);assert.equal(b.playerHP,Math.min(70,before-7+15));const tick=b.enemies[0].curseTick;b=contact(b);assert.equal(b.shaleContacts,3);assert.equal(b.enemies[0].curseTick,tick);
  const r={...newRun(),screen:'battle' as const,relics:['impossibleShale' as const]};const carried=finishBattle(r,{...b,phase:'victory'},()=>.99);assert.equal(carried.shaleContacts,3);assert.ok(carried.relics.includes('impossibleShale'));assert.equal(battleForRun(carried).shaleActive,false);
  const partial=finishBattle(r,{...newBattle('active'),phase:'victory',shaleContacts:2},()=>.99);assert.equal(battleForRun(partial).shaleContacts,2);assert.equal(battleForRun(partial).shaleActive,true);
  assert.ok(!/heal|health|regain|recover/i.test(RELICS.impossibleShale.description));
 });
 test('curse damage ignores elemental shields and ends combat when its final victim dies',()=>{
- let b=setup();b.shaleActive=true;b.enemies[0].hp=5;b=contact(b);b.freezeUntil=100;b=advance(b,1.01);assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'victory');
+ let b=setup();b.shaleActive=true;b.enemies[0].hp=4;b=contact(b);b.freezeUntil=100;b=advance(b,1.01);assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'victory');
 });
 test('developer potion grants validate IDs, honor purse capacity, and reserve bottle capture',()=>{
  for(const id of POTION_IDS){assert.deepEqual(parseDeveloperCommand({type:'potion',id}),{type:'potion',id});const granted=applyDeveloperCommand(newRun(),{type:'potion',id});assert.equal(granted.potions[id],id==='theodoraHeal'?2:1);assert.equal(granted.pendingBottle,id==='spellBottle');}
