@@ -17,7 +17,7 @@ test('circle and centered Bramble Leaf replace every old Bog variant',()=>{
 test('bog quality endpoints and one upgrade match all durations, slow strengths and damage tiers',()=>{
  for(const [q,d,ud,s,damage] of [[45,5,6,.16,1],[50,5.357,6.357,.19,1],[55,5.714,6.714,.215,1],[59,6,7,.235,1],[60,7.5,9,.24,1.5],[65,8.611,10.111,.27,1.5],[69,9.5,11,.294,1.5],[70,12,14,.3,2],[75,13.667,15.667,.325,2],[79,15,17,.345,2],[80,18,20,.35,2.5],[90,21,24,.4,2.5],[100,24,28,.45,2.5]]){
   const e=bogEffect(q);assert.equal(e.duration,d);assert.ok(Math.abs(e.slow-s)<1e-9);assert.equal(e.damage,damage);
-  const up=bogEffect(q,1);assert.equal(up.damage,damage+1);assert.ok(Math.abs(up.slow-s-.08)<1e-9);assert.equal(up.duration,ud);assert.deepEqual(bogEffect(q,4),up);
+  const up=bogEffect(q,1);assert.equal(up.damage,damage+.5);assert.ok(Math.abs(up.slow-s-.08)<1e-9);assert.equal(up.duration,ud);assert.deepEqual(bogEffect(q,4),up);
  }for(const q of [0,44,NaN,Infinity])assert.equal(bogEffect(q).duration,0);
 });
 test('approved sigil is recognized at any size, position and stroke order',()=>{

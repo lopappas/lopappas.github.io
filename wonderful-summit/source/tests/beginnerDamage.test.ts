@@ -19,7 +19,7 @@ test('three starter spells match every approved damage endpoint and upgrade by 2
  }
 });
 test('other damaging spells keep their existing base curve and multipliers',()=>{
- for(const [id,factor] of [['bolt',1.3],['tidalcrest',(1.265*.95)]] as const)
+ for(const [id,factor] of [['tidalcrest',(1.265*.95)]] as const)
   for(let q=45;q<=100;q++)assert.equal(spellDamage({element:'Neutral'},q,id),Math.round(power(q)*factor));
 });
 
@@ -54,5 +54,16 @@ test('Aquaspout and Bramble Leaf deal 110% of base Dewdrop at every cast quality
 test('knockback rounds to nearest half unit, including quarter-unit ties',()=>{
  for(const [raw,expected] of [[0,0],[.24,0],[.25,.5],[.74,.5],[.75,1],[10.24,10],[10.25,10.5],[10.74,10.5],[10.75,11]]){
   assert.equal(roundKnockback(raw),expected);
+ }
+});
+
+test('Flare Bolt scales from current Hearthspark at 135%, upgrades by 15% and burns for one quarter of direct damage',()=>{
+ for(let q=45;q<=100;q++)for(const level of [0,1]){
+  const base=spellDamage({element:'Neutral'},q,'fire');
+  const expected=Math.round(base*1.35*(level?1.15:1)*1e6)/1e6;
+  assert.equal(spellDamage({element:'Neutral'},q,'bolt',1,level),expected);
+  const b=newBattle('active');b.upgrades.bolt=level;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};
+  const hit=hitWithSpell(b,q,'bolt');assert.ok(Math.abs(1000-hit.enemies[0].hp-expected)<1e-8);
+  assert.ok(Math.abs(hit.enemies[0].burn!.damage*3-expected*.25)<1e-8);
  }
 });

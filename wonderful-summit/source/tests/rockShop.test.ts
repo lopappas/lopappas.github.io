@@ -39,8 +39,8 @@ test('rocky trait halves Faint direct damage and removes all Faint knockback, ev
   const b=newBattle('active','rock');b.enemies[0].x=350;
   let hit=hitWithSpell(b,quality,spell.id);
   if(spell.id==='eruption')for(let i=0;i<8;i++)hit=stepBattle(hit,.1);
-  const rock=hit.enemies[0];const factor=spell.id==='bolt'?1.3:spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:1;
-  const precision=['water','fire','nature','eruption','wave','leaf'].includes(spell.id)?1e6:1;assert.ok(Math.abs(b.enemies[0].hp-rock.hp-Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id,quality)*factor*(quality<60?.5:quality<70?.75:1))/precision)<1e-8);
+  const rock=hit.enemies[0];const factor=spell.id==='bolt'?1.35:spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:1;
+  const precision=['water','fire','nature','eruption','wave','leaf','bolt'].includes(spell.id)?1e6:1;assert.ok(Math.abs(b.enemies[0].hp-rock.hp-Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id==='bolt'?'fire':spell.id,quality)*factor*(quality<60?.5:quality<70?.75:1))/precision)<1e-8);
   if(spell.id==='eruption')assert.equal(rock.push?.to,360);
   else if(quality<60){assert.equal(rock.push,null);assert.equal(spellKnockback(quality,spell.id,9,'Neutral',true),0);}else assert.ok(rock.push&&rock.push.to>350);
  }
@@ -66,8 +66,8 @@ test('Steady rocky defense reduces damage and knockback by exactly 25 percent be
   const mult=q<70?.75:1;
   const expected=spell.id==='eruption'?10:roundKnockback(rawSpellKnockback(q,spell.id,1,'Neutral')*mult);
   assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,e.x+expected))<1e-8);
-  const factor=spell.id==='bolt'?1.3:spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:1;
-  const precision=['water','fire','nature','eruption','wave','leaf'].includes(spell.id)?1e6:1;assert.equal(spellDamage(e,q,spell.id,1.15,2),Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id,q)*factor*1.15*(spell.id==='eruption'?1.136:['water','fire','nature','bolt','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.15:1.25)*mult)/precision);
+  const factor=spell.id==='bolt'?1.35:spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:1;
+  const precision=['water','fire','nature','eruption','wave','leaf','bolt'].includes(spell.id)?1e6:1;assert.equal(spellDamage(e,q,spell.id,1.15,2),Math.round(precision*spellPower(spell.id==='wave'||spell.id==='leaf'?'water':spell.id==='bolt'?'fire':spell.id,q)*factor*1.15*(spell.id==='eruption'?1.136:spell.id==='bolt'?1.15:['water','fire','nature','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.2:1.25)*mult)/precision);
  }
 });
 test('rocky Faint immunity never applies or refreshes statuses, and does not cleanse earlier good casts',()=>{
@@ -77,7 +77,7 @@ test('rocky Faint immunity never applies or refreshes statuses, and does not cle
  strong.time=.1;
  for(const s of SPELLS){const e=hitWithSpell(strong,59,s.id,1,()=>0).enemies[0];assert.deepEqual(e.burn,strong.enemies[0].burn);assert.equal(e.slowUntil,strong.enemies[0].slowUntil);assert.equal(e.rootUntil,strong.enemies[0].rootUntil);}
  for(const q of [60,69,70]){assert.ok(hitWithSpell(b,q,'bolt').enemies[0].burn);assert.equal(hitWithSpell(b,q,'nature',1,()=>0).enemies[0].rootUntil,1.5);assert.equal(hitWithSpell(b,q,'leaf').enemies[0].slowUntil,q===60?4.1:q===69?5:5.1);}
- assert.equal(burnDamage(60,'Neutral',true),Math.round(power(60)*.25*.75));
+ assert.equal(burnDamage(60,'Neutral',true),15*1.35*.75/12);
 });
 test('rock slimes have 20 base speed compared with elemental slime 23, including while slowed',()=>{
  for(const slow of [false,true])for(const difficulty of [1,1.2]){

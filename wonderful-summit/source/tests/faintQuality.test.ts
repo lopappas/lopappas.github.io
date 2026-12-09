@@ -13,13 +13,13 @@ test('wider Faint preserves the reference curves with the current ranged knockba
  for(const row of baseline){
   const q=row.q===48?45:row.q;
   const starter=['water','fire','nature'].includes(row.id);
-  const damageRebalanced=starter||['eruption','torrent','wave','leaf'].includes(row.id);
+  const damageRebalanced=starter||['eruption','torrent','wave','leaf','bolt'].includes(row.id);
   if(!damageRebalanced)assert.equal(spellPower(row.id,q),row.power,`${row.id} power ${q}`);
   // Flame Blade was rebalanced after this fixture and has its own checks in nearSpells.test.ts.
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage. Its knockback still matches the baseline.
   if(!damageRebalanced&&row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
-  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),roundKnockback(row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65)),`${row.id} knockback ${q}`);
+  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),roundKnockback(row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65)*(row.id==='tidalcrest'?1.1:1)),`${row.id} knockback ${q}`);
  }
 });
 test('Faint interpolates over 45–59, remains monotonic and retains actual score labels',()=>{

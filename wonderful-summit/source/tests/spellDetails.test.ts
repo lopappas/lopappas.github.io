@@ -24,7 +24,7 @@ test('every spell including Ender has four valid ratings, exact base cooldown/ca
  }
  for(const id of ['water','fire','nature','wave','ender','firestorm','tidalcrest','flameBlade','puddleGuard','sneakyVine','torrent'] as const)assert.equal(spellDetails(id).effects,'None',id);
  assert.match(spellDetails('constellation').effects,/armor/);
- assert.match(spellDetails('bolt').effects,/Burns/);
+ assert.match(spellDetails('bolt').effects,/burn/);
  assert.match(spellDetails('shroomy').effects,/slows/);
  assert.equal(spellDetails('chronos').damage,0);assert.equal(spellDetails('carve').knockback,0);
  assert.equal(spellDetails('flameBlade').castSpeed,5);assert.equal(spellDetails('carve').castSpeed,1);

@@ -38,7 +38,7 @@ test('Tidalcrest and Aquaspout retain their damage scaling with lower ranged kno
  for(let q=45;q<=100;q++){
   assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(power(q)*(1.265*.95)));
   assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);
-  assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(knockback(q)*(1.5*.95)*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
+  assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(knockback(q)*(1.5*.95*1.1)*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
   if(q>=60)assert.equal(spellKnockback(q,'wave'),roundKnockback(knockback(q)*1.7*.65));
  }
  assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),roundKnockback(54*.65));

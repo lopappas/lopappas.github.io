@@ -7,8 +7,8 @@ export function eruptionStunSeconds(quality:number){
  return quality>=70?1.15:quality>=60?.85:.6;
 }
 export const ERUPTION_KNOCKBACK=10;
-export const ERUPTION_DAMAGE_MULTIPLIER=1.25;
-export const UPGRADED_ERUPTION_DAMAGE_MULTIPLIER=1.42;
+export const ERUPTION_DAMAGE_MULTIPLIER=60/33;
+export const UPGRADED_ERUPTION_DAMAGE_MULTIPLIER=ERUPTION_DAMAGE_MULTIPLIER*(1.42/1.25);
 const MAGMA_SIZE_UPGRADE_MULTIPLIER=1.12;
 const MIN_MAGMA_RADIUS_Y=Math.max(...COMBAT_LANE_Y.map(y=>Math.abs(y-FILA_FOOT_Y)))+8;
 

@@ -13,9 +13,9 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
   const factor=element==='Neutral'?1:own||weak?.75:1.3;
   const base=spellDamage({element:'Neutral'},100,spell.id,1.15,2);
   // Use a value with the game's full damage modifiers before its single rounding.
-  const spellFactor=spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:spell.id==='bolt'?1.3:1;
-  const precision=['water','fire','nature','eruption','wave','leaf'].includes(spell.id)?1e6:1;
-  const expected=Math.round(precision*(spell.id==='sneakyVine'?95:spell.id==='eruption'?48*1.25:['water','fire','nature','wave','leaf'].includes(spell.id)?48:64)*spellFactor*1.15*(spell.id==='eruption'?1.136:['water','fire','nature','bolt','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.15:1.25)*factor)/precision;
+  const spellFactor=spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:spell.id==='bolt'?1.35:1;
+  const precision=['water','fire','nature','eruption','wave','leaf','bolt'].includes(spell.id)?1e6:1;
+  const expected=Math.round(precision*(spell.id==='sneakyVine'?95:spell.id==='eruption'?48*(60/33):['water','fire','nature','wave','leaf','bolt'].includes(spell.id)?48:64)*spellFactor*1.15*(spell.id==='eruption'?1.136:spell.id==='bolt'?1.15:['water','fire','nature','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.2:1.25)*factor)/precision;
   assert.equal(spellDamage({element},100,spell.id,1.15,2),expected);
   const battle=newBattle('active');battle.damageBonus=1.15;battle.pushBonus=1.25;battle.upgrades[spell.id]=2;
   battle.enemies[0]={...battle.enemies[0],element,x:330,hp:1000,maxHP:1000};
@@ -30,14 +30,14 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
  }
 });
 
-test('same-element spells cannot burn or slow; normal resistance preserves full spell effects',()=>{
+test('same-element Fire takes reduced burn, Nature resists leaf slows',()=>{
  for(const [id,element] of [['bolt','Fire'],['leaf','Nature']] as const){
   const b=newBattle('active');b.enemies[0]={...b.enemies[0],element,hp:1000,maxHP:1000};
-  let hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn,null);assert.equal(hit.enemies[0].slowUntil,0);
+  let hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,id==='bolt'?4.05:undefined);assert.equal(hit.enemies[0].slowUntil,0);
   b.enemies[0]={...b.enemies[0],burn:{damage:7,nextTick:1,ticks:2},slowUntil:2};
-  hit=hitWithSpell(b,100,id);assert.deepEqual(hit.enemies[0].burn,b.enemies[0].burn);assert.equal(hit.enemies[0].slowUntil,2);
+  hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,7);assert.equal(hit.enemies[0].burn?.ticks,id==='bolt'?3:2);assert.equal(hit.enemies[0].slowUntil,2);
  }
- assert.equal(burnDamage(100,'Fire'),0);assert.equal(burnDamage(100,'Water'),12);assert.equal(burnDamage(100,'Nature'),21);assert.equal(burnDamage(100,'Neutral'),16);
+ assert.equal(burnDamage(100,'Fire'),4.05);assert.equal(burnDamage(100,'Water'),4.05);assert.equal(burnDamage(100,'Nature'),7.02);assert.equal(burnDamage(100,'Neutral'),5.3999999999999995);
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire'};
  assert.equal(hitWithSpell(b,60,'leaf').enemies[0].slowUntil,4.1);
  const frozen=drinkPotion(b,'freeze');let next=frozen;for(let i=0;i<70;i++)next=stepBattle(next,.01);assert.ok(next.freezeUntil>next.time);
@@ -46,7 +46,7 @@ test('same-element spells cannot burn or slow; normal resistance preserves full 
 test('projectile impacts apply resistance and same-element immunity',()=>{
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire',x:400};
  let next=launchSpell(b,100,'#f0a068','bolt');for(let i=0;i<40;i++)next=stepBattle(next,.01);
- assert.equal(next.enemies[0].hp,120-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn,null);
+ assert.equal(next.enemies[0].hp,120-spellDamage({element:'Fire'},100,'bolt'));assert.equal(next.enemies[0].burn?.damage,4.05);
 });
 
 test('goblin elites are neutral and take 15% less knockback while walking and retain normal damage, burn and slow',()=>{
@@ -77,9 +77,9 @@ test('normal resistance reduces direct damage and push but preserves full slow a
  const start=slowed.enemies[0].x;slowed=stepBattle(slowed,.1);
  assert.ok(Math.abs(start-slowed.enemies[0].x-23*.45*.1)<1e-8);
  const water=newBattle('active','slime',()=>.4);water.enemies[0].hp=1000;water.enemies[0].maxHP=1000;
- let burning=hitWithSpell(water,100,'bolt');assert.equal(burning.enemies[0].burn!.ticks,3);assert.equal(burning.enemies[0].burn!.damage,12);
+ let burning=hitWithSpell(water,100,'bolt');assert.equal(burning.enemies[0].burn!.ticks,3);assert.equal(burning.enemies[0].burn!.damage,4.05);
  const afterDirect=burning.enemies[0].hp;for(let i=0;i<310;i++)burning=stepBattle(burning,.01);
- assert.equal(afterDirect-burning.enemies[0].hp,36);assert.equal(burning.enemies[0].burn,null);
+ assert.ok(Math.abs(afterDirect-burning.enemies[0].hp-12.15)<1e-8);assert.equal(burning.enemies[0].burn,null);
 });
 
 

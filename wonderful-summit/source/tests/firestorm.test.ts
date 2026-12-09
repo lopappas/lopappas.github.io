@@ -1,3 +1,4 @@
+import {bogEffect} from '../src/bog.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,SPELL_VARIATIONS,PRACTICE_SCORING_VARIANTS,PLAYER_SPELLS,recognize,type SpellId} from '../src/magic.ts';
@@ -25,15 +26,15 @@ test('Firestorm uses only two symmetric, separated upside-down triangles',()=>{
  assert.ok(!result.spell||result.quality<100);
 });
 test('duration follows revised endpoints and interpolates monotonically within and between grades',()=>{
- for(const [q,seconds] of [[45,4.5],[59,5.5],[60,6.5],[69,8],[70,10],[79,13],[80,15],[100,18]])assert.equal(firestormDuration(q),seconds);
+ for(const [q,seconds] of [[45,5],[59,6],[60,7.5],[69,9.5],[70,12],[79,15],[80,18],[100,24]])assert.equal(firestormDuration(q),seconds);
  for(const q of [-1,0,44,NaN,Infinity])assert.equal(firestormDuration(q),0);
- assert.equal(firestormDuration(101),18);for(let q=49;q<=100;q++)assert.ok(firestormDuration(q)>=firestormDuration(q-1));
+ assert.equal(firestormDuration(101),24);for(let q=49;q<=100;q++)assert.ok(firestormDuration(q)>=firestormDuration(q-1));
 });
 test('clouds arrive for two full seconds, first rain damage is at 2.5, then each half-second through the final tick',()=>{
- let b=launchSpell(setup(),45,'#f0a068','firestorm');assert.equal(b.projectile,null);assert.equal(b.casts,1);assert.equal(b.firestorm?.rainAt,2);assert.equal(b.firestorm?.portions[0].until,6.5);assert.equal(b.enemies[0].hp,10000);
+ let b=launchSpell(setup(),45,'#f0a068','firestorm');assert.equal(b.projectile,null);assert.equal(b.casts,1);assert.equal(b.firestorm?.rainAt,2);assert.equal(b.firestorm?.portions[0].until,7);assert.equal(b.enemies[0].hp,10000);
  b=advance(b,2.49);assert.equal(b.enemies[0].hp,10000);b=advance(b,.01);assert.equal(b.enemies[0].hp,9997.2);
  b=advance(b,.49);assert.equal(b.enemies[0].hp,9997.2);b=advance(b,.01);assert.equal(b.enemies[0].hp,9994.4);
- b=advance(b,3.5);assert.equal(b.enemies[0].hp,9974.8);assert.equal(b.firestorm,null);b=advance(b,2);assert.equal(b.enemies[0].hp,9974.8);
+ b=advance(b,4);assert.equal(b.enemies[0].hp,9972);assert.equal(b.firestorm,null);b=advance(b,2);assert.equal(b.enemies[0].hp,9972);
 });
 test('rain damages all living present foes, including reinforcements at a tick, but not before arrival',()=>{
  let b=setup('shieldPack');b.enemies[1].spawnAt=3;b.enemies[2].spawnAt=3.01;b.enemies[2].rocky=false;b=launchSpell(b,60,'#f0a068','firestorm');
@@ -71,12 +72,12 @@ test('damage multipliers and upgrade are snapshotted for the entire cast, consum
 });
 test('bottled recasts append durations during cooldown and preserve per-cast tick damage and cadence',()=>{
  let b=launchSpell(setup(),45,'#f0a068','firestorm');b=advance(b,1);b.upgrades.firestorm=1;b.potions.spellBottle=1;b.bottledSpells=[{spellId:'firestorm',quality:60}];b=advance(drinkPotion(b,'spellBottle'),.66);
- assert.equal(b.firestorm?.rainAt,2);assert.equal(b.firestorm?.portions.at(-1)?.until,13);
+ assert.equal(b.firestorm?.rainAt,2);assert.equal(b.firestorm?.portions.at(-1)?.until,16);
  b=advance(b,.84);assert.equal(b.enemies[0].hp,9997.2);
- b=advance(b,4);assert.equal(b.enemies[0].hp,9974.8);
- b=advance(b,.5);assert.equal(b.enemies[0].hp,9971);
- b=advance(b,6);assert.equal(b.firestorm,null);assert.equal(b.enemies[0].hp,9925.4);
- b=launchSpell(b,45,'#f0a068','firestorm');assert.ok(Math.abs(b.firestorm!.rainAt-15)<1e-8);
+ b=advance(b,4.5);assert.equal(b.enemies[0].hp,9972);
+ b=advance(b,.5);assert.equal(b.enemies[0].hp,9968);
+ b=advance(b,8.5);assert.equal(b.firestorm,null);assert.equal(b.enemies[0].hp,9900);
+ b=launchSpell(b,45,'#f0a068','firestorm');assert.ok(Math.abs(b.firestorm!.rainAt-18)<1e-8);
 });
 test('rain resolves boss death, split children, ordinary victory and stops on defeat',()=>{
  let b=setup('mother');b.enemies[0].hp=1;b=launchSpell(b,100,'#f0a068','firestorm');b=advance(b,2.5);assert.equal(b.enemies[0].hp,0);assert.ok(b.motherSplit);assert.equal(b.phase,'active');
@@ -92,7 +93,7 @@ test('stored Firestorm starts on bottle impact and retains its quality and rain 
 });
 test('storm is frame-rate independent, does not mutate previous states, and resets each encounter',()=>{
  const original=setup(),before=structuredClone(original),launched=launchSpell(original,100,'#f0a068','firestorm');assert.deepEqual(original,before);
- const snapshot=structuredClone(launched),fine=advance(launched,20,.01),coarse=advance(launched,20,.1);assert.deepEqual(launched,snapshot);assert.equal(fine.enemies[0].hp,9899.2);assert.equal(coarse.enemies[0].hp,9899.2);assert.equal(fine.firestorm,null);assert.equal(newBattle('active').firestorm,null);
+ const snapshot=structuredClone(launched),fine=advance(launched,26,.01),coarse=advance(launched,26,.1);assert.deepEqual(launched,snapshot);assert.equal(fine.enemies[0].hp,9865.6);assert.equal(coarse.enemies[0].hp,9865.6);assert.equal(fine.firestorm,null);assert.equal(newBattle('active').firestorm,null);
  for(const quality of [0,44,NaN])assert.equal(launchSpell(original,quality,'#f0a068','firestorm').firestorm,null);
 });
 test('Firestorm is naturally learnable, sold, developer-grantable and upgrades once with an accurate rain preview',()=>{
@@ -100,5 +101,9 @@ test('Firestorm is naturally learnable, sold, developer-grantable and upgrades o
  const spells=PLAYER_SPELLS.filter(s=>s.id!=='firestorm').map(s=>s.id);const shop=enterNode({...newRun(),screen:'map',node:2,spells},()=>0);assert.ok(shop.stock.some(s=>s.kind==='randomSpell')&&rollSpellOffers({...newRun(),spells},()=>0).includes('firestorm'));
  const r={...newRun(),screen:'battle' as const,spells,combats:4};assert.deepEqual(finishBattle(r,{...battleForRun(r),phase:'victory'},()=>0).reward?.offers,['firestorm']);
  const c={...newRun(),screen:'camp' as const,spells:['firestorm' as SpellId]},upgraded=camp(c,'firestorm');assert.equal(upgraded.upgrades.firestorm,1);assert.equal(camp({...upgraded,campUsed:false},'firestorm').campUsed,false);assert.equal(spellName('firestorm',1),'Firestorm+');
- const preview=spellUpgradePreview('firestorm')!;assert.equal(preview.firestorm,true);assert.equal(preview.currentTick,2.8);assert.equal(preview.nextTick,3.8);assert.equal(spellUpgradePreview('firestorm',1),null);assert.equal(firestormBaseDamage(10),3.8);assert.equal(spellbookColumns(['firestorm','fire']).find(c=>c.element==='Fire')?.spells[0].id,'fire');
+ const preview=spellUpgradePreview('firestorm')!;assert.equal(preview.firestorm,true);assert.equal(preview.currentTick,2.8);assert.equal(preview.nextTick,4);assert.equal(spellUpgradePreview('firestorm',1),null);assert.equal(firestormBaseDamage(10),4);assert.equal(spellbookColumns(['firestorm','fire']).find(c=>c.element==='Fire')?.spells[0].id,'fire');
+});
+
+test('Firestorm shares base and upgraded Bog duration at every valid quality',()=>{
+ for(let q=45;q<=100;q++)for(const upgrade of [0,1])assert.equal(firestormDuration(q,upgrade),bogEffect(q,upgrade).duration);
 });

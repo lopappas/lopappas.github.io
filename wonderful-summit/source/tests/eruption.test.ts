@@ -48,7 +48,7 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(cast(at(state,15)).casts,2);
 
  const impact=at(warned,.8);
- const hit=41.25;
+ const hit=60;
  assert.deepEqual(impact.enemies.map(e=>e.hp),[100-hit,100,100,100]);
  assert.deepEqual(impact.eruptionWarnings,[]);
  assert.equal(impact.magma[0].impactY,COMBAT_LANE_Y[0]);
@@ -58,9 +58,9 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(impact.enemies[1].impactStunUntil,undefined);
  assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.15,.15,.15,0]);
  assert.deepEqual(at(impact,1.299).enemies.map(e=>e.hp),[100-hit,100,100,100]);
- assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[56.75,98,98,100]);
+ assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[38,98,98,100]);
  const cooled=at(impact,7.3);
- assert.deepEqual(cooled.enemies.map(e=>e.hp),[32.75,74,74,100]);
+ assert.deepEqual(cooled.enemies.map(e=>e.hp),[14,74,74,100]);
  assert.deepEqual(cooled.magma,[]);
  assert.deepEqual(at(cooled,8).enemies.map(e=>e.hp),cooled.enemies.map(e=>e.hp));
 });
@@ -110,12 +110,12 @@ test('smoke tracks its target, and the stun runs concurrently with knockback',()
  assert.equal(spellSlow(impact,outside,1.8),0);
 });
 
-test('Eruption+ deals 1.42 times Hearthspark damage and fifteen 2.5-damage ticks at 80% quality',()=>{
+test('Eruption+ deals 68.16 direct damage and fifteen 2.5-damage ticks at 80% quality',()=>{
  const battle=field();
  battle.enemies[1].hp=150;
  const state=cast({...battle,upgrades:{eruption:1}});
  const impact=at(state,.8);
- assert.equal(impact.enemies[0].hp,53.14);
+ assert.ok(Math.abs(impact.enemies[0].hp-31.84)<1e-8);
  assert.equal(impact.magma[0].damage,2.5);
  assert.equal(spellSlow(impact,impact.enemies[1],.8),.18);
  assert.equal(impact.magma[0].until,8.3);
@@ -153,8 +153,8 @@ test('a Faint magma pool reaches all lanes and better casts increase size and du
   assert.equal(upgraded.radiusY,base.radiusY*1.12);
   assert.equal(upgraded.duration,base.duration+1);
   const hearthspark=spellDamage({element:'Neutral'},q,'fire');
-  assert.equal(spellDamage({element:'Neutral'},q,'eruption'),Math.round(hearthspark*1.25*1e6)/1e6);
-  assert.equal(spellDamage({element:'Neutral'},q,'eruption',1,1),Math.round(hearthspark*1.42*1e6)/1e6);
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption'),Math.round(hearthspark*(60/33)*1e6)/1e6);
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption',1,1),Math.round(hearthspark*(60/33)*1.136*1e6)/1e6);
  }
  for(let i=1;i<sizes.length;i++){
   assert.ok(sizes[i].radiusX>sizes[i-1].radiusX);

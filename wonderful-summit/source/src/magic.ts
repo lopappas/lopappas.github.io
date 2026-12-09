@@ -112,7 +112,7 @@ export const SPELLS:Spell[]=[
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='sneakyVine'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'?.15:.25;}
+export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):id==='bolt'?.15:isStarterSpell(id)||id==='toxicTwig'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='sneakyVine'||id==='tidalcrest'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.

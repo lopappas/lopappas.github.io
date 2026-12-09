@@ -108,12 +108,12 @@ test('target marker follows the orb target in flight, then the nearest living en
 test('burn scales with accuracy and elemental advantage, ticks three times, and expires',()=>{
  assert.ok(burnDamage(100,'Water')>burnDamage(48,'Water'));assert.ok(burnDamage(100,'Nature')>burnDamage(100,'Water'));
  const s=hitWithSpell(newBattle('active'),80,'bolt'),hp=s.enemies[0].hp,dmg=s.enemies[0].burn!.damage;
- assert.equal(advance(s,.9).enemies[0].hp,hp);assert.equal(advance(s,1.1).enemies[0].hp,hp-dmg);
- const end=advance(s,3.1);assert.equal(end.enemies[0].hp,hp-3*dmg);assert.equal(end.enemies[0].burn,null);
+ assert.equal(advance(s,.9).enemies[0].hp,hp);assert.ok(Math.abs(advance(s,1.1).enemies[0].hp-hp+dmg)<1e-8);
+ const end=advance(s,3.1);assert.ok(Math.abs(end.enemies[0].hp-hp+3*dmg)<1e-8);assert.equal(end.enemies[0].burn,null);
 });
 test('burn does not stack, keeps the stronger tick, continues during freeze, and can win',()=>{
  let s=hitWithSpell(firstEnemy(newBattle('active'),{hp:500,maxHP:500}),100,'bolt');s=hitWithSpell(s,48,'bolt');assert.equal(s.enemies[0].burn!.ticks,3);assert.equal(s.enemies[0].burn!.damage,burnDamage(100,s.enemies[0].element));
- s=firstEnemy(s,{hp:5});s={...s,freezeUntil:10};s=advance(s,1.1);assert.equal(s.phase,'victory');assert.equal(s.enemies[0].hp,0);
+ s=firstEnemy(s,{hp:1});s={...s,freezeUntil:10};s=advance(s,1.1);assert.equal(s.phase,'victory');assert.equal(s.enemies[0].hp,0);
 });
 test('potion arc starts at purse, rises, and ends on Fila or the enemy field',()=>{
  for(const kind of ['heal','ink','freeze'] as const){let s=drinkPotion(newBattle('active'),kind);const f=s.potionFlights[0],start=potionPosition(f,0),mid=potionPosition(f,POTION_FLIGHT_SECONDS/2),end=potionPosition(f,POTION_FLIGHT_SECONDS);assert.equal(start.x,160);assert.equal(start.y,383);assert.ok(mid.y<start.y);assert.equal(end.x,f.toX);assert.equal(end.y,f.toY);assert.equal(f.toX,kind==='freeze'?580:245);s=advance(s,.66);assert.equal(s.potionFlights[0].applied,true);s=advance(s,.4);assert.equal(s.potionFlights.length,0);}
@@ -189,8 +189,8 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
  assert.ok(Math.abs(faint.enemies[0].push!.to-CONTACT_X-17)<1e-8);
  assert.equal(spellKnockback(100,'wave'),roundKnockback(160*1.7*.65));
  assert.equal(spellKnockback(100,'bolt',1.25),84.5);
- assert.equal(burnDamage(59,'Neutral'),3);assert.equal(burnDamage(100,'Neutral'),16);
- assert.equal(spellDamage({...base.enemies[0],element:'Nature'},100,'bolt',1.15,2),149);
+ assert.equal(burnDamage(59,'Neutral'),1.125);assert.equal(burnDamage(100,'Neutral'),5.3999999999999995);
+ assert.equal(spellDamage({...base.enemies[0],element:'Nature'},100,'bolt',1.15,2),111.4074);
 });
 
 test('contact push is unaffected by goblin spell resistance and only the first hit gets bell bonus',()=>{

@@ -22,7 +22,7 @@ test('Aquaspout uses its approved droplet-and-caret at all sizes, preserving dam
  const fin=SPELLS.find(s=>s.id==='wave')!;assert.equal(fin.name,'Aquaspout');
  for(const scale of [.15,1,5]){const strokes=fin.strokes.map(st=>[...st].reverse().map(p=>({x:p.x*scale+23,y:p.y*scale-42})));assert.equal(recognize(strokes).spell?.id,'wave');assert.ok(recognize(strokes).quality>=98);}
  assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),roundKnockback(54*.65));assert.equal(spellKnockback(60,'wave'),roundKnockback(58*1.7*.65));
- for(const q of [45,59,60,100]){assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);assert.equal(spellDamage({element:'Neutral'},q,'bolt'),Math.round(power(q)*1.3));}
+ for(const q of [45,59,60,100]){assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);assert.equal(spellDamage({element:'Neutral'},q,'bolt'),Math.round(spellDamage({element:'Neutral'},q,'fire')*1.35*1e6)/1e6);}
  assert.equal(spellKnockback(59,'wave',1,'Water'),roundKnockback(54*.65*.75));assert.equal(spellKnockback(59,'wave',1,'Neutral',true),0);
 });
 test('Chronos reinforcements receive the remaining freeze duration at every quality, including rocky enemies',()=>{

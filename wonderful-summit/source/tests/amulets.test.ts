@@ -13,9 +13,8 @@ test('amulets require Steady and affect only their element',()=>{
 });
 test('Sun adds 15 percent fire damage but grants bonus burn only to Hearthspark',()=>{
  for(const id of ['fire','bolt'] as const){for(const element of ['Neutral','Water','Nature','Fire'] as const){const b=setup(element),hit=hitWithSpell(b,60,id);const direct=1000-hit.enemies[0].hp;
- if(element==='Fire'){assert.equal(hit.enemies[0].burn,null);continue;}
- const extra=id==='fire'?Math.round(direct*.3):0,bolt=id==='bolt'?Math.round(burnDamage(60,element)*3*1.15):0;
- const after=advance(hit,3.01);assert.equal(hit.enemies[0].hp-after.enemies[0].hp,extra+bolt);assert.equal(after.enemies[0].burn,null);
+ const extra=id==='fire'?direct*.3:0,bolt=id==='bolt'?burnDamage(60,element,false,0,1.15)*3:0;
+ const after=advance(hit,3.01);assert.ok(Math.abs(hit.enemies[0].hp-after.enemies[0].hp-extra-bolt)<1e-8);assert.equal(after.enemies[0].burn,null);
  }}
 });
 test('Moon boosts both water spells before elemental resistance and preserves knockback resistance',()=>{
@@ -54,7 +53,7 @@ test('advanced spells keep the matching 15 percent damage bonus without inheriti
   assert.ok(Math.abs(1000-hit.enemies[0].hp-spellDamage(b.enemies[0],60,id,1.15))<1e-8);
   assert.equal(hit.enemies[0].rootUntil,0);
   if(id!=='bolt')assert.equal(hit.enemies[0].burn,null);
-  else assert.equal(hit.enemies[0].burn!.damage,burnDamage(60,'Neutral')*1.15);
+  else assert.equal(hit.enemies[0].burn!.damage,burnDamage(60,'Neutral',false,0,1.15));
   if(['wave','tidalcrest'].includes(id))assert.ok(Math.abs(hit.enemies[0].push!.to-350-roundKnockback(rawSpellKnockback(60,id)*.85))<1e-8);
  }
  const b=setup();b.enemies[0].x=355;const guard=advance(launchSpell(b,60,'#fff','puddleGuard'),.01);

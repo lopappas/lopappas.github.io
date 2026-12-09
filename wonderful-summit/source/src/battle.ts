@@ -108,7 +108,7 @@ function sporeTickDamage(target:SpellDamageTarget,quality:number,damage:number,t
 export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=1,upgrade=0,time=0){
  return sporeTickDamage(target,quality,shroomySporePower(quality,upgrade)*bonus,time);
 }
-export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.3:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'||spellId==='leaf'?1.1:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','wave','leaf','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId==='wave'||spellId==='leaf'?'water':spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
+export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.35:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'||spellId==='leaf'?1.1:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','wave','leaf','bolt','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId==='wave'||spellId==='leaf'?'water':spellId==='bolt'?'fire':spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
 export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
  return roundKnockback(rawSpellKnockback(quality,spellId,pushBonus,target,rocky,shield,time,upgrade));
 }
@@ -126,7 +126,7 @@ export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,tar
   :closeRange?nearKnockback(spellId,quality)
   :spellId==='water'||spellId==='fire'||spellId==='nature'?starterKnockback(quality)
   :spellId==='wave'&&quality<60?40+14*(quality-45)/14
-  :knockback(quality)*(spellId==='wave'?1.7:spellId==='tidalcrest'?(1.5*.95):spellId==='sneakyVine'?2.5:spellId==='bolt'?.65:1);
+  :knockback(quality)*(spellId==='wave'?1.7:spellId==='tidalcrest'?(1.5*.95*1.1):spellId==='sneakyVine'?2.5:spellId==='bolt'?.65:1);
  const adjustedBase=closeRange||guardian?base:base*RANGED_SPELL_KNOCKBACK_MULTIPLIER;
  return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1.2:1)*matchup;
 }
@@ -137,7 +137,7 @@ export function amuletDamageMultiplier(quality:number,id:SpellId,amulets:Battle[
  return element==='Fire'&&amulets.sun||element==='Water'&&amulets.moon||element==='Nature'&&amulets.twilight?1.15:1;
 }
 function toxicTwigScale(quality:number,upgrade:number){
- return .9*power(quality)/power(80)*(upgrade>=1?1+damageUpgradeBonus('toxicTwig'):1);
+ return (110/150)*power(quality)/power(80)*(upgrade>=1?1+damageUpgradeBonus('toxicTwig'):1);
 }
 function toxicTwigTickDamage(target:SpellDamageTarget,poison:Pick<ToxicTwigPoison,'quality'|'scale'|'ticks'>){
  const damage=(6+2*poison.ticks)*poison.scale;
@@ -438,10 +438,10 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
   if(e.id!==target.id)return e;
   const rockyFaint=e.rocky&&q<60;
   const bonus=casting.damageBonus*amuletDamageMultiplier(q,spellId,{...state.amulets,moon:casting.moon}),level=casting.upgrade;
-  const precision=['thistleBush','puddleGuard','water','fire','nature','wave','leaf'].includes(spellId)?1e6:1;const damage=Math.round(precision*spellDamage(e,q,spellId,bonus,level,state.time)*damageMultiplier*(1+(casting.midnightStone?midnightBonus(inkUsed):0)))/precision*flash.multiplier;
+  const precision=['thistleBush','puddleGuard','water','fire','nature','wave','leaf','bolt'].includes(spellId)?1e6:1;const damage=Math.round(precision*spellDamage(e,q,spellId,bonus,level,state.time)*damageMultiplier*(1+(casting.midnightStone?midnightBonus(inkUsed):0)))/precision*flash.multiplier;
   const shield=igniteShield(updateShield(e.shield,state.time),element,q,state.time),shieldBurning=spellId!=='sneakyVine'&&(shield?.burnUntil??0)>state.time;
   // Sun grants Hearthspark its burn; Flare Bolt retains only its intrinsic burn.
-  const burnTick=((spellId==='bolt'&&!immuneEffects?burnDamage(q,e.element,e.rocky)*damageMultiplier*amuletDamageMultiplier(q,spellId,state.amulets):0)+(steady&&spellId==='fire'&&state.amulets.sun&&e.element!=='Fire'?Math.round(spellDamage({...e,shield:null,kingOrders:undefined},q,spellId,bonus,level,state.time)*.3)*damageMultiplier/3:0))*(state.fireFriend?1.4:1);
+  const burnTick=((spellId==='bolt'?burnDamage(q,e.element,e.rocky,level,bonus)*damageMultiplier:0)+(steady&&spellId==='fire'&&state.amulets.sun?spellDamage({...e,shield:null,kingOrders:undefined},q,spellId,bonus,level,state.time)*.1*damageMultiplier:0))*(state.fireFriend?1.4:1);
   const damageResult=enemyDamage(e,damage),{hp}=damageResult;
   let push=e.push;
   if(hp<=0&&spellId==='puddleGuard')push=null;
@@ -589,7 +589,8 @@ function advanceTidalWaves(previous:Battle,state:Battle):Battle{
 export function projectilePosition(state:Battle){const p=state.projectile;if(!p)return null;const target=presentEnemies(state).find(e=>e.id===p.targetId)??nearestEnemy(state);if(!target)return null;const t=Math.min(1,Math.max(0,(state.time-p.started)/p.duration));const wobble=p.spellId==='leaf'?Math.sin(Math.PI*t)*(Math.sin(t*17)*13+Math.sin(t*29)*4):0;return{x:300+(target.x-300)*t,y:420+(enemyArtY(target,state.encounter)-15-420)*t+wobble};}
 export function enemyY(id:number,encounter:Encounter='slime',lane?:CombatLane){return COMBAT_LANE_Y[combatLane(id,encounter,lane)];}
 export function enemyArtY(enemy:Enemy,encounter:Encounter){return enemyY(enemy.id,encounter,enemy.lane)-enemyFootOffset(enemy);}
-export function burnDamage(quality:number,element:Enemy['element'],rocky=false){const match=elementalMatchup('Fire',element);return match.immuneEffects||rockyDefense(rocky,quality).immuneEffects?0:Math.round(power(quality)*.25*match.damage*rockyDefense(rocky,quality).damage);}
+/** Per-second burn: one quarter of Flare Bolt direct damage over three ticks, excluding transient shield/King defenses, Black Flash and Midnight Stone. */
+export function burnDamage(quality:number,element:Enemy['element'],rocky=false,upgrade=0,bonus=1){return rockyDefense(rocky,quality).immuneEffects?0:spellDamage({element,rocky},quality,'bolt',bonus,upgrade)/12;}
 export function potionPosition(flight:PotionFlight,time:number){const t=Math.max(0,Math.min(1,(time-flight.started)/POTION_FLIGHT_SECONDS));return{x:160+(flight.toX-160)*t,y:383+(flight.toY-383)*t-440*t*(1-t),rotation:-30+330*t,progress:t};}
 export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
  return time<freezeUntil&&freezeUntil>(enemy.freezeClearedUntil??0);
@@ -747,7 +748,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
   let e:Enemy={...old,leafSlows:old.leafSlows.filter(f=>f.until>time),shield:updateShield(old.shield,time),clock:old.clock+(frozen?0:actionDelta)};
   if(e.potionCurseTick!=null){while(e.potionCurseTick<=Math.min(time,e.potionCurseUntil)+1e-9&&e.hp>0){Object.assign(e,enemyDamage(e,3));e.hurtUntil=time+.15;e.potionCurseTick+=1;}if(time+1e-9>=e.potionCurseUntil)e.potionCurseTick=null;if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
   if(e.curseTick!==null){while(e.curseTick<=time+1e-9&&e.hp>0){Object.assign(e,enemyDamage(e,4));e.hurtUntil=time+.15;e.curseTick+=1;}if(e.hp<=0){e.push=null;e.attackAt=null;return e;}}
-  if(e.burn){let burn={...e.burn};while(burn.ticks>0&&time+1e-9>=burn.nextTick){Object.assign(e,enemyDamage(e,kingDamageMultiplier(e)*Math.round((Math.round(burn.damage*burn.ticks)-Math.round(burn.damage*(burn.ticks-1)))*shieldProtection(old.shield,burn.nextTick))));e.hurtUntil=time+.15;burn.ticks--;burn.nextTick+=1;}e.burn=burn.ticks>0&&e.hp>0?burn:null;if(e.hp===0){e.push=null;e.attackAt=null;return e;}}
+  if(e.burn){let burn={...e.burn};while(burn.ticks>0&&time+1e-9>=burn.nextTick){Object.assign(e,enemyDamage(e,kingDamageMultiplier(e)*burn.damage*shieldProtection(old.shield,burn.nextTick)));e.hurtUntil=time+.15;burn.ticks--;burn.nextTick+=1;}e.burn=burn.ticks>0&&e.hp>0?burn:null;if(e.hp===0){e.push=null;e.attackAt=null;return e;}}
   if(e.spores?.length){
    e=advanceSpores(e,time);
    if(e.hp===0)return {...e,push:null,attackAt:null};
