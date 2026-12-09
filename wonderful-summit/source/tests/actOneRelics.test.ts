@@ -63,7 +63,7 @@ function field():Battle{
  return {...b,approachAt:Infinity,potions:{heal:0,freeze:0,ink:0},enemies:b.enemies.map(e=>({...e,element:'Neutral',hp:1000,maxHP:1000}))};
 }
 test('Ghost Hand uses the exact 79/20/1 distribution and uniform spellbook selection',()=>{
- assert.equal(RELICS.ghostHand.rarity,'Rare');assert.equal(GHOST_HAND_DRAW_SECONDS,.7);
+ assert.equal(RELICS.ghostHand.rarity,'Legendary');assert.equal(GHOST_HAND_DRAW_SECONDS,.7);
  const counts={80:0,90:0,100:0};
  for(let i=0;i<100;i++){
   const rolls=[.5,(i+.5)/100];

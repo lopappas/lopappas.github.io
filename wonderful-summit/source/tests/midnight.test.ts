@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {TargetCaret} from '../src/TargetCaret.ts';
-import {midnightBonus,newBattle,hitWithSpell,launchSpell,stepBattle,fizzleSpell,drinkPotion,presentEnemies,enemyElementColor,spellDamage} from '../src/battle.ts';
+import {midnightBonus,midnightGlowLevel,newBattle,hitWithSpell,launchSpell,stepBattle,fizzleSpell,drinkPotion,presentEnemies,enemyElementColor,spellDamage} from '../src/battle.ts';
 import {newRun,battleForRun,finishBattle,RELICS,enterNode,camp,sealBottle} from '../src/run.ts';
 import {SPELLS,PLAYER_SPELLS,inkCost} from '../src/magic.ts';
 import {soundSamples,SOUND_RATE} from '../src/sound.ts';
 function advance(b:ReturnType<typeof newBattle>,seconds:number){for(let i=0;i<Math.round(seconds*100);i++)b=stepBattle(b,.01);return b;}
 test('Midnight percentage thresholds have exact boundaries',()=>{
- for(const [ink,bonus] of [[0,0],[29.99,0],[30,.03],[34.99,.03],[35,.05],[39.99,.05],[40,.1],[44.99,.1],[45,.12],[49.99,.12],[50,.15],[54,.15],[54.001,.2],[100,.2]])assert.equal(midnightBonus(ink),bonus);
+ for(const [ink,bonus] of [[0,.03],[19.99,.03],[20,.05],[29.99,.05],[30,.07],[34.99,.07],[35,.10],[39.99,.10],[40,.15],[44.99,.15],[45,.20],[100,.20]])assert.equal(midnightBonus(ink),bonus);
  assert.equal(midnightBonus(NaN),0);assert.equal(midnightBonus(-3),0);
 });
+test('Midnight glow levels correspond to the current drawing ink expenditure',()=>{
+ for(const [ink,level] of [[0,0],[19.99,0],[20,1],[29.99,1],[30,2],[39.99,2],[40,3],[45,3],[100,3],[NaN,0],[-1,0]])assert.equal(midnightGlowLevel(ink),level);
+});
 test('Midnight multiplies final direct damage without changing burns or knockback',()=>{
- for(const element of ['Fire','Water','Nature','Neutral'] as const)for(const quality of [48,60,80])for(const rocky of [false,true])for(const [ink,bonus] of [[29,0],[30,.03],[35,.05],[40,.1],[45,.12],[50,.15],[55,.2]]){
+ for(const element of ['Fire','Water','Nature','Neutral'] as const)for(const quality of [48,60,80])for(const rocky of [false,true])for(const [ink,bonus] of [[0,.03],[19,.03],[20,.05],[30,.07],[35,.10],[40,.15],[45,.20],[55,.20]]){
   const b=newBattle('active','shieldPack');b.damageBonus=1.15;b.upgrades.fire=1;b.amulets.sun=true;b.enemies[0]={...b.enemies[0],element,rocky,hp:10000,maxHP:10000};
   const expected=Math.round(1e6*spellDamage(b.enemies[0],quality,'fire',b.damageBonus*(quality>=60?1.15:1),1)*2*(1+bonus))/1e6;
   const plain=hitWithSpell(b,quality,'fire',1,()=>0,2,ink);b.midnightStone=true;const stone=hitWithSpell(b,quality,'fire',1,()=>0,2,ink);assert.ok(Math.abs(10000-stone.enemies[0].hp-expected)<1e-8);assert.deepEqual(stone.enemies[0].burn,plain.enemies[0].burn);assert.deepEqual(stone.enemies[0].push,plain.enemies[0].push);
@@ -23,9 +26,9 @@ test('Chronos remains non-damaging while preserving time control',()=>{
  const b=newBattle('active','pack');b.midnightStone=true;const hit=hitWithSpell(b,70,'chronos',undefined,()=>0,2,55);assert.ok(hit.enemies.every(e=>e.hp===120&&e.stunUntil===5.1));
 });
 test('ink is retained by projectiles and bottled spells',()=>{
- let b=newBattle('active');b.midnightStone=true;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','water',45);assert.equal(b.projectile?.inkUsed,45);b=advance(b,.33);assert.ok(Math.abs(1000-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.12)<1e-8);
+ let b=newBattle('active');b.midnightStone=true;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','water',45);assert.equal(b.projectile?.inkUsed,45);b=advance(b,.33);assert.ok(Math.abs(1000-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.20)<1e-8);
  let r={...newRun(),pendingBottle:true,potions:{heal:0,freeze:0,ink:0,spellBottle:1},relics:['midnightStone' as const]};const sealed=sealBottle(r,{spellId:'water',quality:60,inkUsed:50});assert.equal(sealed.bottledSpells[0].inkUsed,50);
- b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(120-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.15)<1e-8);
+ b=battleForRun(sealed,()=>0);b.enemies[0].element='Neutral';b=advance(drinkPotion(b,'spellBottle'),.66);assert.ok(Math.abs(120-b.enemies[0].hp-spellDamage({element:'Neutral'},60,'water')*1.20)<1e-8);
 });
 test('Firestorm snapshots its percentage per cast and floors boosted ticks without causing burns',()=>{
  let b=newBattle('active');b.midnightStone=true;b.damageBonus=2;b.enemies[0]={...b.enemies[0],element:'Neutral',hp:1000,maxHP:1000};b=launchSpell(b,60,'#fff','firestorm',55);assert.equal(b.firestorm!.portions[0].midnightBonus,.2);b.midnightStone=false;b=advance(b,2.5);assert.equal(b.enemies[0].hp,994);assert.equal(b.enemies[0].burn,null);

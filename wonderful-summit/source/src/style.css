@@ -573,3 +573,14 @@
 @media(max-width:374px){.spell-stat-icon{margin-right:3px;width:14px;height:14px}.spell-stat-table{font-size:11px}.spell-details-content{padding:7px 6px}.spell-stat-bar{gap:2px}}
 
 .mind-rune-time{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px}.mind-rune-time del{color:#81766e}.mind-rune-adjusted{color:#79529d;font-weight:600;white-space:nowrap}
+
+/* Midnight Stone uses the existing preloaded relic atlas. Keep the ink surface
+   interactive and reserve its bottom-left corner separately from cooldowns. */
+.midnight-canvas-icon{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;align-items:center;justify-content:center;width:22px;height:22px;pointer-events:none;transition:filter .15s ease}
+.midnight-canvas-icon .relic-custom-art{width:22px;height:22px}
+.midnight-canvas-icon.glow-1{filter:drop-shadow(0 0 2px #a36bdb99)}
+.midnight-canvas-icon.glow-2{filter:drop-shadow(0 0 4px #a15bea) drop-shadow(0 0 2px #c69affcc)}
+.midnight-canvas-icon.glow-3{filter:drop-shadow(0 0 5px #a246f5) drop-shadow(0 0 7px #ad68f6cc) drop-shadow(0 0 2px #e4c2ff)}
+.paper.midnight-active .canvas-spell-cooldowns{left:44px;max-width:calc(100% - 58px)}
+.paper.midnight-active .canvas-trace-controls .learn-drawing{left:44px}
+@media(prefers-reduced-motion:reduce){.midnight-canvas-icon{transition:none}}

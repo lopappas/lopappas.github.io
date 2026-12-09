@@ -1,6 +1,7 @@
 export type SpellRarity='Common'|'Uncommon'|'Legendary';
-export type RelicRarity='Common'|'Uncommon'|'Rare'|'Legendary'|'Keepsake'|'Starter';
-export type Rarity=SpellRarity|RelicRarity;
+export type RelicRarity='Common'|'Uncommon'|'Legendary'|'Keepsake'|'Starter';
+// Rare remains a potion tier, not a relic tier.
+export type Rarity=SpellRarity|RelicRarity|'Rare';
 export function rarityClass(rarity:Rarity){return `item-rarity rarity-${rarity.toLowerCase()}`;}
 export function spellRarityClass(rarity:SpellRarity){return 'spell-rarity';}
 

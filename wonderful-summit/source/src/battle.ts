@@ -296,10 +296,17 @@ function applyChronos(e:Enemy,field:Battle['chronosFields'][number],time:number)
  return field.kind==='slow'?{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,slowUntil:Math.max(e.slowUntil,field.until),chronosSlowUntil:Math.max(e.chronosSlowUntil,field.until)}:{...e,chronosStartedAt:Math.max(e.chronosSlowUntil,e.stunUntil)>time?e.chronosStartedAt:started,stunStartedAt:e.stunUntil>time?e.stunStartedAt:started,stunUntil:Math.max(e.stunUntil,stunUntil),attackAt:null,kingOrders:e.kingOrders?pauseKingOrders(e.kingOrders,time,stunUntil):undefined};
 }
 export function midnightBonus(inkUsed:number){
- if(!Number.isFinite(inkUsed)||inkUsed<30)return 0;
- if(inkUsed>54)return .20;
- const thresholds=[[50,.15],[45,.12],[40,.10],[35,.05],[30,.03]];
- return thresholds.find(([ink])=>inkUsed>=ink)![1];
+ if(!Number.isFinite(inkUsed)||inkUsed<0)return 0;
+ if(inkUsed>=45)return .20;
+ if(inkUsed>=40)return .15;
+ if(inkUsed>=35)return .10;
+ if(inkUsed>=30)return .07;
+ if(inkUsed>=20)return .05;
+ return .03;
+}
+export function midnightGlowLevel(inkUsed:number):0|1|2|3{
+ if(!Number.isFinite(inkUsed)||inkUsed<20)return 0;
+ return inkUsed>=40?3:inkUsed>=30?2:1;
 }
 export function cloverReady(state:Battle){return state.castingRelics.clover&&state.castingRelics.steadyCasts===6;}
 export function cloverAccuracyBonus(state:Battle,raw:number){return cloverReady(state)?7:0;}

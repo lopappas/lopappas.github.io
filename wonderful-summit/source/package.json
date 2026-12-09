@@ -1,7 +1,7 @@
 {
   "name": "wonderful-summit",
   "private": true,
-  "version": "0.5.62-alpha",
+  "version": "0.5.63-alpha",
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.pages.config.ts",

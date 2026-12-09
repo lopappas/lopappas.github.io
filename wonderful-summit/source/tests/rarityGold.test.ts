@@ -28,7 +28,7 @@ test('gold rolls anew per encounter, is stored once in its reward, and cannot be
 });
 test('relic rarities exactly match the approved labeling and keepsakes stay exclusive to Theodora',()=>{
  assert.deepEqual(Object.fromEntries(Object.entries(RELICS).map(([id,r])=>[id,r.rarity])),{
-  fireFriend:'Uncommon',snaily:'Uncommon',blackFlash:'Common',mindRune:'Legendary',ordinaryFern:'Common',bookWorm:'Common',hazardousVials:'Common',coinpurse:'Keepsake',untouchedBox:'Keepsake',perfectedSphere:'Rare',filadoraRobes:'Starter',forgivingCalculus:'Rare',blackStardust:'Rare',sevenLeafClover:'Uncommon',artisanRobes:'Rare',lotus:'Uncommon',colorfulRock:'Uncommon',impossibleShale:'Uncommon',midnightStone:'Common',amber:'Keepsake',moss:'Keepsake',feather:'Keepsake',bell:'Common',moon:'Common',sunAmulet:'Common',moonAmulet:'Common',twilightAmulet:'Common',twillyScarf:'Uncommon',birkinStock:'Uncommon',glitterPowder:'Common',ghostHand:'Rare',magicMissile:'Common'
+  fireFriend:'Uncommon',snaily:'Uncommon',blackFlash:'Common',mindRune:'Legendary',ordinaryFern:'Common',bookWorm:'Common',hazardousVials:'Common',coinpurse:'Keepsake',untouchedBox:'Keepsake',perfectedSphere:'Legendary',filadoraRobes:'Starter',forgivingCalculus:'Legendary',blackStardust:'Legendary',sevenLeafClover:'Uncommon',artisanRobes:'Legendary',lotus:'Uncommon',colorfulRock:'Uncommon',impossibleShale:'Uncommon',midnightStone:'Common',amber:'Keepsake',moss:'Keepsake',feather:'Keepsake',bell:'Common',moon:'Common',sunAmulet:'Common',moonAmulet:'Common',twilightAmulet:'Common',twillyScarf:'Uncommon',birkinStock:'Uncommon',glitterPowder:'Common',ghostHand:'Legendary',magicMissile:'Common'
  });
  assert.deepEqual(Object.entries(RELICS).filter(([,r])=>r.rarity==='Keepsake').map(([id])=>id).sort(),[...STARTER_RELICS].sort());
 });
@@ -41,14 +41,14 @@ test('spell rarities exactly match the approved labeling, including the develope
 test('legendary spells cost fifty percent more, and relic prices follow their tiers',()=>{
  for(const spell of SPELLS)assert.equal(spellPrice(spell.id),spell.rarity==='Legendary'?150:spell.rarity==='Uncommon'?100:45);
  assert.equal(spellPrice('chronos'),150);
- for(const id of Object.keys(RELICS) as RelicId[])if(!STARTER_RELICS.includes(id))assert.equal(relicPrice(id),{Common:50,Uncommon:70,Rare:85,Legendary:120,Keepsake:45,Starter:0}[RELICS[id].rarity]);
+ for(const id of Object.keys(RELICS) as RelicId[])if(!STARTER_RELICS.includes(id))assert.equal(relicPrice(id),{Common:50,Uncommon:70,Legendary:85,Keepsake:45,Starter:0}[RELICS[id].rarity]);
 });
 
 // Sweep one offering roll. Interleaved tier intervals can shift a midpoint sample at a boundary.
 function rollAt(position:number,value:number){let calls=0;return()=>++calls===position?value:.99;}
-test('both merchants use 90/10 uncommon/legendary spell odds and 50/33/14/3 relic tier odds',()=>{
+test('both merchants use 90/10 uncommon/legendary spell odds and 53/33/14 relic tier odds',()=>{
  for(const node of [2,9]){
-  const spells={Uncommon:0,Legendary:0},relics={Common:0,Uncommon:0,Rare:0,Legendary:0};
+  const spells={Uncommon:0,Legendary:0},relics={Common:0,Uncommon:0,Legendary:0};
   const run:Run={...newRun(),screen:'map',node};
   for(let i=0;i<1000;i++){
    const roll=(i+.5)/1000;
@@ -59,7 +59,7 @@ test('both merchants use 90/10 uncommon/legendary spell odds and 50/33/14/3 reli
   }
   assert.ok(Math.abs(spells.Uncommon-900)<=1);assert.ok(Math.abs(spells.Legendary-100)<=1);
   // Interleaved item intervals can shift one midpoint sample at a tier boundary.
-  assert.ok(Math.abs(relics.Common-500)<=1);assert.ok(Math.abs(relics.Uncommon-330)<=1);assert.ok(Math.abs(relics.Rare-140)<=1);assert.ok(Math.abs(relics.Legendary-30)<=1);
+  assert.ok(Math.abs(relics.Common-530)<=1);assert.ok(Math.abs(relics.Uncommon-330)<=1);assert.ok(Math.abs(relics.Legendary-140)<=1);
  }
 });
 test('spell rewards and both elite drops use the same tier odds as merchant offerings',()=>{
@@ -74,17 +74,17 @@ test('spell rewards and both elite drops use the same tier odds as merchant offe
  }
  assert.ok(Math.abs(spells.Uncommon-900)<=1);assert.ok(Math.abs(spells.Legendary-100)<=1);
  for(const node of [3,6]){
-  const relics={Common:0,Uncommon:0,Rare:0,Legendary:0};
+  const relics={Common:0,Uncommon:0,Legendary:0};
   for(let i=0;i<1000;i++){
    const reward=finishBattle({...run,node,combats:1},battle,rollAt(2,(i+.5)/1000)).reward!;
    relics[RELICS[reward.relic!].rarity as keyof typeof relics]++;
   }
   // Interleaved item intervals can shift one midpoint sample at a tier boundary.
-  assert.ok(Math.abs(relics.Common-500)<=1);assert.ok(Math.abs(relics.Uncommon-330)<=1);assert.ok(Math.abs(relics.Rare-140)<=1);assert.ok(Math.abs(relics.Legendary-30)<=1);
+  assert.ok(Math.abs(relics.Common-530)<=1);assert.ok(Math.abs(relics.Uncommon-330)<=1);assert.ok(Math.abs(relics.Legendary-140)<=1);
  }
 });
 test('exhausted tiers redistribute their odds without blocking remaining spells or relics',()=>{
- const relics=(Object.keys(RELICS) as RelicId[]).filter(id=>RELICS[id].rarity!=='Rare');
+ const relics=(Object.keys(RELICS) as RelicId[]).filter(id=>RELICS[id].rarity!=='Legendary');
  const run:Run={...newRun(),screen:'map',node:2,relics,spells:PLAYER_SPELLS.filter(s=>s.rarity!=='Legendary').map(s=>s.id)};
  for(const roll of [0,.5,.999999]){
   const shop=enterNode(run,()=>roll);
@@ -92,11 +92,11 @@ test('exhausted tiers redistribute their odds without blocking remaining spells 
   assert.equal(buy({...shop,gold:100},'random-spell',()=>0).pendingSpellOffers?.[0],'chronos');
   const stock=shop.stock.filter(s=>s.kind==='relic');
   assert.equal(stock.length,2);assert.notEqual(stock[0].item,stock[1].item);
-  assert.ok(stock.every(s=>RELICS[s.item as RelicId].rarity==='Rare'));
+  assert.ok(stock.every(s=>RELICS[s.item as RelicId].rarity==='Legendary'));
   const reward=finishBattle({...run,node:3,screen:'battle',combats:4},{...battleForRun(run),phase:'victory'},()=>roll).reward!;
   assert.equal(reward.offers.length,2);assert.equal(new Set(reward.offers).size,2);
   assert.ok(reward.offers.every(id=>PLAYER_SPELLS.some(s=>s.id===id&&s.rarity==='Legendary')));
-  assert.equal(RELICS[reward.relic!].rarity,'Rare');
+  assert.equal(RELICS[reward.relic!].rarity,'Legendary');
  }
 });
 

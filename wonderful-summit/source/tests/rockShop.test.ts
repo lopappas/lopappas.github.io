@@ -20,7 +20,7 @@ test('both merchants charge rarity-based spell and relic prices, keep potion pri
   const r=enterNode({...newRun(),screen:'map',node,gold:1000,potions:{heal:0,freeze:0,ink:0},spells:complete?SPELLS.map(s=>s.id):newRun().spells},()=>roll);
   for(const item of r.stock){
    if(complete&&item.kind==='randomSpell'){assert.equal(buy(r,item.id),r);continue;}
-   const price=item.kind==='randomSpell'?100:item.kind==='spell'?(SPELLS.find(s=>s.id===item.item)!.rarity==='Legendary'?150:SPELLS.find(s=>s.id===item.item)!.rarity==='Uncommon'?100:45):item.kind==='relic'?{Common:50,Uncommon:70,Rare:85,Legendary:120,Keepsake:45}[RELICS[item.item as keyof typeof RELICS].rarity]:RARE_POTIONS.includes(item.item as Potion)?36:18;
+   const price=item.kind==='randomSpell'?100:item.kind==='spell'?(SPELLS.find(s=>s.id===item.item)!.rarity==='Legendary'?150:SPELLS.find(s=>s.id===item.item)!.rarity==='Uncommon'?100:45):item.kind==='relic'?{Common:50,Uncommon:70,Legendary:85,Keepsake:45}[RELICS[item.item as keyof typeof RELICS].rarity]:RARE_POTIONS.includes(item.item as Potion)?36:18;
    assert.equal(item.price,price);
    const paid=buy(r,item.id);assert.equal(paid.gold,1000-price);assert.equal(paid.stock.find(s=>s.id===item.id)?.sold,true);assert.equal(buy(paid,item.id),paid);
    const poor={...r,gold:price-1};assert.equal(buy(poor,item.id),poor);
