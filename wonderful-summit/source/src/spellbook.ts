@@ -43,9 +43,19 @@ export function spellUpgradePreview(spellId:SpellId,level=0,damageBonus=1){
 export function spellUpgradeLines(id:SpellId,preview:NonNullable<ReturnType<typeof spellUpgradePreview>>,expanded=false){
  const lines:string[]=[];
  const p=preview;
- const guardianSummary=id==='snowman'?'Increases Snowman health, damage, range, and knockback':id==='scorchy'?'Increases Scorchy health, damage, range, and fire rate':id==='shroomy'?'Shroomy fires spores faster, farther, and stacks up to 3 times':null;
- if(guardianSummary){
-  lines.push(guardianSummary);
+ const conciseSummary:Partial<Record<SpellId,string>>={
+  snowman:'Increases Snowman health, damage, range, and knockback',
+  scorchy:'Increases Scorchy health, damage, range, and fire rate',
+  shroomy:'Shroomy fires spores faster, farther, and stacks up to 3 times',
+  eruption:'Increases eruption damage. Increases magma damage, duration, slowness, and size.',
+  bog:'Increase damage and duration',
+  thistleBush:'Increase Thistle Bush damage, slowness, and longevity',
+  constellation:'Increase spell damage boost, armor boost, and knockback boost',
+  carve:'Increase damage and stun duration',
+ };
+ const summary=conciseSummary[id];
+ if(summary){
+  lines.push(summary);
   if(!expanded)return lines;
  }
  if(p.constellation){

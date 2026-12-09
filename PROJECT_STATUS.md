@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-09
+Updated: 2026-12-10
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-09
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.72-alpha: Eruption, Drudge Bog, Thistle Bush, Wish and Carve have concise upgrade summaries by default; all their prior numerical details are shown only when Upgrade details is enabled. Shroomy uses the requested spell description, with three stacks displayed for Shroomy+. No combat balance changes. All 839 automated tests and the production build passed.
+
 Version 0.5.71-alpha: Combat, practice and bottle drawings ignore taps and movement below 3 CSS pixels; zero-length scoring strokes are filtered defensively. Torrent drops deal 13 damage and 25 knockback, with 20% damage upgrade. Cursed Twig deals 90/103.5 at 80% quality; Scorchy+ gains 10% damage. Shroomy+ fires 10% faster and stacks three spores without increasing individual damage or slow. Upgrade details defaults off, persists locally, and reveals numerical guardian and steady-damage details; upgrade copy is simplified. All 839 automated tests and production build passed. Physical-device playtesting remains outstanding.
 
 Version 0.5.70-alpha: Firestorm/Firestorm+ deal 6/7.5 DPS; Bog/Bog+ 4.5/5.5 DPS at 80% with scaled quality tiers. Eruption now deals 48/54.528 initial damage at 80%, preserving the previous upgrade ratio and magma. Snowman has 155/186 HP and 14/15.5 knockback at 80%, with no flat health bonus and exact +20% upgraded health across all qualities. All 834 automated tests, release-version checks and production build passed. Physical-device playtesting remains outstanding.

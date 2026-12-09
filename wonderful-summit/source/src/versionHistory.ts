@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.72-alpha", "publishedAt": "2026-12-09T22:17:11Z", "model": "GPT-6.2", "changes": ["Simplified the Eruption, Drudge Bog, Thistle Bush, Wish and Carve upgrade previews; their detailed values remain available in Upgrade details. Updated Shroomy's spell description."]},
  {"version": "0.5.71-alpha", "publishedAt": "2026-12-09T21:43:58Z", "model": "GPT-6.2", "changes": ["Accidental canvas taps no longer affect spell scoring or consume ink. Balanced Torrent, Cursed Twig, Scorchy+ and Shroomy+; added optional expanded upgrade details and simplified upgrade descriptions."]},
  {"version": "0.5.70-alpha", "publishedAt": "2026-12-09T18:29:35Z", "model": "GPT-6.2", "changes": ["Adjusted Firestorm and Drudge Bog damage, Eruption's initial hit, and Snowman's health and knockback across cast qualities."]},
  {"version": "0.5.69-alpha", "publishedAt": "2026-12-09T17:25:45Z", "model": "GPT-6.2", "changes": ["Balanced Eruption, Cursed Twig, Tidalcrest, Flare Bolt, Drudge Bog and Firestorm. Fire enemies can burn at reduced damage. Practice traces hide during spell selection."]},
