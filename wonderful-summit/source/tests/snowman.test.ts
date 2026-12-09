@@ -223,11 +223,11 @@ test('snowballs apply Water matchups and rocky defenses to damage and knockback'
 
 test('snowball knockback grows mildly with quality and preserves a stronger active push',()=>{
  assert.equal(spellKnockback(44,'snowman'),0);
- assert.equal(spellKnockback(45,'snowman'),9.75);
+ assert.equal(spellKnockback(45,'snowman'),10);
  assert.equal(spellKnockback(100,'snowman'),19.5);
  assert.equal(spellKnockback(45,'snowman',1,'Neutral',false,null,0,1),12);
  assert.equal(spellKnockback(100,'snowman',1,'Neutral',false,null,0,1),21);
- assert.deepEqual(spellUpgradePreview('snowman')?.guardianKnockback,{current:'9.75–19.5',next:'12–21'});
+ assert.deepEqual(spellUpgradePreview('snowman')?.guardianKnockback,{current:'10–19.5',next:'12–21'});
  assert.ok(spellKnockback(80,'snowman')>spellKnockback(60,'snowman'));
  const field=newBattle('active');
  Object.assign(field.enemies[0],{element:'Neutral',x:CONTACT_X+25,hp:1000});

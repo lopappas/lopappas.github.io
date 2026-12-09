@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,SPELL_VARIATIONS,PLAYER_SPELLS,recognize,power,knockback,type SpellId} from '../src/magic.ts';
@@ -35,11 +37,11 @@ test('Tidalcrest and Aquaspout retain their damage scaling with lower ranged kno
  let last=0;
  for(let q=45;q<=100;q++){
   assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(power(q)*(1.265*.95)));
-  assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(power(q)*.9));
-  assert.equal(spellKnockback(q,'tidalcrest'),knockback(q)*(1.5*.95)*.65);assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
-  if(q>=60)assert.equal(spellKnockback(q,'wave'),knockback(q)*1.7*.65);
+  assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);
+  assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(knockback(q)*(1.5*.95)*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
+  if(q>=60)assert.equal(spellKnockback(q,'wave'),roundKnockback(knockback(q)*1.7*.65));
  }
- assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),54*.65);
+ assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),roundKnockback(54*.65));
 });
 test('the moving wave hits front then rear enemies exactly once, including after knockback carries them ahead of it',()=>{
  let b=launchSpell(setup(),70,'#69c2d6','tidalcrest');const damage=spellDamage({element:'Neutral'},70,'tidalcrest');
@@ -72,7 +74,7 @@ test('elemental, rocky, wooden-shield and Mother defenses apply independently to
   if(q<60&&rocky)assert.equal(b.enemies[0].push,null);else assert.ok(Math.abs(b.enemies[0].push!.to-e.x-expected)<1e-8);
   assert.equal(b.enemies[0].shield?.burnUntil??null,null);
  }
- let b=newBattle('active','mother',()=>0);b.approachAt=1000;b.enemies[0].x=CONTACT_X;b=advance(launchSpell(b,60,'#fff','tidalcrest'),.07);assert.ok(Math.abs(b.enemies[0].push!.to-CONTACT_X-spellKnockback(60,'tidalcrest',1,'Fire')*.65)<1e-8);
+ let b=newBattle('active','mother',()=>0);b.approachAt=1000;b.enemies[0].x=CONTACT_X;b=advance(launchSpell(b,60,'#fff','tidalcrest'),.07);assert.ok(Math.abs(b.enemies[0].push!.to-CONTACT_X-roundKnockback(rawSpellKnockback(60,'tidalcrest',1,'Fire')*.65))<1e-8);
 });
 test('Fury, Lotus, Colorful Rock, Moon Amulet, upgrades and Midnight are snapshotted for the entire wave',()=>{
  let b=setup();b.damageBonus=1.15;b.pushBonus=1.15;b.upgrades.tidalcrest=1;b.midnightStone=true;b.amulets.moon=true;b.lotus=true;b.lotusReady=true;b.colorful=true;b.lastElement='Fire';b.furyReady=true;

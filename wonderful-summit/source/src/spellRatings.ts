@@ -27,7 +27,7 @@ export const SPELL_INTENSITIES:Record<SpellId,RatedSpell>={
  nature:{damage:3,knockback:3,effects:none},
  wave:{damage:3,knockback:4,effects:none},
  bolt:{damage:4,knockback:2,upgradedDamage:5,effects:()=> 'Burns the target for 3 seconds.'},
- leaf:{damage:2,knockback:3,upgradedDamage:3,effects:level=>{const min=brambleEffect(45,level),max=brambleEffect(100,level);return `Slows enemies by ${percent(min.amount)}–${percent(max.amount)}% for ${seconds(min.duration)}–${seconds(max.duration)} seconds.`;}},
+ leaf:{damage:3,knockback:3,upgradedDamage:3,effects:level=>{const min=brambleEffect(45,level),max=brambleEffect(100,level);return `Slows enemies by ${percent(min.amount)}–${percent(max.amount)}% for ${seconds(min.duration)}–${seconds(max.duration)} seconds.`;}},
  chronos:{damage:0,knockback:0,effects:level=>`Freezes enemy movement and actions for ${seconds(chronosEffect(45,level).duration)}–${seconds(chronosEffect(100,level).duration)} seconds, depending on quality.`},
  ender:{damage:5,knockback:0,effects:none},
  eruption:{damage:5,knockback:1,effects:level=>`Stuns enemies for 0.6–1.15 seconds. Magma slows enemies by ${percent(magmaSize(80,level).slow)}%.`},

@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,hitWithSpell,launchSpell,stepBattle,rollBlackFlash,fizzleSpell,drinkPotion,CONTACT_X} from '../src/battle.ts';
@@ -50,7 +52,7 @@ test('Black Flash doubles direct damage and increases push by 50%, while intrins
   const b=field();b.damageBonus=1.07;b.amulets.sun=true;b.amulets.twilight=false;
   const normal=hitWithSpell(b,70,id,1,()=>.99),flash=hitWithSpell(b,70,id,1,()=>0);
   assert.ok(Math.abs((1000-flash.enemies[0].hp)-(1000-normal.enemies[0].hp)*2)<1e-6,id);
-  assert.ok(Math.abs((flash.enemies[0].push!.to-400)-(normal.enemies[0].push!.to-400)*1.5)<1e-6,id);
+  assert.ok(Math.abs((flash.enemies[0].push!.to-400)-roundKnockback(rawSpellKnockback(70,id,b.pushBonus)*1.5))<1e-6,id);
   assert.deepEqual(flash.enemies[0].burn,normal.enemies[0].burn,id);
  }
 });

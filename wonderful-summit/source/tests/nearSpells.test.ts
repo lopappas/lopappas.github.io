@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,SPELL_VARIATIONS,recognize,gradeDrawnCast,scoreDrawingAgainst,knockback,shape,type SpellId} from '../src/magic.ts';
@@ -34,7 +36,7 @@ test('Flame Blade hits every present enemy within 110 units exactly once, withou
 test('Puddle Guard persists, triggers only the first walking enemy, launches it, and then disappears',()=>{
  let b=launchSpell(field([400,400]),100,'#fff','puddleGuard');assert.equal(b.puddle!.x,CONTACT_X+30);assert.equal(advance(b,20).enemies[0].hp,10000);
  b={...b,approachAt:0,enemies:b.enemies.map(e=>({...e,x:365.1}))};b=advance(b,.1);
- assert.equal(b.puddle,null);assert.ok(b.puddleBurst);assert.equal(b.enemies[0].hp,9995);assert.equal(b.enemies[1].hp,10000);assert.ok(Math.abs(b.enemies[0].push!.to-b.enemies[0].push!.from-273.7)<1e-8);
+ assert.equal(b.puddle,null);assert.ok(b.puddleBurst);assert.equal(b.enemies[0].hp,9995);assert.equal(b.enemies[1].hp,10000);assert.ok(Math.abs(b.enemies[0].push!.to-b.enemies[0].push!.from-273.5)<1e-8);
  assert.equal(b.casts,1);assert.equal(advance(b,.5).enemies[1].hp,10000);
 });
 test('Thistle Bush ticks every half second, counts actual damage across enemies, and has no knockback',()=>{
@@ -64,7 +66,7 @@ test('all new spells retain elemental, rocky and shield defenses and upgrade dam
   assert.equal(spellDamage({element:'Neutral'},q,id,1,1),Math.round((id==='thistleBush'?base+.4:id==='puddleGuard'?base:base*1.15)*precision)/precision);
   const rock=q<60?.5:q<70?.75:1;
   assert.equal(spellDamage({element:'Neutral',rocky:true},q,id),Math.round(base*rock*precision)/precision);
-  assert.equal(spellKnockback(q,id,1,'Neutral',true),nearKnockback(id,q)*(q<60?0:rock));
+  assert.equal(spellKnockback(q,id,1,'Neutral',true),roundKnockback(nearKnockback(id,q)*(q<60?0:rock)));
   const own=SPELLS.find(s=>s.id===id)!.element;
   assert.equal(spellDamage({element:own},q,id),Math.round(base*.75*precision)/precision);
   assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},q,id),Math.round(base*.5*precision)/precision);
@@ -139,7 +141,7 @@ test('Puddle Guard uses the approved symmetric one-stroke wave while its reduced
  assert.equal(Math.min(...wave.map(p=>p.y)),44);assert.equal(Math.max(...wave.map(p=>p.y)),56);
  for(const q of [45,59,60,69,70,79,80,100]){
   const b=advance(launchSpell(field([355]),q,'#fff','puddleGuard'),.01),push=b.enemies[0].push!;
-  assert.equal(push.to,Math.min(ENEMY_BACK_X,push.from+nearKnockback('puddleGuard',q)));
+  assert.equal(push.to,Math.min(ENEMY_BACK_X,push.from+roundKnockback(nearKnockback('puddleGuard',q))));
   assert.ok(push.to<=ENEMY_BACK_X);
  }
 });
@@ -187,9 +189,9 @@ test('Thistle Bush slows by 20 percent or 25 percent upgraded at every grade and
 test('Puddle upgrade snapshots a 20 percent knockback bonus and Flame Blade reaches only 110 units',()=>{
  for(const q of [45,60,70,100]){
   let b=field([355]);b.upgrades.puddleGuard=1;b=launchSpell(b,q,'#fff','puddleGuard');b.upgrades={};b=advance(b,.01);
-  assert.ok(Math.abs(b.enemies[0].push!.to-Math.min(ENEMY_BACK_X,355+nearKnockback('puddleGuard',q)*1.2))<1e-8);
+  assert.ok(Math.abs(b.enemies[0].push!.to-Math.min(ENEMY_BACK_X,355+roundKnockback(nearKnockback('puddleGuard',q)*1.2)))<1e-8);
  }
- const preview=spellUpgradePreview('puddleGuard')!;assert.equal(preview.knockback,true);assert.equal(preview.nextBonus,20);assert.equal(preview.currentDamage,2);assert.equal(preview.nextDamage,2);assert.ok(Math.abs(preview.nextKnockback-preview.currentKnockback*1.2)<1e-8);
+ const preview=spellUpgradePreview('puddleGuard')!;assert.equal(preview.knockback,true);assert.equal(preview.nextBonus,20);assert.equal(preview.currentDamage,2);assert.equal(preview.nextDamage,2);assert.ok(Math.abs(preview.nextKnockback-roundKnockback(nearKnockback('puddleGuard',60)*1.2))<1e-8);
  const blade=launchSpell(field([435,435.01,600]),100,'#fff','flameBlade');assert.ok(blade.enemies[0].hp<10000);assert.equal(blade.enemies[1].hp,10000);
 });
 
@@ -224,7 +226,7 @@ test('Flame Blade uses 30% of normal knockback at every quality, including bottl
   const fieldBattle=field([350,390]);
   fieldBattle.upgrades.flameBlade=upgrade;
   fieldBattle.pushBonus=1.15;
-  const expected=knockback(q)*.3*fieldBattle.pushBonus;
+  const expected=roundKnockback(knockback(q)*.3*fieldBattle.pushBonus);
   assert.ok(Math.abs(spellKnockback(q,'flameBlade',fieldBattle.pushBonus,'Neutral',false,null,0,upgrade)-expected)<1e-8);
   const drawn=launchSpell(fieldBattle,q,'#fff','flameBlade');
   fieldBattle.potions.spellBottle=1;
@@ -249,7 +251,7 @@ test('each Flame Blade swing shares one Black Flash roll across enemies in range
  assert.equal(flash.blackFlashBurst?.serial,1);
  for(let i=0;i<2;i++){
   assert.equal(10000-flash.enemies[i].hp,2*(10000-normal.enemies[i].hp));
-  assert.ok(Math.abs((flash.enemies[i].push!.to-flash.enemies[i].x)-1.5*(normal.enemies[i].push!.to-normal.enemies[i].x))<1e-8);
+  assert.ok(Math.abs((flash.enemies[i].push!.to-flash.enemies[i].x)-roundKnockback(rawSpellKnockback(80,'flameBlade',b.pushBonus)*1.5))<1e-8);
  }
  assert.equal(flash.enemies[2].hp,10000);
  assert.equal(flash.enemies[2].push,null);

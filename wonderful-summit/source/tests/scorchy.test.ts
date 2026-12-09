@@ -62,7 +62,7 @@ test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 se
  assert.equal(knockback(44),0);
  assert.equal(knockback(45),2);
  assert.equal(knockback(100),3);
- assert.ok(knockback(80)>knockback(60));
+ assert.equal(knockback(60),2.5);assert.equal(knockback(80),2.5);
  for(const quality of [45,60,80,100])assert.equal(knockback(quality,1),knockback(quality));
  const expectedInterval=1.2;
  const preview=spellUpgradePreview('scorchy');

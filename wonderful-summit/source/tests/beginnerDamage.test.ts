@@ -1,6 +1,7 @@
+import {roundKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spellDamage,spellKnockback} from '../src/battle.ts';
+import {spellDamage,spellKnockback,newBattle,hitWithSpell} from '../src/battle.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
 import {power,knockback} from '../src/magic.ts';
 test('three starter spells match every approved damage endpoint and upgrade by 20 percent',()=>{
@@ -18,16 +19,40 @@ test('three starter spells match every approved damage endpoint and upgrade by 2
  }
 });
 test('other damaging spells keep their existing base curve and multipliers',()=>{
- for(const [id,factor] of [['wave',.9],['bolt',1.3],['leaf',.75],['tidalcrest',(1.265*.95)]] as const)
+ for(const [id,factor] of [['bolt',1.3],['tidalcrest',(1.265*.95)]] as const)
   for(let q=45;q<=100;q++)assert.equal(spellDamage({element:'Neutral'},q,id),Math.round(power(q)*factor));
 });
 
 test('starter spell knockback is reduced by 35 percent across the base curve',()=>{
  for(const id of ['water','fire','nature'] as const){
-  for(let q=45;q<60;q++)assert.equal(spellKnockback(q,id),knockback(q)*.65);
+  for(let q=45;q<60;q++)assert.equal(spellKnockback(q,id),roundKnockback(knockback(q)*.65));
   for(const [q,push] of [[60,38],[64,42],[69,46],[70,58],[74,62],[79,66],[80,78],[84,83],[89,90],[90,104],[95,112],[100,120]]){
-   assert.equal(spellKnockback(q,id),push*.65);
-   assert.equal(spellKnockback(q,id,1,'Neutral',false,null,0,1),push*.65);
+   assert.equal(spellKnockback(q,id),roundKnockback(push*.65));
+   assert.equal(spellKnockback(q,id,1,'Neutral',false,null,0,1),roundKnockback(push*.65));
   }
+ }
+});
+
+test('Aquaspout and Bramble Leaf deal 110% of base Dewdrop at every cast quality with their respective 20% and 25% upgrades',()=>{
+ for(let q=45;q<=100;q++){
+  const base=spellDamage({element:'Neutral'},q,'water');
+  for(const [id,upgrade] of [['wave',1.2],['leaf',1.25]] as const){
+   for(const level of [0,1]){
+    const expected=Math.round(base*1.1*(level?upgrade:1)*1e6)/1e6;
+    assert.equal(spellDamage({element:'Neutral'},q,id,1,level),expected);
+    const battle=newBattle('active');
+    battle.enemies[0]={...battle.enemies[0],element:'Neutral',hp:1000,maxHP:1000,x:350};
+    battle.upgrades[id]=level;
+    assert.ok(Math.abs(1000-hitWithSpell(battle,q,id).enemies[0].hp-expected)<1e-8);
+   }
+  }
+ }
+ assert.equal(spellUpgradePreview('wave')?.nextBonus,20);
+ assert.equal(spellUpgradePreview('leaf')?.nextBonus,25);
+});
+
+test('knockback rounds to nearest half unit, including quarter-unit ties',()=>{
+ for(const [raw,expected] of [[0,0],[.24,0],[.25,.5],[.74,.5],[.75,1],[10.24,10],[10.25,10.5],[10.74,10.5],[10.75,11]]){
+  assert.equal(roundKnockback(raw),expected);
  }
 });

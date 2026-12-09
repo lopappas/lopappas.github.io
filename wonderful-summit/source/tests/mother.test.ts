@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,hitWithSpell,launchSpell,stepBattle,spellKnockback,presentEnemies,CONTACT_X,nearestEnemy} from '../src/battle.ts';
@@ -14,15 +16,15 @@ test('Mother changes to a different element precisely every 15 combat seconds, e
 });
 test('Mother deals exactly 16 contact damage at all route difficulties and resists 35 percent of spell knockback',()=>{
  for(const difficulty of [1,1.2]){let b=newBattle('active','mother');b.approachAt=0;b.difficulty=difficulty;b.enemies[0]={...b.enemies[0],x:CONTACT_X,attackAt:0};b=stepBattle(b,.01);assert.equal(b.playerHP,54);}
- for(const quality of [48,59,60,70,100])for(const id of ['water','wave','fire','bolt','nature','leaf'] as const){const b=newBattle('active','mother',()=>0);b.enemies[0].x=CONTACT_X;const hit=hitWithSpell(b,quality,id);assert.ok(Math.abs(hit.enemies[0].push!.to-CONTACT_X-spellKnockback(quality,id,1,'Fire')*.65)<1e-8);}
+ for(const quality of [48,59,60,70,100])for(const id of ['water','wave','fire','bolt','nature','leaf'] as const){const b=newBattle('active','mother',()=>0);b.enemies[0].x=CONTACT_X;const hit=hitWithSpell(b,quality,id);assert.ok(Math.abs(hit.enemies[0].push!.to-CONTACT_X-roundKnockback(rawSpellKnockback(quality,id,1,'Fire')*.65))<1e-8);}
 });
 test('Mother waits two seconds after direct death, splits once at her final knockback location, then children wait four seconds',()=>{
  let b=slain();assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);assert.equal(nearestEnemy(b),undefined);assert.equal(b.motherSplit?.at,7);assert.equal(b.motherSplit?.x,401);
  const paused=stepBattle({...b,phase:'ready'},.1);assert.equal(paused.time,7);assert.equal(paused.motherSplit?.spawned,false);
  b=advance(b,1.99);assert.equal(b.enemies.length,1);b=stepBattle(b,.01);assert.equal(b.enemies.length,4);assert.equal(b.phase,'active');
- const kids=presentEnemies(b);assert.equal(kids.length,3);assert.deepEqual([...kids.map(e=>e.element)].sort(),['Fire','Nature','Water']);assert.deepEqual(kids.map(e=>e.x),[415.7,451.7,487.7]);for(const e of kids){assert.equal(e.hp,120);assert.equal(e.spawnAt,9);assert.equal(e.readyAt,13);}
- b=advance(b,3.99);assert.equal(b.playerHP,70);for(const e of presentEnemies(b)){assert.equal(e.x,415.7+(e.id-2)*36);assert.equal(e.clock,0);assert.equal(e.attackAt,null);}
- b=advance(b,.03);assert.ok(presentEnemies(b).every(e=>e.x<415.7+(e.id-2)*36));assert.equal(b.enemies.length,4);
+ const kids=presentEnemies(b);assert.equal(kids.length,3);assert.deepEqual([...kids.map(e=>e.element)].sort(),['Fire','Nature','Water']);assert.deepEqual(kids.map(e=>e.x),[415.5,451.5,487.5]);for(const e of kids){assert.equal(e.hp,120);assert.equal(e.spawnAt,9);assert.equal(e.readyAt,13);}
+ b=advance(b,3.99);assert.equal(b.playerHP,70);for(const e of presentEnemies(b)){assert.equal(e.x,415.5+(e.id-2)*36);assert.equal(e.clock,0);assert.equal(e.attackAt,null);}
+ b=advance(b,.03);assert.ok(presentEnemies(b).every(e=>e.x<415.5+(e.id-2)*36));assert.equal(b.enemies.length,4);
  for(const e of b.enemies)b={...b,enemies:b.enemies.map(x=>({...x,hp:x.id===e.id?0:x.hp}))};b=stepBattle(b,.01);assert.equal(b.phase,'victory');
 });
 test('both guardians hold their positions from the Mother defeat until her offspring arrive',()=>{

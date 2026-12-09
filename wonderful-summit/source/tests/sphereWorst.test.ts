@@ -1,3 +1,4 @@
+import {roundKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {snapshotDrawing,worstDrawing} from '../src/drawings.ts';
@@ -21,7 +22,7 @@ test('same fizzle shatters Sphere with flat 25 damage through defenses, high kno
  const b=field();b.time=2;b.enemies=[{...b.enemies[0],rocky:true,element:'Fire'}, {...b.enemies[0],id:2,x:400}, {...b.enemies[0],id:3,spawnAt:30}];
  const next=fizzleSpell(b);
  assert.deepEqual(next.enemies.map(e=>e.hp),[975,975,1000]);
- assert.equal(next.enemies[0].push?.to,Math.min(ENEMY_BACK_X,350+ENEMY_RUNWAY_SIZE*.75));
+ assert.equal(next.enemies[0].push?.to,Math.min(ENEMY_BACK_X,350+roundKnockback(ENEMY_RUNWAY_SIZE*.75)));
  assert.equal(next.sphereShatteredAt,2);assert.equal(next.castingRelics.stardust,true);assert.equal(next.castingRelics.stardustUsed,true);
  assert.equal(fizzleSpell(next).enemies[0].hp,975);assert.equal(fizzleSpell(next).sphereShatteredAt,2);assert.equal(b.castingRelics.sphere,true);
 });

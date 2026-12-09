@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newRun,battleForRun,finishBattle,enterNode,RELICS,STARTER_RELICS,type RelicId} from '../src/run.ts';
@@ -14,7 +16,7 @@ test('Theodora keepsakes have updated names and stats, and never enter natural r
  const gravity=battleForRun({...newRun(),relics:['moon']});assert.equal(gravity.pushBonus,1.1);assert.ok(Math.abs(contact(gravity).enemies[0].push!.to-CONTACT_X-PLAYER_HIT_PUSH*1.1)<1e-8);
  const ordinaryHit=hitWithSpell(setup(),80,'water').enemies[0].push!;
  const gravityHit=hitWithSpell({...setup(),pushBonus:gravity.pushBonus},80,'water').enemies[0].push!;
- assert.ok(Math.abs((gravityHit.to-gravityHit.from)-(ordinaryHit.to-ordinaryHit.from)*1.1)<1e-8);
+ assert.ok(Math.abs((gravityHit.to-gravityHit.from)-roundKnockback(rawSpellKnockback(80,'water')*1.1))<1e-8);
 });
 test('new relics enter merchant/elite pools while broken shale does not reappear naturally',()=>{
  for(const id of ['lotus','colorfulRock','impossibleShale'] as RelicId[]){const relics=(Object.keys(RELICS) as RelicId[]).filter(x=>x!==id),r={...newRun(),screen:'map' as const,node:2,relics};assert.ok(enterNode(r,()=>0).stock.some(s=>s.item===id));assert.equal(finishBattle({...r,screen:'battle',node:3},{...newBattle('active'),phase:'victory'},()=>0).reward?.relic,id);}

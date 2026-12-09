@@ -1,3 +1,4 @@
+import {roundKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -12,13 +13,13 @@ test('wider Faint preserves the reference curves with the current ranged knockba
  for(const row of baseline){
   const q=row.q===48?45:row.q;
   const starter=['water','fire','nature'].includes(row.id);
-  const damageRebalanced=starter||row.id==='eruption'||row.id==='torrent';
+  const damageRebalanced=starter||['eruption','torrent','wave','leaf'].includes(row.id);
   if(!damageRebalanced)assert.equal(spellPower(row.id,q),row.power,`${row.id} power ${q}`);
   // Flame Blade was rebalanced after this fixture and has its own checks in nearSpells.test.ts.
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage. Its knockback still matches the baseline.
   if(!damageRebalanced&&row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
-  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65),`${row.id} knockback ${q}`);
+  if(row.id!=='torrent'&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),roundKnockback(row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65)),`${row.id} knockback ${q}`);
  }
 });
 test('Faint interpolates over 45–59, remains monotonic and retains actual score labels',()=>{
@@ -27,7 +28,7 @@ test('Faint interpolates over 45–59, remains monotonic and retains actual scor
   assert.equal(grade(q),'Faint');
   assert.equal(spellPower('water',q),Math.round(6+4*t));
   assert.ok(Math.abs(spellPower('sneakyVine',q)-(12+8*t))<1e-10);
-  assert.ok(Math.abs(spellKnockback(q,'wave')-(40+14*t)*.65)<1e-10);
+  assert.ok(Math.abs(spellKnockback(q,'wave')-roundKnockback((40+14*t)*.65))<1e-10);
   assert.ok(Math.abs(nearKnockback('puddleGuard',q)-(54.74+(87.584-54.74)*t))<1e-10);
   for(const spell of SPELLS){assert.ok(spellDamage({element:'Neutral'},q,spell.id)>=spellDamage({element:'Neutral'},q-1,spell.id));assert.ok(spellKnockback(q,spell.id)>=spellKnockback(q-1,spell.id));}
  }

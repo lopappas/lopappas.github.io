@@ -18,7 +18,7 @@ import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_TI
 import {bogEffect,extendBog,type Bog} from './bog.ts';
 import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestorm} from './firestorm.ts';
 import type {PlayerDrawing} from './drawings.ts';
-import {spellPower,power,knockback,starterKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
+import {spellPower,power,knockback,starterKnockback,roundKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
 export const PLAYER_MAX_HP=BASE_PLAYER_HEALTH,SLIME_MAX_HP=120;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=23,SHIELDED_SLIME_SPEED=22;
@@ -49,8 +49,8 @@ export function potionPrice(potion:Potion){return RARE_POTIONS.includes(potion)?
 export function rollRewardPotion(random:()=>number=Math.random):Potion{const pool=random()<.7?COMMON_POTIONS:RARE_POTIONS;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];}
 export function enemyElementColor(element:Enemy['element']){return element==='Neutral'?'#45474c':ELEMENT_COLORS[element];}
 export const ENCOUNTERS:Record<Encounter,string>={goblinKing:'Goblin King',slime:'Meadow slime',pack:'Elemental pack',elite:'Elite goblin',rock:'Rock slime',shieldPack:'Woodland barricade',mother:'Slime Mother',rockSpider:'Rock and web',rockWebNest:'Rockweb nest',spiderGoblinElite:'Webbed ambush',upperMeadow:'The upper meadow'};
-export const FREEZE_SECONDS=6,UNLIMITED_INK_SECONDS=15;
-export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma',icon:'☠',detail:'A forgotten evil potion that curses all present enemies for 3 damage per second for 12 seconds. Repeated doses refresh the duration without stacking damage.'},stellar:{name:'Stellar',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s healing",icon:'💗',detail:`Restore ${THEODORA_HEALING_HEALTH} health. A homemade gift from Theodora.`},heal:{name:'Healing',icon:'♥',detail:`Restore ${HEALING_POTION_HEALTH} health`},freeze:{name:'Freeze',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless ink',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection',icon:'✧',detail:'Imbue your skin with a powerful repelling magic for 15 seconds. During this time, attackers get sent soaring on contact and deal reduced damage.'},spellBottle:{name:'Spell in a bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};
+export const FREEZE_SECONDS=6,UNLIMITED_INK_SECONDS=15,MIASMA_SECONDS=13;
+export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={miasma:{name:'Miasma Potion',icon:'☠',detail:'A dangerous potion that damages all enemies for 13 seconds.'},stellar:{name:'Stellar Potion',icon:'✦',detail:'Your next cast gains 10% spell quality. Does not stack with other stellar potions.'},theodoraHeal:{name:"Theodora’s Healing Potion",icon:'💗',detail:`Restore ${THEODORA_HEALING_HEALTH} health. A homemade gift from Theodora.`},heal:{name:'Healing Potion',icon:'♥',detail:`Restore ${HEALING_POTION_HEALTH} health`},freeze:{name:'Freeze Potion',icon:'❄',detail:`Freeze all enemies for ${FREEZE_SECONDS} seconds`},ink:{name:'Endless Ink Potion',icon:'◒',detail:`Gain ${UNLIMITED_INK_SECONDS} seconds of unlimited ink and refill ink to 100%`},rejection:{name:'Rejection Potion',icon:'✧',detail:'For 15 seconds, take half damage. Enemies that attack you during this time get knocked back farther.'},spellBottle:{name:'Spell in a Bottle',icon:'✎',detail:'Cast a spell into this bottle to store its power until needed.'},fury:{name:'Fury Potion',icon:'♨',detail:'Your next spell deals twice as much damage. Make it count.'}};
 export const POTION_FLIGHT_SECONDS=.65,POTION_BREAK_SECONDS=.35;
 export type PotionFlight={spell?:BottledSpell;id:number;potion:Potion;started:number;toX:number;toY:number;applied:boolean};
 export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
@@ -108,8 +108,12 @@ function sporeTickDamage(target:SpellDamageTarget,quality:number,damage:number,t
 export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=1,upgrade=0,time=0){
  return sporeTickDamage(target,quality,shroomySporePower(quality,upgrade)*bonus,time);
 }
-export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.3:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'?.9:spellId==='leaf'?.75:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
+export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.3:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'||spellId==='leaf'?1.1:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','wave','leaf','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId==='wave'||spellId==='leaf'?'water':spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
 export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
+ return roundKnockback(rawSpellKnockback(quality,spellId,pushBonus,target,rocky,shield,time,upgrade));
+}
+/** Keep full precision until all applicable enemy modifiers are resolved. */
+export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
  if(spellId==='eruption')return ERUPTION_KNOCKBACK*elementalMatchup('Fire',target).knockback;
  if(spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='ender'||spellId==='firestorm'||spellId==='carve')return 0;
@@ -244,7 +248,7 @@ function advanceEruptions(state:Battle):Battle{
    const shield=updateShield(target.shield,started);
    const damage=spellDamage({...target,shield},quality,'eruption',damageBonus,upgrade,started);
    const damageResult=enemyDamage(target,damage),{hp}=damageResult;
-   const push=hp>0?extendEnemyKnockback(state,target,spellKnockback(quality,'eruption',1,target.element)):null;
+   const push=hp>0?extendEnemyKnockback(state,target,rawSpellKnockback(quality,'eruption',1,target.element)):null;
    const hit={...target,...damageResult,push,hurtUntil:started+.25,attackAt:null,shield:igniteShield(shield,'Fire',quality,started)};
    const knocked=hp===0?hit:{...hit,impactStunUntil:Math.max(target.impactStunUntil??0,state.time+kingStunDuration(target,eruptionStunSeconds(quality)))};
    enemies=enemies.map(e=>e.id===target.id?knocked:e);
@@ -325,7 +329,7 @@ function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_D
  const reduction=guarded?kingGuardedKnockbackReduction(orders):kingStandardKnockbackReduction(enemy);
  const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:kingCharging(enemy)?1.35:1);
  if(multiplier===0)return enemy.push;
- return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+distance*multiplier),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
+ return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+roundKnockback(distance*multiplier)),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
 }
 
 function spellEnemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push|null{
@@ -434,7 +438,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
   if(e.id!==target.id)return e;
   const rockyFaint=e.rocky&&q<60;
   const bonus=casting.damageBonus*amuletDamageMultiplier(q,spellId,{...state.amulets,moon:casting.moon}),level=casting.upgrade;
-  const precision=['thistleBush','puddleGuard','water','fire','nature'].includes(spellId)?1e6:1;const damage=Math.round(precision*spellDamage(e,q,spellId,bonus,level,state.time)*damageMultiplier*(1+(casting.midnightStone?midnightBonus(inkUsed):0)))/precision*flash.multiplier;
+  const precision=['thistleBush','puddleGuard','water','fire','nature','wave','leaf'].includes(spellId)?1e6:1;const damage=Math.round(precision*spellDamage(e,q,spellId,bonus,level,state.time)*damageMultiplier*(1+(casting.midnightStone?midnightBonus(inkUsed):0)))/precision*flash.multiplier;
   const shield=igniteShield(updateShield(e.shield,state.time),element,q,state.time),shieldBurning=spellId!=='sneakyVine'&&(shield?.burnUntil??0)>state.time;
   // Sun grants Hearthspark its burn; Flare Bolt retains only its intrinsic burn.
   const burnTick=((spellId==='bolt'&&!immuneEffects?burnDamage(q,e.element,e.rocky)*damageMultiplier*amuletDamageMultiplier(q,spellId,state.amulets):0)+(steady&&spellId==='fire'&&state.amulets.sun&&e.element!=='Fire'?Math.round(spellDamage({...e,shield:null,kingOrders:undefined},q,spellId,bonus,level,state.time)*.3)*damageMultiplier/3:0))*(state.fireFriend?1.4:1);
@@ -445,7 +449,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
    if(shieldBurning){
     if(spellId!=='flameBlade')push=null;
    }else if(!rockyFaint){
-    const distance=spellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*blackFlashPush(flash.multiplier)*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
+    const distance=rawSpellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*blackFlashPush(flash.multiplier)*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
     push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
    }
   }
@@ -715,7 +719,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  next.enemies=placeLaneArrivals(next.enemies,next.encounter,time);
  const potionFlights=state.potionFlights.map(f=>{if(!f.applied&&time-f.started>=POTION_FLIGHT_SECONDS){if(f.potion==='miasma'){
  const ids=new Set(presentEnemies(next).map(e=>e.id));
- next.enemies=next.enemies.map(e=>ids.has(e.id)?{...e,potionCurseTick:e.potionCurseTick??time+1,potionCurseUntil:time+12}:e);
+ next.enemies=next.enemies.map(e=>ids.has(e.id)?{...e,potionCurseTick:e.potionCurseTick??time+1,potionCurseUntil:time+MIASMA_SECONDS}:e);
  }if(f.potion==='heal'||f.potion==='theodoraHeal')next.playerHP=Math.min(playerMaxHealth(next),next.playerHP+healingPotionAmount(f.potion));if(f.potion==='freeze')next.freezeUntil=time+FREEZE_SECONDS;if(f.potion==='ink')next.unlimitedUntil=time+UNLIMITED_INK_SECONDS;if(f.potion==='rejection')next.rejectionUntil=time+15;if(f.potion==='fury')next.furyReady=true;if(f.potion==='stellar')next.stellarReady=true;if(f.potion==='spellBottle'&&f.spell?.spellId){const stellarReady=next.stellarReady;const drawStreak=next.castingRelics.steadyCasts;const bottleQuality=Math.min(100,f.spell.quality+(next.castingRelics.calculus?3:0));next=prepareRelicCast(next,bottleQuality,f.spell.spellId,f.spell.drawing?.quality??f.spell.quality);next={...next,stellarReady,castingRelics:{...next.castingRelics,steadyCasts:drawStreak}};const multiplier=releaseMultiplier(next,f.spell.spellId,'bottle');const released=releaseSpell(next,f.spell.spellId,'bottle');next=f.spell.spellId==='tidalcrest'?beginTidalWave(released,bottleQuality,multiplier,f.spell.inkUsed??0):hitWithSpell(released,bottleQuality,f.spell.spellId,undefined,Math.random,multiplier,f.spell.inkUsed??0);}if(next.hazardousVials){const live=new Set(presentEnemies(next).map(e=>e.id));next.enemies=next.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,10),hurtUntil:time+.25,attackAt:null,push:enemyKnockback(next,e,Math.max(25,(e.push?.to??e.x)-e.x))}:e);}return{...f,applied:true};}return f;}).filter(f=>time-f.started<POTION_FLIGHT_SECONDS+POTION_BREAK_SECONDS);
  next.potionFlights=potionFlights;
  next=resolveBattleOutcome(bogRain(stormRain(next,time),time));if(next.kingRetreat||next.phase==='victory')return next;
@@ -845,7 +849,7 @@ export function potionImpactIds(previous:Battle,next:Battle){
 }
 
 
-export function potionName(id:Potion){return id==='miasma'||id==='spellBottle'?POTIONS[id].name:`${POTIONS[id].name} potion`;}
+export function potionName(id:Potion){return POTIONS[id].name;}
 
 export function spellCastBlockReason(state:Battle,id?:SpellId|null,fromBottle=false):string|null{
  if(state.kingRetreat)return state.enemies.some(e=>e.kingMinion&&e.hp>0)?'The remaining goblins are fleeing':'The Goblin King is defeated';
@@ -912,7 +916,7 @@ function advanceTorrent(state:Battle):Battle{
     if(!ids.has(e.id))return e;
     const damage=spellDamage(e,torrent.quality,'torrent',torrent.damageBonus,torrent.upgrade,next.time)*torrent.multiplier*(1+torrent.midnight)*flashMultiplier;
     const damageResult=enemyDamage(e,damage,true),{hp}=damageResult;
-    const push=spellKnockback(torrent.quality,'torrent',torrent.pushBonus*blackFlashPush(flashMultiplier),e.element,e.rocky,e.shield,next.time);
+    const push=rawSpellKnockback(torrent.quality,'torrent',torrent.pushBonus*blackFlashPush(flashMultiplier),e.element,e.rocky,e.shield,next.time);
     const blocked=e.rocky&&torrent.quality<60;
     return{...e,...damageResult,hurtUntil:damage>0?next.time+.25:e.hurtUntil,attackAt:blocked||kingDefending(e)?e.attackAt:null,push:hp<=0?null:blocked?e.push:spellEnemyKnockback(next,e,push)};
    })};
@@ -1058,7 +1062,7 @@ function advanceGuardian(state:Battle,spellId:GuardianSpell):Battle{
    const damageResult=enemyDamage(e,damage),{hp}=damageResult;
    const shield=spellId==='scorchy'?igniteShield(e.shield,'Fire',guardian.quality,time):e.shield;
    const ignited=shield!==e.shield;
-   const distance=spellKnockback(guardian.quality,spellId,state.pushBonus,e.element,e.rocky,e.shield,time,guardian.upgrade);
+   const distance=rawSpellKnockback(guardian.quality,spellId,state.pushBonus,e.element,e.rocky,e.shield,time,guardian.upgrade);
    const push=extendEnemyKnockback(state,e,distance);
    return {...e,...damageResult,shield,hurtUntil:time+.25,push:hp===0?null:push,attackAt:hp===0||ignited?null:e.attackAt};
   });

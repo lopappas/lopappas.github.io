@@ -1,3 +1,4 @@
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle as makeBattle,stepBattle,hitWithSpell,CONTACT_X,ENEMY_BACK_X,ENEMY_RUNWAY_SIZE,PLAYER_HIT_PUSH,SLIME_MAX_HP,launchSpell,projectilePosition,presentEnemies,nearestEnemy,targetedEnemy,spellDamage,spellKnockback,drinkPotion,eliteRush,type Battle,type Enemy,type Encounter,burnDamage,potionPosition,POTION_FLIGHT_SECONDS,type BattlePhase} from '../src/battle.ts';
@@ -185,9 +186,9 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
  assert.equal(base.enemies[0].hp-beautiful.enemies[0].hp,24);
  assert.equal(base.enemies[0].hp-wonderful.enemies[0].hp,48);
  assert.equal(wonderful.enemies[0].push!.to-CONTACT_X,78);
- assert.ok(Math.abs(faint.enemies[0].push!.to-CONTACT_X-16.9)<1e-8);
- assert.equal(spellKnockback(100,'wave'),160*1.7*.65);
- assert.equal(spellKnockback(100,'bolt',1.25),160*.65*.65*1.25);
+ assert.ok(Math.abs(faint.enemies[0].push!.to-CONTACT_X-17)<1e-8);
+ assert.equal(spellKnockback(100,'wave'),roundKnockback(160*1.7*.65));
+ assert.equal(spellKnockback(100,'bolt',1.25),84.5);
  assert.equal(burnDamage(59,'Neutral'),3);assert.equal(burnDamage(100,'Neutral'),16);
  assert.equal(spellDamage({...base.enemies[0],element:'Nature'},100,'bolt',1.15,2),149);
 });

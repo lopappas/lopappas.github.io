@@ -1,4 +1,4 @@
-import {SPELLS,damageUpgradeBonus,isUpgradableSpell,type Element,type SpellId} from './magic.ts';
+import {SPELLS,damageUpgradeBonus,isUpgradableSpell,roundKnockback,type Element,type SpellId} from './magic.ts';
 import {firestormBaseDamage} from './firestorm.ts';
 import {magmaSize} from './eruption.ts';
 import {constellationBonus} from './constellation.ts';
@@ -20,8 +20,8 @@ export function spellUpgradePreview(spellId:SpellId,level=0,damageBonus=1){
  const guardianHealth=isGuardianSpell(spellId)&&spellId!=='shroomy'?{current:guardianStats(spellId,60,level).hp,next:guardianStats(spellId,60,level+1).hp}:null;
  const guardianRange=isGuardianSpell(spellId)?{current:guardianAttackRange(spellId,level),next:guardianAttackRange(spellId,level+1)}:null;
  const guardianPush=spellId==='snowman'?{
-  current:[guardianKnockback(spellId,MIN_CAST_QUALITY,level),guardianKnockback(spellId,100,level)].join('–'),
-  next:[guardianKnockback(spellId,MIN_CAST_QUALITY,level+1),guardianKnockback(spellId,100,level+1)].join('–'),
+  current:[roundKnockback(guardianKnockback(spellId,MIN_CAST_QUALITY,level)),roundKnockback(guardianKnockback(spellId,100,level))].join('–'),
+  next:[roundKnockback(guardianKnockback(spellId,MIN_CAST_QUALITY,level+1)),roundKnockback(guardianKnockback(spellId,100,level+1))].join('–'),
  }:null;
  const blastRadius=spellId==='scorchy'?{current:scorchyBlastRadius(level),next:scorchyBlastRadius(level+1)}:null;
  const shotInterval=spellId==='scorchy'?{current:guardianAttackInterval(spellId,level),next:guardianAttackInterval(spellId,level+1)}:null;

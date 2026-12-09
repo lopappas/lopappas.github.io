@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FILA_FOOT_Y} from '../src/combatLanes.ts';
@@ -40,7 +42,7 @@ test('Defense reduces damage from spell families and leaves 20% of their knockba
   const leaf=hitWithSpell(b,q,'leaf');
   assert.equal(leaf.enemies[0].hp,800-spellDamage(king,q,'leaf'));
   assert.equal(leaf.enemies[0].leafSlows.length,0);
-  assert.ok(Math.abs(leaf.enemies[0].push!.to-king.x-spellKnockback(q,'leaf')*.2)<1e-8);
+  assert.ok(Math.abs(leaf.enemies[0].push!.to-king.x-roundKnockback(rawSpellKnockback(q,'leaf')*.2))<1e-8);
   assert.ok(hitWithSpell(b,q,'chronos').enemies[0].stunUntil>0);
  }
 });
@@ -48,7 +50,7 @@ test('direct hits apply grade-based knockback including Sneaky Vine and interrup
  for(const q of [45,59,60,69,70,79,80,100])for(const id of ['water','fire','nature','wave','bolt','leaf','tidalcrest','puddleGuard','sneakyVine'] as const){
   const b=field(),king=b.enemies[0];king.attackAt=1;
   const hit=hitWithSpell(b,q,id,king.id);
-  const expected=spellKnockback(q,id)*1.05;
+  const expected=roundKnockback(rawSpellKnockback(q,id)*1.05);
   if(expected){assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,king.x+expected))<1e-8,`${id} ${q}`);assert.equal(hit.enemies[0].attackAt,null);}
  }
 });
@@ -71,7 +73,7 @@ test('Torrent splashes damage and interrupt the King while he is out of Defense'
   b.enemies[0].attackAt=2;
   const king={...b.enemies[0]};b=advance(b,1);
   assert.equal(b.enemies[0].hp,800-spellDamage(king,q,'torrent'));
-  assert.ok(Math.abs(b.enemies[0].push!.to-350-spellKnockback(q,'torrent')*1.05)<1e-8);
+  assert.ok(Math.abs(b.enemies[0].push!.to-350-roundKnockback(rawSpellKnockback(q,'torrent')*1.05))<1e-8);
   assert.equal(b.enemies[0].attackAt,null);
  }
 });

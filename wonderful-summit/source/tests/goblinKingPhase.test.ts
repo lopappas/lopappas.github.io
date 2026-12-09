@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {enemyStatusLabel} from '../src/timeVisuals.ts';
 import {goblinKingAudioCues} from '../src/sound.ts';
 import test from 'node:test';
@@ -80,7 +82,7 @@ test('summon drops a goblin on the right and deals 60 damage on landing',()=>{
  const x=battle.enemies[0].x;
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  const pushed=hitWithSpell(battle,100,'water',1);
- mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(100,'water')*.2);
+ mathEqual(pushed.enemies[0].push!.to-x,roundKnockback(rawSpellKnockback(100,'water')*.2));
  assert.ok(advance(pushed,17.1).enemies[0].x>x);
  battle.approachAt=0;
  battle=advance(battle,20.99);
@@ -88,7 +90,7 @@ test('summon drops a goblin on the right and deals 60 damage on landing',()=>{
  assert.equal(kingDialogue(battle.enemies[0],battle.time),'Guards, attack!');
  battle=advance(battle,21);
  assert.equal(kingDialogue(battle.enemies[0],21),null);
- mathEqual(hitWithSpell(battle,80,'water',1).enemies[0].push!.to-x,spellKnockback(80,'water')*1.05);
+ mathEqual(hitWithSpell(battle,80,'water',1).enemies[0].push!.to-x,roundKnockback(rawSpellKnockback(80,'water')*1.05));
  assert.equal(battle.enemies.length,2);
  const minion=battle.enemies[1];
  assert.ok(minion.kingMinion);
@@ -159,7 +161,7 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  assert.equal(hitWithSpell(battle,80,'nature',1,()=>0).enemies[0].rootUntil,0);
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
- mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.18);
+ mathEqual(hit.enemies[0].push!.to-king.x,roundKnockback(rawSpellKnockback(80,'water')*.18));
  assert.equal(hit.enemies[0].push?.guarded,true);
  const eruption=advance(hitWithSpell(battle,80,'eruption',1),17.8);
  const stunned=eruption.enemies[0];
@@ -184,7 +186,7 @@ test('Charge doubles current speed and half health has no special phase',()=>{
  const king=battle.enemies[0];
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
- mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(80,'water')*.9*1.35);
+ mathEqual(hit.enemies[0].push!.to-king.x,roundKnockback(rawSpellKnockback(80,'water')*.9*1.35));
  assert.equal(kingMarchMultiplier({...battle.enemies[0],kingOrders:{...battle.enemies[0].kingOrders!,boostCount:1}}),2.3);
  battle.approachAt=0;
  mathEqual(500-advance(battle,17.1).enemies[0].x,16*2*.1);
@@ -197,7 +199,7 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  assert.equal(kingDialogue(battle.enemies[0],17),'I AM KING!');
  assert.equal(battle.enemies[0].armor,undefined);
  const pushed=hitWithSpell(battle,80,'water',1);
- mathEqual(pushed.enemies[0].push!.to-x,spellKnockback(80,'water')*.2);
+ mathEqual(pushed.enemies[0].push!.to-x,roundKnockback(rawSpellKnockback(80,'water')*.2));
  assert.ok(advance(pushed,17.1).enemies[0].x>x);
  battle.approachAt=0;
  battle.freezeUntil=22;
@@ -224,7 +226,7 @@ test('boost completes after three seconds, cleanses effects and armor absorbs sp
  king=hit.enemies[0];
  assert.equal(king.hp,800);
  mathEqual(king.armor!,100-spellDamage(king,60,'water'));
- mathEqual(king.push!.to-x,spellKnockback(60,'water')*.9);
+ mathEqual(king.push!.to-x,roundKnockback(rawSpellKnockback(60,'water')*.9));
  assert.equal(hitWithSpell(hit,100,'ender').enemies[0].hp,0);
  const contact=stepBattle({...battle,enemies:[{...battle.enemies[0],x:CONTACT_X,attackAt:0}]},.1);
  assert.equal(contact.playerHP,53);
@@ -239,7 +241,7 @@ test('repeated boosts stack in combat and launch another firework when the windu
  assert.equal(battle.enemies[0].armor,65);
  const windingUp=battle.enemies[0];
  const guardedHit=hitWithSpell(battle,60,'water',windingUp.id);
- mathEqual(guardedHit.enemies[0].push!.to-windingUp.x,spellKnockback(60,'water')*.18);
+ mathEqual(guardedHit.enemies[0].push!.to-windingUp.x,roundKnockback(rawSpellKnockback(60,'water')*.18));
  battle=advance(battle,88,()=>.99);
  assert.deepEqual(goblinKingAudioCues({...battle,time:87.99,enemies:[windingUp]},battle),['ancient']);
  const beforeBurst=advance(battle,89.24);
@@ -253,7 +255,7 @@ test('repeated boosts stack in combat and launch another firework when the windu
  assert.equal(king.armor,165);
  assert.equal(kingMarchMultiplier(king),1.3);
  const hit=hitWithSpell(battle,60,'water',battle.enemies[0].id);
- mathEqual(hit.enemies[0].push!.to-king.x,spellKnockback(60,'water')*.75);
+ mathEqual(hit.enemies[0].push!.to-king.x,roundKnockback(rawSpellKnockback(60,'water')*.75));
  const contact=stepBattle({...battle,approachAt:0,enemies:[{...king,x:CONTACT_X,attackAt:0}]},.1);
  assert.equal(contact.playerHP,52);
 });

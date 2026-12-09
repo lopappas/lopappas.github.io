@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,launchSpell,stepBattle,fizzleSpell,drinkPotion,staleMultiplier,spellCooldownRemaining,hitWithSpell,chronosEffect,SPELL_COOLDOWNS,type Battle} from '../src/battle.ts';
@@ -23,7 +25,7 @@ test('first three casts are full power; fourth and later lose exactly 25 percent
   powers.push(hp-b.enemies[0].hp);pushes.push(b.enemies[0].push!.to-350);
  }
  assert.deepEqual(powers,[powers[0],powers[0],powers[0],powers[0]*.75,powers[0]*.75]);
- assert.equal(pushes[2],pushes[0]);assert.ok(Math.abs(pushes[3]-pushes[0]*.75)<1e-8);assert.ok(Math.abs(pushes[4]-pushes[0]*.75)<1e-8);
+ assert.equal(pushes[2],pushes[0]);assert.ok(Math.abs(pushes[3]-roundKnockback(rawSpellKnockback(60,'water')*.75))<1e-8);assert.ok(Math.abs(pushes[4]-roundKnockback(rawSpellKnockback(60,'water')*.75))<1e-8);
 });
 test('fizzles keep the stale spell streak; a different successful spell clears only that streak; encounters reset it',()=>{
  let b=field();for(let i=0;i<3;i++)b={...cast(b),projectile:null};

@@ -112,7 +112,7 @@ export const SPELLS:Spell[]=[
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
+export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):isStarterSpell(id)||id==='bolt'||id==='toxicTwig'||id==='wave'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:id==='tidalcrest'||id==='flameBlade'?.15:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -472,6 +472,7 @@ export function spellPower(id:SpellId,quality:number):number{
  const [lo,hi,min,max]=q<60?[45,59,6,10]:q<70?[60,69,15,20]:q<80?[70,79,24,28]:q<90?[80,89,33,40]:[90,100,42,48];
  return Math.round(min+(max-min)*(q-lo)/(hi-lo));
 }
+export function roundKnockback(distance:number){return Math.round(distance*2+1e-9)/2;}
 export function knockback(quality:number){return accuracyStrength(quality).knockback;}
 export function starterKnockback(quality:number){
  if(!Number.isFinite(quality)||quality<60)return knockback(quality);

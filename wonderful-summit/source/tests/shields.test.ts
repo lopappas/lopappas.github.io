@@ -1,3 +1,5 @@
+import {rawSpellKnockback} from '../src/battle.ts';
+import {roundKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle,hitWithSpell,stepBattle,spellDamage,spellKnockback,presentEnemies,nearestEnemy,drinkPotion,CONTACT_X} from '../src/battle.ts';
@@ -14,7 +16,7 @@ test('wooden shields halve damage and variable knockback before rounding across 
  const e={element,rocky:false,shield:woodenShield()};const raw=spellDamage({...e,shield:null},100,s.id,1.15,1);
  assert.ok(Math.abs(spellDamage(e,100,s.id,1.15,1)-raw*.5)<=.5);
  const pushMultiplier=s.id==='eruption'?1:.5;
- assert.equal(spellKnockback(100,s.id,1.25,element,false,e.shield),spellKnockback(100,s.id,1.25,element)*pushMultiplier);
+ assert.equal(spellKnockback(100,s.id,1.25,element,false,e.shield),roundKnockback(rawSpellKnockback(100,s.id,1.25,element)*pushMultiplier));
  }
 });
 test('any valid fire spell ignites wood regardless of element, rocky immunity, enemy kind or cast grade',()=>{
