@@ -1,4 +1,4 @@
-import {castHoldMs,PLAYER_SPELLS,type SpellId} from './magic.ts';
+import {castHoldMs,PLAYER_SPELLS,type SpellId,type Element} from './magic.ts';
 import {potionName,POTIONS,POTION_IDS,potionRarity,type Potion} from './battle.ts';
 import {RELICS,type RelicId} from './run.ts';
 import type {Rarity} from './rarity.ts';
@@ -40,7 +40,7 @@ const RELIC_LORE:Record<RelicId,string>={magicMissile:"A tiny firework waits for
  amber:'A little glimmer of home, carried close on a long climb.',moss:'Even far from the forest floor, a small patch of green endures.',feather:'Old ink stains remember the hands that held this before you.',bell:'A delicate chime with a surprisingly forceful voice.',moon:'Its slender point seems to tug at the space around it.',sunAmulet:'A warm glint lingers long after the daylight fades.',moonAmulet:'Cool silver catches the light like ripples on a midnight pond.',twilightAmulet:'Between the last sunbeam and the first star, the leaves hold their breath.',twillyScarf:'A bright little flourish for a faithful traveling companion.',birkinStock:'Every good adventure needs room for one more bottle.',midnightStone:'Its dark surface drinks in the light, waiting for a brushstroke.',lotus:'The first petal opens just as the journey turns dangerous.',colorfulRock:'No two faces of this stone seem to agree on a color.',impossibleShale:'A brittle fragment with a stubborn grudge.'
 };
 const POTION_LORE:Record<Potion,string>={miasma:'Something ancient stirs behind the glass.',stellar:'Green starlight gathers beneath the cork.',theodoraHeal:'A carefully stoppered reminder that someone is rooting for you.',heal:'A rosy sip of courage for tired travelers.',freeze:'A winter morning, quiet and still, caught under glass.',ink:'A swirling promise that the next page need not be the last.',rejection:'Some days, a little more personal space is its own kind of magic.',spellBottle:'An empty bottle can hold a remarkable possibility.',fury:'A restless warmth rattles against the glass.'};
-export type EncyclopediaEntry={key:EntryKey;chapter:Chapter;id:SpellId|RelicId|Potion;name:string;rarity:Rarity;description:string;icon?:string;lore?:string;tips?:string;castSeconds?:number;path?:string;color?:string;element?:string};
+export type EncyclopediaEntry={key:EntryKey;chapter:Chapter;id:SpellId|RelicId|Potion;name:string;rarity:Rarity;description:string;icon?:string;lore?:string;tips?:string;castSeconds?:number;path?:string;color?:string;element?:Element};
 export const ENCYCLOPEDIA_ENTRIES:EncyclopediaEntry[]=[
  ...PLAYER_SPELLS.map(s=>({key:`spells:${s.id}` as EntryKey,chapter:'spells' as const,id:s.id,name:s.name,rarity:s.rarity,description:s.description,path:s.path,color:s.color,element:s.element,tips:CASTING_TIPS[s.id],castSeconds:castHoldMs(s.id)/1000})),
  ...(Object.keys(RELICS) as RelicId[]).map(id=>({key:`relics:${id}` as EntryKey,chapter:'relics' as const,id,...RELICS[id],lore:RELIC_LORE[id]})),

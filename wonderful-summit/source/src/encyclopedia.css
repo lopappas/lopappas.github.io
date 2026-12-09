@@ -12,3 +12,7 @@
 @media(prefers-reduced-motion:reduce){.encyclopedia-journal{animation:none}.journal-item:hover{transform:none}}
 
 .journal-item-art:has(.reward-potion-icon){background:#4c584b;border-radius:50%;padding:7px}.journal-art:has(.reward-potion-icon){background:#4c584b}
+
+.journal-spell-kind{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 9px;font-size:12px}
+.journal-spell-kind .element-icon{width:15px;height:15px;flex-shrink:0;display:block}
+.journal-spell-kind~.journal-entry-title{margin-bottom:24px}
