@@ -37,7 +37,7 @@ test('upgrade previews preserve the campsite choice until confirmation and match
    if(spell.id==='toxicTwig')for(let i=0;i<150;i++)hit=stepBattle(hit,.1);
    assert.ok(Math.abs(battle.enemies[0].hp-hit.enemies[0].hp-expected)<1e-8);
   }
-  assert.ok(preview.knockback?preview.nextKnockback>preview.currentKnockback:preview.nextDamage>preview.currentDamage);
+  assert.ok(preview.knockback?preview.nextKnockback>preview.currentKnockback:spell.id==='shroomy'?preview.nextDamage===preview.currentDamage:preview.nextDamage>preview.currentDamage);
   assert.strictEqual(camp(confirmed,spell.id),confirmed);assert.strictEqual(camp(confirmed),confirmed);
  }
 });

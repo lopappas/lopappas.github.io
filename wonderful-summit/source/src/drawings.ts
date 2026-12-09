@@ -1,7 +1,8 @@
+import {drawableStrokes} from './strokeInput.ts';
 import type {SpellId,Strokes} from './magic.ts';
 export type PlayerDrawing={spellId:SpellId|null;quality:number;strokes:Strokes;width:number;height:number;referenceSpellId?:SpellId};
 export function snapshotDrawing(spellId:SpellId|null,quality:number,strokes:Strokes,width:number,height:number,referenceSpellId?:SpellId):PlayerDrawing{
- return{spellId,quality,strokes:strokes.map(st=>st.map(p=>({...p}))),width:Math.max(1,width),height:Math.max(1,height),
+ return{spellId,quality,strokes:drawableStrokes(strokes).map(st=>st.map(p=>({...p}))),width:Math.max(1,width),height:Math.max(1,height),
   ...(!spellId&&referenceSpellId?{referenceSpellId}:{}),
  };
 }

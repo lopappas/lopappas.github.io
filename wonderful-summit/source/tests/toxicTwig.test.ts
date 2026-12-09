@@ -68,13 +68,13 @@ test('Cursed Twig targets the most current HP among living enemies already on th
  const planted=cast(battle);
  assert.deepEqual(planted.enemies.map(e=>e.toxicTwig?.length??0),[0,1,0,0]);
  assert.deepEqual(planted.enemies.map(e=>e.hp),battle.enemies.map(e=>e.hp));
- assert.deepEqual(at(planted,1.5).enemies.map(e=>e.hp),[200,295.6,500,300]);
+ assert.deepEqual(at(planted,1.5).enemies.map(e=>e.hp),[200,296.4,500,300]);
 });
 
-test('an 80% cast waits 1.5 seconds, then ramps over ten ticks for 110 or 132 damage',()=>{
+test('an 80% cast waits 1.5 seconds, then ramps over ten ticks for 90 or 103.5 damage',()=>{
  for(const upgrade of [0,1]){
   const battle=field(upgrade);
-  const total=upgrade?132:110;
+  const total=upgrade?103.5:90;
   assert.equal(toxicTwigCastPreview(battle,80,0),total);
   assert.equal(toxicTwigTotalDamage({element:'Water'},80,1,upgrade),total);
   let state=cast(battle);
@@ -84,7 +84,7 @@ test('an 80% cast waits 1.5 seconds, then ramps over ten ticks for 110 or 132 da
   for(let i=0;i<10;i++){
    const previous=state.enemies[0].hp;
    state=at(state,(i+1)*1.5);
-   const damage=Math.round((6+2*i)*(110/150)*(upgrade?1.2:1)*1e6)/1e6;
+   const damage=Math.round((6+2*i)*(90/150)*(upgrade?1.15:1)*1e6)/1e6;
    assert.ok(Math.abs(previous-state.enemies[0].hp-damage)<1e-8);
    assert.equal(state.enemies[0].push,null);
   }
@@ -104,7 +104,7 @@ test('recasts skip cursed enemies until the curse expires',()=>{
  assert.equal(spellTarget(second,'toxicTwig'),undefined);
  assert.equal(cast(second),second);
  const expired=at(second,15);
- assert.ok(Math.abs(expired.enemies[0].hp-890)<1e-8);assert.ok(Math.abs(expired.enemies[1].hp-423.733333)<1e-5);
+ assert.ok(Math.abs(expired.enemies[0].hp-910)<1e-8);assert.ok(Math.abs(expired.enemies[1].hp-437.6)<1e-5);
  assert.equal(spellTarget(expired,'toxicTwig')?.id,1);
  assert.deepEqual(cast(expired).enemies.map(e=>e.toxicTwig?.length),[1,1]);
 });
@@ -117,14 +117,14 @@ test('a bottled Cursed Twig applies its poison on impact without starting a cool
  const poison=impact.enemies[0].toxicTwig![0];
  assert.equal(impact.enemies[0].hp,1000);
  assert.equal(spellCooldownRemaining(impact,'toxicTwig'),0);
- assert.equal(at(impact,poison.started+1.5).enemies[0].hp,995.6);
+ assert.equal(at(impact,poison.started+1.5).enemies[0].hp,996.4);
 });
 
 test('Cursed Twig ignores elemental matchups and respects rocky defense',()=>{
  for(const element of ['Neutral','Fire','Water','Nature'] as const){
   const battle=field();
   battle.enemies[0]={...battle.enemies[0],element};
-  assert.ok(Math.abs(1000-at(cast(battle),15).enemies[0].hp-110)<1e-8);
+  assert.ok(Math.abs(1000-at(cast(battle),15).enemies[0].hp-90)<1e-8);
  }
  const battle=field();
  const enemy={...battle.enemies[0],rocky:true};
@@ -139,10 +139,10 @@ test('Cursed Twig bypasses intact and burning wooden shields in previews and act
   const battle=field();
   const shield={...woodenShield(),burnUntil:burning?2:null};
   battle.enemies[0]={...battle.enemies[0],shield};
-  assert.equal(toxicTwigCastPreview(battle,80,0),110);
+  assert.equal(toxicTwigCastPreview(battle,80,0),90);
   const cursed=at(cast(battle),1.5);
-  assert.equal(cursed.enemies[0].hp,995.6);
+  assert.equal(cursed.enemies[0].hp,996.4);
   assert.deepEqual(cursed.enemies[0].shield,shield);
-  assert.ok(Math.abs(at(cursed,15).enemies[0].hp-890)<1e-8);
+  assert.ok(Math.abs(at(cursed,15).enemies[0].hp-910)<1e-8);
  }
 });

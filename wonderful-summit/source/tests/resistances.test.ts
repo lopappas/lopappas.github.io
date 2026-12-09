@@ -102,8 +102,8 @@ test('Nature slows are halved after multiplicative stacking and the cap',()=>{
 });
 
 test('Torrent orbs use the same damage and knockback factors as other Water attacks',()=>{
- for(const [element,damage,knockback] of [['Fire',19.5,1],['Water',11.25,.75],['Nature',11.25,.75],['Neutral',15,1]] as const){
+ for(const [element,damage,knockback] of [['Fire',16.9,1],['Water',9.75,.75],['Nature',9.75,.75],['Neutral',13,1]] as const){
   assert.equal(spellDamage({element},73,'torrent'),damage);
-  assert.ok(Math.abs(spellKnockback(73,'torrent',1,element)-roundKnockback(31.2*knockback))<1e-8);
+  assert.ok(Math.abs(spellKnockback(73,'torrent',1,element)-roundKnockback(25*knockback))<1e-8);
  }
 });

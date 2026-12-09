@@ -6,6 +6,7 @@ import {audioPreferences,DEFAULT_AUDIO_PREFERENCES,loadAudioPreferences,type Aud
 import {DEFAULT_SPELL_SCORING_BOOST,difficultSpellForgiveness,spellScoringBoost} from './spellScoringBoost';
 import {actOneOnly} from './actOneOnly';
 import {staleSpellCasts} from './staleSpellCasts';
+import {upgradeDetails} from './upgradeDetails';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 import {LessonText} from './LessonText';
 
@@ -20,6 +21,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const boost=useSyncExternalStore(spellScoringBoost.subscribe,spellScoringBoost.getSnapshot,()=>DEFAULT_SPELL_SCORING_BOOST);
  const forgiveness=useSyncExternalStore(difficultSpellForgiveness.subscribe,difficultSpellForgiveness.getSnapshot,()=>false);
  const actOne=useSyncExternalStore(actOneOnly.subscribe,actOneOnly.getSnapshot,()=>true);
+ const expandedUpgrades=useSyncExternalStore(upgradeDetails.subscribe,upgradeDetails.getSnapshot,()=>false);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
@@ -64,6 +66,11 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
        Stale Spell Casts <span aria-hidden="true">{stale?'On':'Off'}</span>
       </button>
       <p id="stale-spell-casts-description" className="settings-toggle-description">From the fourth consecutive cast of the same spell, damage and knockback drop by 25% until you cast a different spell successfully.</p>
+     </div><div>
+      <button type="button" className="settings-toggle" role="switch" aria-label="Upgrade details" aria-checked={expandedUpgrades} aria-describedby="upgrade-details-description" onClick={()=>upgradeDetails.setEnabled(!expandedUpgrades)}>
+       Upgrade details <span aria-hidden="true">{expandedUpgrades?'On':'Off'}</span>
+      </button>
+      <p id="upgrade-details-description" className="settings-toggle-description">Show expanded numerical details when upgrading a spell.</p>
      </div></div>}
      {page==='audio'&&<div className="audio-sliders">{([['master','Master volume'],['music','Music'],['effects','Sound effects']] as [keyof AudioPreferences,string][]).map(([key,label])=><label className="audio-slider" key={key}><span>{label}<output>{Math.round(preferences[key]*100)}%</output></span><input type="range" min="0" max="100" step="1" value={Math.round(preferences[key]*100)} aria-label={label} onChange={e=>audioPreferences.set(key,Number(e.currentTarget.value)/100)}/></label>)}</div>}
      {page==='settings'&&<div className="settings-menu">

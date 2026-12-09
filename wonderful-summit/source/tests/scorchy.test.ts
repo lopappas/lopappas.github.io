@@ -75,7 +75,7 @@ test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 se
  const first=advance(summon(field),.01);
  assert.ok(Math.abs(first.scorchy!.nextShotAt-first.time-expectedInterval)<1e-9);
  const hit=advance(first,.28);
- assert.equal(hit.enemies[0].hp,120-20);
+ assert.equal(hit.enemies[0].hp,120-19.8);
  const push=hit.enemies[0].push!;
  assert.ok(Math.abs(push.to-push.from-knockback(80,1))<1e-8);
  const before=advance(hit,.91);
@@ -83,8 +83,8 @@ test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 se
  assert.ok(advance(before,.01).scorchy?.shot);
 });
 
-test('Scorchy and Scorchy+ scale to 18 and 20 damage at 80% quality',()=>{
- for(const [quality,base,upgraded] of [[44,0,0],[45,10.125,11.25],[60,13.5,15],[75,16.875,18.75],[80,18,20],[100,22.5,25]]){
+test('Scorchy and Scorchy+ scale to 18 and 19.8 damage at 80% quality',()=>{
+ for(const [quality,base,upgraded] of [[44,0,0],[45,10.125,11.1375],[60,13.5,14.85],[75,16.875,18.5625],[80,18,19.8],[100,22.5,24.75]]){
   assert.equal(spellDamage({element:'Neutral'},quality,'scorchy'),base);
   assert.equal(spellDamage({element:'Neutral'},quality,'scorchy',1,1),upgraded);
  }
@@ -148,7 +148,7 @@ test('Scorchy inherits half of the Fire-specific amulet bonus and upgrades like 
  field.upgrades.scorchy=1;
  const battle=advance(summon(field),.29);
  assert.equal(battle.scorchy?.hp,120);
- assert.equal(battle.enemies[0].hp,120-21.5);
+ assert.equal(battle.enemies[0].hp,120-21.285);
  assert.deepEqual(spellUpgradePreview('scorchy')?.guardianHealth,{current:75,next:90});
 });
 
@@ -196,7 +196,7 @@ test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of
   battle=advance({...battle,approachAt:Infinity},1.49);
   assert.deepEqual(battle.enemies.map(enemy=>enemy.hp),[200,200,200,200]);
   const blast=advance(battle,.01);
-  const expected=upgrade?[160,160,160,200]:[164,164,200,200];
+  const expected=upgrade?[160.4,160.4,160.4,200]:[164,164,200,200];
   assert.deepEqual(blast.enemies.map(enemy=>enemy.hp),expected);
   assert.ok(Math.abs(blast.enemies[0].impactStunUntil!-(upgrade?2.71:2.51))<1e-9);
   assert.ok(Math.abs(blast.enemies[1].impactStunUntil!-(upgrade?2.71:2.51))<1e-9);

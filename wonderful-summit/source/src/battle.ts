@@ -4,7 +4,7 @@ import {
  GUARDIAN_SHOT_FLIGHT_SECONDS,GUARDIAN_CONTACT_DISTANCE,GUARDIAN_COOLDOWN,
  GUARDIAN_DAMAGE_TAKEN,GUARDIAN_ENEMY_COOLDOWN,GUARDIAN_MAX_CONTACT_REACH,
  SCORCHY_FALL_SECONDS,SCORCHY_ROLL_SECONDS,scorchyBlastRadius,SCORCHY_BLAST_VISUAL_SECONDS,SHROOMY_SPORE_STUN_SECONDS,scorchyRollPath,type ScorchyDeath,
- GUARDIAN_MAX_DISTANCE,GUARDIAN_SPEED,GUARDIAN_SPELLS,SHROOMY_MAX_STACKS,SHROOMY_SPORE_TICKS,shroomySporePower,shroomySporeSlow,type ShroomySpore,guardianAttackInterval,guardianAttackRange,guardianBoostMultiplier,guardianKnockback,guardianStats,isGuardianSpell,type Guardian,type GuardianSpell,
+ GUARDIAN_MAX_DISTANCE,GUARDIAN_SPEED,GUARDIAN_SPELLS,shroomyMaxStacks,SHROOMY_SPORE_TICKS,shroomySporePower,shroomySporeSlow,type ShroomySpore,guardianAttackInterval,guardianAttackRange,guardianBoostMultiplier,guardianKnockback,guardianStats,isGuardianSpell,type Guardian,type GuardianSpell,
 } from './guardian.ts';
 import {CARVE_COOLDOWN,CARVE_VISUAL_SECONDS,carveStats,type CarvePulse} from './carve.ts';
 import {constellationBonus,type Constellation} from './constellation.ts';
@@ -108,7 +108,7 @@ function sporeTickDamage(target:SpellDamageTarget,quality:number,damage:number,t
 export function shroomyTickDamage(target:SpellDamageTarget,quality:number,bonus=1,upgrade=0,time=0){
  return sporeTickDamage(target,quality,shroomySporePower(quality,upgrade)*bonus,time);
 }
-export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return spellDamage({...target,rocky:false,shield:null,kingOrders:undefined},60,'water',orbDamageBonus,0,time)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.35:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'||spellId==='leaf'?1.1:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','wave','leaf','bolt','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId==='wave'||spellId==='leaf'?'water':spellId==='bolt'?'fire':spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
+export function spellDamage(target:SpellDamageTarget,quality:number,spellId:SpellId,damageBonus=1,upgrade=0,time=0):number{if(spellId==='torrent'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const orbDamageBonus=damageBonus*(1+Math.max(0,Math.min(1,upgrade))*damageUpgradeBonus('torrent'));return (Math.round(1e6*13*orbDamageBonus*elementalMatchup('Water',target.element).damage)/1e6)*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target);}if(spellId==='toxicTwig'||spellId==='shroomy'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='chronos'||spellId==='firestorm')return 0;const spell=SPELLS.find(s=>s.id===spellId)!;const factor=spellId==='bolt'?1.35:spellId==='tidalcrest'?(1.265*.95):spellId==='wave'||spellId==='leaf'?1.1:1;const precision=isGuardianSpell(spellId)||['thistleBush','puddleGuard','water','fire','nature','wave','leaf','bolt','eruption','carve'].includes(spellId)?1e6:1;return Math.round(precision*(isNearSpell(spellId)?nearDamage(spellId,quality,upgrade):spellId==='ender'?(Number.isFinite(quality)&&quality>=MIN_CAST_QUALITY?1000:0):spellPower(spellId==='wave'||spellId==='leaf'?'water':spellId==='bolt'?'fire':spellId,quality)*factor)*damageBonus*(1+(isUpgradableSpell(spellId)&&spellId!=='thistleBush'&&spellId!=='puddleGuard'?Math.max(0,Math.min(1,upgrade)):0)*damageUpgradeBonus(spellId))*elementalMatchup(spell.element,target.element).damage*rockyDefense(!!target.rocky,quality).damage*(spellId==='sneakyVine'?1:shieldProtection(target.shield,time))*kingDamageMultiplier(target))/precision;}
 export function spellKnockback(quality:number,spellId:SpellId,pushBonus=1,target:Enemy['element']='Neutral',rocky=false,shield:EnemyShield|null=null,time=0,upgrade=0):number{
  return roundKnockback(rawSpellKnockback(quality,spellId,pushBonus,target,rocky,shield,time,upgrade));
 }
@@ -120,7 +120,7 @@ export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,tar
  const ward=rockyDefense(rocky,quality).knockback;
  const shieldMultiplier=spellId==='sneakyVine'?1:shieldProtection(shield,time);
  const matchup=elementalMatchup(SPELLS.find(spell=>spell.id===spellId)!.element,target).knockback;
- if(spellId==='torrent')return (48*RANGED_SPELL_KNOCKBACK_MULTIPLIER)*pushBonus*matchup*ward*shieldMultiplier;
+ if(spellId==='torrent')return 25*pushBonus*matchup*ward*shieldMultiplier;
  const closeRange=isNearSpell(spellId),guardian=isGuardianSpell(spellId);
  const base=guardian?guardianKnockback(spellId,quality,upgrade)
   :closeRange?nearKnockback(spellId,quality)
@@ -137,7 +137,7 @@ export function amuletDamageMultiplier(quality:number,id:SpellId,amulets:Battle[
  return element==='Fire'&&amulets.sun||element==='Water'&&amulets.moon||element==='Nature'&&amulets.twilight?1.15:1;
 }
 function toxicTwigScale(quality:number,upgrade:number){
- return (110/150)*power(quality)/power(80)*(upgrade>=1?1+damageUpgradeBonus('toxicTwig'):1);
+ return (90/150)*power(quality)/power(80)*(upgrade>=1?1+damageUpgradeBonus('toxicTwig'):1);
 }
 function toxicTwigTickDamage(target:SpellDamageTarget,poison:Pick<ToxicTwigPoison,'quality'|'scale'|'ticks'>){
  const damage=(6+2*poison.ticks)*poison.scale;
@@ -1049,7 +1049,7 @@ function advanceGuardian(state:Battle,spellId:GuardianSpell):Battle{
   const enemies=state.enemies.map(e=>{
    if(e.id!==shot.targetId||e.hp<=0)return e;
    if(spellId==='shroomy'){
-    if((e.spores?.length??0)>=SHROOMY_MAX_STACKS)return e;
+    if((e.spores?.length??0)>=shroomyMaxStacks(guardian.upgrade))return e;
     const nextTick=shot.started+GUARDIAN_SHOT_FLIGHT_SECONDS+1;
     const spore:ShroomySpore={
      quality:guardian.quality,
@@ -1073,7 +1073,7 @@ function advanceGuardian(state:Battle,spellId:GuardianSpell):Battle{
  if(time+1e-9<guardian.nextShotAt)return state;
  const range=guardianAttackRange(spellId,guardian.upgrade);
  const target=presentEnemies(state)
-  .filter(e=>guardianInRange(guardian,e,range)&&(spellId!=='shroomy'||(e.spores?.length??0)<SHROOMY_MAX_STACKS))
+  .filter(e=>guardianInRange(guardian,e,range)&&(spellId!=='shroomy'||(e.spores?.length??0)<shroomyMaxStacks(guardian.upgrade)))
   .sort((a,b)=>(spellId==='shroomy'?(a.spores?.length??0)-(b.spores?.length??0):0)||Math.abs(a.x-guardian.x)-Math.abs(b.x-guardian.x)||a.id-b.id)[0];
  if(!target)return state;
  const nextShot={x:guardian.x,targetId:target.id,started:time};

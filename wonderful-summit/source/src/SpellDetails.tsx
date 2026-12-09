@@ -51,7 +51,7 @@ export function SpellEntry({spell,level=0,mindRune=false,marked=false,sigilActio
    {celebrating&&<svg className="upgrade-rainbow" viewBox="0 0 120 120" aria-hidden="true"><g>{Array.from({length:8},(_,i)=><circle key={i} cx="60" cy="60" r="55" fill="none" stroke={`hsl(${i*45} 90% 70%)`} strokeWidth="5" strokeDasharray={`${Math.PI*110/8} ${Math.PI*110*7/8}`} strokeDashoffset={-i*Math.PI*110/8}/>)}</g></svg>}
   </div>
   <h3><span className="spell-name" style={{color:spell.color}}><MarkedSpellName name={spellName(spell.id,level)} marked={marked}/></span></h3>
-  <p><LessonText text={spell.description}/></p>
+  <p><LessonText text={spell.id==='shroomy'&&level>=1?spell.description.replace('up to 2 times','up to 3 times'):spell.description}/></p>
   {spell.id==='thistleBush'&&<p>Slow: {thistleSlow(level)*100}%</p>}
   {spell.id==='carve'&&<p>Instant damage to all present enemies · Stun {level>=1?'2–3.5':'1.5–3'}s · 30s cooldown.{level>=1?' +15% damage.':''}</p>}
   {onToggle&&<button type="button" className="spell-details-button" disabled={detailsDisabled} aria-expanded={expanded} aria-controls={detailsId} onClick={onToggle}>{expanded?'Hide details':'Details'}</button>}

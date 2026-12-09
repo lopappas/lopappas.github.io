@@ -1,3 +1,4 @@
+import {drawableStrokes} from './strokeInput.ts';
 import {CARVE_UPGRADE_DAMAGE,carveStats} from './carve.ts';
 import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {ERUPTION_DAMAGE_MULTIPLIER,UPGRADED_ERUPTION_DAMAGE_MULTIPLIER} from './eruption.ts';
@@ -112,7 +113,7 @@ export const SPELLS:Spell[]=[
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):id==='bolt'?.15:isStarterSpell(id)||id==='toxicTwig'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='sneakyVine'||id==='tidalcrest'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:.25;}
+export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):(id==='bolt'||id==='toxicTwig')?.15:isStarterSpell(id)||id==='torrent'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='sneakyVine'||id==='tidalcrest'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -202,7 +203,7 @@ function sampleStroke(points:Point[],stroke:Point[],length:number,count:number){
 }
 
 function prepareShape(strokes:Strokes){
- const normalized=normalize(strokes);
+ const normalized=normalize(drawableStrokes(strokes));
  // Canonical order and direction make both the sample allocation and sums deterministic.
  const ordered=normalized.strokes.filter(stroke=>stroke.length>=2).map(canonicalStroke).sort(compareStrokes);
  const lengths=ordered.map(stroke=>strokeLength([stroke]));

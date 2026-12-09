@@ -80,20 +80,20 @@ test('an aimed bubble keeps its random landing location if no enemies have arriv
 test('landing splashes harm every nearby enemy once, miss distant or hidden enemies, and knock back',()=>{
  let b=setup('pack');b.enemies=[{...b.enemies[0],x:CONTACT_X},{...b.enemies[1],lane:1,x:CONTACT_X+5},{...b.enemies[0],id:3,lane:2,x:ENEMY_BACK_X},{...b.enemies[0],id:4,x:CONTACT_X,spawnAt:5}];
  b=cast(b,60,()=>0);b=advance(b,.99);assert.ok(b.enemies.every(e=>e.hp===10000));
- b=advance(b,.01);assert.equal(b.enemies[0].hp,10000-spellDamage({element:'Neutral'},60,'water'));assert.ok(b.enemies[1].hp<10000);assert.equal(b.enemies[2].hp,10000);assert.equal(b.enemies[3].hp,10000);assert.ok(b.enemies[0].push);
+ b=advance(b,.01);assert.equal(b.enemies[0].hp,10000-13);assert.ok(b.enemies[1].hp<10000);assert.equal(b.enemies[2].hp,10000);assert.equal(b.enemies[3].hp,10000);assert.ok(b.enemies[0].push);
  const hp=b.enemies[0].hp;b=advance(b,.1);assert.equal(b.enemies[0].hp,hp);
  assert.equal(torrentContains({x:0,y:0},66,0),false);
 });
-test('orbs use Steady Dewdrop damage and fixed knockback while defenses use cast quality',()=>{
- for(const q of [60,69,70,80,100]){assert.equal(spellDamage({element:'Neutral'},q,'torrent'),spellDamage({element:'Neutral'},60,'water'));assert.equal(spellKnockback(q,'torrent'),roundKnockback(48*.65));}
- assert.equal(spellDamage({element:'Neutral',rocky:true},45,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
+test('orbs use 13 damage and 25 fixed knockback while defenses use cast quality',()=>{
+ for(const q of [60,69,70,80,100]){assert.equal(spellDamage({element:'Neutral'},q,'torrent'),13);assert.equal(spellKnockback(q,'torrent'),25);}
+ assert.equal(spellDamage({element:'Neutral',rocky:true},45,'torrent'),13*.5);
  assert.equal(spellKnockback(45,'torrent',1,'Neutral',true),0);
  assert.ok(spellDamage({element:'Fire'},60,'torrent')>spellDamage({element:'Water'},60,'torrent'));
 });
 test('cast snapshots damage bonuses and upgrades, consumes Fury once, and cooldown blocks recast',()=>{
  let b=setup();b.damageBonus=2;b.furyReady=true;b.upgrades.torrent=1;b.enemies[0].x=CONTACT_X;
  b=cast(b,60,()=>0);assert.equal(b.furyReady,false);assert.equal(cast(b),b);b.damageBonus=1;b.upgrades.torrent=0;
- b=advance(b,1);assert.equal(10000-b.enemies[0].hp,15*1.25*2*2);
+ b=advance(b,1);assert.ok(Math.abs(10000-b.enemies[0].hp-13*1.2*2*2)<1e-8);
 });
 test('pause, terminal state, final splash cleanup, and encounter reset preserve lifecycle',()=>{
  const b=cast();assert.equal(stepBattle(b,0),b);const paused={...b,phase:'ready' as const};assert.equal(stepBattle(paused,.1),paused);
@@ -107,7 +107,7 @@ test('bottles start Torrent on impact and recasting replaces the current rain',(
 test('Torrent is available in rewards, developer tools, and the usual damage upgrade',()=>{
  assert.ok(PLAYER_SPELLS.some(s=>s.id==='torrent'));assert.deepEqual(parseDeveloperCommand({type:'spell',id:'torrent'}),{type:'spell',id:'torrent'});
  const spells=PLAYER_SPELLS.filter(s=>s.id!=='torrent').map(s=>s.id);assert.deepEqual(rollSpellOffers({...newRun(),spells},()=>0),['torrent']);
- const r=camp({...newRun(),screen:'camp',spells:['torrent']},'torrent');assert.equal(r.upgrades.torrent,1);const preview=spellUpgradePreview('torrent')!;assert.equal(preview.nextDamage,preview.currentDamage*1.25);
+ const r=camp({...newRun(),screen:'camp',spells:['torrent']},'torrent');assert.equal(r.upgrades.torrent,1);const preview=spellUpgradePreview('torrent')!;assert.equal(preview.nextDamage,preview.currentDamage*1.2);
 });
 test('advancement does not mutate prior states and landing damage agrees across frame sizes',()=>{
  const b=cast(setup(),60,()=>0),snapshot=structuredClone(b);b.enemies[0].x=CONTACT_X;snapshot.enemies[0].x=CONTACT_X;
@@ -115,17 +115,17 @@ test('advancement does not mutate prior states and landing damage agrees across 
 });
 test('orb defenses match the full elemental matrix, shields, rocky tiers, and King Defense',()=>{
  for(const element of ['Neutral','Fire','Nature','Water'] as const)for(const q of [45,60,70,100])for(const rocky of [false,true]){
-  const expected=spellDamage({element},60,'water')*(rocky?(q<60?.5:q<70?.75:1):1);
+  const expected=13*(element==='Fire'?1.3:element==='Neutral'?1:.75)*(rocky?(q<60?.5:q<70?.75:1):1);
   assert.ok(Math.abs(spellDamage({element,rocky},q,'torrent')-expected)<1e-8);
  }
- assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},60,'torrent'),spellDamage({element:'Neutral'},60,'water')*.5);
- assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),roundKnockback(24*.65));
+ assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},60,'torrent'),13*.5);
+ assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),12.5);
  const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.7);
 });
 test('a single Black Flash roll doubles every victim of a cast',t=>{
  t.mock.method(Math,'random',()=>0);
  let b=setup('pack');b.blackFlash.enabled=true;b.enemies=b.enemies.map((e,i)=>({...e,lane:i===0?0:1,x:CONTACT_X}));b=advance(cast(b,70,()=>0),1);
- const base=spellDamage({element:'Neutral'},60,'water');assert.equal(10000-b.enemies[0].hp,base*2);assert.equal(10000-b.enemies[1].hp,base*2);assert.equal(b.blackFlashBurst?.serial,1);assert.equal(b.blackFlash.chain,true);
+ const base=13;assert.equal(10000-b.enemies[0].hp,base*2);assert.equal(10000-b.enemies[1].hp,base*2);assert.equal(b.blackFlashBurst?.serial,1);assert.equal(b.blackFlash.chain,true);
 });
 test('Torrent can cross half health without changing the King command and kills trigger the Slime Mother split',()=>{
  let b=setup('goblinKing');b.enemies[0]={...b.enemies[0],x:CONTACT_X,hp:501,maxHP:1000};b=advance(cast(b,60,()=>0),1);assert.ok(b.enemies[0].hp<500);assert.equal(b.enemies[0].kingOrders?.command,null);

@@ -19,6 +19,7 @@ export const GUARDIAN_SHOT_FLIGHT_SECONDS = .28;
 export const GUARDIAN_UPGRADE_HEALTH_BONUS = .2;
 export const SHROOMY_SPORE_TICKS = 10;
 export const SHROOMY_MAX_STACKS = 2;
+export function shroomyMaxStacks(upgrade=0){return SHROOMY_MAX_STACKS+(upgrade>=1?1:0);}
 export const SHROOMY_SPORE_STUN_SECONDS = .3;
 export const SCORCHY_FALL_SECONDS = .3;
 export const SCORCHY_ROLL_SECONDS = 1.2;
@@ -95,11 +96,11 @@ export function shroomySporePower(quality: number, upgrade = 0) {
 }
 
 export function shroomySporeSlow(upgrade = 0) {
- return upgrade >= 1 ? .05 : .04;
+ return .04;
 }
 
 export function guardianUpgradeDamageBonus(spell: GuardianSpell) {
- return spell === 'scorchy' ? 1 / 9 : .1;
+ return spell === 'shroomy' ? 0 : .1;
 }
 
 export function guardianAttackRange(spell: GuardianSpell, upgrade = 0) {
@@ -108,7 +109,7 @@ export function guardianAttackRange(spell: GuardianSpell, upgrade = 0) {
 }
 
 export function guardianAttackInterval(spell: GuardianSpell, upgrade = 0) {
- if (spell === 'shroomy') return 2.6;
+ if (spell === 'shroomy') return 2.6/(upgrade>=1?1.1:1);
  return spell === 'snowman' ? 2 : upgrade >= 1 ? 1.2 : 1.4;
 }
 

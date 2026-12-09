@@ -3,7 +3,7 @@ import {SPELL_COOLDOWNS,brambleEffect,chronosEffect} from './battle.ts';
 import {bogEffect} from './bog.ts';
 import {magmaSize} from './eruption.ts';
 import {thistleSlow} from './nearSpells.ts';
-import {shroomySporeSlow} from './guardian.ts';
+import {shroomySporeSlow,shroomyMaxStacks} from './guardian.ts';
 import {carveStats} from './carve.ts';
 
 export type Intensity=0|1|2|3|4|5;
@@ -43,7 +43,7 @@ export const SPELL_INTENSITIES:Record<SpellId,RatedSpell>={
  torrent:{damage:4,knockback:4,effects:none},
  snowman:{damage:2,knockback:1,effects:()=> 'Summons a sturdy guardian that intercepts enemy attacks and protects Filadora.'},
  scorchy:{damage:4,knockback:1,effects:level=> `Summons a guardian that intercepts enemies. On defeat, its explosion stuns nearby enemies for ${level>=1?'1.2 seconds':'1 second'}.`},
- shroomy:{damage:3,knockback:0,effects:level=>`Summons a ranged guardian that inflicts 10-second spores, stacking up to twice. Each stack slows by ${percent(shroomySporeSlow(level))}%; each impact briefly stuns. Spore damage ignores elemental matchups and wooden shields.`},
+ shroomy:{damage:3,knockback:0,effects:level=>`Summons a ranged guardian that inflicts 10-second spores, stacking up to ${shroomyMaxStacks(level)} times. Each stack slows by ${percent(shroomySporeSlow(level))}%; each impact briefly stuns. Spore damage ignores elemental matchups and wooden shields.`},
  constellation:{damage:0,knockback:0,effects:()=> 'Grants armor and bonus spell damage and knockback for the remainder of combat. Armor absorbs damage before health.'},
  carve:{damage:5,knockback:0,effects:level=>`Stuns every present enemy for ${carveStats(45,level).stun}–${carveStats(100,level).stun} seconds.`},
 };

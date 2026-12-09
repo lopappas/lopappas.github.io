@@ -2,7 +2,7 @@ import {woodenShield} from '../src/shields.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTACT_X,launchSpell,newBattle,shroomyTickDamage,spellCooldownRemaining,spellDamage,spellKnockback,spellSlow,stepBattle,type Battle} from '../src/battle.ts';
-import {GUARDIAN_SPEED,guardianStats} from '../src/guardian.ts';
+import {GUARDIAN_SPEED,guardianStats,guardianAttackInterval,shroomyMaxStacks} from '../src/guardian.ts';
 import {recognize} from '../src/magic.ts';
 import {practiceLesson} from '../src/practiceLessons.ts';
 import {guardianAttackCues,soundSamples} from '../src/sound.ts';
@@ -36,9 +36,9 @@ test('the mushroom lesson scores against the full catalog and Shroomy has 15 HP 
   assert.equal(guardianStats('shroomy',quality).hp,15);
   assert.equal(guardianStats('shroomy',quality,1).hp,15);
   assert.equal(shroomyTickDamage({element:'Neutral'},quality),tick);
-  assert.ok(Math.abs(shroomyTickDamage({element:'Neutral'},quality,1,1)-tick*1.1)<1e-6);
+  assert.ok(Math.abs(shroomyTickDamage({element:'Neutral'},quality,1,1)-tick)<1e-6);
  }
- assert.equal(spellUpgradePreview('shroomy')?.nextDamage,2.069287);
+ assert.equal(spellUpgradePreview('shroomy')?.nextDamage,1.881170);
  assert.deepEqual(spellUpgradePreview('shroomy')?.guardianRange,{current:240,next:270});
 });
 
@@ -119,12 +119,12 @@ test('spore ticks ignore elemental matchups and snapshot half the player damage 
   assert.equal(battle.shroomy?.damageBonus,1.6);
   assert.equal(battle.enemies[0].hp,194.983547);
   assert.equal(shroomyTickDamage({element},80),3.135283);
-  assert.equal(shroomyTickDamage({element},80,1,1),3.448812);
+  assert.equal(shroomyTickDamage({element},80,1,1),3.135283);
  }
 });
 
 test('spore slows stack on impact, expire independently and stay independent of Snaily',()=>{
- for(const [upgrade,slow] of [[0,.04],[1,.05]]){
+ for(const [upgrade,slow] of [[0,.04],[1,.04]]){
   const fresh=cast({...field(CONTACT_X+140),snaily:true,upgrades:{shroomy:upgrade}});
   const first=at(fresh,.33);
   const both=at(first,3.1);
@@ -142,7 +142,7 @@ test('spore slows stack on impact, expire independently and stay independent of 
   const expired=at(oneLeft,lastSpore.nextTick+lastSpore.ticks-1);
   assert.equal(spellSlow(expired,expired.enemies[0],expired.time),0);
  }
- assert.deepEqual(spellUpgradePreview('shroomy')?.sporeSlow,{current:4,next:5});
+ assert.deepEqual(spellUpgradePreview('shroomy')?.sporeSlow,{current:4,next:4});
 });
 
 test('guardian audio plays once at launch for Scorchy and Snowman and on spore impact for Shroomy',()=>{
@@ -166,4 +166,20 @@ test('spore ticks ignore wooden shield protection in preview and combat',()=>{
  const hit=at(cast(fresh),1.33);
  assert.equal(hit.enemies[0].hp,196.864717);
  assert.ok(hit.enemies[0].shield);
+});
+
+test('Shroomy+ fires 10% faster and applies exactly three equal-strength spore stacks',()=>{
+ assert.equal(shroomyMaxStacks(0),2);
+ assert.equal(shroomyMaxStacks(1),3);
+ assert.ok(Math.abs(guardianAttackInterval('shroomy',0)/guardianAttackInterval('shroomy',1)-1.1)<1e-9);
+ const fresh=cast({...field(CONTACT_X+140),upgrades:{shroomy:1}});
+ const first=at(fresh,.05);
+ assert.ok(Math.abs(first.shroomy!.nextShotAt-.05-2.6/1.1)<1e-9);
+ const capped=at(first,8);
+ assert.equal(capped.shroomy?.shot,null);
+ assert.equal(capped.enemies[0].spores?.length,3);
+ assert.ok(capped.enemies[0].spores!.every(spore=>spore.slow===.04&&Math.abs(spore.damage-3.1352832)<1e-8));
+ assert.equal(spellSlow(capped,capped.enemies[0],capped.time),.12);
+ const renewed=at(capped,10.75);
+ assert.equal(renewed.enemies[0].spores?.length,3);
 });
