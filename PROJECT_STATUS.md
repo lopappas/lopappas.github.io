@@ -11,6 +11,8 @@ Updated: 2026-12-10
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.78-alpha: Tidalcrest (1.5×), Sneaky Vine (2×), Flame Blade (2.2×), Cursed Twig (2.75× total) and Carve (3.33×) now use the shared starter damage curve; all other spells and upgrade multipliers are unchanged.
+
 Version 0.5.77-alpha: Flare Bolt uses 0.5× starter knockback; Flame Blade and Bramble Leaf use 1×. No damage changes. Flame Blade knockback rating increased to three bars.
 
 Version 0.5.76-alpha: Starter-linked knockback for Bramble Leaf (1.1×), Aquaspout (2×), Tidalcrest (2.2×), Sneaky Vine (2.6×) and Puddle Guard (4×). Puddle Guard deals 25% of starter damage; upgrade adds 15% knockback. Sneaky Vine knockback rating updated to four bars. Regression coverage verifies every integer quality and preserves defense modifiers.

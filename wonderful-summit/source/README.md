@@ -188,3 +188,5 @@ Current tuning (0.5.71-alpha): taps under three CSS pixels of movement do not en
 Spell balance (0.5.76-alpha): At every successful cast quality, Bramble Leaf, Aquaspout, Tidalcrest, Sneaky Vine and Puddle Guard use 1.1×, 2×, 2.2×, 2.6× and 4× the neutral starter knockback respectively, before final half-unit rounding. Puddle Guard deals 25% of starter damage; its upgrade adds 15% knockback (4.6× starter), with no additional damage. Sneaky Vine’s knockback rating is now four bars at the 80% reference cast.
 
 Spell balance (0.5.77-alpha): Flare Bolt uses 0.5× starter knockback; Flame Blade and Bramble Leaf use 1× at every successful cast quality. Damage and other effects are unchanged. Flame Blade now has a three-bar knockback rating.
+
+Spell balance (0.5.78-alpha): Tidalcrest damage uses 1.5× starter damage, Sneaky Vine 2×, Flame Blade 2.2×, Cursed Twig total poison 2.75×, and Carve 3.33×. Existing combat damage rounding, upgrade bonuses, stun, poison timing, knockback and all other spell damage are preserved.

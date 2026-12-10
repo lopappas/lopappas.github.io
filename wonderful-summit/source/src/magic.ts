@@ -1,6 +1,6 @@
 import {drawableStrokes} from './strokeInput.ts';
 import {CARVE_UPGRADE_DAMAGE,carveStats} from './carve.ts';
-import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
+import {balanceQuality,MIN_CAST_QUALITY,starterDamage} from './quality.ts';
 import {ERUPTION_DAMAGE_MULTIPLIER,UPGRADED_ERUPTION_DAMAGE_MULTIPLIER} from './eruption.ts';
 import {guardianStats,guardianUpgradeDamageBonus,isGuardianSpell,type GuardianSpell} from './guardian.ts';
 import type {SpellRarity} from './rarity.ts';
@@ -466,12 +466,11 @@ export function spellPower(id:SpellId,quality:number):number{
  if(id==='eruption')return ERUPTION_DAMAGE_MULTIPLIER*spellPower('fire',quality);
  if(id==='constellation'||id==='toxicTwig')return 0;
  if(isGuardianSpell(id))return guardianStats(id,quality).baseDamage;
- if(id==='sneakyVine'){if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;const q=balanceQuality(quality),[lo,hi,min,max]=q<60?[48,59,12,20]:q<70?[60,69,27,36]:q<80?[70,79,43,58]:[80,100,67,95];return min+(max-min)*(q-lo)/(hi-lo);}
+ if(id==='sneakyVine')return 2*starterDamage(quality);
+ if(id==='tidalcrest')return 1.5*starterDamage(quality);
+ if(id==='flameBlade')return 2.2*starterDamage(quality);
  if(!isStarterSpell(id))return power(quality);
- if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
- const q=Math.min(100,quality);
- const [lo,hi,min,max]=q<60?[45,59,6,10]:q<70?[60,69,15,20]:q<80?[70,79,24,28]:q<90?[80,89,33,40]:[90,100,42,48];
- return Math.round(min+(max-min)*(q-lo)/(hi-lo));
+ return starterDamage(quality);
 }
 export function roundKnockback(distance:number){return Math.round(distance*2+1e-9)/2;}
 export function knockback(quality:number){return accuracyStrength(quality).knockback;}

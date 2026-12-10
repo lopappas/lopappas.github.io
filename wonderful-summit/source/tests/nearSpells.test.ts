@@ -27,7 +27,7 @@ test('quality endpoints set the promised puddle knockback and thistle reach/budg
 test('Flame Blade hits every present enemy within 110 units exactly once, without a projectile or distant fallback',()=>{
  const b=field([325,435,436,350]);b.enemies[3].spawnAt=5;const before=structuredClone(b),n=launchSpell(b,70,'#fff','flameBlade');
  assert.deepEqual(b,before);assert.equal(n.casts,1);assert.equal(n.projectile,null);
- assert.equal(n.enemies[0].hp,10000-49);assert.equal(n.enemies[1].hp,10000-49);assert.equal(n.enemies[2].hp,10000);assert.equal(n.enemies[3].hp,10000);
+ assert.equal(n.enemies[0].hp,10000-53);assert.equal(n.enemies[1].hp,10000-53);assert.equal(n.enemies[2].hp,10000);assert.equal(n.enemies[3].hp,10000);
  assert.ok(n.enemies[0].push&&n.enemies[1].push);
  assert.equal(n.enemies[2].push,null);
  assert.equal(n.enemies[3].push,null);
@@ -158,7 +158,7 @@ test('Flame Blade and Thistle Bush balance applies before upgrades and resistanc
   const tier=q<60?0:q<70?1:q<80?2:3,[lo,hi]=[[45,59],[60,69],[70,79],[80,100]][tier];
   const [a,b]=[[24,34],[45,58],[70,90],[105,140]][tier];
   const [c,d]=[[1,1.5],[2,2.5],[3,3.5],[4,5]][tier];
-  assert.ok(Math.abs(nearDamage('flameBlade',q)-(a+(b-a)*(q-lo)/(hi-lo))*1.16*.79*.95*.8)<1e-8);
+  assert.ok(Math.abs(nearDamage('flameBlade',q)-2.2*spellPower('water',q))<1e-8);
   assert.ok(Math.abs(nearDamage('thistleBush',q)-(c+(d-c)*(q-lo)/(hi-lo)+.25))<1e-8);
  }
 });

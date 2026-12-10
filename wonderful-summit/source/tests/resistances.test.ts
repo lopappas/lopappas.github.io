@@ -13,9 +13,9 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
   const factor=element==='Neutral'?1:own||weak?.75:1.3;
   const base=spellDamage({element:'Neutral'},100,spell.id,1.15,2);
   // Use a value with the game's full damage modifiers before its single rounding.
-  const spellFactor=spell.id==='tidalcrest'?(1.265*.95):spell.id==='wave'||spell.id==='leaf'?1.1:spell.id==='bolt'?1.35:1;
+  const spellFactor=spell.id==='wave'||spell.id==='leaf'?1.1:spell.id==='bolt'?1.35:1;
   const precision=['water','fire','nature','eruption','wave','leaf','bolt'].includes(spell.id)?1e6:1;
-  const expected=Math.round(precision*(spell.id==='sneakyVine'?95:spell.id==='eruption'?48*(48/33):['water','fire','nature','wave','leaf','bolt'].includes(spell.id)?48:64)*spellFactor*1.15*(spell.id==='eruption'?1.136:spell.id==='bolt'?1.15:['water','fire','nature','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.2:1.25)*factor)/precision;
+  const expected=Math.round(precision*(spell.id==='sneakyVine'?96:spell.id==='tidalcrest'?72:spell.id==='eruption'?48*(48/33):['water','fire','nature','wave','leaf','bolt'].includes(spell.id)?48:64)*spellFactor*1.15*(spell.id==='eruption'?1.136:spell.id==='bolt'?1.15:['water','fire','nature','wave','leaf','sneakyVine'].includes(spell.id)?1.2:spell.id==='tidalcrest'?1.2:1.25)*factor)/precision;
   assert.equal(spellDamage({element},100,spell.id,1.15,2),expected);
   const battle=newBattle('active');battle.damageBonus=1.15;battle.pushBonus=1.25;battle.upgrades[spell.id]=2;
   battle.enemies[0]={...battle.enemies[0],element,x:330,hp:1000,maxHP:1000};

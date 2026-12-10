@@ -18,9 +18,9 @@ test('three starter spells match every approved damage endpoint and upgrade by 2
   }
  }
 });
-test('other damaging spells keep their existing base curve and multipliers',()=>{
- for(const [id,factor] of [['tidalcrest',(1.265*.95)]] as const)
-  for(let q=45;q<=100;q++)assert.equal(spellDamage({element:'Neutral'},q,id),Math.round(power(q)*factor));
+test('Tidalcrest uses the current starter curve',()=>{
+ for(const [id,factor] of [['tidalcrest',1.5]] as const)
+  for(let q=45;q<=100;q++)assert.equal(spellDamage({element:'Neutral'},q,id),Math.round(spellDamage({element:'Neutral'},q,'water')*factor));
 });
 
 test('starter spell knockback is reduced by 35 percent across the base curve',()=>{

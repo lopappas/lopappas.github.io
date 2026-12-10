@@ -6,8 +6,8 @@ import {spellUpgradePreview} from '../src/spellbook.ts';
 test('revised damage upgrades apply before rounding and match the campsite preview',()=>{
  for(const q of [45,60,70,80,100]){
   assert.equal(spellDamage({element:'Neutral'},q,'bolt',1,1),Math.round(spellDamage({element:'Neutral'},q,'fire')*1.35*1.15*1e6)/1e6);
-  assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest',1,1),Math.round(power(q)*(1.265*.95)*1.2));
-  assert.equal(spellDamage({element:'Neutral'},q,'flameBlade',1,1),Math.round((q<60?24+10*(q-45)/14:q<70?45+13*(q-60)/9:q<80?70+20*(q-70)/9:105+35*(q-80)/20)*1.16*.79*.95*.8*1.2));
+  assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest',1,1),Math.round(spellDamage({element:'Neutral'},q,'water')*1.5*1.2));
+  assert.equal(spellDamage({element:'Neutral'},q,'flameBlade',1,1),Math.round(spellDamage({element:'Neutral'},q,'water')*2.2*1.2));
  }
  for(const [id,bonus] of [['bolt',15],['tidalcrest',20],['flameBlade',20]] as const)assert.equal(spellUpgradePreview(id)!.nextBonus,bonus);
 });

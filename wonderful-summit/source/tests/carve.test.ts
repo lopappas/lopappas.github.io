@@ -36,22 +36,23 @@ test('Carve is a player Legendary Ancient spell with one four-stroke square grid
  const onlyCarve={...newRun(),spells:PLAYER_SPELLS.filter(s=>s.id!=='carve').map(s=>s.id)};
  assert.deepEqual(rollSpellOffers(onlyCarve,()=>0),['carve']);
 });
-test('Carve has the exact four damage and stun ranges; upgraded damage is +15% and stun is +0.5 seconds',()=>{
- const rows=[[45,20,1.5],[59,35,1.5],[60,45,2],[69,65,2],[70,80,2.5],[79,100,2.5],[80,110,3],[100,160,3]];
- for(const [q,baseDamage,stun] of rows){
+test('Carve has the starter-linked damage and four stun tiers; upgraded damage is +15% and stun is +0.5 seconds',()=>{
+ const rows=[[45,6,1.5],[59,10,1.5],[60,15,2],[69,20,2],[70,24,2.5],[79,28,2.5],[80,33,3],[100,48,3]];
+ for(const [q,starter,stun] of rows){
+  const baseDamage=starter*3.33;
   assert.deepEqual(carveStats(q),{baseDamage,stun});
   assert.deepEqual(carveStats(q,1),{baseDamage,stun:stun+.5});
   assert.equal(spellPower('carve',q),baseDamage);
   for(const element of ['Fire','Water','Nature','Neutral'] as const){
-   assert.equal(spellDamage({element},q,'carve'),baseDamage);
+   assert.ok(Math.abs(spellDamage({element},q,'carve')-baseDamage)<1e-6);
    assert.ok(Math.abs(spellDamage({element},q,'carve',1,1)-baseDamage*1.15)<1e-6);
    assert.equal(spellKnockback(q,'carve',100,element),0);
   }
  }
  assert.deepEqual(carveStats(44,1),{baseDamage:0,stun:0});
- assert.equal(damageUpgradeBonus('carve'),.15);assert.equal(spellDamage({element:'Neutral'},70,'carve',1,1),92);
- assert.equal(spellDamage({element:'Neutral'},70,'carve',1,2),92);
- const preview=spellUpgradePreview('carve')!;assert.equal(preview.nextBonus,15);assert.equal(preview.currentDamage,45);assert.equal(preview.nextDamage,51.75);
+ assert.equal(damageUpgradeBonus('carve'),.15);assert.equal(spellDamage({element:'Neutral'},70,'carve',1,1),91.908);
+ assert.equal(spellDamage({element:'Neutral'},70,'carve',1,2),91.908);
+ const preview=spellUpgradePreview('carve')!;assert.equal(preview.nextBonus,15);assert.equal(preview.currentDamage,49.95);assert.equal(preview.nextDamage,57.4425);
  assert.equal(camp({...newRun(),screen:'camp',spells:['carve']},'carve').upgrades.carve,1);
 });
 test('Carve hits all and only present living enemies at release, with no projectile or knockback',()=>{
@@ -62,7 +63,7 @@ test('Carve hits all and only present living enemies at release, with no project
   assert.deepEqual(b,before);assert.equal(after.projectile,null);
   assert.equal(after.casts,1);assert.equal(after.carvePulse?.started,0);
   for(const e of after.enemies.slice(0,2)){
-   assert.equal(e.hp,1000-(level?92:80));assert.equal(e.attackAt,null);
+   assert.equal(e.hp,1000-(level?91.908:79.92));assert.equal(e.attackAt,null);
    assert.equal(e.impactStunUntil,2.5+.5*level);assert.equal(e.push,null);
   }
   assert.deepEqual(after.enemies.slice(2),b.enemies.slice(2));
@@ -83,33 +84,33 @@ test('Carve stuns movement until the exact combat-clock boundary, clears pending
 });
 test('Carve follows shield, rocky and king damage rules; ancient stun applies to rocks and king orders pause',()=>{
  const fieldRock=newBattle('active','rock',()=>0);const rock=hitWithSpell(fieldRock,45,'carve');
- assert.equal(rock.enemies[0].hp,155);assert.equal(rock.enemies[0].impactStunUntil,1.5);
+ assert.equal(rock.enemies[0].hp,155.01);assert.equal(rock.enemies[0].impactStunUntil,1.5);
  const shield=woodenShield(),b=field();b.enemies[0].shield=shield;b.enemies[1].armor=30;
- const hit=hitWithSpell(b,70,'carve');assert.equal(hit.enemies[0].hp,960);assert.deepEqual(hit.enemies[0].shield,shield);assert.equal(hit.enemies[1].hp,950);assert.equal(hit.enemies[1].armor,0);
+ const hit=hitWithSpell(b,70,'carve');assert.equal(hit.enemies[0].hp,960.04);assert.deepEqual(hit.enemies[0].shield,shield);assert.equal(hit.enemies[1].hp,950.08);assert.equal(hit.enemies[1].armor,0);
  const king=newBattle('active','goblinKing',()=>0);king.enemies[0].kingOrders!.command='defense';
  const guarded=hitWithSpell(king,70,'carve');
- assert.equal(guarded.enemies[0].hp,744);assert.equal(guarded.enemies[0].impactStunUntil,1.25);
+ assert.equal(guarded.enemies[0].hp,744.056);assert.equal(guarded.enemies[0].impactStunUntil,1.25);
  assert.equal(guarded.enemies[0].kingOrders?.nextAt,18.25);
- const mother=newBattle('active','mother',()=>0);mother.enemies[0].hp=80;
+ const mother=newBattle('active','mother',()=>0);mother.enemies[0].hp=79.92;
  const killed=hitWithSpell(mother,70,'carve');assert.ok(killed.motherSplit);assert.equal(killed.phase,'active');
  const after=advance(killed,2.1);assert.equal(after.enemies.filter(e=>e.hp>0).length,3);assert.ok(after.enemies.filter(e=>e.hp>0).every(e=>!e.impactStunUntil));
 });
 test('Carve uses normal combat cooldown, potion and relic rules without adding knockback or Black Flash',()=>{
  const b=field();b.furyReady=true;b.blackFlash.enabled=true;b.upgrades.carve=1;
  const cast=launchSpell(b,70,'#888','carve',0,()=>{throw Error('Carve cannot roll Black Flash');});
- assert.equal(cast.enemies[0].hp,816);assert.equal(cast.enemies[1].hp,816);
+ assert.equal(cast.enemies[0].hp,816.184);assert.equal(cast.enemies[1].hp,816.184);
  assert.equal(cast.furyReady,false);assert.equal(cast.blackFlash.chain,false);assert.equal(spellCooldownRemaining(cast,'carve'),CARVE_COOLDOWN);
  assert.equal(launchSpell(cast,100,'#888','carve'),cast);
  const bottle={...b,potions:{...b.potions,spellBottle:1},bottledSpells:[{spellId:'carve' as const,quality:70}]};
  const sealed=advance(drinkPotion(bottle,'spellBottle'),.7);
- assert.equal(sealed.enemies[0].hp,908);assert.equal(spellCooldownRemaining(sealed,'carve'),0);
+ assert.equal(sealed.enemies[0].hp,908.092);assert.equal(spellCooldownRemaining(sealed,'carve'),0);
  const ghost=scheduleGhostHand({...b,furyReady:false},['carve'],()=>0);
- const auto=advance(ghost,.7);assert.equal(auto.ghostHand?.quality,80);assert.equal(auto.casts,0);assert.equal(auto.enemies[0].hp,873.5);
+ const auto=advance(ghost,.7);assert.equal(auto.ghostHand?.quality,80);assert.equal(auto.casts,0);assert.equal(auto.enemies[0].hp,873.6265);
  assert.equal(auto.carvePulse?.quality,80);
 });
 test('Carve Practice uses actual upgraded effects while allowing repeat casts',()=>{
  const b=newPracticeBattle(practiceJourney(true));const cast=launchSpell(b,70,'#888','carve');
- assert.equal(b.enemies[0].hp-cast.enemies[0].hp,92);assert.ok(practiceEffects(cast).includes('Stunned 3.0s'));
+ assert.ok(Math.abs(b.enemies[0].hp-cast.enemies[0].hp-91.908)<1e-8);assert.ok(practiceEffects(cast).includes('Stunned 3.0s'));
  assert.equal(spellCooldownRemaining(cast,'carve'),0);
 });
 test('Carve uses only a 1.2-second blackout and expires on the active combat clock',()=>{

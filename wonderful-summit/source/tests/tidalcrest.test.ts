@@ -36,7 +36,7 @@ test('the narrower and wider fins score perfectly as Tidalcrest without changing
 test('Tidalcrest and Aquaspout retain their damage scaling with starter-linked knockback',()=>{
  let last=0;
  for(let q=45;q<=100;q++){
-  assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(power(q)*(1.265*.95)));
+  assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.5));
   assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);
   assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(starterKnockback(q)*2.2*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
   assert.equal(spellKnockback(q,'wave'),roundKnockback(starterKnockback(q)*2*.65));
