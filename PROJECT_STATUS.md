@@ -11,6 +11,8 @@ Updated: 2026-12-10
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.77-alpha: Flare Bolt uses 0.5× starter knockback; Flame Blade and Bramble Leaf use 1×. No damage changes. Flame Blade knockback rating increased to three bars.
+
 Version 0.5.76-alpha: Starter-linked knockback for Bramble Leaf (1.1×), Aquaspout (2×), Tidalcrest (2.2×), Sneaky Vine (2.6×) and Puddle Guard (4×). Puddle Guard deals 25% of starter damage; upgrade adds 15% knockback. Sneaky Vine knockback rating updated to four bars. Regression coverage verifies every integer quality and preserves defense modifiers.
 
 Version 0.5.75-alpha: Fixed the duplicate sibling keys that caused relic bars to accumulate when changing trail screens. A shared RunScreenBody renders at most one trail relic bar, with a distinct key from the screen content, preserving the intended screen availability. All 840 automated tests (including a new screen identity and relic bar regression test) and the production build passed. Physical iOS transition verification remains outstanding.

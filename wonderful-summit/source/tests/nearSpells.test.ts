@@ -227,7 +227,7 @@ test('Flame Blade uses 30% of normal knockback at every quality, including bottl
   const fieldBattle=field([350,390]);
   fieldBattle.upgrades.flameBlade=upgrade;
   fieldBattle.pushBonus=1.15;
-  const expected=roundKnockback(knockback(q)*.3*fieldBattle.pushBonus);
+  const expected=roundKnockback(starterKnockback(q)*.65*fieldBattle.pushBonus);
   assert.ok(Math.abs(spellKnockback(q,'flameBlade',fieldBattle.pushBonus,'Neutral',false,null,0,upgrade)-expected)<1e-8);
   const drawn=launchSpell(fieldBattle,q,'#fff','flameBlade');
   fieldBattle.potions.spellBottle=1;

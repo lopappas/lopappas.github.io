@@ -28,7 +28,7 @@ export const SPELL_INTENSITIES:Record<SpellId,RatedSpell>={
  firestorm:{damage:5,knockback:0,upgradedDamage:5,effects:none},
  tidalcrest:{damage:3,knockback:4,upgradedDamage:4,effects:none},
  bog:{damage:4,knockback:0,upgradedDamage:5,effects:()=> 'Slows enemies in the swamp.'},
- flameBlade:{damage:5,knockback:2,effects:none},
+ flameBlade:{damage:5,knockback:3,effects:none},
  puddleGuard:{damage:1,knockback:5,effects:none},
  thistleBush:{damage:3,knockback:0,effects:()=> 'Slows enemies in the thicket.'},
  toxicTwig:{damage:4,knockback:0,effects:()=> 'Applies a curse that deals increasing damage over time.'},

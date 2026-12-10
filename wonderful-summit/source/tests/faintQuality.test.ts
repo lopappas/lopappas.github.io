@@ -19,7 +19,7 @@ test('wider Faint preserves the reference curves with the current ranged knockba
   if(row.id==='flameBlade')continue;
   // Puddle Guard gained chip damage and a new knockback curve.
   if(!damageRebalanced&&row.id!=='puddleGuard')assert.equal(spellDamage({element:'Neutral'},q,row.id),row.damage,`${row.id} damage ${q}`);
-  if(!['torrent','leaf','wave','tidalcrest','sneakyVine','puddleGuard'].includes(row.id)&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),roundKnockback(row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65)*(row.id==='tidalcrest'?1.1:1)),`${row.id} knockback ${q}`);
+  if(!['torrent','leaf','bolt','wave','tidalcrest','sneakyVine','puddleGuard'].includes(row.id)&&(q<60||!['water','fire','nature'].includes(row.id)))assert.equal(spellKnockback(q,row.id),roundKnockback(row.push*(row.id==='puddleGuard'||row.id==='eruption'?1:.65)*(row.id==='tidalcrest'?1.1:1)),`${row.id} knockback ${q}`);
  }
 });
 test('Faint interpolates over 45–59, remains monotonic and retains actual score labels',()=>{

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {spellDamage,spellKnockback,rawSpellKnockback} from '../src/battle.ts';
 import {roundKnockback,type SpellId} from '../src/magic.ts';
 
-test('five spells follow the neutral starter knockback curve at every successful quality',()=>{
- const linked:[SpellId,number][]=[['leaf',1.1],['wave',2],['tidalcrest',2.2],['sneakyVine',2.6],['puddleGuard',4]];
+test('seven spells follow the neutral starter knockback curve at every successful quality',()=>{
+ const linked:[SpellId,number][]=[['leaf',1],['bolt',.5],['flameBlade',1],['wave',2],['tidalcrest',2.2],['sneakyVine',2.6],['puddleGuard',4]];
  for(let q=0;q<=100;q++){
   const starter=rawSpellKnockback(q,'water');
   for(const id of ['fire','nature'] as const)assert.equal(rawSpellKnockback(q,id),starter);

@@ -121,11 +121,11 @@ export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,tar
  const matchup=elementalMatchup(SPELLS.find(spell=>spell.id===spellId)!.element,target).knockback;
  if(spellId==='torrent')return 25*pushBonus*matchup*ward*shieldMultiplier;
  const closeRange=isNearSpell(spellId),guardian=isGuardianSpell(spellId);
- const starterMultiplier=spellId==='water'||spellId==='fire'||spellId==='nature'?1:spellId==='leaf'?1.1:spellId==='wave'?2:spellId==='tidalcrest'?2.2:spellId==='sneakyVine'?2.6:0;
+ const starterMultiplier=spellId==='water'||spellId==='fire'||spellId==='nature'?1:spellId==='leaf'?1:spellId==='bolt'?.5:spellId==='wave'?2:spellId==='tidalcrest'?2.2:spellId==='sneakyVine'?2.6:0;
  const base=guardian?guardianKnockback(spellId,quality,upgrade)
   :closeRange?nearKnockback(spellId,quality)
   :starterMultiplier?starterKnockback(quality)*starterMultiplier
-  :knockback(quality)*(spellId==='bolt'?.65:1);
+  :knockback(quality);
  const adjustedBase=closeRange||guardian?base:base*RANGED_SPELL_KNOCKBACK_MULTIPLIER;
  return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1+PUDDLE_GUARD_UPGRADE_KNOCKBACK:1)*matchup;
 }

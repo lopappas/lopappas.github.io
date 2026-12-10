@@ -188,7 +188,7 @@ test('accuracy curve flows through direct hits, spell push modifiers and burn',(
  assert.equal(wonderful.enemies[0].push!.to-CONTACT_X,78);
  assert.ok(Math.abs(faint.enemies[0].push!.to-CONTACT_X-17)<1e-8);
  assert.equal(spellKnockback(100,'wave'),roundKnockback(120*2*.65));
- assert.equal(spellKnockback(100,'bolt',1.25),84.5);
+ assert.equal(spellKnockback(100,'bolt',1.25),49);
  assert.equal(burnDamage(59,'Neutral'),1.125);assert.equal(burnDamage(100,'Neutral'),5.3999999999999995);
  assert.equal(spellDamage({...base.enemies[0],element:'Nature'},100,'bolt',1.15,2),111.4074);
 });
