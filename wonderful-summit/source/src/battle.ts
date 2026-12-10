@@ -13,12 +13,12 @@ import {balanceQuality,MIN_CAST_QUALITY} from './quality.ts';
 import {torrentDuration,torrentContains,TORRENT_FALL_SECONDS,TORRENT_INTERVAL,TORRENT_SPLASH_SECONDS,type Torrent,type TorrentOrb} from './torrent.ts';
 import {KING_APPLE_HEAL,KING_BOOST,KING_DEATH_FALL_SECONDS,KING_MINION_FALL_SECONDS,KING_MINION_LANDING_DAMAGE,KING_MINION_LANDING_STUN,chooseKingCommand,kingAppleFalling,kingBonuses,kingCharging,kingDefending,kingGuardedKnockbackReduction,kingMarchMultiplier,kingStandardKnockbackReduction,kingStunDuration,kingSummonLane,kingWindingUp,newKingOrders,pauseKingOrders,type KingOrders,type KingState} from './goblinKing.ts';
 import {damageUpgradeBonus} from './magic.ts';
-import {isNearSpell,nearDamage,nearKnockback,thistleStats,thistleSlow,type NearSpell} from './nearSpells.ts';
+import {isNearSpell,nearDamage,nearKnockback,thistleStats,thistleSlow,PUDDLE_GUARD_UPGRADE_KNOCKBACK,type NearSpell} from './nearSpells.ts';
 import {ERUPTION_KNOCKBACK,ERUPTION_WARNING_SECONDS,eruptionStunSeconds,MAGMA_TICK_SECONDS,magmaContains,magmaSize,type EruptionWarning,type Magma} from './eruption.ts';
 import {bogEffect,extendBog,type Bog} from './bog.ts';
 import {extendFirestorm,firestormBaseDamage,FIRESTORM_TICK_SECONDS,type Firestorm} from './firestorm.ts';
 import type {PlayerDrawing} from './drawings.ts';
-import {spellPower,power,knockback,starterKnockback,roundKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
+import {spellPower,power,knockback,starterKnockback,RANGED_SPELL_KNOCKBACK_MULTIPLIER,roundKnockback,ELEMENT_COLORS,SPELLS,isUpgradableSpell,type SpellId,type Element} from './magic.ts';
 import {woodenShield,shieldProtection,igniteShield,updateShield,type EnemyShield} from './shields.ts';
 export const PLAYER_MAX_HP=BASE_PLAYER_HEALTH,SLIME_MAX_HP=120;
 export const CONTACT_X=325,SLIME_START_X=580,SLIME_SPEED=23,SHIELDED_SLIME_SPEED=22;
@@ -30,7 +30,6 @@ export const MOTHER_SPLIT_SECONDS=2;
 const KING_RETREAT_EXIT_X=760,KING_RETREAT_SPEED=225,KING_RETREAT_VICTORY_DELAY=1;
 export const ENEMY_RUNWAY_SIZE=ENEMY_BACK_X-CONTACT_X;
 export const PLAYER_HIT_PUSH=200;
-const RANGED_SPELL_KNOCKBACK_MULTIPLIER=.65;
 const REJECTION_CONTACT_PUSH=80;
 export const ENEMY_APPROACH_DELAY=2;
 // Reinforcement waves keep their authored absolute battle times.
@@ -122,13 +121,13 @@ export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,tar
  const matchup=elementalMatchup(SPELLS.find(spell=>spell.id===spellId)!.element,target).knockback;
  if(spellId==='torrent')return 25*pushBonus*matchup*ward*shieldMultiplier;
  const closeRange=isNearSpell(spellId),guardian=isGuardianSpell(spellId);
+ const starterMultiplier=spellId==='water'||spellId==='fire'||spellId==='nature'?1:spellId==='leaf'?1.1:spellId==='wave'?2:spellId==='tidalcrest'?2.2:spellId==='sneakyVine'?2.6:0;
  const base=guardian?guardianKnockback(spellId,quality,upgrade)
   :closeRange?nearKnockback(spellId,quality)
-  :spellId==='water'||spellId==='fire'||spellId==='nature'?starterKnockback(quality)
-  :spellId==='wave'&&quality<60?40+14*(quality-45)/14
-  :knockback(quality)*(spellId==='wave'?1.7:spellId==='tidalcrest'?(1.5*.95*1.1):spellId==='sneakyVine'?2.5:spellId==='bolt'?.65:1);
+  :starterMultiplier?starterKnockback(quality)*starterMultiplier
+  :knockback(quality)*(spellId==='bolt'?.65:1);
  const adjustedBase=closeRange||guardian?base:base*RANGED_SPELL_KNOCKBACK_MULTIPLIER;
- return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1.2:1)*matchup;
+ return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1+PUDDLE_GUARD_UPGRADE_KNOCKBACK:1)*matchup;
 }
 // Rain retains fractional damage so small elemental/rock/shield reductions remain meaningful.
 export function amuletDamageMultiplier(quality:number,id:SpellId,amulets:Battle['amulets']){

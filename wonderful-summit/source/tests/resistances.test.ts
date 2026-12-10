@@ -71,7 +71,7 @@ test('normal resistance reduces direct damage and push but preserves full slow a
  let slowed=hitWithSpell(fire,100,'leaf');
  assert.equal(slowed.enemies[0].hp,80.4); // 52.8 base leaf damage, reduced to 39.6.
  assert.equal(slowed.enemies[0].slowUntil,8);
- assert.ok(Math.abs(slowed.enemies[0].push!.to-400-160*.65*.75)<1e-8);
+ assert.ok(Math.abs(slowed.enemies[0].push!.to-400-roundKnockback(120*.65*1.1*.75))<1e-8);
  // Once the push ends, movement still uses the full 55% speed reduction.
  for(let i=0;i<30;i++)slowed=stepBattle(slowed,.01);
  const start=slowed.enemies[0].x;slowed=stepBattle(slowed,.1);

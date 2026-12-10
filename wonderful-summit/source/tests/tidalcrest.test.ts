@@ -1,5 +1,5 @@
 import {rawSpellKnockback} from '../src/battle.ts';
-import {roundKnockback} from '../src/magic.ts';
+import {roundKnockback,starterKnockback} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,SPELL_VARIATIONS,PLAYER_SPELLS,recognize,power,knockback,type SpellId} from '../src/magic.ts';
@@ -33,15 +33,15 @@ test('the narrower and wider fins score perfectly as Tidalcrest without changing
   assert.equal(recognize(moved,['tidalcrest']).spell,spell);assert.equal(recognize(moved,['water','wave']).spell,null);
  }
 });
-test('Tidalcrest and Aquaspout retain their damage scaling with lower ranged knockback',()=>{
+test('Tidalcrest and Aquaspout retain their damage scaling with starter-linked knockback',()=>{
  let last=0;
  for(let q=45;q<=100;q++){
   assert.equal(spellDamage({element:'Neutral'},q,'tidalcrest'),Math.round(power(q)*(1.265*.95)));
   assert.equal(spellDamage({element:'Neutral'},q,'wave'),Math.round(spellDamage({element:'Neutral'},q,'water')*1.1*1e6)/1e6);
-  assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(knockback(q)*(1.5*.95*1.1)*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
-  if(q>=60)assert.equal(spellKnockback(q,'wave'),roundKnockback(knockback(q)*1.7*.65));
+  assert.equal(spellKnockback(q,'tidalcrest'),roundKnockback(starterKnockback(q)*2.2*.65));assert.ok(spellKnockback(q,'tidalcrest')>=last);last=spellKnockback(q,'tidalcrest');
+  assert.equal(spellKnockback(q,'wave'),roundKnockback(starterKnockback(q)*2*.65));
  }
- assert.equal(spellKnockback(45,'wave'),26);assert.equal(spellKnockback(59,'wave'),roundKnockback(54*.65));
+ assert.equal(spellKnockback(45,'wave'),roundKnockback(starterKnockback(45)*2*.65));assert.equal(spellKnockback(59,'wave'),roundKnockback(starterKnockback(59)*2*.65));
 });
 test('the moving wave hits front then rear enemies exactly once, including after knockback carries them ahead of it',()=>{
  let b=launchSpell(setup(),70,'#69c2d6','tidalcrest');const damage=spellDamage({element:'Neutral'},70,'tidalcrest');

@@ -1,5 +1,5 @@
 import {rawSpellKnockback} from '../src/battle.ts';
-import {roundKnockback} from '../src/magic.ts';
+import {roundKnockback,starterKnockback,spellPower} from '../src/magic.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,SPELL_VARIATIONS,recognize,gradeDrawnCast,scoreDrawingAgainst,knockback,shape,type SpellId} from '../src/magic.ts';
@@ -20,8 +20,8 @@ test('approved shapes recognize uniquely across size, position and reversed stro
  const thistle=SPELLS.find(s=>s.id==='thistleBush')!.strokes[0];for(let i=0;i<thistle.length;i++){assert.ok(Math.abs(thistle[i].x+thistle[thistle.length-1-i].x-100)<1e-5);assert.equal(thistle[i].y,thistle[thistle.length-1-i].y);}
 });
 test('quality endpoints set the promised puddle knockback and thistle reach/budget',()=>{
- const endpoints=[[45,54.74,80,40],[59,87.584,90,55],[60,98.532,95,70],[69,142.324,110,90],[70,153.272,115,110],[79,197.064,130,140],[80,208.012,135,165],[100,273.7,150,205]];
- for(const [q,push,range,budget] of endpoints){assert.equal(nearKnockback('puddleGuard',q),push);assert.deepEqual(thistleStats(q),{range,budget});}
+ const endpoints=[[45,80,40],[59,90,55],[60,95,70],[69,110,90],[70,115,110],[79,130,140],[80,135,165],[100,150,205]];
+ for(const [q,range,budget] of endpoints){assert.equal(nearKnockback('puddleGuard',q),starterKnockback(q)*.65*4);assert.deepEqual(thistleStats(q),{range,budget});}
  for(const q of [0,44,NaN,Infinity])for(const id of ids)assert.equal(launchSpell(field(),q,'#fff',id).casts,0);
 });
 test('Flame Blade hits every present enemy within 110 units exactly once, without a projectile or distant fallback',()=>{
@@ -36,7 +36,7 @@ test('Flame Blade hits every present enemy within 110 units exactly once, withou
 test('Puddle Guard persists, triggers only the first walking enemy, launches it, and then disappears',()=>{
  let b=launchSpell(field([400,400]),100,'#fff','puddleGuard');assert.equal(b.puddle!.x,CONTACT_X+30);assert.equal(advance(b,20).enemies[0].hp,10000);
  b={...b,approachAt:0,enemies:b.enemies.map(e=>({...e,x:365.1}))};b=advance(b,.1);
- assert.equal(b.puddle,null);assert.ok(b.puddleBurst);assert.equal(b.enemies[0].hp,9995);assert.equal(b.enemies[1].hp,10000);assert.ok(Math.abs(b.enemies[0].push!.to-b.enemies[0].push!.from-273.5)<1e-8);
+ assert.equal(b.puddle,null);assert.ok(b.puddleBurst);assert.equal(b.enemies[0].hp,9988);assert.equal(b.enemies[1].hp,10000);assert.ok(Math.abs(b.enemies[0].push!.to-Math.min(ENEMY_BACK_X,b.enemies[0].push!.from+312))<1e-8);
  assert.equal(b.casts,1);assert.equal(advance(b,.5).enemies[1].hp,10000);
 });
 test('Thistle Bush ticks every half second, counts actual damage across enemies, and has no knockback',()=>{
@@ -164,7 +164,8 @@ test('Flame Blade and Thistle Bush balance applies before upgrades and resistanc
 });
 
 test('Puddle Guard deals low damage that rises with quality, and its upgrade adds only knockback',()=>{
- for(const [quality,damage] of [[45,1],[59,1.5],[60,2],[69,2.5],[70,3],[79,3.5],[80,4],[100,5]]){
+ for(const quality of [45,59,60,69,70,79,80,100]){
+  const damage=spellPower('water',quality)*.25;
   for(const upgrade of [0,1]){
    let b=field([355]);b.upgrades.puddleGuard=upgrade;
    b=advance(launchSpell(b,quality,'#fff','puddleGuard'),.01);
@@ -186,12 +187,12 @@ test('Thistle Bush slows by 20 percent or 25 percent upgraded at every grade and
  }
 });
 
-test('Puddle upgrade snapshots a 20 percent knockback bonus and Flame Blade reaches only 110 units',()=>{
+test('Puddle upgrade snapshots a 15 percent knockback bonus and Flame Blade reaches only 110 units',()=>{
  for(const q of [45,60,70,100]){
   let b=field([355]);b.upgrades.puddleGuard=1;b=launchSpell(b,q,'#fff','puddleGuard');b.upgrades={};b=advance(b,.01);
-  assert.ok(Math.abs(b.enemies[0].push!.to-Math.min(ENEMY_BACK_X,355+roundKnockback(nearKnockback('puddleGuard',q)*1.2)))<1e-8);
+  assert.ok(Math.abs(b.enemies[0].push!.to-Math.min(ENEMY_BACK_X,355+roundKnockback(nearKnockback('puddleGuard',q)*1.15)))<1e-8);
  }
- const preview=spellUpgradePreview('puddleGuard')!;assert.equal(preview.knockback,true);assert.equal(preview.nextBonus,20);assert.equal(preview.currentDamage,2);assert.equal(preview.nextDamage,2);assert.ok(Math.abs(preview.nextKnockback-roundKnockback(nearKnockback('puddleGuard',60)*1.2))<1e-8);
+ const preview=spellUpgradePreview('puddleGuard')!;assert.equal(preview.knockback,true);assert.equal(preview.nextBonus,15);assert.equal(preview.currentDamage,3.75);assert.equal(preview.nextDamage,3.75);assert.ok(Math.abs(preview.nextKnockback-roundKnockback(nearKnockback('puddleGuard',60)*1.15))<1e-8);
  const blade=launchSpell(field([435,435.01,600]),100,'#fff','flameBlade');assert.ok(blade.enemies[0].hp<10000);assert.equal(blade.enemies[1].hp,10000);
 });
 

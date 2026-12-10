@@ -475,6 +475,7 @@ export function spellPower(id:SpellId,quality:number):number{
 }
 export function roundKnockback(distance:number){return Math.round(distance*2+1e-9)/2;}
 export function knockback(quality:number){return accuracyStrength(quality).knockback;}
+export const RANGED_SPELL_KNOCKBACK_MULTIPLIER=.65;
 export function starterKnockback(quality:number){
  if(!Number.isFinite(quality)||quality<60)return knockback(quality);
  const q=Math.min(100,quality);

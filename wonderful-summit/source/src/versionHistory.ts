@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.76-alpha", "publishedAt": "2026-12-10T06:57:24Z", "model": "GPT-6.2", "changes": ["Linked Bramble Leaf, Aquaspout, Tidalcrest, Sneaky Vine and Puddle Guard knockback to the starter spell curve at every quality. Puddle Guard deals 25% starter damage and its upgrade increases knockback by 15%."]},
  {"version": "0.5.75-alpha", "publishedAt": "2026-12-09T23:24:29Z", "model": "GPT-6.2", "changes": ["Fixed duplicate relic bars accumulating when moving between trail, rewards, merchant and campsite screens."]},
  {"version": "0.5.74-alpha", "publishedAt": "2026-12-09T23:11:32Z", "model": "GPT-6.2", "changes": ["Refined the spell HUD and buttons, simplified Tips with shared tutorial explanations and accuracy thresholds, enlarged event drawing canvases, and extended the trail relic bar to rewards, shops and campsites."]},
  {"version": "0.5.73-alpha", "publishedAt": "2026-12-09T22:33:59Z", "model": "GPT-6.2", "changes": ["Simplified the Effects descriptions in spell tables, focusing on what each spell does rather than numerical details."]},

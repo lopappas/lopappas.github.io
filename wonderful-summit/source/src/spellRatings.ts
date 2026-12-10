@@ -32,7 +32,7 @@ export const SPELL_INTENSITIES:Record<SpellId,RatedSpell>={
  puddleGuard:{damage:1,knockback:5,effects:none},
  thistleBush:{damage:3,knockback:0,effects:()=> 'Slows enemies in the thicket.'},
  toxicTwig:{damage:4,knockback:0,effects:()=> 'Applies a curse that deals increasing damage over time.'},
- sneakyVine:{damage:4,knockback:5,effects:none},
+ sneakyVine:{damage:4,knockback:4,effects:none},
  alchemize:{damage:0,knockback:0,effects:()=> 'Creates random potions.'},
  torrent:{damage:4,knockback:4,effects:none},
  snowman:{damage:2,knockback:1,effects:()=> 'Summons a sturdy guardian that intercepts enemy attacks and protects Filadora.'},
