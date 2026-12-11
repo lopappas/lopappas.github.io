@@ -11,7 +11,7 @@ Updated: 2026-12-10
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
-Pending feature branch (not released): Gameplay tips defaults on and introduces each new non-boss enemy type after the spell reminder and before the combat clock starts, once per climb in either mode. The introduction reuses existing animated enemy art, describes mechanics without health/damage statistics, and supports reduced motion. Regression tests are added; pending execution and production build because the build computer is unavailable. Master remains 0.5.78-alpha.
+Pending feature branch (not released): Gameplay tips defaults on and introduces only Shielded Slime and Rock Slime after the spell reminder, before combat, once per climb in Apprentice and Expert. Slime, Elite Goblin, Spider and bosses are excluded. Animated slime art and the exact Wooden/Sturdy glossary definitions appear in the introduction. Tests added; validation and production build pending. Master remains 0.5.78-alpha.
 
 Version 0.5.78-alpha: Tidalcrest (1.5×), Sneaky Vine (2×), Flame Blade (2.2×), Cursed Twig (2.75× total) and Carve (3.33×) now use the shared starter damage curve; all other spells and upgrade multipliers are unchanged.
 

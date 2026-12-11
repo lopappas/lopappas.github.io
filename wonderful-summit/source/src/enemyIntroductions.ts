@@ -1,20 +1,16 @@
 import type {Battle,Enemy} from './battle.ts';
 
 export const ENEMY_TIPS={
- slime:{name:'Slime',description:'Slimes approach steadily. Their color shows their element; use a spell with the elemental advantage.'},
- goblin:{name:'Elite Goblin',description:'Resists knockback and pauses before rushing forward. During its rush, it loses its knockback resistance.'},
- shieldedSlime:{name:'Shielded Slime',description:'Its wooden shield reduces most incoming spell damage and knockback. Fire spells burn the shield away.'},
- rockSlime:{name:'Rock Slime',description:'Resists weak spells. Most Faint casts cannot knock it back or apply their status effects. Beautiful and Wonderful casts overcome its rocky defenses.'},
- spider:{name:'Spider',description:'Scurries toward you faster than other ordinary enemies. Slow it down or knock it back before it gets too close.'},
+ shieldedSlime:{name:'Shielded Slime',description:'A basic slime with a wooden shield that reduces incoming damage and knockback.',keyword:'wooden',term:'Wooden',definition:'Burnable with most fire magic.'},
+ rockSlime:{name:'Rock Slime',description:'A sturdy non-elemental slime.',keyword:'sturdy',term:'Sturdy',definition:'Sturdy enemies resist faint spells and their effects.'},
 } as const;
 export type EnemyTipId=keyof typeof ENEMY_TIPS;
 export type EnemyIntroduction={id:EnemyTipId;enemy:Enemy};
 
 export function enemyTipId(enemy:Enemy):EnemyTipId|null{
  if(enemy.goblinKing||enemy.kind==='mother'||enemy.kingMinion||enemy.offspring)return null;
- if(enemy.kind==='goblin')return 'goblin';
- if(enemy.kind==='spider')return 'spider';
- return enemy.rocky?'rockSlime':enemy.shield?'shieldedSlime':'slime';
+ if(enemy.kind!=='slime')return null;
+ return enemy.rocky?'rockSlime':enemy.shield?'shieldedSlime':null;
 }
 
 /** Use the real encounter roster, including scheduled reinforcements. A color

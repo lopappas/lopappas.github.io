@@ -17,8 +17,8 @@ test('Gameplay tips defaults on and uses a persistent independent boolean settin
  assert.equal(createBooleanSetting(GAMEPLAY_TIPS_KEY,DEFAULT_GAMEPLAY_TIPS,storage).getSnapshot(),false);
 });
 
-test('enemy tips cover encounter varieties, deduplicate elemental slime colors, and include scheduled reinforcements',()=>{
- const scenarios=[['slime',['slime']],['pack',['slime']],['elite',['goblin']],['upperMeadow',['slime','shieldedSlime']],['shieldPack',['shieldedSlime','rockSlime']],['rock',['rockSlime']],['rockSpider',['rockSlime','spider']],['rockWebNest',['rockSlime','spider']],['spiderGoblinElite',['spider','goblin']]] as const;
+test('only shielded and rocky slimes receive tips, including scheduled reinforcements',()=>{
+ const scenarios=[['slime',[]],['pack',[]],['elite',[]],['upperMeadow',['shieldedSlime']],['shieldPack',['shieldedSlime','rockSlime']],['rock',['rockSlime']],['rockSpider',['rockSlime']],['rockWebNest',['rockSlime']],['spiderGoblinElite',[]]] as const;
  const all=new Set<EnemyTipId>();
  for(const [encounter,expected] of scenarios){
   const battle=newBattle('active',encounter,()=>0);
@@ -29,8 +29,8 @@ test('enemy tips cover encounter varieties, deduplicate elemental slime colors, 
  }
  assert.deepEqual([...all].sort(),Object.keys(ENEMY_TIPS).sort());
  const battle=newBattle('active','upperMeadow',()=>0);
- assert.ok(encounterEnemyIntroductions(battle)[1].enemy.spawnAt>0);
- assert.equal(encounterEnemyIntroductions({...battle,enemies:battle.enemies.toReversed()})[0].id,'slime');
+ assert.ok(encounterEnemyIntroductions(battle)[0].enemy.spawnAt>0);
+ assert.equal(encounterEnemyIntroductions({...battle,enemies:battle.enemies.toReversed()})[0].id,'shieldedSlime');
 });
 
 test('boss encounters and boss-only enemies never receive an introduction',()=>{
@@ -65,4 +65,10 @@ test('both modes record enemy types once per climb, even when tips are disabled,
   assert.deepEqual(markSpellsReviewed(acknowledged,intros.map(i=>i.id)).seenEnemyTips,acknowledged.seenEnemyTips);
   assert.deepEqual(newRun().seenEnemyTips,[]);
  }
+});
+
+test('trait tooltips use exactly the requested embedded word and glossary explanation',()=>{
+ assert.deepEqual(ENEMY_TIPS.shieldedSlime,{name:'Shielded Slime',description:'A basic slime with a wooden shield that reduces incoming damage and knockback.',keyword:'wooden',term:'Wooden',definition:'Burnable with most fire magic.'});
+ assert.deepEqual(ENEMY_TIPS.rockSlime,{name:'Rock Slime',description:'A sturdy non-elemental slime.',keyword:'sturdy',term:'Sturdy',definition:'Sturdy enemies resist faint spells and their effects.'});
+ for(const tip of Object.values(ENEMY_TIPS))assert.ok(tip.description.includes(tip.keyword));
 });
