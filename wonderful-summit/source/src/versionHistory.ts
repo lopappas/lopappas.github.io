@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.5.80-alpha","publishedAt":"2026-12-11T14:51:33.842Z","model":"GPT-6.2","changes":["Added optional Gameplay tips with animated Shielded Slime and Rock Slime introductions, including Wooden and Sturdy trait explanations."]},
  {"version": "0.5.78-alpha", "publishedAt": "2026-12-10T08:02:44Z", "model": "GPT-6.2", "changes": ["Tidalcrest, Sneaky Vine, Flame Blade, Cursed Twig and Carve damage now scale from the current starter spell curve. All other spell damage and existing upgrades remain unchanged."]},
  {"version": "0.5.77-alpha", "publishedAt": "2026-12-10T07:19:46Z", "model": "GPT-6.2", "changes": ["Flare Bolt now has half the starter spell knockback; Flame Blade and Bramble Leaf match the starter knockback curve."]},
  {"version": "0.5.76-alpha", "publishedAt": "2026-12-10T06:57:24Z", "model": "GPT-6.2", "changes": ["Linked Bramble Leaf, Aquaspout, Tidalcrest, Sneaky Vine and Puddle Guard knockback to the starter spell curve at every quality. Puddle Guard deals 25% starter damage and its upgrade increases knockback by 15%."]},

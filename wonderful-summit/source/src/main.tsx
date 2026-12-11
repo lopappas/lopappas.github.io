@@ -29,6 +29,9 @@ import {HelpDialog} from './HelpDialog';
 import {useSpellInk} from './useSpellInk';
 import {rarityClass} from './rarity';
 import {OpeningSpellReview} from './OpeningSpellReview';
+import {EnemyIntroduction} from './EnemyIntroduction';
+import {encounterEnemyIntroductions,pendingEnemyIntroductions,type EnemyIntroduction as Introduction} from './enemyIntroductions';
+import {gameplayTips} from './gameplayTips';
 import {combatOpening} from './combatOpening';
 import {RelicIcon} from './RelicIcon';
 import {PotionIcon} from './PotionIcon';
@@ -124,6 +127,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  useEffect(()=>{if(!cooldownNotice)return;const timer=setTimeout(()=>setCooldownNotice(0),2200);return()=>clearTimeout(timer);},[cooldownNotice]);
  const [reviewReady,setReviewReady]=useState(!!practice||!!tutorial2);
  const opening=combatOpening(reviewReady);
+ const [enemyIntroQueue,setEnemyIntroQueue]=useState<Introduction[]>([]);
  const [pauseMenuOpen,setPauseMenuOpen]=useState(false),[resumeCount,setResumeCount]=useState(0);
  const [learning,setLearning]=useState<{spell:Spell;serial:number}|null>(null),[learningDemo,setLearningDemo]=useState(false);
  const learningDemoRef=useRef(false);learningDemoRef.current=learningDemo;
@@ -147,6 +151,20 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   staleSpellsEnabled,
  }));
 
+ const [encounterIntroductions]=useState(()=>practice||tutorial2?[]:encounterEnemyIntroductions(battle));
+ function completeOpening(){
+  setReviewReady(true);
+  onReviewReady?.(encounterIntroductions.map(intro=>intro.id));
+ }
+ function afterSpellReview(){
+  const pending=pendingEnemyIntroductions(encounterIntroductions,journey.seenEnemyTips??[],gameplayTips.getSnapshot());
+  if(pending.length)setEnemyIntroQueue(pending);
+  else completeOpening();
+ }
+ function continueEnemyIntro(){
+  if(enemyIntroQueue.length>1)setEnemyIntroQueue(queue=>queue.slice(1));
+  else{setEnemyIntroQueue([]);completeOpening();}
+ }
  const battleRef=useRef(battle);
  const [presentation]=useState(()=>new BattlePresentation(battle,journey.spells,!!practice));
  useEffect(()=>{
@@ -423,7 +441,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  <div className="cast-area"><button data-tutorial2-target="cast" className={`cast-button ${charge?'held':''}`} onPointerDown={startHold} onPointerUp={cancelCharge} onPointerCancel={cancelCharge} onLostPointerCapture={cancelCharge} onKeyDown={keyboardStart} onKeyUp={e=>{if(e.key===' '||e.key==='Enter')cancelCharge();}} onContextMenu={e=>e.preventDefault()} disabled={paused||!canAct('cast')||battle.phase!=='active'||reload||launch} aria-label="Hold to cast spell"><strong>Cast!</strong></button></div>
  </div></section>
  {!tutorial2&&battle.phase!=='active'&&<footer className="screen-confirmation" aria-label="Battle confirmation"><button onClick={()=>{onFinish(battleRef.current);}} className="primary-small">{battle.phase==='victory'?'Collect rewards':'End run'}</button></footer>}
- {opening.blocked&&<OpeningSpellReview known={journey.spells} reviewed={journey.reviewedSpells} upgrades={journey.upgrades} onReady={()=>{setReviewReady(true);onReviewReady?.();}}/>}
+ {opening.blocked&&(enemyIntroQueue.length?<EnemyIntroduction intro={enemyIntroQueue[0]} last={enemyIntroQueue.length===1} onContinue={continueEnemyIntro}/>:<OpeningSpellReview known={journey.spells} reviewed={journey.reviewedSpells} upgrades={journey.upgrades} onReady={afterSpellReview}/>)}
 
  {help&&<HelpDialog practice={!!practice} onClose={closeHelp}><div className="relic-list">{combatRelicIds(journey.relics,battle).map(id=><p key={id}><strong><RelicIcon relic={id}/> {RELICS[id].name}</strong><em className="rarity-label">{RELICS[id].rarity}</em><RelicDescription text={RELICS[id].description}/></p>)}</div></HelpDialog>}
 

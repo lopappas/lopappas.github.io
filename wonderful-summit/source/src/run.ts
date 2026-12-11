@@ -1,3 +1,4 @@
+import type {EnemyTipId} from './enemyIntroductions.ts';
 import {BASE_PLAYER_HEALTH,healingPotionAmount,campHealingAmount,playerMaxHealth} from './playerHealth.ts';
 import {MIN_CAST_QUALITY} from './quality.ts';
 import {pickByRarity,type RelicRarity,type SpellRarity} from './rarity.ts';
@@ -21,8 +22,8 @@ export function encounterGold(node:number,random:()=>number=Math.random){
 export type RunScreen='opening'|'menu'|'tutorial'|'sister'|'map'|'battle'|'rewards'|'shop'|'camp'|'event'|'complete'|'defeat';
 export type Stock={id:string;kind:'spell'|'potion'|'relic'|'randomSpell';item:SpellId|Potion|RelicId|'randomSpell';price:number;sold:boolean};
 export type Reward={spellSkipped?:boolean;gold:number;potion:Potion|null;offers:SpellId[];relic:RelicId|null;goldClaimed:boolean;potionStatus:'pending'|'collected'|'skipped';relicClaimed:boolean;learned:SpellId|null};
-export type Run={actOneOnly:boolean;glitterUpgradedSpell?:SpellId;maxHealth?:number;playMode?:'apprentice'|'expert';bossEncounter?:'mother'|'goblinKing';trailEventId?:TrailEventId;pendingSpellOffers?:SpellId[];reviewedSpells:SpellId[];keepsakeOffers:RelicId[];wonderfulSpells:SpellId[];stellarReady:boolean;developerTrailUnlocked:boolean;event:TrailEventState|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;shaleContacts:number;screen:RunScreen;node:number;health:number;gold:number;combats:number;spells:SpellId[];upgrades:Partial<Record<SpellId,number>>;relics:RelicId[];potions:PotionCounts;bottledSpells:BottledSpell[];pendingBottle:boolean;furyReady:boolean;reward:Reward|null;stock:Stock[];campUsed:boolean};
-export function newRun():Run{return{actOneOnly:true,pendingSpellOffers:[],reviewedSpells:[...BEGINNER_SPELLS],keepsakeOffers:[],wonderfulSpells:[],stellarReady:false,developerTrailUnlocked:false,event:null,bestDrawing:null,worstDrawing:null,shaleContacts:0,screen:'opening',node:0,health:BASE_PLAYER_HEALTH,gold:50,combats:0,spells:[...BEGINNER_SPELLS],upgrades:{},relics:['filadoraRobes'],potions:{theodoraHeal:1,heal:0,freeze:0,ink:0},bottledSpells:[],pendingBottle:false,furyReady:false,reward:null,stock:[],campUsed:false};}
+export type Run={seenEnemyTips?:EnemyTipId[];actOneOnly:boolean;glitterUpgradedSpell?:SpellId;maxHealth?:number;playMode?:'apprentice'|'expert';bossEncounter?:'mother'|'goblinKing';trailEventId?:TrailEventId;pendingSpellOffers?:SpellId[];reviewedSpells:SpellId[];keepsakeOffers:RelicId[];wonderfulSpells:SpellId[];stellarReady:boolean;developerTrailUnlocked:boolean;event:TrailEventState|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;shaleContacts:number;screen:RunScreen;node:number;health:number;gold:number;combats:number;spells:SpellId[];upgrades:Partial<Record<SpellId,number>>;relics:RelicId[];potions:PotionCounts;bottledSpells:BottledSpell[];pendingBottle:boolean;furyReady:boolean;reward:Reward|null;stock:Stock[];campUsed:boolean};
+export function newRun():Run{return{seenEnemyTips:[],actOneOnly:true,pendingSpellOffers:[],reviewedSpells:[...BEGINNER_SPELLS],keepsakeOffers:[],wonderfulSpells:[],stellarReady:false,developerTrailUnlocked:false,event:null,bestDrawing:null,worstDrawing:null,shaleContacts:0,screen:'opening',node:0,health:BASE_PLAYER_HEALTH,gold:50,combats:0,spells:[...BEGINNER_SPELLS],upgrades:{},relics:['filadoraRobes'],potions:{theodoraHeal:1,heal:0,freeze:0,ink:0},bottledSpells:[],pendingBottle:false,furyReady:false,reward:null,stock:[],campUsed:false};}
 export function finishOpening(run:Run):Run{return run.screen==='opening'?{...run,screen:'menu'}:run;}
 export function rollKeepsakeOffers(random:()=>number=Math.random):RelicId[]{
  const pool=[...STARTER_RELICS],offers:RelicId[]=[];
@@ -188,7 +189,7 @@ export function shatterTrailSphere(run:Run):Run{
  return {...run,relics:[...new Set(run.relics.map(id=>id==='perfectedSphere'?'blackStardust' as const:id))]};
 }
 
-export function markSpellsReviewed(run:Run):Run{if(run.screen!=='battle')return run;return {...run,reviewedSpells:[...new Set([...run.reviewedSpells,...run.spells])]};}
+export function markSpellsReviewed(run:Run,seenEnemyTips:readonly EnemyTipId[]=[]):Run{if(run.screen!=='battle')return run;return {...run,seenEnemyTips:[...new Set([...(run.seenEnemyTips??[]),...seenEnemyTips])],reviewedSpells:[...new Set([...run.reviewedSpells,...run.spells])]};}
 
 export function rollSpellOffers(run:Pick<Run,'spells'>,random:()=>number=Math.random,count=2){
  const pool=PLAYER_SPELLS.filter(s=>!run.spells.includes(s.id)).map(s=>s.id),offers:SpellId[]=[];

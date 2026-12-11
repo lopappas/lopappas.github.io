@@ -605,3 +605,15 @@
 .tips-modal .tips-section p{margin:10px 0}
 .tips-modal .tips-quality{text-align:left;border-top:1px solid #c6b382;padding-top:16px}
 .tips-modal .tips-quality h3{text-align:center}
+
+/* Animated first-encounter enemy introductions share the opening notebook. */
+.enemy-intro-sheet{width:min(460px,100%);height:auto;max-height:100%;overflow:auto;text-align:center;padding-bottom:20px}
+.enemy-intro-content{display:flex;flex-direction:column;align-items:center;gap:12px}
+.enemy-intro-content h2{margin:0;font-size:clamp(21px,6vw,26px)}
+.enemy-intro-art{display:block;width:min(260px,100%);height:auto;max-height:38svh;overflow:visible}
+.enemy-intro-content p{margin:0;max-width:34ch;font-size:17px;line-height:1.45;color:#514735}
+.enemy-intro-content .enemy-intro-tooltip{padding-top:14px;font-size:15px;line-height:1.45}
+.enemy-intro-content strong{font-weight:600}
+.enemy-intro-motion{transform-box:fill-box;transform-origin:center bottom;animation:enemy-intro-hop 1.4s ease-in-out infinite}
+@keyframes enemy-intro-hop{0%,100%{transform:translateY(0) scale(1,1)}25%{transform:scale(1.09,.9)}52%{transform:translateY(-12px) scale(.96,1.05)}75%{transform:translateY(0) scale(1.04,.96)}}
+@media(prefers-reduced-motion:reduce){.enemy-intro-motion{animation:none}}
