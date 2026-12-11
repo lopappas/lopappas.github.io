@@ -11,6 +11,8 @@ Updated: 2026-12-11
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.90-alpha: renamed the Encyclopedia to Compendium and added a Monsters chapter with nine enemy types, grouped by regular monsters, boss minions and bosses. Enemy introductions use only the name and two hops followed by a two-second pause. All 848 tests and production build passed via GitHub Actions; visual verification remains outstanding.
+
 Version 0.5.80-alpha: Gameplay tips defaults on and introduces only Shielded Slime and Rock Slime after the spell reminder before combat, once per climb in Apprentice and Expert. Ordinary slimes, Elite Goblin, Spider and bosses are excluded. Animated enemy art and Wooden/Sturdy glossary definitions are included. All 847 tests and the production build passed via GitHub Actions; visual verification remains outstanding.
 
 Version 0.5.78-alpha: Tidalcrest (1.5×), Sneaky Vine (2×), Flame Blade (2.2×), Cursed Twig (2.75× total) and Carve (3.33×) now use the shared starter damage curve; all other spells and upgrade multipliers are unchanged.
