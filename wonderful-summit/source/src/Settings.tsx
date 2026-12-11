@@ -7,6 +7,7 @@ import {DEFAULT_SPELL_SCORING_BOOST,difficultSpellForgiveness,spellScoringBoost}
 import {actOneOnly} from './actOneOnly';
 import {staleSpellCasts} from './staleSpellCasts';
 import {upgradeDetails} from './upgradeDetails';
+import {DEFAULT_GAMEPLAY_TIPS,gameplayTips} from './gameplayTips';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 import {LessonText} from './LessonText';
 
@@ -22,6 +23,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const forgiveness=useSyncExternalStore(difficultSpellForgiveness.subscribe,difficultSpellForgiveness.getSnapshot,()=>false);
  const actOne=useSyncExternalStore(actOneOnly.subscribe,actOneOnly.getSnapshot,()=>true);
  const expandedUpgrades=useSyncExternalStore(upgradeDetails.subscribe,upgradeDetails.getSnapshot,()=>false);
+ const tips=useSyncExternalStore(gameplayTips.subscribe,gameplayTips.getSnapshot,()=>DEFAULT_GAMEPLAY_TIPS);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
@@ -47,6 +49,11 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={tips} aria-describedby="gameplay-tips-description" onClick={()=>gameplayTips.setEnabled(!tips)}>
+       Gameplay tips <span aria-hidden="true">{tips?'On':'Off'}</span>
+      </button>
+      <p id="gameplay-tips-description" className="settings-toggle-description">Introduce new enemies before combat. Boss encounters are excluded.</p>
+     </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-checked={actOne} aria-describedby="act-one-only-description" onClick={()=>actOneOnly.setEnabled(!actOne)}>
        Act 1 only <span aria-hidden="true">{actOne?'On':'Off'}</span>
       </button>
