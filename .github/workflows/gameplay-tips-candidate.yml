@@ -1,0 +1,31 @@
+name: Validate Gameplay tips release candidate
+on:
+  push:
+    branches: ['build/gameplay-tips-2026-12-11']
+permissions:
+  contents: write
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install, version, test and build
+        working-directory: wonderful-summit/source
+        run: |
+          npm ci
+          npm run version:feature
+          npm test
+          npm run build
+          cp -a dist-pages/. ../
+      - name: Commit validated build to isolated candidate branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git add wonderful-summit/assets wonderful-summit/relics wonderful-summit/index.html
+          git commit -m 'Build and test Gameplay tips release candidate'
+          git push origin HEAD:refs/heads/build/gameplay-tips-2026-12-11
