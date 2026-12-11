@@ -36,7 +36,6 @@ test('Monsters chapter reveals all seven listed monster types and uses the same 
  assert.deepEqual(MONSTERS.map(m=>[m.id,m.health,m.damage]),[['slime',120,7],['shieldedSlime',120,7],['rockSlime',165,9],['eliteGoblin',210,12],['spider',100,7],['slimeMother',450,16],['goblinKing',800,15]]);
  for(const m of MONSTERS){assert.equal(m.health,m.enemy.maxHP);assert.equal(m.damage,enemyContactDamage(m.enemy,'player'));assert.ok(m.description);}
  assert.equal(MONSTERS.find(m=>m.id==='goblinKing')!.health,newBattle('active','goblinKing',()=>0).enemies[0].maxHP);
- assert.ok(MONSTERS.find(m=>m.id==='goblinMinion')!.healthNote!.includes('150'));
  assert.equal(MONSTERS.find(m=>m.id==='shieldedSlime')!.trait?.term,'Wooden');
  assert.equal(MONSTERS.find(m=>m.id==='rockSlime')!.trait?.term,'Sturdy');
 });

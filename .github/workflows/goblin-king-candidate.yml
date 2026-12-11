@@ -25,7 +25,7 @@ jobs:
           tail -10 /tmp/witch-tests.log
           npm run build
           cp -a dist-pages/. ../
-          count=$(awk '/^# tests / {print $3}' /tmp/witch-tests.log | tail -1)
+          count=$(awk '/tests [0-9]+$/ {print $NF}' /tmp/witch-tests.log | tail -1)
           sed -i "s/VALIDATION_PLACEHOLDER/All ${count} tests and production build passed via GitHub Actions./" ../../PROJECT_STATUS.md
       - name: Commit validated build to isolated candidate branch
         run: |
