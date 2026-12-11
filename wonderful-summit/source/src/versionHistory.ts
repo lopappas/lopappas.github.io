@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.5.91-alpha","publishedAt":"2026-12-11T16:50:45.423Z","model":"GPT-6.2","changes":["Goblin King commands start sooner, Heal and Empowerment have shorter intervals, healing is stronger, and Defense and base knockback are rebalanced.","Enlarged the Heart Rock heart trace and removed separate boss-minion Compendium entries."]},
  {"version":"0.5.90-alpha","publishedAt":"2026-12-11T15:34:43.271Z","model":"GPT-6.2","changes":["Renamed the Encyclopedia to Compendium and added a Monsters chapter with enemy artwork, descriptions and combat statistics. Enemy introductions now show just the enemy name and animate twice before resting for two seconds."]},
  {"version":"0.5.80-alpha","publishedAt":"2026-12-11T14:51:33.842Z","model":"GPT-6.2","changes":["Added optional Gameplay tips with animated Shielded Slime and Rock Slime introductions, including Wooden and Sturdy trait explanations."]},
  {"version": "0.5.78-alpha", "publishedAt": "2026-12-10T08:02:44Z", "model": "GPT-6.2", "changes": ["Tidalcrest, Sneaky Vine, Flame Blade, Cursed Twig and Carve damage now scale from the current starter spell curve. All other spell damage and existing upgrades remain unchanged."]},

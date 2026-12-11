@@ -1,14 +1,17 @@
 export const GOBLIN_KING_SCALE=1.35*1.15;
 export const KING_DEATH_FALL_SECONDS=.5;
 export const KING_COMMAND_INTERVAL=17;
+export const KING_FIRST_COMMAND_AT=5;
+const KING_APPLE_COMMAND_INTERVAL=13;
+const KING_BOOST_COMMAND_INTERVAL=15;
 export const KING_SUMMON_SECONDS=7;
 export const KING_MINION_DELAY=4;
 export const KING_MINION_FALL_SECONDS=.63;
 export const KING_MINION_LANDING_DAMAGE=60;
 export const KING_MINION_LANDING_STUN=2.5;
-const KING_BASE_KNOCKBACK_REDUCTION=-5;
+const KING_BASE_KNOCKBACK_REDUCTION=0;
 export const KING_APPLE_FALL_SECONDS=1.2;
-export const KING_APPLE_HEAL=100;
+export const KING_APPLE_HEAL=125;
 const KING_APPLE_REQUIRED_MISSING_HP=100;
 export const KING_BOOST_SECONDS=3;
 export const KING_BOOST={speed:15,knockback:15,damage:10,armor:100} as const;
@@ -27,6 +30,7 @@ const COMMAND_LINES={
 } as const;
 export type KingCommand=keyof typeof COMMAND_LINES;
 const COMMANDS=Object.keys(COMMAND_LINES) as KingCommand[];
+function commandInterval(command:KingCommand|null){return command===null?KING_FIRST_COMMAND_AT:command==='apple'?KING_APPLE_COMMAND_INTERVAL:command==='boost'?KING_BOOST_COMMAND_INTERVAL:KING_COMMAND_INTERVAL;}
 
 export type KingOrders={
  command:KingCommand|null;
@@ -41,7 +45,7 @@ export type KingOrders={
 export type KingState={goblinKing?:boolean;kingOrders?:KingOrders};
 
 export function newKingOrders():KingOrders{
- return {command:null,nextAt:KING_COMMAND_INTERVAL,holdUntil:0,summonAt:0,used:[],summons:0,boostCount:0};
+ return {command:null,nextAt:KING_FIRST_COMMAND_AT,holdUntil:0,summonAt:0,used:[],summons:0,boostCount:0};
 }
 
 /** Draw from commands that are available right now, without repeating within a cycle. */
@@ -57,12 +61,12 @@ export function chooseKingCommand(orders:KingOrders,missingHealth:number,time:nu
   used=[];
   choices=available.filter(command=>command!==orders.command);
  }
- const weight=(command:KingCommand)=>command==='boost'?1+Math.max(0,time-KING_COMMAND_INTERVAL)/60:1;
+ const weight=(command:KingCommand)=>command==='boost'?1+Math.max(0,time-KING_FIRST_COMMAND_AT)/60:1;
  let roll=random()*choices.reduce((total,command)=>total+weight(command),0);
  const command=choices.find(choice=>(roll-=weight(choice))<0)??choices[choices.length-1];
  const hold=command==='summon'?KING_SUMMON_SECONDS:command==='boost'?KING_BOOST_SECONDS:command==='apple'?KING_APPLE_FALL_SECONDS:0;
  return {
-  command,nextAt:time+KING_COMMAND_INTERVAL,holdUntil:hold?time+hold:0,summonAt:command==='summon'?time+KING_MINION_DELAY:0,used:[...used,command],
+  command,nextAt:time+commandInterval(command),holdUntil:hold?time+hold:0,summonAt:command==='summon'?time+KING_MINION_DELAY:0,used:[...used,command],
   summons:orders.summons+Number(command==='summon'),boostCount:orders.boostCount,
  };
 }
@@ -76,7 +80,7 @@ export function pauseKingOrders(orders:KingOrders,time:number,until:number):King
 }
 
 export function kingCommandAge(orders:KingOrders,time:number){
- return Math.max(time,orders.pausedUntil??0)-(orders.nextAt-KING_COMMAND_INTERVAL);
+ return Math.max(time,orders.pausedUntil??0)-(orders.nextAt-commandInterval(orders.command));
 }
 
 export function kingDefenseSwordScale(enemy:KingState,time:number){
@@ -128,6 +132,6 @@ export function kingBonuses(enemy?:KingState){
 }
 
 export function kingMarchMultiplier(enemy:KingState){
- const stance=kingDefending(enemy)?.5:kingCharging(enemy)?2:1;
+ const stance=kingDefending(enemy)?.55:kingCharging(enemy)?2:1;
  return stance*(1+kingBonuses(enemy).speed/100);
 }

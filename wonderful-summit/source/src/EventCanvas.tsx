@@ -89,7 +89,7 @@ export function EventCanvas(props:EventCanvasProps){
     onPointerCancel={()=>{pointer.current=null;}} onLostPointerCapture={()=>{pointer.current=null;}}
    />
    {heart&&!ready&&<button type="button" className="cast-button heart-rock-ready" onClick={()=>setReady(true)}>Ready</button>}
-   {heart&&ready&&<svg className="heart-rock-trace" viewBox="0 0 100 100" aria-hidden="true">
+   {heart&&ready&&<svg className="heart-rock-trace" viewBox="8.3333333333 8.3333333333 83.3333333333 83.3333333333" aria-hidden="true">
     <path d={HEART_TRACE_PATH} fill="none" stroke={HEART_INK} strokeWidth="5.2864" strokeLinecap="round" strokeLinejoin="round"/>
    </svg>}
    {!heart&&<button className="event-clear" aria-label="Clear drawing" disabled={!!charge} onClick={()=>{

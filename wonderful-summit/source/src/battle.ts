@@ -69,7 +69,7 @@ function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='s
  const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?450:kind==='spider'?100:SLIME_MAX_HP;
  return{id,offspring:false,potionCurseTick:null,potionCurseUntil:0,curseTick:null,kind,initialElement:element,readyAt:0,rocky,shield:null,chronosStartedAt:0,stunStartedAt:0,spawnAt:0,element,hp:maxHP,maxHP,x,clock:0,attackAt:null,nextAttackAt:0,hurtUntil:0,push:null,leafSlows:[],slowUntil:0,rootUntil:0,chronosSlowUntil:0,stunUntil:0,burn:null};}
 export function createGoblinKing():Enemy{return{...enemy(1,'Neutral',580,'goblin'),goblinKing:true,kingOrders:newKingOrders(),hp:800,maxHP:800};}
-function kingDamageMultiplier(target:KingState){return kingDefending(target)?.7:1;}
+function kingDamageMultiplier(target:KingState){return kingDefending(target)?.65:1;}
 function enemyDamage(enemy:Enemy,damage:number,round=false){
  const absorbed=Math.min(enemy.armor??0,damage);
  const hp=Math.max(0,enemy.hp-(damage-absorbed));

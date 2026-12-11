@@ -34,11 +34,11 @@ test('Defense reduces damage from spell families and leaves 20% of their knockba
  for(const q of [45,60,80,100]){
   for(const spell of SPELLS){
    const damage=spellDamage(king,q,spell.id),normal=spellDamage({element:'Neutral'},q,spell.id);
-   assert.ok(Math.abs(damage-normal*.7)<=1,`${spell.id} damage at ${q}`);
+   assert.ok(Math.abs(damage-normal*.65)<=1,`${spell.id} damage at ${q}`);
   }
-  for(const id of ['water','fire','nature'] as const)assert.equal(spellDamage(king,q,id),Math.round(spellDamage({element:'Neutral'},q,id)*.7*1e6)/1e6);
-  assert.equal(firestormTickDamage(king,q),Math.round(firestormTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
-  assert.equal(bogTickDamage(king,q),Math.round(bogTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
+  for(const id of ['water','fire','nature'] as const)assert.equal(spellDamage(king,q,id),Math.round(spellDamage({element:'Neutral'},q,id)*.65*1e6)/1e6);
+  assert.equal(firestormTickDamage(king,q),Math.round(firestormTickDamage({element:'Neutral'},q)*.65*1e6)/1e6);
+  assert.equal(bogTickDamage(king,q),Math.round(bogTickDamage({element:'Neutral'},q)*.65*1e6)/1e6);
   const leaf=hitWithSpell(b,q,'leaf');
   assert.equal(leaf.enemies[0].hp,800-spellDamage(king,q,'leaf'));
   assert.equal(leaf.enemies[0].leafSlows.length,0);
@@ -50,7 +50,7 @@ test('direct hits apply grade-based knockback including Sneaky Vine and interrup
  for(const q of [45,59,60,69,70,79,80,100])for(const id of ['water','fire','nature','wave','bolt','leaf','tidalcrest','puddleGuard','sneakyVine'] as const){
   const b=field(),king=b.enemies[0];king.attackAt=1;
   const hit=hitWithSpell(b,q,id,king.id);
-  const expected=roundKnockback(rawSpellKnockback(q,id)*1.05);
+  const expected=roundKnockback(rawSpellKnockback(q,id));
   if(expected){assert.ok(Math.abs(hit.enemies[0].push!.to-Math.min(ENEMY_BACK_X,king.x+expected))<1e-8,`${id} ${q}`);assert.equal(hit.enemies[0].attackAt,null);}
  }
 });
@@ -73,7 +73,7 @@ test('Torrent splashes damage and interrupt the King while he is out of Defense'
   b.enemies[0].attackAt=2;
   const king={...b.enemies[0]};b=advance(b,1);
   assert.equal(b.enemies[0].hp,800-spellDamage(king,q,'torrent'));
-  assert.ok(Math.abs(b.enemies[0].push!.to-350-roundKnockback(rawSpellKnockback(q,'torrent')*1.05))<1e-8);
+  assert.ok(Math.abs(b.enemies[0].push!.to-350-roundKnockback(rawSpellKnockback(q,'torrent')))<1e-8);
   assert.equal(b.enemies[0].attackAt,null);
  }
 });
@@ -85,7 +85,7 @@ test('Bolt and Sun burns apply Defense once per tick and retain full-strength sn
   b.enemies[0].kingOrders!.command='defense';
   const hit=hitWithSpell(b,q,id),ordinary=hitWithSpell(normal,q,id),burn=hit.enemies[0].burn!;
   assert.equal(burn.damage,ordinary.enemies[0].burn!.damage,`${id} snapshot at ${q}`);
-  const tick=burn.damage*.7;
+  const tick=burn.damage*.65;
   const after=advance(hit,1);assert.ok(Math.abs(after.enemies[0].hp-(hit.enemies[0].hp-tick))<1e-8,`${id} tick at ${q}`);
  }
 });
