@@ -46,10 +46,10 @@ export const ENCYCLOPEDIA_ENTRIES:EncyclopediaEntry[]=[
  ...PLAYER_SPELLS.map(s=>({key:`spells:${s.id}` as EntryKey,chapter:'spells' as const,id:s.id,name:s.name,rarity:s.rarity,description:s.description,path:s.path,color:s.color,element:s.element,tips:CASTING_TIPS[s.id],castSeconds:castHoldMs(s.id)/1000})),
  ...(Object.keys(RELICS) as RelicId[]).map(id=>({key:`relics:${id}` as EntryKey,chapter:'relics' as const,id,...RELICS[id],lore:RELIC_LORE[id]})),
  ...POTION_IDS.map(id=>({key:`potions:${id}` as EntryKey,chapter:'potions' as const,id,name:potionName(id),rarity:potionRarity(id),description:POTIONS[id].detail,icon:POTIONS[id].icon,lore:POTION_LORE[id]})),
- ...MONSTERS.map(monster=>({key:`monsters:${monster.id}` as EntryKey,chapter:'monsters' as const,id:monster.id,name:monster.name,rarity:(monster.group==='Bosses'?'Legendary':monster.group==='Boss minions'?'Uncommon':'Common') as Rarity,description:monster.description,monster}))
+ ...MONSTERS.map(monster=>({key:`monsters:${monster.id}` as EntryKey,chapter:'monsters' as const,id:monster.id,name:monster.name,rarity:(monster.group==='Bosses'?'Legendary':'Common') as Rarity,description:monster.description,monster}))
 ];
 export function encyclopediaGroups(chapter:Chapter){
- return RARITY_ORDER.map(rarity=>({rarity,label:chapter==='monsters'?(rarity==='Legendary'?'Bosses':rarity==='Uncommon'?'Boss minions':'Regular monsters'):rarity,entries:ENCYCLOPEDIA_ENTRIES.filter(e=>e.chapter===chapter&&e.rarity===rarity)})).filter(group=>group.entries.length>0);
+ return RARITY_ORDER.map(rarity=>({rarity,label:chapter==='monsters'?(rarity==='Legendary'?'Bosses':'Regular monsters'):rarity,entries:ENCYCLOPEDIA_ENTRIES.filter(e=>e.chapter===chapter&&e.rarity===rarity)})).filter(group=>group.entries.length>0);
 }
 export function isEntryRevealed(entry:EncyclopediaEntry,discoveries:Discoveries,preview=ENCYCLOPEDIA_PREVIEW){return entry.chapter==='monsters'||preview||discoveries[entry.key]===true;}
 export function recordDiscoveries(previous:Discoveries,collection:{spells:SpellId[];relics:RelicId[];potions:Partial<Record<Potion,number>>}):Discoveries{

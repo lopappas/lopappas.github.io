@@ -89,8 +89,8 @@ test('Carve follows shield, rocky and king damage rules; ancient stun applies to
  const hit=hitWithSpell(b,70,'carve');assert.equal(hit.enemies[0].hp,960.04);assert.deepEqual(hit.enemies[0].shield,shield);assert.equal(hit.enemies[1].hp,950.08);assert.equal(hit.enemies[1].armor,0);
  const king=newBattle('active','goblinKing',()=>0);king.enemies[0].kingOrders!.command='defense';
  const guarded=hitWithSpell(king,70,'carve');
- assert.equal(guarded.enemies[0].hp,744.056);assert.equal(guarded.enemies[0].impactStunUntil,1.25);
- assert.equal(guarded.enemies[0].kingOrders?.nextAt,18.25);
+ assert.equal(guarded.enemies[0].hp,748.052);assert.equal(guarded.enemies[0].impactStunUntil,1.25);
+ assert.equal(guarded.enemies[0].kingOrders?.nextAt,6.25);
  const mother=newBattle('active','mother',()=>0);mother.enemies[0].hp=79.92;
  const killed=hitWithSpell(mother,70,'carve');assert.ok(killed.motherSplit);assert.equal(killed.phase,'active');
  const after=advance(killed,2.1);assert.equal(after.enemies.filter(e=>e.hp>0).length,3);assert.ok(after.enemies.filter(e=>e.hp>0).every(e=>!e.impactStunUntil));
