@@ -19,6 +19,9 @@
 
 .journal-chapters button{font-size:clamp(11px,3.25vw,14px)}
 .journal-monster-art{shape-rendering:crispEdges;overflow:visible}
-.journal-monster-stats .spell-stat-table th{white-space:normal;text-align:left;vertical-align:top}
-.journal-monster-stats .spell-stat-table td{text-align:right;line-height:1.4;white-space:normal}
+.journal-monster-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#574b49}
+.journal-monster-table th,.journal-monster-table td{padding:8px 2px;border-bottom:1px solid #d7c8a9;vertical-align:top;white-space:normal}
+.journal-monster-table tr:last-child th,.journal-monster-table tr:last-child td{border-bottom:0}
+.journal-monster-table th{width:42%;text-align:left;font-weight:500}
+.journal-monster-table td{text-align:right;line-height:1.4}
 .journal-monster-trait{padding-top:10px}
