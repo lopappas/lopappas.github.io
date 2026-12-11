@@ -6,7 +6,7 @@ import {createPortal} from 'react-dom';
 const STEPS=[
  {target:null,title:'One Last Thing!',text:'Tips before you start your journey'},
  {target:'practice',title:'Practice',text:'Here, you can practice casting spells that you have learned during your adventures'},
- {target:'encyclopedia',title:'Encyclopedia',text:'Here, you can view all of your spells, relics, and potions from your previous adventures'},
+ {target:'encyclopedia',title:'Compendium',text:'Here, you can view all of your spells, relics, potions, and monsters from your adventures'},
  {target:'help',title:'Tips & Tricks',text:'More magical tips for curious witches'},
  {target:null,title:'Tutorial Complete',text:'You are ready to start your journey to the summit!'},
 ] as const;

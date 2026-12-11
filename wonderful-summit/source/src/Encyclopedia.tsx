@@ -8,12 +8,14 @@ import {rarityClass,spellRarityClass} from './rarity';
 import {PotionIcon} from './PotionIcon';
 import {SPELLS} from './magic';
 import {SpellStatTable} from './SpellDetails';
+import {MonsterArt} from './MonsterArt';
 import type {Potion} from './battle';
 import './encyclopedia.css';
 
-const TITLES:Record<Chapter,string>={spells:'Spells',relics:'Relics',potions:'Potions'};
+const TITLES:Record<Chapter,string>={spells:'Spells',relics:'Relics',potions:'Potions',monsters:'Monsters'};
 function inkColor(entry:EncyclopediaEntry){return entry.color;}
 function EntryArt({entry}:{entry:EncyclopediaEntry}){
+ if(entry.monster)return <MonsterArt monster={entry.monster}/>;
  if(entry.path)return <svg viewBox="0 0 100 100" role="img" aria-label={`${entry.name} drawing shape`}><path d={entry.path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
  if(entry.chapter==='potions')return <PotionIcon potion={entry.id as Potion}/>;
  return <span className="journal-relic-art" aria-hidden="true"><RelicIcon relic={entry.id as import('./run').RelicId}/></span>;
@@ -21,12 +23,13 @@ function EntryArt({entry}:{entry:EncyclopediaEntry}){
 export function EncyclopediaEntryNotes({entry}:{entry:EncyclopediaEntry}){
  const spell=entry.chapter==='spells'?SPELLS.find(s=>s.id===entry.id):undefined;
  return <>
-  <section className="journal-notes"><h3>{entry.chapter==='spells'?'Spell notes':'Effect'}</h3><p>{entry.chapter==='relics'?<RelicDescription text={entry.description}/>:entry.description}</p>{spell&&<SpellStatTable spell={spell}/>}</section>
+  <section className="journal-notes"><h3>{entry.chapter==='spells'?'Spell notes':entry.monster?'Description':'Effect'}</h3><p>{entry.chapter==='relics'?<RelicDescription text={entry.description}/>:entry.description}</p>{spell&&<SpellStatTable spell={spell}/>}</section>
+  {entry.monster&&<section className="journal-notes journal-monster-stats"><h3>Monster statistics</h3><table className="spell-stat-table" aria-label={`${entry.name} monster statistics`}><tbody><tr><th scope="row">Element</th><td>{entry.monster.elements}</td></tr><tr><th scope="row">Health</th><td>{entry.monster.health}</td></tr><tr><th scope="row">Damage to Filadora</th><td>{entry.monster.damage}</td></tr></tbody></table>{entry.monster.healthNote&&<p>{entry.monster.healthNote}</p>}{entry.monster.damageNote&&<p>{entry.monster.damageNote}</p>}{entry.monster.trait&&<p className="journal-monster-trait"><strong>{entry.monster.trait.term}</strong>: {entry.monster.trait.definition}</p>}</section>}
  </>;
 }
 export function EncyclopediaButton({discoveries}:{discoveries:Discoveries}){
  const [open,setOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
- return <><button data-menu-tour="encyclopedia" ref={trigger} className="secondary-button encyclopedia-button" aria-haspopup="dialog" onClick={()=>setOpen(true)}>Encyclopedia</button>{open&&<Encyclopedia discoveries={discoveries} onClose={()=>{setOpen(false);trigger.current?.focus({preventScroll:true});}}/>}</>;
+ return <><button data-menu-tour="encyclopedia" ref={trigger} className="secondary-button encyclopedia-button" aria-haspopup="dialog" onClick={()=>setOpen(true)}>Compendium</button>{open&&<Encyclopedia discoveries={discoveries} onClose={()=>{setOpen(false);trigger.current?.focus({preventScroll:true});}}/>}</>;
 }
 export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:{discoveries:Discoveries;onClose:()=>void;preview?:boolean}){
  const [chapter,setChapter]=useState<Chapter>('spells'),[entry,setEntry]=useState<EncyclopediaEntry|null>(null);
@@ -56,8 +59,8 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
  return createPortal(<div className="journal-backdrop" onClick={onClose}>
   <section className="encyclopedia-journal" ref={modal} role="dialog" aria-modal="true" aria-labelledby="encyclopedia-title" onClick={e=>e.stopPropagation()}>
    <div className="journal-binding" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
-   <header className="journal-header"><h1 id="encyclopedia-title">Encyclopedia</h1><button className="journal-close" onClick={onClose} aria-label="Close encyclopedia">×</button>
-    <nav className="journal-chapters" aria-label="Encyclopedia chapters">{CHAPTERS.map(id=><button key={id} data-chapter={id} aria-pressed={chapter===id} onClick={()=>{lastEntry.current=null;setChapter(id);setEntry(null);}}>{TITLES[id]}</button>)}</nav>
+   <header className="journal-header"><h1 id="encyclopedia-title">Compendium</h1><button className="journal-close" onClick={onClose} aria-label="Close compendium">×</button>
+    <nav className="journal-chapters" aria-label="Compendium chapters">{CHAPTERS.map(id=><button key={id} data-chapter={id} aria-pressed={chapter===id} onClick={()=>{lastEntry.current=null;setChapter(id);setEntry(null);}}>{TITLES[id]}</button>)}</nav>
    </header>
    <div ref={scroll} className="journal-scroll">
     {entry?<article className="journal-entry">
@@ -65,11 +68,11 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
      {spellElement&&<p className="journal-entry-kind journal-spell-kind">{entry.rarity}<ElementIcon element={spellElement}/></p>}
      <div className={`journal-art ${known?(entry.chapter==='spells'?spellRarityClass(entry.rarity as import('./rarity').SpellRarity):rarityClass(entry.rarity)):''}`} style={{color:known?inkColor(entry):undefined}}>{known?<EntryArt entry={entry}/>:<span className="journal-question" aria-hidden="true">?</span>}</div>
      <h2 className="journal-entry-title" tabIndex={-1} style={{color:known&&entry.chapter==='spells'?inkColor(entry):undefined}}>{known?entry.name:'???'}</h2>
-     {!spellElement&&<p className="journal-entry-kind">{known?entry.rarity:'Undiscovered'}</p>}
+     {!spellElement&&<p className="journal-entry-kind">{known?(entry.monster?entry.monster.group:entry.rarity):'Undiscovered'}</p>}
      {known?<><EncyclopediaEntryNotes entry={entry}/>{entry.tips&&<section className="journal-notes"><h3>Tips for casting</h3><p>{entry.tips}</p><p>Keep the overall shape and proportions. Any size or position works, and stroke order does not matter. Hold Cast for {entry.castSeconds} {entry.castSeconds===1?'second':'seconds'} to release your spell.</p></section>}{entry.lore&&<blockquote className="journal-lore">{entry.lore}</blockquote>}</>:<p className="journal-undiscovered">Collect this {chapter==='spells'?'spell':chapter==='relics'?'relic':'potion'} on your journey to reveal its journal entry.</p>}
     </article>:<>
      <div className="journal-chapter-heading"><h2>{TITLES[chapter]}</h2><span>{revealed} / {entries.length} revealed</span></div>
-     {groups.map(group=><section className="journal-rarity-group" key={group.rarity} aria-label={`${group.rarity} ${TITLES[chapter].toLowerCase()}`}><h3>{group.rarity}<span>{group.entries.length}</span></h3><div className="journal-entry-grid">{group.entries.map(item=>{const visible=isEntryRevealed(item,discoveries,preview);return <button key={item.key} data-entry={item.key} className={`journal-item ${visible?(item.chapter==='spells'?spellRarityClass(item.rarity as import('./rarity').SpellRarity):rarityClass(item.rarity)):'journal-locked'}`} aria-label={visible?`${item.name}, ${item.rarity}: read entry`:'Undiscovered entry: read notes'} onClick={()=>{indexScroll.current=scroll.current?.scrollTop??0;setEntry(item);}}><span className="journal-item-art" style={{color:visible?inkColor(item):undefined}}>{visible?<EntryArt entry={item}/>:<span className="journal-question" aria-hidden="true">?</span>}</span><strong style={{color:visible&&item.chapter==='spells'?inkColor(item):undefined}}>{visible?item.name:'???'}</strong></button>;})}</div></section>)}
+     {groups.map(group=><section className="journal-rarity-group" key={group.rarity} aria-label={chapter==='monsters'?group.label:`${group.rarity} ${TITLES[chapter].toLowerCase()}`}><h3>{group.label}<span>{group.entries.length}</span></h3><div className="journal-entry-grid">{group.entries.map(item=>{const visible=isEntryRevealed(item,discoveries,preview);return <button key={item.key} data-entry={item.key} className={`journal-item ${visible?(item.chapter==='spells'?spellRarityClass(item.rarity as import('./rarity').SpellRarity):rarityClass(item.rarity)):'journal-locked'}`} aria-label={visible?`${item.name}, ${item.monster?item.monster.group:item.rarity}: read entry`:'Undiscovered entry: read notes'} onClick={()=>{indexScroll.current=scroll.current?.scrollTop??0;setEntry(item);}}><span className="journal-item-art" style={{color:visible?inkColor(item):undefined}}>{visible?<EntryArt entry={item}/>:<span className="journal-question" aria-hidden="true">?</span>}</span><strong style={{color:visible&&item.chapter==='spells'?inkColor(item):undefined}}>{visible?item.name:'???'}</strong></button>;})}</div></section>)}
     </>}
    </div>
    {!preview&&<footer className="journal-footer"><span>Your journey, remembered</span></footer>}

@@ -595,7 +595,7 @@ export function enemyFrozen(enemy:Enemy,freezeUntil:number,time:number){
  return time<freezeUntil&&freezeUntil>(enemy.freezeClearedUntil??0);
 }
 
-function enemyContactDamage(enemy:Enemy,target:'player'|'guardian'){
+export function enemyContactDamage(enemy:Enemy,target:'player'|'guardian'){
  if(enemy.goblinKing)return (target==='player'?15:20)*(1+kingBonuses(enemy).damage/100);
  // Guardian contact uses its existing distinct base damage. Neither target
  // takes extra damage from later trail nodes.

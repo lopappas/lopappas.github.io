@@ -34,7 +34,7 @@ export function EnemyIntroduction({intro,onContinue,last}:{intro:Introduction;on
  return createPortal(<section className="opening-spell-review enemy-intro-overlay" role="dialog" aria-modal="true" aria-labelledby="enemy-intro-title" aria-describedby="enemy-intro-description enemy-intro-tooltip">
   <div className="opening-review-sheet enemy-intro-sheet">
    <div className="enemy-intro-content" aria-live="polite">
-    <h2 id="enemy-intro-title">New enemy: {tip.name}</h2>
+    <h2 id="enemy-intro-title">{tip.name}</h2>
     <EnemyPreview key={intro.id} intro={intro}/>
     <p id="enemy-intro-description">{tip.description.slice(0,keywordIndex)}<strong>{tip.keyword}</strong>{tip.description.slice(keywordIndex+tip.keyword.length)}</p>
     <p id="enemy-intro-tooltip" className="enemy-intro-tooltip"><strong>{tip.term}</strong>: {tip.definition}</p>
