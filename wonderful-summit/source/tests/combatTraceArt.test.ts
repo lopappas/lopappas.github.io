@@ -10,8 +10,8 @@ test('combat picker puts starters first, then owned spells by Water, Fire, Natur
  assert.deepEqual(orderedCombatSpells(['fire','water','water','bog']).map(s=>s.id),['water','fire','bog']);assert.equal(orderedCombatSpells(['fire']).some(s=>s.element==='Ancient'),false);assert.deepEqual(SPELLS,before);
 });
 test('trace presentation applies requested multipliers without changing source shapes',()=>{
- const before=structuredClone(SPELLS);for(const id of ['chronos','firestorm','flameBlade','snowman'] as SpellId[])assert.equal(combatTraceScale(id),1.15);
- assert.equal(combatTraceScale('bog'),1.15*1.1);
+ const before=structuredClone(SPELLS);for(const id of ['chronos','flameBlade','snowman'] as SpellId[])assert.equal(combatTraceScale(id),1.15);
+ assert.equal(combatTraceScale('bog'),1.15*1.1);assert.equal(combatTraceScale('firestorm'),1.15*1.25);
  assert.equal(combatTraceScale('thistleBush'),1.5);assert.equal(combatTraceScale('torrent'),1.4);assert.equal(combatTraceScale('water'),1);assert.equal(TRACE_STROKE_WIDTH,4*1.1);assert.equal(TRACE_FADE_MS,180);assert.deepEqual(SPELLS,before);
  const trace=new CombatTrace();trace.select('torrent',['torrent'],'expert',0);assert.equal(trace.advance(2.49),false);assert.equal(trace.advance(2.5),true);assert.equal(trace.canSelect(12.49),false);assert.equal(trace.canSelect(12.5),true);
 });
@@ -19,7 +19,7 @@ test('trace presentation applies requested multipliers without changing source s
 test('each elemental column contains only owned matching spells, with starters first and Ancient conditional',()=>{
  const known:SpellId[]=['bog','water','fire','nature','wave','leaf','bolt'];const columns=combatSpellColumns(known);assert.deepEqual(columns.map(c=>c.element),['Water','Fire','Nature']);assert.deepEqual(columns.map(c=>c.spells[0].id),['water','fire','nature']);
  for(const column of columns)for(const spell of column.spells){assert.equal(spell.element,column.element);assert.ok(known.includes(spell.id));}
- const ancient=combatSpellColumns([...known,'chronos']);assert.equal(ancient.length,4);assert.deepEqual(ancient[3].spells.map(s=>s.id),['chronos']);assert.equal(combatTraceScale('puddleGuard'),1.4);
+ const ancient=combatSpellColumns([...known,'chronos']);assert.equal(ancient.length,4);assert.deepEqual(ancient[3].spells.map(s=>s.id),['chronos']);assert.equal(combatTraceScale('puddleGuard'),1.4*.9);
 });
 
 
