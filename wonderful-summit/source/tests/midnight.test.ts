@@ -50,8 +50,15 @@ test('both camps restore 35% max HP capped at 70 and the cozy rest jingle is bou
  for(const node of [4,10])for(const health of [1,29,30,60,70]){const r=camp({...newRun(),screen:'camp',node,health});assert.equal(r.health,Math.min(70,health+25));assert.equal(camp(r),r);}
  const samples=soundSamples('rest');assert.equal(samples.length,Math.ceil(SOUND_RATE*1.25));assert.equal(Math.abs(samples[0]),0);assert.ok(Math.abs(samples.at(-1)!)<.002);assert.ok(samples.every(s=>Number.isFinite(s)&&Math.abs(s)<=.901));assert.ok(samples.some(s=>Math.abs(s)>.1));
 });
-test('upper meadow has a random slime and two independently rolled shield slimes, one arriving at 2.5 seconds',()=>{
- const combinations=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){let roll=0;let b=battleForRun({...newRun(),node:5},()=>roll++?c:a);combinations.add(b.enemies.map(e=>e.element).join('/'));assert.equal(b.encounter,'upperMeadow');assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[0].shield,null);assert.ok(b.enemies[2].shield);assert.equal(b.enemies[2].spawnAt,0);assert.ok(b.enemies[1].shield);assert.equal(b.enemies[1].spawnAt,2.5);assert.ok(b.enemies.every(e=>e.hp===120));b.enemies[0].hp=0;b.enemies[2].hp=0;b=advance(b,2.49);assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);b=advance(b,.02);assert.equal(presentEnemies(b).length,1);assert.equal(presentEnemies(b)[0].id,2);}
+test('upper meadow has independent elemental slime rolls and delayed shield and spider reinforcements',()=>{
+ const combinations=new Set<string>();for(const a of [0,.4,.8])for(const c of [0,.4,.8]){
+  let roll=0;let b=battleForRun({...newRun(),node:5},()=>roll++?c:a);combinations.add(b.enemies.slice(0,2).map(e=>e.element).join('/'));
+  assert.equal(b.encounter,'upperMeadow');assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[0].shield,null);assert.ok(b.enemies[1].shield);
+  assert.equal(b.enemies[1].spawnAt,5);assert.equal(b.enemies[2].kind,'spider');assert.equal(b.enemies[2].spawnAt,12);assert.equal(b.enemies[2].element,'Neutral');
+  b.enemies[0].hp=0;b=advance(b,4.99);assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);
+  b=advance(b,.02);assert.equal(presentEnemies(b)[0].id,2);b.enemies[1].hp=0;
+  b=advance(b,6.98);assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);b=advance(b,.02);assert.equal(presentEnemies(b)[0].id,3);
+ }
  assert.equal(combinations.size,9);
 });
 test('target caret is thicker, non-elemental dark gray, and retains its palette boundary',()=>{

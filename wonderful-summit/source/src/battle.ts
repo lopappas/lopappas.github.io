@@ -53,7 +53,7 @@ export const POTIONS:Record<Potion,{name:string;icon:string;detail:string}>={mia
 export const POTION_FLIGHT_SECONDS=.65,POTION_BREAK_SECONDS=.35;
 export type PotionFlight={spell?:BottledSpell;id:number;potion:Potion;started:number;toX:number;toY:number;applied:boolean};
 export type Burn={quality?:number;damage:number;nextTick:number;ticks:number};
-export type Push={from:number;to:number;started:number;ends:number;guarded?:true};
+export type Push={from:number;to:number;started:number;ends:number;guarded?:true;contact?:true};
 type ToxicTwigPoison={started:number;ticks:number;quality:number;scale:number};
 const TOXIC_TWIG_INTERVAL=1.5,TOXIC_TWIG_TICKS=10;
 export type Enemy={impactStunUntil?:number;sporeStunUntil?:number;toxicTwig?:ToxicTwigPoison[];spores?:ShroomySpore[];lane?:CombatLane;guardianHitAt?:number;nextGuardianAttackAt?:number;goblinKing?:boolean;kingMinion?:boolean;kingFirework?:{castAt:number;x:number};kingHeal?:{at:number;from:number;amount:number};kingOrders?:KingOrders;armor?:number;freezeClearedUntil?:number;offspring:boolean;potionCurseTick:number|null;potionCurseUntil:number;curseTick:number|null;id:number;rocky:boolean;shield:EnemyShield|null;chronosStartedAt:number;stunStartedAt:number;kind:'slime'|'goblin'|'mother'|'spider';initialElement:Element|'Neutral';readyAt:number;spawnAt:number;element:Element|'Neutral';hp:number;maxHP:number;x:number;clock:number;attackAt:number|null;nextAttackAt:number;hurtUntil:number;push:Push|null;leafSlows:{until:number;amount:number}[];slowUntil:number;rootUntil:number;chronosSlowUntil:number;stunUntil:number;burn:Burn|null};
@@ -81,9 +81,8 @@ export function newBattle(phase:BattlePhase='ready',encounter:Encounter='slime',
  const first=ELEMENTS[Math.min(2,Math.floor(random()*3))];
  const remaining=ELEMENTS.filter(e=>e!==first);
  const second=encounter==='pack'?remaining[Math.min(1,Math.floor(random()*2))]:(encounter==='shieldPack'||encounter==='upperMeadow')?ELEMENTS[Math.min(2,Math.floor(random()*3))]:first;
- const third=trail&&encounter==='upperMeadow'?ELEMENTS[Math.min(2,Math.floor(random()*3))]:first;
  const offspringOrder=[...ELEMENTS];if(encounter==='mother')for(let i=2;i>0;i--){const j=Math.min(i,Math.floor(random()*(i+1)));[offspringOrder[i],offspringOrder[j]]=[offspringOrder[j],offspringOrder[i]];}
- return{eruptionWarnings:[],magma:[],constellation:null,snowman:null,scorchy:null,shroomy:null,torrent:null,fireFriend:false,snaily:false,vineGrab:null,blackFlashBurst:null,blackFlash:{enabled:false,chain:false},alchemizeUsed:false,alchemizedPotion:null,alchemizeAt:0,potionCapacity:3,hazardousVials:false,flameSwing:null,puddle:null,puddleBurst:null,thistle:null,stale:{spellId:null,count:0},cooldowns:{},stellarReady:false,robes:{enabled:false,artisan:false,spells:[]},sphereShatteredAt:null,castingRelics:{sphere:false,calculus:false,stardust:false,clover:false,stardustUsed:false,steadyCasts:0},bog:null,tidalWaves:[],tidalSerial:0,firestorm:null,bestDrawing:null,worstDrawing:null,lotus:false,lotusReady:false,colorful:false,lastElement:null,shaleActive:false,shaleContacts:0,offspringOrder,phase,encounter,time:0,approachAt:ENEMY_APPROACH_DELAY,playerHP:PLAYER_MAX_HP,enemies:encounter==='goblinKing'?[createGoblinKing()]:encounter==='spiderGoblinElite'?[createSpider(1,560),createSpider(2,600),{...enemy(3,'Neutral',600,'goblin'),spawnAt:WEBBED_GOBLIN_SPAWN_AT},{...enemy(4,'Neutral',ENEMY_BACK_X,'goblin'),spawnAt:WEBBED_GOBLIN_SPAWN_AT},{...createSpider(5,ENEMY_BACK_X),spawnAt:WEBBED_SPIDER_SPAWN_AT}]:encounter==='rockWebNest'?[...([560,600,640].map((x,i)=>enemy(i+1,'Neutral',x,'slime',true))),{...createSpider(4,ENEMY_BACK_X),spawnAt:10}]:encounter==='rockSpider'?[enemy(1,'Neutral',SLIME_START_X,'slime',true),{...createSpider(2,ENEMY_BACK_X),spawnAt:6}]:encounter==='upperMeadow'?[enemy(1,first,580),{...enemy(2,second,ENEMY_BACK_X),shield:woodenShield(),spawnAt:2.5},...(trail?[{...enemy(3,third,610),shield:woodenShield(),lane:1 as const}]:[])]:encounter==='mother'?[enemy(1,first,580,'mother')]:encounter==='shieldPack'?[{...enemy(1,first,580),shield:woodenShield()},{...enemy(2,second,ENEMY_BACK_X),shield:woodenShield()},{...enemy(3,'Neutral',ENEMY_BACK_X,'slime',true),spawnAt:5}]:encounter==='pack'?[enemy(1,first,580),{...enemy(2,second,ENEMY_BACK_X),spawnAt:trail?4.5:0}]:encounter==='elite'?[enemy(1,'Neutral',580,'goblin'),...(trail?[{...enemy(2,first,ENEMY_BACK_X),spawnAt:2}]:[])]:encounter==='rock'?[enemy(1,'Neutral',SLIME_START_X,'slime',true),...(trail?[{...enemy(2,'Neutral',ENEMY_BACK_X,'slime',true),spawnAt:3}]:[])]:[enemy(1,first,SLIME_START_X)],playerHurtUntil:0,playerHits:0,casts:0,projectile:null,potions:{heal:1,freeze:1,ink:1},bottledSpells:[],rejectionUntil:0,furyReady:false,freezeUntil:0,unlimitedUntil:0,potionFlights:[],potionSerial:0,upgrades:{},midnightStone:false,damageBonus:1,pushBonus:1,firstHitPush:0,difficulty:1,crowdSlowPerEnemy:.05,motherSplit:null,chronosFields:[],chronosPulse:null,amulets:{sun:false,moon:false,twilight:false}};
+ return{eruptionWarnings:[],magma:[],constellation:null,snowman:null,scorchy:null,shroomy:null,torrent:null,fireFriend:false,snaily:false,vineGrab:null,blackFlashBurst:null,blackFlash:{enabled:false,chain:false},alchemizeUsed:false,alchemizedPotion:null,alchemizeAt:0,potionCapacity:3,hazardousVials:false,flameSwing:null,puddle:null,puddleBurst:null,thistle:null,stale:{spellId:null,count:0},cooldowns:{},stellarReady:false,robes:{enabled:false,artisan:false,spells:[]},sphereShatteredAt:null,castingRelics:{sphere:false,calculus:false,stardust:false,clover:false,stardustUsed:false,steadyCasts:0},bog:null,tidalWaves:[],tidalSerial:0,firestorm:null,bestDrawing:null,worstDrawing:null,lotus:false,lotusReady:false,colorful:false,lastElement:null,shaleActive:false,shaleContacts:0,offspringOrder,phase,encounter,time:0,approachAt:ENEMY_APPROACH_DELAY,playerHP:PLAYER_MAX_HP,enemies:encounter==='goblinKing'?[createGoblinKing()]:encounter==='spiderGoblinElite'?[createSpider(1,560),createSpider(2,600),{...enemy(3,'Neutral',600,'goblin'),spawnAt:WEBBED_GOBLIN_SPAWN_AT},{...enemy(4,'Neutral',ENEMY_BACK_X,'goblin'),spawnAt:WEBBED_GOBLIN_SPAWN_AT},{...createSpider(5,ENEMY_BACK_X),spawnAt:WEBBED_SPIDER_SPAWN_AT}]:encounter==='rockWebNest'?[...([560,600,640].map((x,i)=>enemy(i+1,'Neutral',x,'slime',true))),{...createSpider(4,ENEMY_BACK_X),spawnAt:10}]:encounter==='rockSpider'?[enemy(1,'Neutral',SLIME_START_X,'slime',true),{...createSpider(2,ENEMY_BACK_X),spawnAt:6}]:encounter==='upperMeadow'?[enemy(1,first,580),{...enemy(2,second,ENEMY_BACK_X),shield:woodenShield(),spawnAt:5},{...createSpider(3,ENEMY_BACK_X),spawnAt:12,lane:1 as const}]:encounter==='mother'?[enemy(1,first,580,'mother')]:encounter==='shieldPack'?[{...enemy(1,first,580),shield:woodenShield()},{...enemy(2,second,ENEMY_BACK_X),shield:woodenShield()},{...enemy(3,'Neutral',ENEMY_BACK_X,'slime',true),spawnAt:5}]:encounter==='pack'?[enemy(1,first,580),{...enemy(2,second,ENEMY_BACK_X),spawnAt:trail?4.5:0}]:encounter==='elite'?[enemy(1,'Neutral',580,'goblin'),...(trail?[{...enemy(2,first,ENEMY_BACK_X),spawnAt:2}]:[])]:encounter==='rock'?[enemy(1,'Neutral',SLIME_START_X,'slime',true),...(trail?[{...enemy(2,'Neutral',ENEMY_BACK_X,'slime',true),spawnAt:3}]:[])]:[enemy(1,first,SLIME_START_X)],playerHurtUntil:0,playerHits:0,casts:0,projectile:null,potions:{heal:1,freeze:1,ink:1},bottledSpells:[],rejectionUntil:0,furyReady:false,freezeUntil:0,unlimitedUntil:0,potionFlights:[],potionSerial:0,upgrades:{},midnightStone:false,damageBonus:1,pushBonus:1,firstHitPush:0,difficulty:1,crowdSlowPerEnemy:.05,motherSplit:null,chronosFields:[],chronosPulse:null,amulets:{sun:false,moon:false,twilight:false}};
 }
 export function presentEnemies(state:Battle){return state.kingRetreat?[]:state.enemies.filter(e=>e.hp>0&&e.spawnAt<=state.time+1e-9);}
 export function nearestEnemy(state:Battle){return presentEnemies(state).sort((a,b)=>a.x-b.x||a.id-b.id)[0];}
@@ -226,7 +225,7 @@ function stormRain(state:Battle,time:number):Battle{
    const boostedDamage=damage*(1+portion.midnightBonus);
    const shield=igniteShield(oldShield,'Fire',portion.quality,tick),ignited=shield!==oldShield;
    const damageResult=enemyDamage(e,boostedDamage,true),{hp}=damageResult;
-   return{...e,...damageResult,shield:shield??e.shield,hurtUntil:time+.15,push:hp===0||ignited?null:e.push,attackAt:hp===0||ignited?null:e.attackAt};
+   return{...e,...damageResult,shield:shield??e.shield,hurtUntil:time+.15,push:hp===0||ignited&&!activeContactPush(e,time)?null:e.push,attackAt:hp===0||ignited?null:e.attackAt};
   });
   nextTick+=FIRESTORM_TICK_SECONDS;
  }
@@ -321,7 +320,10 @@ export function prepareRelicCast(state:Battle,quality:number,id:SpellId,rawQuali
  const add=state.robes.enabled&&rawQuality>=80&&!state.robes.spells.includes(id);
  return {...state,stellarReady:false,castingRelics:{...state.castingRelics,steadyCasts:cloverReady(state)||quality<60?0:state.castingRelics.steadyCasts+1},robes:{...state.robes,spells:add?[...state.robes.spells,id]:state.robes.spells}};
 }
+/** A hit on Filadora starts recoil that cannot be replaced by subsequent spell pushes. */
+function activeContactPush(enemy:Enemy,time:number){return !!enemy.push?.contact&&time<enemy.push.ends;}
 function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION,source:'spell'|'contact'|'other'='other'):Push|null{
+ if(source!=='contact'&&activeContactPush(enemy,state.time))return enemy.push;
  const orders=enemy.kingOrders;
  if(kingAppleFalling(orders,state.time))return enemy.push;
  const defending=kingDefending(enemy);
@@ -329,7 +331,7 @@ function enemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_D
  const reduction=guarded?kingGuardedKnockbackReduction(orders):kingStandardKnockbackReduction(enemy);
  const multiplier=(100-reduction)/100*(defending&&source==='contact'?.5:kingCharging(enemy)?1.35:1);
  if(multiplier===0)return enemy.push;
- return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+roundKnockback(distance*multiplier)),started:state.time,ends:state.time+duration,...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
+ return {from:enemy.x,to:Math.min(ENEMY_BACK_X,enemy.x+roundKnockback(distance*multiplier)),started:state.time,ends:state.time+duration,...(source==='contact'?{contact:true as const}:{}),...(guarded&&source==='spell'&&distance>0?{guarded:true as const}:{})};
 }
 
 function spellEnemyKnockback(state:Battle,enemy:Enemy,distance:number,duration=PUSH_DURATION):Push|null{
@@ -447,7 +449,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
   if(hp<=0&&spellId==='puddleGuard')push=null;
   else if(spellId!=='ender'&&spellId!=='thistleBush'){
    if(shieldBurning){
-    if(spellId!=='flameBlade')push=null;
+    if(spellId!=='flameBlade'&&!activeContactPush(e,state.time))push=null;
    }else if(!rockyFaint){
     const distance=rawSpellKnockback(q,spellId,casting.pushBonus*knockbackMultiplier*blackFlashPush(flash.multiplier)*(moon&&spellId==='water'?1.15:1),e.element,e.rocky,e.shield,state.time,level);
     push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);

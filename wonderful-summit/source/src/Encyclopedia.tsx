@@ -68,7 +68,7 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
      {spellElement&&<p className="journal-entry-kind journal-spell-kind">{entry.rarity}<ElementIcon element={spellElement}/></p>}
      <div className={`journal-art ${known?(entry.chapter==='spells'?spellRarityClass(entry.rarity as import('./rarity').SpellRarity):rarityClass(entry.rarity)):''}`} style={{color:known?inkColor(entry):undefined}}>{known?<EntryArt entry={entry}/>:<span className="journal-question" aria-hidden="true">?</span>}</div>
      <h2 className="journal-entry-title" tabIndex={-1} style={{color:known&&entry.chapter==='spells'?inkColor(entry):undefined}}>{known?entry.name:'???'}</h2>
-     {!spellElement&&<p className="journal-entry-kind">{known?(entry.monster?entry.monster.group:entry.rarity):'Undiscovered'}</p>}
+     {!spellElement&&!entry.monster&&<p className="journal-entry-kind">{known?entry.rarity:'Undiscovered'}</p>}
      {known?<><EncyclopediaEntryNotes entry={entry}/>{entry.tips&&<section className="journal-notes"><h3>Tips for casting</h3><p>{entry.tips}</p><p>Keep the overall shape and proportions. Any size or position works, and stroke order does not matter. Hold Cast for {entry.castSeconds} {entry.castSeconds===1?'second':'seconds'} to release your spell.</p></section>}{entry.lore&&<blockquote className="journal-lore">{entry.lore}</blockquote>}</>:<p className="journal-undiscovered">Collect this {chapter==='spells'?'spell':chapter==='relics'?'relic':'potion'} on your journey to reveal its journal entry.</p>}
     </article>:<>
      <div className="journal-chapter-heading"><h2>{TITLES[chapter]}</h2><span>{revealed} / {entries.length} revealed</span></div>

@@ -87,7 +87,7 @@ test('elite relic collects independently once and all pickups resolve before con
  for(const wrongScreen of ['map','battle','defeat'] as const){const wrong={...r,screen:wrongScreen};assert.deepEqual(claimGold(wrong),wrong);assert.deepEqual(claimPotion(wrong),wrong);assert.deepEqual(claimRelic(wrong),wrong);}
 });
 
-test('Act I encounters stagger reinforcements and Upper Meadow begins with a shielded slime',()=>{
+test('Act I encounters stagger reinforcements',()=>{
  const run={...start(),node:1};let b=battleForRun(run,rng);
  const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,4.5);assert.equal(presentEnemies(b).length,1);
  for(let i=0;i<449;i++)b=stepBattle(b,.01);
@@ -104,8 +104,12 @@ test('Act I encounters stagger reinforcements and Upper Meadow begins with a shi
   for(let i=0;i<at*100-1;i++)battle=stepBattle(battle,.01);
   assert.equal(presentEnemies(battle).length,1);battle=stepBattle(battle,.01);assert.equal(presentEnemies(battle).length,2);
  }
- const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,2);assert.equal(final.approachAt,2);
- assert.deepEqual(final.enemies.map(e=>[e.spawnAt,!!e.shield]),[[0,false],[2.5,true],[0,true]]);
+ let final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,2);
+ assert.deepEqual(final.enemies.map(e=>[e.kind,e.spawnAt,!!e.shield,e.hp]),[['slime',0,false,120],['slime',5,true,120],['spider',12,false,100]]);
+ for(let i=0;i<499;i++)final=stepBattle(final,.01);
+ assert.equal(presentEnemies(final).length,1);final=stepBattle(final,.01);assert.equal(presentEnemies(final).length,2);
+ for(let i=0;i<699;i++)final=stepBattle(final,.01);
+ assert.equal(presentEnemies(final).length,2);final=stepBattle(final,.01);assert.equal(presentEnemies(final).length,3);
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
  let b=battleForRun({...start(),node:1},rng);

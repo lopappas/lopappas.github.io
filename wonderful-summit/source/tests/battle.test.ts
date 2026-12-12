@@ -28,6 +28,22 @@ test('slime has 120 health and contact attack warns before damage with cooldown'
  s=advance(s,1.4);assert.equal(s.playerHP,63);
  s=advance(s,.6);assert.equal(s.playerHP,63);s=advance(s,9);assert.equal(s.playerHP,56);
 });
+test('spell impacts cannot shorten or restart contact recoil, and normal spell knockback resumes after it',()=>{
+ let b=firstEnemy(newBattle('active'),{x:CONTACT_X,attackAt:0});b=stepBattle(b,.01);
+ const recoil=b.enemies[0].push!;assert.equal(recoil.contact,true);assert.equal(b.playerHP,63);
+ const mid=advance(b,.05);const hit=hitWithSpell(mid,50,'fire');assert.ok(hit.enemies[0].hp<mid.enemies[0].hp);assert.deepEqual(hit.enemies[0].push,recoil);
+ const second=hitWithSpell(hit,80,'wave');assert.deepEqual(second.enemies[0].push,recoil);
+ const done=advance(second,.23);assert.equal(done.enemies[0].x,recoil.to);assert.equal(done.enemies[0].push,null);
+ const later=hitWithSpell(done,60,'water');assert.ok(later.enemies[0].push);assert.equal(later.enemies[0].push!.contact,undefined);
+});
+test('igniting a wooden shield cannot cancel recoil from a player hit',()=>{
+ let b=firstEnemy(newBattle('active','shieldPack'),{x:CONTACT_X,attackAt:0});
+ b={...b,enemies:b.enemies.slice(0,1)};b=stepBattle(b,.01);
+ const recoil=b.enemies[0].push!;assert.equal(recoil.contact,true);
+ const mid=advance(b,.05),hit=hitWithSpell(mid,80,'fire');
+ assert.ok(hit.enemies[0].shield!.burnUntil>hit.time);assert.deepEqual(hit.enemies[0].push,recoil);
+ const done=advance(hit,.23);assert.equal(done.enemies[0].x,recoil.to);assert.equal(done.enemies[0].push,null);
+});
 test('quality improves damage and smooth knockback while interrupting attacks',()=>{
  const s=firstEnemy(newBattle('active'),{x:CONTACT_X,attackAt:.2});const rough=hitWithSpell(s,50),good=hitWithSpell(s,100);
  assert.ok(good.enemies[0].hp<rough.enemies[0].hp);assert.ok(good.enemies[0].push!.to>rough.enemies[0].push!.to);assert.equal(good.enemies[0].x,s.enemies[0].x);assert.equal(good.enemies[0].attackAt,null);assert.equal(advance(good,1).playerHP,70);

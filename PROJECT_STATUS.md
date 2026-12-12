@@ -11,6 +11,8 @@ Updated: 2026-12-12
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.93-alpha: Upper Meadow now starts with one elemental slime, adds a shielded slime at 5s and a spider at 12s. Compendium tabs have bottom spacing and monster detail pages omit group subtitles. Victory and defeat screens show the run spellbook as tappable elemental sigils below relics, without summary counters. Spell knockback preserves active contact recoil, including shield ignition. All 852 tests and production build passed; browser verification remains outstanding.
+
 Version 0.5.92-alpha: Twin Thicket reinforcement at 4.5s; Goblin Lookout adds a random elemental slime at 2s; Upper Meadow adds a starting shielded slime; Rocky Clearing adds a second rocky slime at 3s. Goblin King first command at 8s, Heal interval 15s, Defense damage reduction 30%, Empowerment grants 50 armor after a 5s windup. All 849 tests and production build passed; browser verification remains outstanding.
 
 Version 0.5.91-alpha: Goblin King first command starts at 5 seconds. Heal and Empowerment command intervals are 13 and 15 seconds; Heal restores up to 125 HP. Defense reduces incoming spell damage by 35% and speed by 45%; base knockback received is 100%. Heart Rock trace is 20% larger; Compendium lists seven monsters without separate boss-minion entries. All 849 tests and production build passed via GitHub Actions. Visual verification remains outstanding.
