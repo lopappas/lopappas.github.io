@@ -18,7 +18,7 @@ test('Midnight glow levels correspond to the current drawing ink expenditure',()
 test('Midnight multiplies final direct damage without changing burns or knockback',()=>{
  for(const element of ['Fire','Water','Nature','Neutral'] as const)for(const quality of [48,60,80])for(const rocky of [false,true])for(const [ink,bonus] of [[0,.03],[19,.03],[20,.05],[30,.07],[35,.10],[40,.15],[45,.20],[55,.20]]){
   const b=newBattle('active','shieldPack');b.damageBonus=1.15;b.upgrades.fire=1;b.amulets.sun=true;b.enemies[0]={...b.enemies[0],element,rocky,hp:10000,maxHP:10000};
-  const expected=Math.round(1e6*spellDamage(b.enemies[0],quality,'fire',b.damageBonus*(quality>=60?1.15:1),1)*2*(1+bonus))/1e6;
+  const expected=Math.round(1e6*spellDamage(b.enemies[0],quality,'fire',b.damageBonus*(quality>=60?1.1:1),1)*2*(1+bonus))/1e6;
   const plain=hitWithSpell(b,quality,'fire',1,()=>0,2,ink);b.midnightStone=true;const stone=hitWithSpell(b,quality,'fire',1,()=>0,2,ink);assert.ok(Math.abs(10000-stone.enemies[0].hp-expected)<1e-8);assert.deepEqual(stone.enemies[0].burn,plain.enemies[0].burn);assert.deepEqual(stone.enemies[0].push,plain.enemies[0].push);
  }
 });

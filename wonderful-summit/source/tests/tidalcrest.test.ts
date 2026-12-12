@@ -82,7 +82,7 @@ test('Fury, Lotus, Colorful Rock, Moon Amulet, upgrades and Midnight are snapsho
  b=launchSpell(b,60,'#fff','tidalcrest',50);assert.equal(b.furyReady,false);assert.equal(b.lotusReady,false);assert.equal(b.lastElement,'Water');assert.equal(b.tidalWaves[0].damageMultiplier,multiplier);
  b.damageBonus=1;b.pushBonus=1;b.upgrades={};b.midnightStone=false;b.amulets.moon=false;
  b=advance(b,.9);
- for(let i=0;i<3;i++)assert.equal(b.enemies[i].hp,enemies[i].hp-Math.round(spellDamage(enemies[i],60,'tidalcrest',1.15*1.15,1)*multiplier*1.20));
+ for(let i=0;i<3;i++)assert.equal(b.enemies[i].hp,enemies[i].hp-Math.round(spellDamage(enemies[i],60,'tidalcrest',1.15*1.1,1)*multiplier*1.20));
  assert.equal(b.casts,1);
 });
 test('a bottled Tidalcrest starts from the player on impact and preserves Fury for the next drawn cast',()=>{

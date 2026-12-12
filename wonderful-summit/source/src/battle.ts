@@ -88,7 +88,6 @@ export function presentEnemies(state:Battle){return state.kingRetreat?[]:state.e
 export function nearestEnemy(state:Battle){return presentEnemies(state).sort((a,b)=>a.x-b.x||a.id-b.id)[0];}
 export function spellTarget(state:Battle,id?:SpellId){
  if(id==='toxicTwig')return presentEnemies(state).filter(e=>!e.toxicTwig?.length).sort((a,b)=>b.hp-a.hp||a.x-b.x||a.id-b.id)[0];
- if(id==='sneakyVine')return presentEnemies(state).sort((a,b)=>b.x-a.x||a.id-b.id)[0];
  return nearestEnemy(state);
 }
 export function targetedEnemy(state:Battle){return presentEnemies(state).find(e=>e.id===state.projectile?.targetId)??nearestEnemy(state);}
@@ -129,11 +128,11 @@ export function rawSpellKnockback(quality:number,spellId:SpellId,pushBonus=1,tar
  const adjustedBase=closeRange||guardian?base:base*RANGED_SPELL_KNOCKBACK_MULTIPLIER;
  return shieldMultiplier*ward*adjustedBase*pushBonus*(spellId==='puddleGuard'&&upgrade>=1?1+PUDDLE_GUARD_UPGRADE_KNOCKBACK:1)*matchup;
 }
-// Rain retains fractional damage so small elemental/rock/shield reductions remain meaningful.
+const ELEMENTAL_AMULET_DAMAGE_MULTIPLIER=1.1;
 export function amuletDamageMultiplier(quality:number,id:SpellId,amulets:Battle['amulets']){
  if(!Number.isFinite(quality)||quality<60)return 1;
  const element=SPELLS.find(s=>s.id===id)!.element;
- return element==='Fire'&&amulets.sun||element==='Water'&&amulets.moon||element==='Nature'&&amulets.twilight?1.15:1;
+ return element==='Fire'&&amulets.sun||element==='Water'&&amulets.moon||element==='Nature'&&amulets.twilight?ELEMENTAL_AMULET_DAMAGE_MULTIPLIER:1;
 }
 function toxicTwigScale(quality:number,upgrade:number){
  return (2.75/150)*spellPower('nature',quality)*(upgrade>=1?1+damageUpgradeBonus('toxicTwig'):1);
@@ -162,10 +161,11 @@ export function firestormTickDamage(target:Pick<Enemy,'element'>&Partial<Pick<En
  if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return 0;
  return Math.round(firestormBaseDamage(upgrade)*damageBonus*multiplier*elementalMatchup('Fire',target.element).damage*rockyDefense(!!target.rocky,quality).damage*shieldProtection(target.shield,time)*kingDamageMultiplier(target)*1000000)/1000000;
 }
+function natureSlowMultiplier(enemy:Pick<Enemy,'element'>){return enemy.element==='Nature'?.5:1;}
 export function bogSlow(state:Battle,e:Enemy,time:number){
  const bog=state.bog;if(!bog||time<bog.arrives||time>=bog.portions.at(-1)!.until)return 0;
- const portion=bog.portions.find(p=>p.until>time);if(!portion||elementalMatchup('Nature',e.element).immuneEffects||rockyDefense(e.rocky,portion.quality).immuneEffects)return 0;
- return bogEffect(portion.quality,portion.upgrade).slow;
+ const portion=bog.portions.find(p=>p.until>time);if(!portion||rockyDefense(e.rocky,portion.quality).immuneEffects)return 0;
+ return bogEffect(portion.quality,portion.upgrade).slow*natureSlowMultiplier(e);
 }
 const MAX_SPELL_SLOW=.75;
 // Distinct spells slow remaining movement speed. Recasts of one spell use its strongest active effect.
@@ -174,24 +174,25 @@ export function spellSlow(state:Battle,e:Enemy,time:number){
  const bramble=e.leafSlows.reduce((strongest,leaf)=>leaf.until>time?Math.max(strongest,leaf.amount):strongest,0);
  const chronos=time<e.chronosSlowUntil||time<e.slowUntil&&e.leafSlows.length===0?.55:0;
  let slow=bogSlow(state,e,time);
- slow+=(1-slow)*bramble;
+ const natureMultiplier=natureSlowMultiplier(e);
+ slow+=(1-slow)*bramble*natureMultiplier;
  slow+=(1-slow)*chronos;
  // Snaily still adds five points once to regular slows, and two spores retain their per-stack bonus.
  if(slow>0&&state.snaily)slow=Math.min(1,slow+.05);
  const sporeSlow=e.spores?.reduce((total,spore)=>
   spore.ticks>0&&spore.nextTick+spore.ticks-1>time+1e-9?total+(spore.slow??shroomySporeSlow()):total,0)??0;
- slow+=(1-slow)*sporeSlow;
+ slow+=(1-slow)*sporeSlow*natureMultiplier;
  const magmaSlow=state.magma.reduce((strongest,pool)=>
   pool.started<=time&&time<pool.until&&magmaContains(pool,e.x,enemyY(e.id,state.encounter,e.lane))?Math.max(strongest,pool.slow):strongest,0);
  slow+=(1-slow)*magmaSlow;
  const thistle=state.thistle;
  if(thistle&&time>=thistle.started&&e.x>=CONTACT_X&&e.x<=CONTACT_X+thistle.range){
-  slow+=(1-slow)*thistleSlow(thistle.cast.bonuses.upgrade);
+  slow+=(1-slow)*thistleSlow(thistle.cast.bonuses.upgrade)*natureMultiplier;
  }
- return Math.min(MAX_SPELL_SLOW,slow)*(e.element==='Nature'?.5:1);
+ return Math.min(MAX_SPELL_SLOW,slow);
 }
 export function bogTickDamage(e:Pick<Enemy,'element'>&Partial<Pick<Enemy,'rocky'|'shield'|'kingOrders'>>,q:number,upgrade=0,bonus=1,multiplier=1,midnight=0,time=0,twilight=false){
- return Math.round(bogEffect(q,upgrade).damage*bonus*multiplier*(1+midnight)*(twilight&&q>=60?1.15:1)*elementalMatchup('Nature',e.element).damage*rockyDefense(!!e.rocky,q).damage*shieldProtection(e.shield,time)*kingDamageMultiplier(e)*1e6)/1e6;
+ return Math.round(bogEffect(q,upgrade).damage*bonus*multiplier*(1+midnight)*(twilight&&q>=60?ELEMENTAL_AMULET_DAMAGE_MULTIPLIER:1)*elementalMatchup('Nature',e.element).damage*rockyDefense(!!e.rocky,q).damage*shieldProtection(e.shield,time)*kingDamageMultiplier(e)*1e6)/1e6;
 }
 function bogRain(state:Battle,time:number):Battle{
  const bog=state.bog;if(!bog)return state;
@@ -432,7 +433,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
  }
  const flash=blackFlashMultiplier===undefined?rollBlackFlash(state,spellId,quality,random,target.x):{state,multiplier:blackFlashMultiplier};state=flash.state;
  const q=Math.max(0,Math.min(100,quality)),element=SPELLS.find(s=>s.id===spellId)!.element;
- const immuneEffects=elementalMatchup(element,target.element).immuneEffects||rockyDefense(target.rocky,q).immuneEffects;
+ const brambleSlows=spellId==='leaf'&&!rockyDefense(target.rocky,q).immuneEffects&&!kingDefending(target);
  const casting=bonuses??{damageBonus:state.damageBonus,pushBonus:state.pushBonus,upgrade:state.upgrades[spellId]??0,midnightStone:state.midnightStone,moon:state.amulets.moon};
  const steady=q>=60,moon=steady&&element==='Water'&&casting.moon,twilight=steady&&element==='Nature'&&state.amulets.twilight;
  const rooted=twilight&&spellId==='nature'&&!rockyDefense(target.rocky,q).immuneEffects&&random()<.5;
@@ -455,7 +456,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
     push=spellId==='flameBlade'?extendEnemyKnockback(state,e,distance):spellEnemyKnockback(state,e,distance,spellId==='sneakyVine'?.9:PUSH_DURATION);
    }
   }
-  return{...e,shield,...damageResult,push,attackAt:kingDefending(e)||spellId==='ender'||spellId==='thistleBush'||!shieldBurning&&rockyFaint?e.attackAt:null,hurtUntil:state.time+.25,leafSlows:spellId==='leaf'&&!immuneEffects&&!kingDefending(e)?[...e.leafSlows.filter(f=>f.until>state.time),{until:state.time+brambleEffect(q,level).duration,amount:brambleEffect(q,level).amount}]:e.leafSlows,slowUntil:spellId==='leaf'&&!immuneEffects&&!kingDefending(e)?Math.max(e.slowUntil,state.time+brambleEffect(q,level).duration):e.slowUntil,rootUntil:rooted?state.time+twilightRootDuration(e):e.rootUntil,burn:burnTick>0?{quality:burnTick>=(e.burn?.damage??0)?q:e.burn?.quality??q,damage:Math.max(e.burn?.damage??0,burnTick),nextTick:state.time+1,ticks:3}:e.burn};
+  return{...e,shield,...damageResult,push,attackAt:kingDefending(e)||spellId==='ender'||spellId==='thistleBush'||!shieldBurning&&rockyFaint?e.attackAt:null,hurtUntil:state.time+.25,leafSlows:brambleSlows?[...e.leafSlows.filter(f=>f.until>state.time),{until:state.time+brambleEffect(q,level).duration,amount:brambleEffect(q,level).amount}]:e.leafSlows,slowUntil:brambleSlows?Math.max(e.slowUntil,state.time+brambleEffect(q,level).duration):e.slowUntil,rootUntil:rooted?state.time+twilightRootDuration(e):e.rootUntil,burn:burnTick>0?{quality:burnTick>=(e.burn?.damage??0)?q:e.burn?.quality??q,damage:Math.max(e.burn?.damage??0,burnTick),nextTick:state.time+1,ticks:3}:e.burn};
  });
  return resolveBattleOutcome({...state,enemies,casts:state.casts+1,vineGrab:spellId==='sneakyVine'&&(target.kingOrders?.holdUntil??0)<=state.time?{targetId:target.id,x:target.x,y:enemyArtY(target,state.encounter)-12,started:state.time}:state.vineGrab});
 }
@@ -469,7 +470,7 @@ function resolveBattleOutcome(state:Battle):Battle{
    state.time+KING_DEATH_FALL_SECONDS+.2;
   return {
    ...state,kingRetreat:{startedAt:state.time,victoryAt},
-   projectile:null,tidalWaves:[],torrent:null,potionFlights:[],snowman:null,scorchy:null,shroomy:null,vineGrab:null,
+   projectile:null,tidalWaves:[],torrent:null,potionFlights:[],vineGrab:null,
   };
  }
  let next=state;
@@ -488,7 +489,7 @@ function resolveBattleOutcome(state:Battle):Battle{
   });
   next={...next,motherSplit:{...split,spawned:true},enemies:[...next.enemies,...children]};
  }
- if(next.enemies.every(e=>e.hp<=0)&&(!next.motherSplit||next.motherSplit.spawned))return{...next,phase:'victory',projectile:null,tidalWaves:[],torrent:null,snowman:null,scorchy:null,shroomy:null};
+ if(next.enemies.every(e=>e.hp<=0)&&(!next.motherSplit||next.motherSplit.spawned))return{...next,phase:'victory',projectile:null,tidalWaves:[],torrent:null};
  return next;
 }
 export const SPELL_COOLDOWNS:Partial<Record<SpellId,number>>={snowman:GUARDIAN_COOLDOWN,scorchy:GUARDIAN_COOLDOWN,shroomy:GUARDIAN_COOLDOWN,torrent:12,sneakyVine:12,chronos:30,carve:CARVE_COOLDOWN,firestorm:12,eruption:15,bog:15,tidalcrest:12,puddleGuard:10,thistleBush:12,flameBlade:8};

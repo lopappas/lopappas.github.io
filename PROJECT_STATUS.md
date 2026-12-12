@@ -11,6 +11,8 @@ Updated: 2026-12-12
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.96-alpha: Drudge Bog deals 2.3/3 damage per tick and slows three percentage points more across all grades. Nature enemies take half-strength Nature spell slows before stacking. Surviving guardians remain visible at victory. Matching elemental amulet damage bonuses are 10%, and Sneaky Vine targets the nearest present enemy. All 856 tests passed across the suite and release check, and the production build passed. Browser verification remains outstanding.
+
 Version 0.5.95-alpha: Both ending collections have small parchment-colored headings. Overflowing spell galleries automatically scroll back and forth at 20 px/s after five seconds; manual input postpones scrolling, reduced motion disables it, and timers stop when hidden or unmounted. All eight focused gallery and version tests and the production build passed in GitHub Actions run 48913988495; physical-device verification remains outstanding.
 
 Version 0.5.94-alpha: Victory/defeat spell cards are shuffled once per ending screen and displayed in a single sideways-scrolling gallery, 20% larger. Firestorm and Puddle Guard trace sizes change by +25% and −10% respectively, including Practice demonstrations. Compendium tab margin is removed and its divider is 3px. The full test suite and production build passed in GitHub Actions run 48912291155; physical-device visual verification remains outstanding.

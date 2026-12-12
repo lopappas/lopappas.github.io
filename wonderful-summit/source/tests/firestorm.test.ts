@@ -60,7 +60,7 @@ test('rain ignites wooden shields on first contact for any Firestorm grade and e
 test('Firestorm has no impact, knockback, generic attack interruption or Sun burn; Midnight preserves fractional damage',()=>{
  let b=setup();b.midnightStone=true;b.amulets={sun:true,moon:true,twilight:true};b.enemies[0].attackAt=50;
  b=launchSpell(b,100,'#f0a068','firestorm',100);assert.equal(b.enemies[0].hp,10000);assert.equal(b.enemies[0].attackAt,50);
- b=advance(b,2.5);assert.equal(b.enemies[0].hp,9995.86);assert.equal(b.enemies[0].attackAt,50);assert.equal(b.enemies[0].burn,null);assert.equal(b.enemies[0].push,null);assert.equal(b.enemies[0].rootUntil,0);
+ b=advance(b,2.5);assert.equal(b.enemies[0].hp,9996.04);assert.equal(b.enemies[0].attackAt,50);assert.equal(b.enemies[0].burn,null);assert.equal(b.enemies[0].push,null);assert.equal(b.enemies[0].rootUntil,0);
  for(const q of [45,60,70,100]){assert.equal(spellDamage({element:'Neutral'},q,'firestorm',99,1),0);assert.equal(spellKnockback(q,'firestorm',99),0);}
 });
 test('damage multipliers and upgrade are snapshotted for the entire cast, consuming Fury and Lotus once',()=>{

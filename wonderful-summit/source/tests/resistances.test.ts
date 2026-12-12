@@ -33,9 +33,9 @@ test('direct spells respect the complete elemental damage and knockback matrix, 
 test('same-element Fire takes reduced burn, Nature resists leaf slows',()=>{
  for(const [id,element] of [['bolt','Fire'],['leaf','Nature']] as const){
   const b=newBattle('active');b.enemies[0]={...b.enemies[0],element,hp:1000,maxHP:1000};
-  let hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,id==='bolt'?4.05:undefined);assert.equal(hit.enemies[0].slowUntil,0);
+  let hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,id==='bolt'?4.05:undefined);assert.equal(hit.enemies[0].slowUntil,id==='leaf'?8:0);
   b.enemies[0]={...b.enemies[0],burn:{damage:7,nextTick:1,ticks:2},slowUntil:2};
-  hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,7);assert.equal(hit.enemies[0].burn?.ticks,id==='bolt'?3:2);assert.equal(hit.enemies[0].slowUntil,2);
+  hit=hitWithSpell(b,100,id);assert.equal(hit.enemies[0].burn?.damage,7);assert.equal(hit.enemies[0].burn?.ticks,id==='bolt'?3:2);assert.equal(hit.enemies[0].slowUntil,id==='leaf'?8:2);
  }
  assert.equal(burnDamage(100,'Fire'),4.05);assert.equal(burnDamage(100,'Water'),4.05);assert.equal(burnDamage(100,'Nature'),7.02);assert.equal(burnDamage(100,'Neutral'),5.3999999999999995);
  const b=newBattle('active');b.enemies[0]={...b.enemies[0],element:'Fire'};
@@ -92,11 +92,16 @@ test('goblin knockback resistance turns off only during the rush',()=>{
  }
 });
 
-test('Nature slows are halved after multiplicative stacking and the cap',()=>{
+test('Nature enemies halve each Nature slow before compounding, and Chronos keeps its full slow',()=>{
  const battle=newBattle('active','slime',()=>0);
  const enemy={...battle.enemies[0],x:350,leafSlows:[{until:2,amount:.4}]};
  assert.equal(spellSlow({...battle,snaily:true},enemy,0),.45);
- assert.equal(spellSlow({...battle,snaily:true},{...enemy,element:'Nature'},0),.225);
+ assert.equal(spellSlow({...battle,snaily:true},{...enemy,element:'Nature'},0),.25);
+ const bog=launchSpell(battle,80,'#000','bog');
+ const nature={...enemy,element:'Nature' as const,chronosSlowUntil:5,leafSlows:[{until:5,amount:.4}]};
+ assert.ok(Math.abs(spellSlow(bog,nature,2)-(1-.81*.8*.45))<1e-9);
+ const leaf=hitWithSpell({...battle,enemies:[nature]},100,'leaf');
+ assert.equal(leaf.enemies[0].leafSlows.length,2);
  const thistles=launchSpell(battle,80,'#000','thistleBush');
  assert.equal(spellSlow(thistles,{...enemy,leafSlows:[],element:'Nature'},0),.1);
 });

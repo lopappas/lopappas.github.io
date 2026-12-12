@@ -148,7 +148,7 @@ test('Scorchy inherits half of the Fire-specific amulet bonus and upgrades like 
  field.upgrades.scorchy=1;
  const battle=advance(summon(field),.29);
  assert.equal(battle.scorchy?.hp,120);
- assert.equal(battle.enemies[0].hp,120-21.285);
+ assert.equal(battle.enemies[0].hp,120-20.79);
  assert.deepEqual(spellUpgradePreview('scorchy')?.guardianHealth,{current:75,next:90});
 });
 
@@ -208,5 +208,24 @@ test('defeated Scorchy falls, rolls for 1.2 seconds, then deals two fireballs of
   assert.deepEqual(later.enemies.map(enemy=>enemy.hp),expected);
   assert.deepEqual(guardianAttackCues(blast,later),[]);
   assert.equal(later.scorchyDeaths?.length,0);
+ }
+});
+
+test('surviving guardians remain on the field at regular victory and through the Goblin King retreat',()=>{
+ for(const encounter of ['slime','goblinKing'] as const){
+  let battle=newBattle('active',encounter);
+  for(const id of ['snowman','scorchy','shroomy'] as const){
+   battle=launchSpell(battle,80,'#fff',id);
+   assert.ok(battle[id]);
+  }
+  battle.enemies[0].hp=1;
+  const before=battle;
+  battle=launchSpell(battle,100,'#fff','sneakyVine',0,()=>.99);
+  if(encounter==='goblinKing'){
+   assert.ok(battle.kingRetreat);
+   battle=advance(battle,3);
+  }
+  assert.equal(battle.phase,'victory');
+  for(const id of ['snowman','scorchy','shroomy'] as const)assert.equal(battle[id],before[id]);
  }
 });

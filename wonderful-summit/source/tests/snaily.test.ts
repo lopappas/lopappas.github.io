@@ -26,8 +26,8 @@ test('Bramble Leaf gains five points at every quality and upgrade, without exten
  }
 });
 test('Snaily adds five points once, with distinct slows stacking and movement capped at 75 percent',()=>{
- let b=launchSpell(field(),60,'#fff','bog');b.time=2;const e=b.enemies[0];near(spellSlow(b,e,2),.29);
- b=hitWithSpell(b,100,'leaf');near(spellSlow(b,b.enemies[0],2),.708);
+ let b=launchSpell(field(),60,'#fff','bog');b.time=2;const e=b.enemies[0];near(spellSlow(b,e,2),.32);
+ b=hitWithSpell(b,100,'leaf');near(spellSlow(b,b.enemies[0],2),.7215);
  const capped={...b.enemies[0],leafSlows:[{amount:.99,until:20}],push:null};b={...b,enemies:[capped]};assert.equal(spellSlow(b,capped,2),.75);near(capped.x-stepBattle(b,.1).enemies[0].x,21.6*.25*.1);
 });
 test('upgraded Bramble with Snaily and two upgraded spores compounds to 68.5 percent',()=>{
@@ -44,29 +44,29 @@ test('Bramble, Bog, Thistle and Eruption slow distinct portions of remaining mov
  b=launchSpell(b,80,'#fff','bog');
  b.time=2;
  b=hitWithSpell(b,80,'leaf');
- near(spellSlow(b,b.enemies[0],2),.6425);
+ near(spellSlow(b,b.enemies[0],2),.659);
  b=hitWithSpell(b,60,'leaf');
- near(spellSlow(b,b.enemies[0],2),.6425);
+ near(spellSlow(b,b.enemies[0],2),.659);
  const magma={x:370,impactY:475,started:2,until:9,nextTick:2.5,radiusX:64,radiusY:41,quality:80,damage:2,slow:.15};
  b={...b,magma:[magma,magma]};
- near(spellSlow(b,b.enemies[0],2),.696125);
+ near(spellSlow(b,b.enemies[0],2),.71015);
  const upgradedMagma={...magma,damage:2.5,slow:.18,until:8};
  b={...b,magma:[magma,upgradedMagma]};
- near(spellSlow(b,b.enemies[0],2),.70685);
+ near(spellSlow(b,b.enemies[0],2),.72038);
  // Once the stronger pool expires the original slow is used.
  near(spellSlow({...b,bog:null},{...b.enemies[0],leafSlows:[],slowUntil:0},8),.15);
  b=launchSpell(b,80,'#fff','thistleBush');
  near(spellSlow(b,b.enemies[0],2),.75);
  b=hitWithSpell({...b,upgrades:{thistleBush:1}},80,'thistleBush');
  near(spellSlow(b,b.enemies[0],2),.75);
- assert.equal(spellSlow(b,{...b.enemies[0],element:'Nature',chronosSlowUntil:9},2),.375);
- near(spellSlow(b,{...b.enemies[0],x:600},2),.6425);
- near(spellSlow({...b,magma:[],thistle:null},b.enemies[0],2),.6425);
+ assert.equal(spellSlow(b,{...b.enemies[0],element:'Nature',chronosSlowUntil:9},2),.75);
+ near(spellSlow(b,{...b.enemies[0],x:600},2),.659);
+ near(spellSlow({...b,magma:[],thistle:null},b.enemies[0],2),.659);
 });
 test('Snaily creates no slow on ordinary spells, fizzles or immune targets and preserves king resistance',()=>{
  const b=field();assert.equal(spellSlow(b,b.enemies[0],0),0);
  for(const spell of ['fire','water','nature','leaf'] as const){const hit=hitWithSpell(b,spell==='leaf'?44:80,spell);assert.equal(spellSlow(hit,hit.enemies[0],0),0);}
- for(const [element,rocky] of [['Nature',false],['Neutral',true]] as const){
+ for(const [element,rocky] of [['Neutral',true]] as const){
   const target={...b.enemies[0],element,rocky};const hit=hitWithSpell({...b,enemies:[target]},45,'leaf');assert.equal(spellSlow(hit,hit.enemies[0],0),0);
   const bog=launchSpell({...b,enemies:[target]},45,'#fff','bog');assert.equal(spellSlow(bog,target,2),0);
  }
