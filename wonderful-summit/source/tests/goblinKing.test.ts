@@ -34,11 +34,11 @@ test('Defense reduces damage from spell families and leaves 20% of their knockba
  for(const q of [45,60,80,100]){
   for(const spell of SPELLS){
    const damage=spellDamage(king,q,spell.id),normal=spellDamage({element:'Neutral'},q,spell.id);
-   assert.ok(Math.abs(damage-normal*.65)<=1,`${spell.id} damage at ${q}`);
+   assert.ok(Math.abs(damage-normal*.7)<=1,`${spell.id} damage at ${q}`);
   }
-  for(const id of ['water','fire','nature'] as const)assert.equal(spellDamage(king,q,id),Math.round(spellDamage({element:'Neutral'},q,id)*.65*1e6)/1e6);
-  assert.equal(firestormTickDamage(king,q),Math.round(firestormTickDamage({element:'Neutral'},q)*.65*1e6)/1e6);
-  assert.equal(bogTickDamage(king,q),Math.round(bogTickDamage({element:'Neutral'},q)*.65*1e6)/1e6);
+  for(const id of ['water','fire','nature'] as const)assert.equal(spellDamage(king,q,id),Math.round(spellDamage({element:'Neutral'},q,id)*.7*1e6)/1e6);
+  assert.equal(firestormTickDamage(king,q),Math.round(firestormTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
+  assert.equal(bogTickDamage(king,q),Math.round(bogTickDamage({element:'Neutral'},q)*.7*1e6)/1e6);
   const leaf=hitWithSpell(b,q,'leaf');
   assert.equal(leaf.enemies[0].hp,800-spellDamage(king,q,'leaf'));
   assert.equal(leaf.enemies[0].leafSlows.length,0);
@@ -85,7 +85,7 @@ test('Bolt and Sun burns apply Defense once per tick and retain full-strength sn
   b.enemies[0].kingOrders!.command='defense';
   const hit=hitWithSpell(b,q,id),ordinary=hitWithSpell(normal,q,id),burn=hit.enemies[0].burn!;
   assert.equal(burn.damage,ordinary.enemies[0].burn!.damage,`${id} snapshot at ${q}`);
-  const tick=burn.damage*.65;
+  const tick=burn.damage*.7;
   const after=advance(hit,1);assert.ok(Math.abs(after.enemies[0].hp-(hit.enemies[0].hp-tick))<1e-8,`${id} tick at ${q}`);
  }
 });

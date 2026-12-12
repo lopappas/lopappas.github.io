@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-11
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.92-alpha: Twin Thicket reinforcement at 4.5s; Goblin Lookout adds a random elemental slime at 2s; Upper Meadow adds a starting shielded slime; Rocky Clearing adds a second rocky slime at 3s. Goblin King first command at 8s, Heal interval 15s, Defense damage reduction 30%, Empowerment grants 50 armor after a 5s windup. All 849 tests and production build passed; browser verification remains outstanding.
+
 Version 0.5.91-alpha: Goblin King first command starts at 5 seconds. Heal and Empowerment command intervals are 13 and 15 seconds; Heal restores up to 125 HP. Defense reduces incoming spell damage by 35% and speed by 45%; base knockback received is 100%. Heart Rock trace is 20% larger; Compendium lists seven monsters without separate boss-minion entries. All 849 tests and production build passed via GitHub Actions. Visual verification remains outstanding.
 
 Version 0.5.90-alpha: renamed the Encyclopedia to Compendium and added a Monsters chapter with nine enemy types, grouped by regular monsters, boss minions and bosses. Enemy introductions use only the name and two hops followed by a two-second pause. All 848 tests and production build passed via GitHub Actions; visual verification remains outstanding.

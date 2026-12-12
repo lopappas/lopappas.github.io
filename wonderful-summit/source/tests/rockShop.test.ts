@@ -29,9 +29,9 @@ test('both merchants charge rarity-based spell and relic prices, keep potion pri
   }
  }
 });
-test('new trail encounter spawns one neutral rocky slime with 165 HP and opening grace',()=>{
+test('new trail encounter spawns two neutral rocky slimes with 165 HP and opening grace',()=>{
  const node=ROUTE.findIndex(n=>n.kind==='battle'&&n.encounter==='rock');assert.ok(node>=0);
- const b=battleForRun({...newRun(),node},()=>0);assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].element,'Neutral');assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[0].maxHP,165);assert.equal(b.enemies[0].rocky,true);assert.equal(b.approachAt,2);
+ const b=battleForRun({...newRun(),node},()=>0);assert.equal(b.enemies.length,2);assert.equal(b.enemies[0].element,'Neutral');assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[0].maxHP,165);assert.equal(b.enemies[0].rocky,true);assert.equal(b.approachAt,2);
  for(const spell of SPELLS)assert.equal(spellDamage(b.enemies[0],80,spell.id),spellDamage({element:'Neutral'},80,spell.id));
 });
 test('rocky trait halves Faint direct damage and removes all Faint knockback, even with bonuses, except fixed Eruption push',()=>{

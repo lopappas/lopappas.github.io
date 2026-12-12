@@ -87,22 +87,32 @@ test('elite relic collects independently once and all pickups resolve before con
  for(const wrongScreen of ['map','battle','defeat'] as const){const wrong={...r,screen:wrongScreen};assert.deepEqual(claimGold(wrong),wrong);assert.deepEqual(claimPotion(wrong),wrong);assert.deepEqual(claimRelic(wrong),wrong);}
 });
 
-test('Twin Thicket reveals its second enemy at 2.5 seconds and Upper Meadow uses the same timing',()=>{
+test('Act I encounters stagger reinforcements and Upper Meadow begins with a shielded slime',()=>{
  const run={...start(),node:1};let b=battleForRun(run,rng);
- const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,2.5);assert.equal(presentEnemies(b).length,1);
- for(let i=0;i<249;i++)b=stepBattle(b,.01);
+ const back=b.enemies[1].x;assert.equal(b.enemies[1].spawnAt,4.5);assert.equal(presentEnemies(b).length,1);
+ for(let i=0;i<449;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].x,back);assert.equal(b.enemies[1].clock,0);
- assert.ok(Math.abs(b.enemies[0].x-(580-23*.49))<1e-6); // The first slime moves at full speed.
+ assert.ok(Math.abs(b.enemies[0].x-(580-23*2.49))<1e-6);
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,2);assert.equal(b.enemies[1].x,back);
  const moving=stepBattle(b,.02);assert.ok(Math.abs(back-moving.enemies[1].x-23*.95*.02)<1e-6);
- const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,1);assert.equal(final.approachAt,2);assert.equal(final.enemies[1].spawnAt,2.5);assert.ok(final.enemies[1].shield);
+ for(const [node,at,firstKind] of [[3,2,'goblin'],[6,3,'slime']] as const){
+  let battle=battleForRun({...run,node},rng);
+  assert.equal(battle.enemies.length,2);assert.equal(battle.enemies[0].kind,firstKind);assert.equal(battle.enemies[1].spawnAt,at);
+  assert.equal(battle.enemies[1].kind,'slime');assert.equal(battle.enemies[1].rocky,node===6);
+  assert.equal(battle.enemies[1].hp,node===6?165:120);
+  assert.equal(battle.enemies[1].element,node===6?'Neutral':'Fire');
+  for(let i=0;i<at*100-1;i++)battle=stepBattle(battle,.01);
+  assert.equal(presentEnemies(battle).length,1);battle=stepBattle(battle,.01);assert.equal(presentEnemies(battle).length,2);
+ }
+ const final=battleForRun({...run,node:5},rng);assert.equal(presentEnemies(final).length,2);assert.equal(final.approachAt,2);
+ assert.deepEqual(final.enemies.map(e=>[e.spawnAt,!!e.shield]),[[0,false],[2.5,true],[0,true]]);
 });
 test('a hidden reinforcement cannot be targeted or damaged and prevents early victory',()=>{
  let b=battleForRun({...start(),node:1},rng);
  b=hitWithSpell(b,100,'water',2);assert.equal(b.enemies[1].hp,120);assert.ok(b.enemies[0].hp<120); // Explicit hidden ID falls back to present target.
  b=hitWithSpell(b,100,'water');assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');assert.equal(nearestEnemy(b),undefined);assert.equal(targetedEnemy(b),undefined);
  assert.deepEqual(launchSpell(b,100,'#abc'),b);assert.equal(drinkPotion({...b,potions:{...b.potions,freeze:1}},'freeze').potionFlights[0].toX,640);
- for(let i=0;i<249;i++)b=stepBattle(b,.01);
+ for(let i=0;i<449;i++)b=stepBattle(b,.01);
  assert.equal(b.phase,'active');assert.equal(presentEnemies(b).length,0);
  b=stepBattle(b,.01);assert.equal(presentEnemies(b).length,1);assert.equal(nearestEnemy(b)!.id,2);
  for(let i=0;i<3&&b.phase==='active';i++)b=hitWithSpell(b,100,'nature');assert.equal(b.phase,'victory');
@@ -110,7 +120,7 @@ test('a hidden reinforcement cannot be targeted or damaged and prevents early vi
 test('burn can kill the first slime before reinforcement, and freeze does not delay arrival',()=>{
  let b=battleForRun({...start(),node:1},rng);b.enemies[0]={...b.enemies[0],hp:1,burn:{damage:1,nextTick:1,ticks:1}};
  for(let i=0;i<100;i++)b=stepBattle(b,.01);assert.equal(b.enemies[0].hp,0);assert.equal(b.phase,'active');
- b={...b,time:2.4,freezeUntil:4.5};for(let i=0;i<20;i++)b=stepBattle(b,.01);
+ b={...b,time:4.4,freezeUntil:6.5};for(let i=0;i<20;i++)b=stepBattle(b,.01);
  assert.equal(presentEnemies(b).length,1);assert.equal(b.enemies[1].clock,0);assert.equal(b.enemies[1].x,640);
 });
 

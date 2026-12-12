@@ -120,7 +120,7 @@ test('orb defenses match the full elemental matrix, shields, rocky tiers, and Ki
  }
  assert.equal(spellDamage({element:'Neutral',shield:woodenShield()},60,'torrent'),13*.5);
  assert.equal(spellKnockback(60,'torrent',1,'Neutral',false,woodenShield()),12.5);
- const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.65);
+ const king={element:'Neutral' as const,kingOrders:{...newKingOrders(),command:'defense' as const}};assert.equal(spellDamage(king,45,'torrent'),spellDamage({element:'Neutral'},45,'torrent')*.7);
 });
 test('a single Black Flash roll doubles every victim of a cast',t=>{
  t.mock.method(Math,'random',()=>0);

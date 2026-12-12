@@ -26,8 +26,8 @@ test('the full-run drawing survives victory, future battles and defeat, then res
 test('bottled spell drawings use the same original-stroke run record without adding reference templates',()=>{
  const drawing=snapshotDrawing('nature',92,strokes,320,240);const r=sealBottle({...newRun(),pendingBottle:true},{spellId:'nature',quality:92,drawing,inkUsed:30});assert.deepEqual(r.bestDrawing?.strokes,strokes);assert.equal(r.bestDrawing?.quality,92);assert.equal(r.pendingBottle,false);
 });
-test('Rocky clearing has elite rewards and icon while using a 165 HP rocky slime',()=>{
- const node=ROUTE.findIndex(n=>n.name==='Rocky clearing');assert.equal(isEliteNode(node),true);assert.equal(ROUTE[node].icon,'♜');const run={...newRun(),screen:'battle' as const,node};const b=battleForRun(run);assert.equal(b.encounter,'rock');assert.equal(b.enemies.length,1);assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[0].rocky,true);assert.equal(b.enemies[0].element,'Neutral');
+test('Rocky clearing has elite rewards and icon while using two 165 HP rocky slimes',()=>{
+ const node=ROUTE.findIndex(n=>n.name==='Rocky clearing');assert.equal(isEliteNode(node),true);assert.equal(ROUTE[node].icon,'♜');const run={...newRun(),screen:'battle' as const,node};const b=battleForRun(run);assert.equal(b.encounter,'rock');assert.equal(b.enemies.length,2);assert.equal(b.enemies[0].hp,165);assert.equal(b.enemies[0].rocky,true);assert.equal(b.enemies[0].element,'Neutral');
  const reward=finishBattle(run,{...b,phase:'victory'},()=>0).reward!;assert.equal(reward.gold,33);assert.ok(reward.relic);assert.ok(RELICS[reward.relic!]);
 });
 test('broken Impossible Shale remains owned and disabled across encounters',()=>{
