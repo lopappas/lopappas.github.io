@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.5.95-alpha","publishedAt":"2026-12-12T01:35:27.522Z","model":"GPT-6.2","changes":["Victory and defeat screens label collected Relics and Spells. Long spell galleries scroll slowly back and forth after five seconds, pausing for manual interaction."]},
  {"version":"0.5.94-alpha","publishedAt":"2026-12-12T01:20:41.592Z","model":"GPT-6.2","changes":["Victory and defeat screens show a horizontally scrolling shuffled gallery of larger spell cards. Firestorm traces are 25% larger and Puddle Guard traces are 10% smaller. Compendium tabs use a thicker divider instead of extra spacing."]},
  {"version": "0.5.93-alpha", "publishedAt": "2026-12-12T00:59:17.361964Z", "model": "GPT-6.2", "changes": ["Updated Upper Meadow reinforcements. The Compendium has more spacing and cleaner monster entries. Victory and defeat screens show collected spell sigils by element. Spell hits no longer interrupt an enemy’s recoil after hitting Filadora."]},
  {"version": "0.5.92-alpha", "publishedAt": "2026-12-12T00:25:35.803549Z", "model": "GPT-6.2", "changes": ["Rebalanced Twin Thicket, Goblin Lookout, Upper Meadow and Rocky Clearing with new reinforcement timings and enemy compositions. Adjusted Goblin King command timing, Defense and empowerment armor."]},

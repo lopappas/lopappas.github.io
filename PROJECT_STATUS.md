@@ -11,6 +11,8 @@ Updated: 2026-12-12
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.95-alpha: Both ending collections have small parchment-colored headings. Overflowing spell galleries automatically scroll back and forth at 20 px/s after five seconds; manual input postpones scrolling, reduced motion disables it, and timers stop when hidden or unmounted. Validation results recorded in the release build workflow; physical-device verification remains outstanding.
+
 Version 0.5.94-alpha: Victory/defeat spell cards are shuffled once per ending screen and displayed in a single sideways-scrolling gallery, 20% larger. Firestorm and Puddle Guard trace sizes change by +25% and −10% respectively, including Practice demonstrations. Compendium tab margin is removed and its divider is 3px. The full test suite and production build passed in GitHub Actions run 48912291155; physical-device visual verification remains outstanding.
 Version 0.5.93-alpha: Upper Meadow now starts with one elemental slime, adds a shielded slime at 5s and a spider at 12s. Compendium tabs have bottom spacing and monster detail pages omit group subtitles. Victory and defeat screens show the run spellbook as tappable elemental sigils below relics, without summary counters. Spell knockback preserves active contact recoil, including shield ignition. All 852 tests and production build passed; browser verification remains outstanding.
 
