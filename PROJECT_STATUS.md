@@ -11,6 +11,8 @@ Updated: 2026-12-13
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.98-alpha: Theodora’s potion and its dialogue are Apprentice-only. Eruption initial damage is 1.5×/1.75× Hearthspark and Sneaky Vine is 1.9×/2.25× starter damage. All 856 tests passed across full and focused runs. Production build and dialogue render checks passed. Browser verification remains outstanding.
+
 Version 0.5.97-alpha: Apprentice uses a dynamic 6/12/20/30% enemy movement reduction. Scorchy joins Difficult Spell Forgiveness, and one cast fizzle triggers the Spells glow. Play headers show the active mode, Settings uses the supplied pen nib and clock, and upgraded spell reminders use elemental plus signs. All 856 tests passed across the full and focused runs, and the production build and Play header render check passed. Physical-device verification remains outstanding.
 
 Version 0.5.96-alpha: Drudge Bog deals 2.3/3 damage per tick and slows three percentage points more across all grades. Nature enemies take half-strength Nature spell slows before stacking. Surviving guardians remain visible at victory. Matching elemental amulet damage bonuses are 10%, and Sneaky Vine targets the nearest present enemy. All 856 tests passed across the suite and release check, and the production build passed. Browser verification remains outstanding.

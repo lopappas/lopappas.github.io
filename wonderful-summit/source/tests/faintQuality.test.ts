@@ -27,7 +27,7 @@ test('Faint interpolates over 45–59, remains monotonic and retains actual scor
   const t=(q-45)/14;
   assert.equal(grade(q),'Faint');
   assert.equal(spellPower('water',q),Math.round(6+4*t));
-  assert.ok(Math.abs(spellPower('sneakyVine',q)-2*spellPower('water',q))<1e-10);
+  assert.ok(Math.abs(spellPower('sneakyVine',q)-1.9*spellPower('water',q))<1e-10);
   assert.ok(Math.abs(spellKnockback(q,'wave')-roundKnockback(starterKnockback(q)*2*.65))<1e-10);
   assert.ok(Math.abs(nearKnockback('puddleGuard',q)-(starterKnockback(q)*.65*4))<1e-10);
   for(const spell of SPELLS){assert.ok(spellDamage({element:'Neutral'},q,spell.id)>=spellDamage({element:'Neutral'},q-1,spell.id));assert.ok(spellKnockback(q,spell.id)>=spellKnockback(q-1,spell.id));}

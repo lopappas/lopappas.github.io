@@ -47,14 +47,14 @@ function Icon({spell}:{spell:Spell}){return <svg className="run-sigil" viewBox="
 
 function GoldIcon(){return <svg className="reward-coin-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#e9bd50" stroke="#9f732e" strokeWidth="3"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff0ad" strokeWidth="2"/><path d="m24 13 7 11-7 11-7-11z" fill="#9f732e"/></svg>}
 function Sister(){return <svg className="npc-art sister-art" viewBox="0 0 220 155" role="img" aria-label="Theodora, Filadora's older witch sister"><circle cx="110" cy="78" r="55" fill="#e3d0ac"/><path d="M78 65h63v55H78z" fill="#694b52"/><path d="M88 68h44v41H88z" fill="#e7be9c"/><path d="M79 109h62l16 38H63z" fill="#8ba792"/><path d="M61 60h99v13H61zM76 60l24-47h15l26 47z" fill="#7e6c9a"/><path d="M84 47h51v10H84z" fill="#cfb27a"/><circle cx="101" cy="86" r="2.5" fill="#33333c"/><circle cx="123" cy="86" r="2.5" fill="#33333c"/><path d="M106 97q7 7 13 0" stroke="#a46b75" strokeWidth="2" fill="none"/></svg>}
-function StarterRelic({robesBonus}:{robesBonus:number}){
+function StarterRelic({robesBonus,apprentice}:{robesBonus:number;apprentice:boolean}){
  const [showTheodora,setShowTheodora]=useState(false);
  const dialogueId=useId();
  return <>
   <div id={dialogueId} hidden={!showTheodora}>
    {showTheodora&&<>
     <figure className="sister-portrait"><figcaption className="sister-name">Theodora</figcaption><Sister/></figure>
-    <SisterDialogue potionIcon={<PotionIcon potion="theodoraHeal"/>}/>
+    <SisterDialogue apprentice={apprentice} potionIcon={<PotionIcon potion="theodoraHeal"/>}/>
    </>}
   </div>
   <button type="button" className="theodora-reveal" aria-label={showTheodora?'Hide Theodora':'Reveal Theodora'} aria-expanded={showTheodora} aria-controls={dialogueId} onClick={()=>setShowTheodora(show=>!show)}><span aria-hidden="true">🔮</span></button>
@@ -130,7 +130,7 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
   :run.screen==='rewards'&&reward?{label:'Continue',disabled:!rewardsComplete(reward),action:()=>update(leaveNode)}:null;
 
  return <main className={`app run-app${run.screen==='map'?` trail-act-${trailAct(run.node).number}`:showTrailRelics&&trailAct(run.node).number===2?' trail-relics-act-2':''}${bottleReturning?' bottle-returned':''}${confirmation?' has-confirmation':''}`}><header className="topbar"><PlayModeHeader run={run} showMap={run.screen!=='map'}/><div className="header-actions"><TravelSpellbook mindRune={run.relics.includes('mindRune')} wonderful={run.wonderfulSpells} known={run.spells} upgrades={run.upgrades}/><SettingsButton/><HelpButton/></div></header>{stats}<RunScreenBody run={run} contentRef={contentRef}>
- {run.screen==='sister'&&<section className="run-panel"><StarterRelic robesBonus={runRobesBonus(run)}/><h2>Choose a keepsake:</h2><div className="choice-list">{run.keepsakeOffers.map(id=><button key={id} className={`${rarityClass(RELICS[id].rarity)}${selectedRelic===id?' selected':''}`} aria-label={`${RELICS[id].name}, ${RELICS[id].rarity}`} onClick={()=>setRelic(id)}><b><RelicIcon relic={id}/> {RELICS[id].name}</b><em className="rarity-label">{RELICS[id].rarity}</em><small><RelicDescription text={RELICS[id].description}/></small></button>)}</div></section>}
+ {run.screen==='sister'&&<section className="run-panel"><StarterRelic apprentice={run.playMode==='apprentice'} robesBonus={runRobesBonus(run)}/><h2>Choose a keepsake:</h2><div className="choice-list">{run.keepsakeOffers.map(id=><button key={id} className={`${rarityClass(RELICS[id].rarity)}${selectedRelic===id?' selected':''}`} aria-label={`${RELICS[id].name}, ${RELICS[id].rarity}`} onClick={()=>setRelic(id)}><b><RelicIcon relic={id}/> {RELICS[id].name}</b><em className="rarity-label">{RELICS[id].rarity}</em><small><RelicDescription text={RELICS[id].description}/></small></button>)}</div></section>}
  {run.screen==='map'&&<ActTrail run={run} highlightFinal={introAct===trailAct(run.node).number} onSelect={i=>update(r=>selectTrailNode(r,i))}/>}
  {run.screen==='rewards'&&reward&&<section className="run-panel">
   <h1>Clearing complete</h1>

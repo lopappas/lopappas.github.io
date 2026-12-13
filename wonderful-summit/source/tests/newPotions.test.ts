@@ -17,7 +17,7 @@ test('both shops keep two potions, two relics and one random spell offer',()=>{
  }
 });
 test('new potions appear in shop and reward pools; each occupies one slot',()=>{
- for(const id of POTION_IDS.filter(id=>id!=='theodoraHeal')){const pool=COMMON_POTIONS.includes(id)?COMMON_POTIONS:RARE_POTIONS;let call=0;const reward=finishBattle({...newRun(),screen:'battle',relics:['twillyScarf']},{...battleForRun(newRun()),phase:'victory'},()=>call++===0?(COMMON_POTIONS.includes(id)?0:.8):(pool.indexOf(id)+.1)/pool.length);assert.equal(reward.reward?.potion,id);const r=claimPotion(reward);assert.equal(potionCount(r),2);assert.equal(r.pendingBottle,id==='spellBottle');}
+ for(const id of POTION_IDS.filter(id=>id!=='theodoraHeal')){const pool=COMMON_POTIONS.includes(id)?COMMON_POTIONS:RARE_POTIONS;let call=0;const reward=finishBattle({...newRun(),screen:'battle',relics:['twillyScarf']},{...battleForRun(newRun()),phase:'victory'},()=>call++===0?(COMMON_POTIONS.includes(id)?0:.8):(pool.indexOf(id)+.1)/pool.length);assert.equal(reward.reward?.potion,id);const r=claimPotion(reward);assert.equal(potionCount(r),1);assert.equal(r.pendingBottle,id==='spellBottle');}
  assert.deepEqual(potionSlots({heal:0,freeze:0,ink:0,rejection:1,spellBottle:2},3),['rejection','spellBottle','spellBottle']);
  assert.equal(POTIONS.rejection.detail,'For 15 seconds, take half damage. Enemies that attack you during this time get knocked back farther.');
 });

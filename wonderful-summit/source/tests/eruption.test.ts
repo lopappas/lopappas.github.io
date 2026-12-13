@@ -48,7 +48,7 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(cast(at(state,15)).casts,2);
 
  const impact=at(warned,.8);
- const hit=48;
+ const hit=49.5;
  assert.deepEqual(impact.enemies.map(e=>e.hp),[100-hit,100,100,100]);
  assert.deepEqual(impact.eruptionWarnings,[]);
  assert.equal(impact.magma[0].impactY,COMBAT_LANE_Y[0]);
@@ -58,9 +58,9 @@ test('Eruption warns the nearest enemy for 0.8 seconds, then knocks it back and 
  assert.equal(impact.enemies[1].impactStunUntil,undefined);
  assert.deepEqual(impact.enemies.map(e=>spellSlow(impact,e,.8)),[.15,.15,.15,0]);
  assert.deepEqual(at(impact,1.299).enemies.map(e=>e.hp),[100-hit,100,100,100]);
- assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[50,98,98,100]);
+ assert.deepEqual(at(impact,1.3).enemies.map(e=>e.hp),[48.5,98,98,100]);
  const cooled=at(impact,7.3);
- assert.deepEqual(cooled.enemies.map(e=>e.hp),[26,74,74,100]);
+ assert.deepEqual(cooled.enemies.map(e=>e.hp),[24.5,74,74,100]);
  assert.deepEqual(cooled.magma,[]);
  assert.deepEqual(at(cooled,8).enemies.map(e=>e.hp),cooled.enemies.map(e=>e.hp));
 });
@@ -110,12 +110,12 @@ test('smoke tracks its target, and the stun runs concurrently with knockback',()
  assert.equal(spellSlow(impact,outside,1.8),0);
 });
 
-test('Eruption+ deals 54.528 direct damage and fifteen 2.5-damage ticks at 80% quality',()=>{
+test('Eruption+ deals 57.75 direct damage and fifteen 2.5-damage ticks at 80% quality',()=>{
  const battle=field();
  battle.enemies[1].hp=150;
  const state=cast({...battle,upgrades:{eruption:1}});
  const impact=at(state,.8);
- assert.ok(Math.abs(impact.enemies[0].hp-45.472)<1e-8);
+ assert.ok(Math.abs(impact.enemies[0].hp-42.25)<1e-8);
  assert.equal(impact.magma[0].damage,2.5);
  assert.equal(spellSlow(impact,impact.enemies[1],.8),.18);
  assert.equal(impact.magma[0].until,8.3);
@@ -141,7 +141,7 @@ test('a Faint magma pool reaches all lanes and better casts increase size and du
  const qualities=[MIN_CAST_QUALITY,59,60,69,70,79,80,90,100];
  const sizes=qualities.map(quality=>magmaSize(quality));
  const preview=spellUpgradePreview('eruption')!;
- assert.equal(preview.nextBonus,13.6);
+ assert.equal(preview.nextBonus,16.7);
  assert.deepEqual(preview.magma,{current:magmaSize(80),next:magmaSize(80,1)});
  assert.ok(sizes.every(size=>size.damage===2&&size.slow===.15));
  assert.ok(qualities.every(quality=>magmaSize(quality,1).damage===2.5&&magmaSize(quality,1).slow===.18));
@@ -153,8 +153,8 @@ test('a Faint magma pool reaches all lanes and better casts increase size and du
   assert.equal(upgraded.radiusY,base.radiusY*1.12);
   assert.equal(upgraded.duration,base.duration+1);
   const hearthspark=spellDamage({element:'Neutral'},q,'fire');
-  assert.equal(spellDamage({element:'Neutral'},q,'eruption'),Math.round(hearthspark*(48/33)*1e6)/1e6);
-  assert.equal(spellDamage({element:'Neutral'},q,'eruption',1,1),Math.round(hearthspark*(48/33)*1.136*1e6)/1e6);
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption'),Math.round(hearthspark*1.5*1e6)/1e6);
+  assert.equal(spellDamage({element:'Neutral'},q,'eruption',1,1),Math.round(hearthspark*1.75*1e6)/1e6);
  }
  for(let i=1;i<sizes.length;i++){
   assert.ok(sizes[i].radiusX>sizes[i-1].radiusX);

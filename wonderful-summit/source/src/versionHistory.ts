@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.5.98-alpha", "publishedAt": "2026-12-13T10:32:52.512729+00:00", "model": "GPT-6", "changes": ["Theodora gives her healing potion only in Apprentice. Eruption and Sneaky Vine use new damage multipliers, including their upgrades."]},
  {"version": "0.5.97-alpha", "publishedAt": "2026-12-13T07:35:01.445177+00:00", "model": "GPT-6", "changes": ["Apprentice enemy movement slows by 6%, 12%, 20%, or 30% as the number of present enemies changes. Scorchy joins Difficult Spell Forgiveness, and the Spells button glows after the first fizzle.", "Play shows the selected mode in the header. Settings uses new Credits and Version History icons, and upgraded spell reminders color the plus sign by element."]},
  {"version": "0.5.96-alpha", "publishedAt": "2026-12-12T10:27:18.948941+00:00", "model": "GPT-6", "changes": ["Drudge Bog deals consistent damage per tick and slows more. Nature enemies take half the slow from Nature spells.", "Surviving guardians stay visible on victory. Sun, Moon, and Twilight Amulets now boost matching elemental damage by 10%. Sneaky Vine targets the nearest enemy."]},
  {"version":"0.5.95-alpha","publishedAt":"2026-12-12T01:35:27.522Z","model":"GPT-6.2","changes":["Victory and defeat screens label collected Relics and Spells. Long spell galleries scroll slowly back and forth after five seconds, pausing for manual interaction."]},

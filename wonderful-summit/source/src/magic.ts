@@ -113,7 +113,9 @@ export const SPELLS:Spell[]=[
 ];
 export const PLAYER_SPELLS=SPELLS.filter(spell=>!spell.developerOnly);
 function isStarterSpell(id:SpellId){return id==='water'||id==='fire'||id==='nature';}
-export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):(id==='bolt'||id==='toxicTwig')?.15:isStarterSpell(id)||id==='torrent'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='sneakyVine'||id==='tidalcrest'?.2:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:.25;}
+const SNEAKY_VINE_DAMAGE_MULTIPLIER=1.9;
+const UPGRADED_SNEAKY_VINE_DAMAGE_MULTIPLIER=2.25;
+export function damageUpgradeBonus(id:SpellId){return id==='carve'?CARVE_UPGRADE_DAMAGE:isGuardianSpell(id)?guardianUpgradeDamageBonus(id):(id==='bolt'||id==='toxicTwig')?.15:isStarterSpell(id)||id==='torrent'||id==='wave'||id==='leaf'||id==='flameBlade'||id==='tidalcrest'?.2:id==='sneakyVine'?UPGRADED_SNEAKY_VINE_DAMAGE_MULTIPLIER/SNEAKY_VINE_DAMAGE_MULTIPLIER-1:id==='eruption'?UPGRADED_ERUPTION_DAMAGE_MULTIPLIER/ERUPTION_DAMAGE_MULTIPLIER-1:.25;}
 export function isUpgradableSpell(id:SpellId){const spell=SPELLS.find(s=>s.id===id);return !!spell&&spell.upgradable!==false;}
 
 // Alternate scoring strokes. Spellbook art and perfect traces use SPELLS.
@@ -466,7 +468,7 @@ export function spellPower(id:SpellId,quality:number):number{
  if(id==='eruption')return ERUPTION_DAMAGE_MULTIPLIER*spellPower('fire',quality);
  if(id==='constellation'||id==='toxicTwig')return 0;
  if(isGuardianSpell(id))return guardianStats(id,quality).baseDamage;
- if(id==='sneakyVine')return 2*starterDamage(quality);
+ if(id==='sneakyVine')return SNEAKY_VINE_DAMAGE_MULTIPLIER*starterDamage(quality);
  if(id==='tidalcrest')return 1.5*starterDamage(quality);
  if(id==='flameBlade')return 2.2*starterDamage(quality);
  if(!isStarterSpell(id))return power(quality);
