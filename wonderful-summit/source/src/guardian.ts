@@ -75,11 +75,11 @@ export type Guardian = {
 
 export function guardianStats(spell: GuardianSpell, quality: number, upgrade = 0) {
  const normalizedQuality = Number.isFinite(quality) && quality >= MIN_CAST_QUALITY ? Math.min(100, quality) : 0;
- if (spell === 'shroomy') return {hp: normalizedQuality > 0 ? 15 : 0, baseDamage: 0};
  const baseHP = Math.ceil(normalizedQuality * 6 / 25) * 5;
  const hp = spell === 'snowman' ? baseHP * 1.55 : baseHP;
  const upgradeHP = upgrade >= 1 ? hp * GUARDIAN_UPGRADE_HEALTH_BONUS : 0;
  const totalHP = hp + upgradeHP;
+ if (spell === 'shroomy') return {hp: totalHP * .8, baseDamage: 0};
  const damage = Math.floor(normalizedQuality / 5);
  return {
   hp: totalHP,

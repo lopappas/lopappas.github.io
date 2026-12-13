@@ -647,3 +647,9 @@
 .audio-mute-buttons{display:flex;gap:8px}
 .audio-mute-buttons .settings-toggle{flex:1;justify-content:center;text-align:center;min-height:44px}
 .audio-mute-buttons button[aria-pressed=true]{background:#e5d6ec;border-color:#9678a3}
+
+/* Keep reward art and labels in place when the action replaces the description. */
+.potion-pickup.potion-stellar .reward-potion-icon{margin:0}
+.reward-potion-description{display:grid}
+.reward-potion-description>small{grid-area:1/1}
+.reward-potion-description-reserve{visibility:hidden}

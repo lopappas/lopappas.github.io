@@ -23,7 +23,7 @@ function cast(battle:Battle,quality=80){
  return launchSpell(battle,quality,'#9bbe72','shroomy');
 }
 
-test('the mushroom lesson scores against the full catalog and Shroomy has 15 HP at every successful quality',()=>{
+test('the mushroom lesson scores against the full catalog and Shroomy has 80% of Scorchy health at each quality and upgrade',()=>{
  const lesson=practiceLesson('shroomy')!;
  assert.equal(lesson.spell.element,'Nature');
  assert.equal(lesson.spell.rarity,'Legendary');
@@ -33,8 +33,8 @@ test('the mushroom lesson scores against the full catalog and Shroomy has 15 HP 
  assert.equal(match.spell?.id,'shroomy');
  assert.ok(match.quality>=98);
  for(const [quality,tick] of [[45,1.254113],[60,1.881170],[80,3.135283],[100,4.389396]]){
-  assert.equal(guardianStats('shroomy',quality).hp,15);
-  assert.equal(guardianStats('shroomy',quality,1).hp,15);
+  assert.equal(guardianStats('shroomy',quality).hp,guardianStats('scorchy',quality).hp*.8);
+  assert.equal(guardianStats('shroomy',quality,1).hp,guardianStats('scorchy',quality,1).hp*.8);
   assert.equal(shroomyTickDamage({element:'Neutral'},quality),tick);
   assert.ok(Math.abs(shroomyTickDamage({element:'Neutral'},quality,1,1)-tick)<1e-6);
  }
@@ -44,7 +44,7 @@ test('the mushroom lesson scores against the full catalog and Shroomy has 15 HP 
 
 test('at 240 units a spore lands without damage or knockback and ticks exactly ten times',()=>{
  const fresh=cast(field(CONTACT_X+240));
- assert.equal(fresh.shroomy?.hp,15);
+ assert.equal(fresh.shroomy?.hp,80);
  assert.equal(spellCooldownRemaining(fresh,'shroomy'),30);
  const launched=at(fresh,.05);
  assert.equal(launched.shroomy?.shot?.targetId,1);
@@ -108,7 +108,7 @@ test('Shroomy stays planted and coexists with moving guardians, with 270 reach w
  assert.equal(at(upgraded(270.01),.5).shroomy?.shot,null);
  assert.equal(at(cast(field(CONTACT_X+240.01)),.5).shroomy?.shot,null);
  const alreadyInContact=cast({...field(CONTACT_X+5),approachAt:0},45);
- assert.equal(at(alreadyInContact,.05).shroomy,null);
+ assert.equal(at(alreadyInContact,.05).shroomy?.hp,26);
 });
 
 test('spore ticks ignore elemental matchups and snapshot half the player damage boost',()=>{

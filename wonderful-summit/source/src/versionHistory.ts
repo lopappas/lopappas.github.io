@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.6.3-alpha", "publishedAt": "2026-12-13T22:29:00.853152+00:00", "model": "GPT-6", "changes": ["Rebalanced Shroomy health and Eruption’s initial hit. Ghost Hand can cast unlearned spells from the non-starter catalog.", "Updated relic wording, removed the defeat resume countdown, and polished bottle capture, campsite reactions and potion collection."]},
  {"version":"0.6.2-alpha","publishedAt":"2026-12-13T13:49:36.435Z","model":"GPT-6","changes":["Expanded the credits and sped up tutorial trace demonstrations. Ending spell cards mark True Wonderful casts with rainbow borders. Master volume defaults to 50% and can be muted or restored in Audio."]},
  {"version":"0.6.1-alpha","publishedAt":"2026-12-13T13:30:50.171Z","model":"GPT-6","changes":["Fixed accidental text selection and long-press callouts during mobile combat."]},
  {"version":"0.6.0-alpha","publishedAt":"2026-12-13T13:19:33.569Z","model":"GPT-6","changes":["The pre-combat reminder shows carried potions and lets you inspect their effects. Glitter Powder shows the upgraded spell in its element color."]},

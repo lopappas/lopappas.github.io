@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-13
+Updated: 2026-12-14
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-13
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.6.03-alpha: Shroomy has 80% of equivalent Scorchy health. Eruption initial hit is 1.6×/1.85× Hearthspark. Ghost Hand uses the non-starter spell catalog without Ender. Updated relic text, defeat resume timing, bottle title, campsite reactions and potion collection layout. All 858 tests and the production build passed. Browser verification remains outstanding.
+
 Version 0.6.02-alpha: Credits include the supplied playtesters, thanks, and audio attributions. Tutorial trace demonstrations play at 1.2× speed. Ending spell cards use Wonderful borders for Robes-qualified casts. Audio defaults to 50% master volume and persists the mute setting. Browser verification remains outstanding.
 
 Version 0.6.00-alpha: The pre-combat reminder adds an inspect-only potion row sized to the purse. Glitter Powder names upgraded spells in their element color. Browser verification remains outstanding.

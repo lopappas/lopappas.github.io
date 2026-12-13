@@ -408,7 +408,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   tutorial?.onAction('book',tutorial.token);
  }
  function openPauseMenu(){pausedRef.current=true;settingsPauseRef.current=true;setResumeCount(0);setPauseMenuOpen(true);cancelCharge();active.current=null;pendingStroke.current=null;if(reloadTimer.current)clearTimeout(reloadTimer.current);reloadTimer.current=null;refillSession.current=null;setReload(false);}
- function closePauseMenu(){setPauseMenuOpen(false);setResumeCount(practice?0:3);}
+ function closePauseMenu(){setPauseMenuOpen(false);setResumeCount(practice||battleRef.current.phase==='defeat'?0:3);}
  function closeHelp(){if(!statusRef.current.help)return;setHelp(false);if(!practice)closePauseMenu();}
  useDeveloperTarget(command=>{
   if(command.type==='maxHealth'){updateBattle({...battleRef.current,maxHealth:999,playerHP:999});onDeveloperCommand?.(command);return;}

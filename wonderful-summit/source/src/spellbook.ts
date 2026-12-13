@@ -18,7 +18,7 @@ export function spellUpgradePreview(spellId:SpellId,level=0,damageBonus=1){
  if(level>=1||!isUpgradableSpell(spellId))return null;
  const duration=spellId==='chronos';
  const knockback=spellId==='puddleGuard';
- const guardianHealth=isGuardianSpell(spellId)&&spellId!=='shroomy'?{current:guardianStats(spellId,60,level).hp,next:guardianStats(spellId,60,level+1).hp}:null;
+ const guardianHealth=isGuardianSpell(spellId)?{current:guardianStats(spellId,60,level).hp,next:guardianStats(spellId,60,level+1).hp}:null;
  const guardianRange=isGuardianSpell(spellId)?{current:guardianAttackRange(spellId,level),next:guardianAttackRange(spellId,level+1)}:null;
  const guardianPush=spellId==='snowman'?{
   current:[roundKnockback(guardianKnockback(spellId,MIN_CAST_QUALITY,level)),roundKnockback(guardianKnockback(spellId,100,level))].join('–'),
