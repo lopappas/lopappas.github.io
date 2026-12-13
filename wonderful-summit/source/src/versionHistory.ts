@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.6.0-alpha","publishedAt":"2026-12-13T13:19:33.569Z","model":"GPT-6","changes":["The pre-combat reminder shows carried potions and lets you inspect their effects. Glitter Powder shows the upgraded spell in its element color."]},
  {"version": "0.5.99-alpha", "publishedAt": "2026-12-13T11:21:14.786726+00:00", "model": "GPT-6", "changes": ["Book Worm shows its current damage bonus. Ending galleries show earned spells in acquisition order. Scorchy fires every 1.6 seconds, or 1.4 seconds upgraded. Clearing rewards have a collection subtitle and shorter pickup buttons."]},
  {"version": "0.5.98-alpha", "publishedAt": "2026-12-13T10:32:52.512729+00:00", "model": "GPT-6", "changes": ["Theodora gives her healing potion only in Apprentice. Eruption and Sneaky Vine use new damage multipliers, including their upgrades."]},
  {"version": "0.5.97-alpha", "publishedAt": "2026-12-13T07:35:01.445177+00:00", "model": "GPT-6", "changes": ["Apprentice enemy movement slows by 6%, 12%, 20%, or 30% as the number of present enemies changes. Scorchy joins Difficult Spell Forgiveness, and the Spells button glows after the first fizzle.", "Play shows the selected mode in the header. Settings uses new Credits and Version History icons, and upgraded spell reminders color the plus sign by element."]},

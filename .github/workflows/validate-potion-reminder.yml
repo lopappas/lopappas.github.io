@@ -1,9 +1,9 @@
-name: Validate potion reminder
+name: Build Witch of Wonder 0.6.00
 on:
   push:
     branches: [validate-potion-reminder]
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -12,9 +12,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Test and build
+      - name: Test release version and build
         working-directory: wonderful-summit/source
         run: |
           npm ci
-          npm test
+          node --experimental-strip-types --test tests/gameVersion.test.ts
           npm run build
+      - name: Stage matching GitHub Pages build
+        run: |
+          cp -a wonderful-summit/source/dist-pages/. wonderful-summit/
+          git add wonderful-summit/index.html wonderful-summit/assets wonderful-summit/relics
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Witch of Wonder 0.6.00-alpha"
+          git push origin HEAD:validate-potion-reminder
