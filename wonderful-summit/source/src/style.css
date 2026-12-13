@@ -41,12 +41,12 @@
 
 .app.opening-shell{background:#000}
 
-.reward-pickups{display:grid;gap:10px;margin:20px 0 12px}
-.reward-pickup{display:flex;align-items:center;gap:15px;width:100%;min-height:82px;padding:12px 16px;text-align:left;border:1px solid #8c9b72;border-radius:10px;background:#344b3d;color:#ece2c4;box-shadow:0 3px 0 #172c24}
+.run-panel .reward-title{margin-bottom:3px}.run-panel .reward-subtitle{margin:0;font-size:12px}.reward-pickups{display:grid;gap:10px;margin:20px 0 12px}
+.reward-pickup{display:flex;align-items:center;gap:15px;width:100%;min-height:73.8px;padding:10.8px 16px;text-align:left;border:1px solid #8c9b72;border-radius:10px;background:#344b3d;color:#ece2c4;box-shadow:0 3px 0 #172c24}
 .reward-pickup>span:last-child{display:flex;flex-direction:column;gap:6px;min-width:0}
 .reward-pickup strong{font-size:18px;font-weight:500}
 .reward-pickup small{font-size:11px;line-height:1.4}
-.reward-pickup svg{width:44px;height:52px;flex-shrink:0}
+.reward-pickup svg{width:39.6px;height:46.8px;flex-shrink:0}
 .reward-pickup.gold-pickup{background:linear-gradient(135deg,#edce78,#cba24d);border-color:#f0d797;color:#49391f;box-shadow:0 3px 0 #8b6932}
 .reward-pickup.potion-heal{border-color:#bd8891}.reward-pickup.potion-freeze{border-color:#81b6c5}.reward-pickup.potion-ink{border-color:#a68abc}
 .reward-pickup.relic-pickup{border-color:#a88db8;background:#494153}

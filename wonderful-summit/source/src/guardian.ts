@@ -110,7 +110,7 @@ export function guardianAttackRange(spell: GuardianSpell, upgrade = 0) {
 
 export function guardianAttackInterval(spell: GuardianSpell, upgrade = 0) {
  if (spell === 'shroomy') return 2.6/(upgrade>=1?1.1:1);
- return spell === 'snowman' ? 2 : upgrade >= 1 ? 1.2 : 1.4;
+ return spell === 'snowman' ? 2 : upgrade >= 1 ? 1.4 : 1.6;
 }
 
 export function guardianKnockback(spell: GuardianSpell, quality: number, upgrade = 0) {

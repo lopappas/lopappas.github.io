@@ -6,13 +6,15 @@ import {fileURLToPath} from 'node:url';
 import {loadArt} from './helpers/loadArt.ts';
 import {SPELLS} from '../src/magic.ts';
 import {attachEndingGalleryScroll,nextEndingScroll,ENDING_SCROLL_DELAY,ENDING_SCROLL_STEP_MS} from '../src/endingGalleryScroll.ts';
-const {EndingSpellCards,shuffledEndingSpells}=loadArt(fileURLToPath(new URL('../src/EndingSpellCards.tsx',import.meta.url)));
+const {EndingSpellCards}=loadArt(fileURLToPath(new URL('../src/EndingSpellCards.tsx',import.meta.url)));
 
 test('ending spell cards show only owned spell shapes in one gallery and label upgraded spells accessibly',()=>{
- const html=renderToStaticMarkup(React.createElement(EndingSpellCards,{known:['fire','water','nature','bolt','chronos'],upgrades:{bolt:1}}));
- assert.equal((html.match(/<button /g)??[]).length,5);
- assert.equal((html.match(/<svg /g)??[]).length,5);
- for(const id of ['fire','water','nature','bolt','chronos'])assert.ok(html.includes(SPELLS.find(s=>s.id===id)!.path));
+ const html=renderToStaticMarkup(React.createElement(EndingSpellCards,{known:['fire','water','nature','chronos','bolt'],upgrades:{bolt:1}}));
+ assert.equal((html.match(/<button /g)??[]).length,2);
+ assert.equal((html.match(/<svg /g)??[]).length,2);
+ const path=(id:string)=>SPELLS.find(s=>s.id===id)!.path;
+ assert.ok(html.indexOf(path('chronos'))>=0&&html.indexOf(path('chronos'))<html.indexOf(path('bolt')));
+ for(const id of ['fire','water','nature'])assert.ok(!html.includes(path(id)));
  assert.equal((html.match(/class="ending-spell-row"/g)??[]).length,1);
  assert.ok(!html.includes('ending-spell-group'));
  assert.ok(html.includes('aria-label="Flare Bolt+"'));
@@ -22,13 +24,8 @@ test('ending spell cards show only owned spell shapes in one gallery and label u
  assert.ok(html.includes('>Spells</h2>'));
 });
 
-test('ending gallery shuffles every owned spell exactly once without mutating the spellbook',()=>{
- const known=['fire','water','nature','bolt','chronos'] as const;
- const before=[...known];
- const original=SPELLS.filter(s=>before.includes(s.id as typeof known[number])).map(s=>s.id);
- const shuffled=shuffledEndingSpells([...known],()=>0).map((s:typeof SPELLS[number])=>s.id);
- assert.deepEqual(shuffled,[...original.slice(1),original[0]]);
- assert.deepEqual(known,before);
+test('ending gallery is omitted if only starter spells were known',()=>{
+ assert.equal(renderToStaticMarkup(React.createElement(EndingSpellCards,{known:['fire','water','nature'],upgrades:{fire:1}})),'');
 });
 
 test('ending gallery scroll waits five seconds and advances slowly, reversing at both ends',()=>{

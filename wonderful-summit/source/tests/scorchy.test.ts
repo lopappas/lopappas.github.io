@@ -35,7 +35,7 @@ test('the S1 lesson keeps the eye corners aligned to the grin and recognizes Sco
  assert.ok(result.quality>=80);
 });
 
-test('Scorchy fires at 40 units every 1.4 seconds with Fire damage and a small push',()=>{
+test('Scorchy fires at 40 units every 1.6 seconds with Fire damage and a small push',()=>{
  for(const [element,damage] of [['Nature',23.4],['Fire',13.5],['Water',13.5]] as const){
   const field=newBattle('active');
   field.enemies[0].element=element;
@@ -51,23 +51,23 @@ test('Scorchy fires at 40 units every 1.4 seconds with Fire damage and a small p
   assert.equal(battle.enemies[0].hp,120-damage);
   const push=battle.enemies[0].push!;
   assert.ok(Math.abs(push.to-push.from-spellKnockback(80,'scorchy',1,element))<1e-8);
-  battle=advance(battle,1.11);
+  battle=advance(battle,1.31);
   assert.equal(battle.scorchy?.shot,null);
   assert.ok(advance(battle,.01).scorchy?.shot);
  }
 });
 
-test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 seconds',()=>{
+test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.4 seconds',()=>{
  const knockback=(quality:number,upgrade=0)=>spellKnockback(quality,'scorchy',1,'Neutral',false,null,0,upgrade);
  assert.equal(knockback(44),0);
  assert.equal(knockback(45),2);
  assert.equal(knockback(100),3);
  assert.equal(knockback(60),2.5);assert.equal(knockback(80),2.5);
  for(const quality of [45,60,80,100])assert.equal(knockback(quality,1),knockback(quality));
- const expectedInterval=1.2;
+ const expectedInterval=1.4;
  const preview=spellUpgradePreview('scorchy');
  assert.equal(preview?.guardianKnockback,null);
- assert.deepEqual(preview?.shotInterval,{current:1.4,next:expectedInterval});
+ assert.deepEqual(preview?.shotInterval,{current:1.6,next:expectedInterval});
 
  const field=newBattle('active');
  field.upgrades.scorchy=1;
@@ -78,7 +78,7 @@ test('Scorchy and Scorchy+ share 2–3 knockback and Scorchy+ fires every 1.2 se
  assert.equal(hit.enemies[0].hp,120-19.8);
  const push=hit.enemies[0].push!;
  assert.ok(Math.abs(push.to-push.from-knockback(80,1))<1e-8);
- const before=advance(hit,.91);
+ const before=advance(hit,1.11);
  assert.equal(before.scorchy?.shot,null);
  assert.ok(advance(before,.01).scorchy?.shot);
 });
@@ -168,13 +168,13 @@ test('Scorchy fireballs ignite wooden shields on impact and leave armor active u
  const push=burning.push!;
  assert.ok(Math.abs(push.to-push.from-spellKnockback(80,'scorchy',1,'Fire',false,burning.shield,impact.time))<1e-8);
 
- const next=advance(impact,1.4);
+ const next=advance(impact,1.6);
  assert.equal(next.enemies[0].shield?.burnUntil,burning.shield?.burnUntil);
  assert.ok(Math.abs(next.enemies[0].hp-(120-13.5))<1e-8);
  assert.equal(next.enemies[0].clock,burning.clock);
  assert.equal(advance(next,.6).enemies[0].shield,null);
 
- const unarmored=advance(next,1.4);
+ const unarmored=advance(next,1.6);
  assert.equal(unarmored.enemies[0].shield,null);
  assert.ok(Math.abs(unarmored.enemies[0].hp-(120-27))<1e-8);
 });

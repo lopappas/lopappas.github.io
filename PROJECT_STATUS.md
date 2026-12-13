@@ -11,6 +11,8 @@ Updated: 2026-12-13
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.5.99-alpha: Book Worm shows its current damage bonus. Ending galleries exclude starter spells and preserve acquisition order. Scorchy fires every 1.6 seconds (1.4 upgraded). Clearing rewards add a collection subtitle and reduce pickup button height. All 856 tests and the production build passed. Browser verification remains outstanding.
+
 Version 0.5.98-alpha: Theodora’s potion and its dialogue are Apprentice-only. Eruption initial damage is 1.5×/1.75× Hearthspark and Sneaky Vine is 1.9×/2.25× starter damage. All 856 tests passed across full and focused runs. Production build and dialogue render checks passed. Browser verification remains outstanding.
 
 Version 0.5.97-alpha: Apprentice uses a dynamic 6/12/20/30% enemy movement reduction. Scorchy joins Difficult Spell Forgiveness, and one cast fizzle triggers the Spells glow. Play headers show the active mode, Settings uses the supplied pen nib and clock, and upgraded spell reminders use elemental plus signs. All 856 tests passed across the full and focused runs, and the production build and Play header render check passed. Physical-device verification remains outstanding.
