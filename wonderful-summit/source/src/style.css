@@ -626,3 +626,13 @@
 .opening-review-potions .potion-slots{justify-content:center;flex-wrap:nowrap}
 .opening-review-potions .potion-slots button,.opening-review-potions .empty-potion-slot{width:34px;height:34px;flex-shrink:0}
 .opening-review-potions .empty-potion-slot{display:grid;place-items:center;line-height:1;background:#e8dfcb;color:#736c58;border-color:#a89c83}
+
+/* Native mobile selection and touch callouts compete with drawing and holding Cast. */
+@media (any-pointer: coarse) {
+ .journey-combat,
+ .journey-combat * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+ }
+}
