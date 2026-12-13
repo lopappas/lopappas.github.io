@@ -1,0 +1,20 @@
+name: Validate potion reminder
+on:
+  push:
+    branches: [validate-potion-reminder]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test and build
+        working-directory: wonderful-summit/source
+        run: |
+          npm ci
+          npm test
+          npm run build
