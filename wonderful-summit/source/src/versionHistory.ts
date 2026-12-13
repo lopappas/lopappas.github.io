@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.6.2-alpha","publishedAt":"2026-12-13T13:49:36.435Z","model":"GPT-6","changes":["Expanded the credits and sped up tutorial trace demonstrations. Ending spell cards mark True Wonderful casts with rainbow borders. Master volume defaults to 50% and can be muted or restored in Audio."]},
  {"version":"0.6.1-alpha","publishedAt":"2026-12-13T13:30:50.171Z","model":"GPT-6","changes":["Fixed accidental text selection and long-press callouts during mobile combat."]},
  {"version":"0.6.0-alpha","publishedAt":"2026-12-13T13:19:33.569Z","model":"GPT-6","changes":["The pre-combat reminder shows carried potions and lets you inspect their effects. Glitter Powder shows the upgraded spell in its element color."]},
  {"version": "0.5.99-alpha", "publishedAt": "2026-12-13T11:21:14.786726+00:00", "model": "GPT-6", "changes": ["Book Worm shows its current damage bonus. Ending galleries show earned spells in acquisition order. Scorchy fires every 1.6 seconds, or 1.4 seconds upgraded. Clearing rewards have a collection subtitle and shorter pickup buttons."]},

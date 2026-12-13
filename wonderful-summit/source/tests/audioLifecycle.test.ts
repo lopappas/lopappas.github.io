@@ -222,13 +222,17 @@ test('repeated background switches retire each old context only once and never i
 
 
 test('master and effects sliders change playing and future effects, including after context recovery',async()=>{
+ const previous=audioPreferences.getSnapshot();
  const d=device();try{
+  audioPreferences.set('master',1);
   d.audio.unlock();await flush();d.audio.play('water',80);const first=d.devices[0],base=first.gains[0].gain.value;
   audioPreferences.set('master',.5);audioPreferences.set('effects',.4);d.audio.refreshVolume();assert.equal(first.gains[0].gain.value,base*.2);
   audioPreferences.set('music',0);d.audio.play('water',80);assert.equal(first.gains[1].gain.value,base*.2);
   d.setVisible(false);d.audio.sleep();d.setVisible(true);d.audio.unlock();await flush();d.audio.play('water',80);assert.equal(d.devices[1].gains[0].gain.value,base*.2);
+  audioPreferences.setMuted(true);d.audio.refreshVolume();assert.equal(d.devices[1].gains[0].gain.value,0);
+  audioPreferences.setMuted(false);d.audio.refreshVolume();assert.equal(d.devices[1].gains[0].gain.value,base*.2);
   audioPreferences.set('master',0);d.audio.refreshVolume();assert.equal(d.devices[1].gains[0].gain.value,0);d.audio.play('hurt',0);assert.equal(d.devices[1].gains[1].gain.value,0);
- }finally{for(const key of ['master','music','effects'] as const)audioPreferences.set(key,1);}
+ }finally{for(const key of ['master','music','effects'] as const)audioPreferences.set(key,previous[key]);audioPreferences.setMuted(previous.muted);}
 });
 
 
@@ -266,7 +270,7 @@ test('rain and swamp layers mix, extend without restarting, fade with levels and
  const d=device();d.audio.unlock();await flush();const ctx=d.devices[0],before=ctx.starts.length;
  d.audio.setAmbience({rain:1,swamp:1});assert.equal(ctx.starts.length,before+2);
  d.audio.setAmbience({rain:1,swamp:1});assert.equal(ctx.starts.length,before+2);
- d.audio.setAmbience({rain:.5,swamp:.5});assert.equal(ctx.gains.at(-2)!.gain.value,.025);assert.equal(ctx.gains.at(-1)!.gain.value,.04);
+ d.audio.setAmbience({rain:.5,swamp:.5});assert.equal(ctx.gains.at(-2)!.gain.value,.025*audioChannelVolume('effects'));assert.equal(ctx.gains.at(-1)!.gain.value,.04*audioChannelVolume('effects'));
  d.audio.setAmbience({rain:0,swamp:0});assert.equal(ctx.stops,2);
  d.audio.setAmbience({rain:0,swamp:0});assert.equal(ctx.stops,2);
  for(const kind of ['cloud','mud','rain','swamp'] as const){const samples=soundSamples(kind);assert.ok(samples.some(v=>Math.abs(v)>.1));assert.ok(samples.every(v=>Number.isFinite(v)&&Math.abs(v)<=.901));}

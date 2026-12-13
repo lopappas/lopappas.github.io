@@ -11,6 +11,8 @@ Updated: 2026-12-13
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.6.02-alpha: Credits include the supplied playtesters, thanks, and audio attributions. Tutorial trace demonstrations play at 1.2× speed. Ending spell cards use Wonderful borders for Robes-qualified casts. Audio defaults to 50% master volume and persists the mute setting. Browser verification remains outstanding.
+
 Version 0.6.00-alpha: The pre-combat reminder adds an inspect-only potion row sized to the purse. Glitter Powder names upgraded spells in their element color. Browser verification remains outstanding.
 
 Version 0.5.99-alpha: Book Worm shows its current damage bonus. Ending galleries exclude starter spells and preserve acquisition order. Scorchy fires every 1.6 seconds (1.4 upgraded). Clearing rewards add a collection subtitle and reduce pickup button height. All 856 tests and the production build passed. Browser verification remains outstanding.

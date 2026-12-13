@@ -9,7 +9,7 @@ import {attachEndingGalleryScroll,nextEndingScroll,ENDING_SCROLL_DELAY,ENDING_SC
 const {EndingSpellCards}=loadArt(fileURLToPath(new URL('../src/EndingSpellCards.tsx',import.meta.url)));
 
 test('ending spell cards show only owned spell shapes in one gallery and label upgraded spells accessibly',()=>{
- const html=renderToStaticMarkup(React.createElement(EndingSpellCards,{known:['fire','water','nature','chronos','bolt'],upgrades:{bolt:1}}));
+ const html=renderToStaticMarkup(React.createElement(EndingSpellCards,{known:['fire','water','nature','chronos','bolt'],upgrades:{bolt:1},wonderful:['fire','bolt']}));
  assert.equal((html.match(/<button /g)??[]).length,2);
  assert.equal((html.match(/<svg /g)??[]).length,2);
  const path=(id:string)=>SPELLS.find(s=>s.id===id)!.path;
@@ -17,11 +17,12 @@ test('ending spell cards show only owned spell shapes in one gallery and label u
  for(const id of ['fire','water','nature'])assert.ok(!html.includes(path(id)));
  assert.equal((html.match(/class="ending-spell-row"/g)??[]).length,1);
  assert.ok(!html.includes('ending-spell-group'));
- assert.ok(html.includes('aria-label="Flare Bolt+"'));
+ assert.ok(html.includes('class="ending-spell-wonderful" aria-pressed="false" aria-label="Flare Bolt+"'));
+ assert.equal((html.match(/class="ending-spell-wonderful"/g)??[]).length,1);
  assert.ok(!html.includes('>Flare Bolt+<'));
  assert.ok(!html.includes('aria-label="Snowman"'));
  assert.ok(html.includes('role="status"'));
- assert.ok(html.includes('>Spells</h2>'));
+ assert.ok(html.includes('>Spells Learned</h2>'));
 });
 
 test('ending gallery is omitted if only starter spells were known',()=>{
