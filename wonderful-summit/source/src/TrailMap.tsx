@@ -20,7 +20,15 @@ export function ActTrail({run,onSelect,highlightFinal=false}:{run:Run;onSelect?:
  })}</div></section>;
 }
 
-export function MapButton({run,onOpen,onClose}:{run:Run;onOpen?:()=>void;onClose?:()=>void}){
+export function PlayModeHeader({run,showMap=true,onOpen,onClose}:{run:Run;showMap?:boolean;onOpen?:()=>void;onClose?:()=>void}){
+ const mode=run.playMode==='apprentice'?'Apprentice':'Expert';
+ return <div className="play-mode-header">
+  {showMap&&<MapButton run={run} onOpen={onOpen} onClose={onClose}/>}
+  <span>{mode}</span>
+ </div>;
+}
+
+function MapButton({run,onOpen,onClose}:{run:Run;onOpen?:()=>void;onClose?:()=>void}){
  const [open,setOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
  return <><button ref={trigger} className="map-button" aria-haspopup="dialog" onClick={()=>{onOpen?.();setOpen(true);}}>Map</button>{open&&<TrailMap run={run} onClose={close}/>}</>;

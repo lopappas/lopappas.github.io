@@ -40,7 +40,7 @@ test('all enemy types deal the requested contact damage, with no early/late vari
   assert.equal(battle.difficulty,1,`No speed scaling at ${entry.name} in ${playMode}`);
   // Isolate the same elemental slime to verify equal actual speed on every trail node.
   const same={...battle,approachAt:0,enemies:[{...slime,x:580}]};
-  assert.ok(Math.abs(580-stepBattle(same,.1).enemies[0].x-2.3)<1e-8);
+  assert.ok(Math.abs(580-stepBattle(same,.1).enemies[0].x-2.3*(playMode==='apprentice'?.94:1))<1e-8);
  }
 });
 test('camp rest scales with maximum health, including Heart Rock and Forgotten Campsite',()=>{

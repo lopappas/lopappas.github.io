@@ -48,7 +48,7 @@ export function OpeningSpellReview({known,reviewed,upgrades,onReady}:{known:Spel
    <section ref={popup} id="review-spell-inspect" className="review-inspect-popup" role="dialog" aria-modal="true" aria-labelledby="review-inspect-title" aria-describedby="review-inspect-description">
     <button ref={close} className="review-inspect-close" aria-label="Close spell description" onClick={()=>setSelected(null)}>×</button>
     <ReviewSigil spell={selected}/>
-    <h3 id="review-inspect-title"><LessonText text={spellName(selected.id,upgrades[selected.id]??0)}/></h3>
+    <h3 id="review-inspect-title" style={{color:selected.color}}>{spellName(selected.id,upgrades[selected.id]??0)}</h3>
     <p id="review-inspect-description"><LessonText text={selected.description}/></p>
    </section>
   </div>}

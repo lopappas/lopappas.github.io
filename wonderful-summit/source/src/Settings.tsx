@@ -13,6 +13,7 @@ import {LessonText} from './LessonText';
 
 type SettingsPage='settings'|'game'|'audio'|'history'|'credits';
 const pageTitles={settings:'Settings',game:'Game Settings',audio:'Audio'};
+// Clock and pen nib paths supplied from Font Awesome Free 7.3.1 (CC BY 4.0, Fonticons, Inc.).
 const difficultSpellNames=BOOSTED_SPELL_IDS.map(id=>SPELLS.find(spell=>spell.id===id)!.name).join(', ');
 
 export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;onClose?:()=>void;combat?:boolean}){
@@ -83,8 +84,8 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      {page==='settings'&&<div className="settings-menu">
       <button type="button" className="settings-menu-row" onClick={()=>setPage('game')}><span className="settings-menu-icon settings-rook" aria-hidden="true"/><span>Game</span><span aria-hidden="true">›</span></button>
       <button type="button" className="settings-menu-row" onClick={()=>setPage('audio')}><span className="settings-menu-icon" aria-hidden="true">♫</span><span>Audio</span><span aria-hidden="true">›</span></button>
-      <button type="button" className="settings-menu-row" onClick={()=>setPage('history')}><span className="settings-menu-icon" aria-hidden="true">◷</span><span>Version History</span><span aria-hidden="true">›</span></button>
-      <button type="button" className="settings-menu-row" onClick={()=>setPage('credits')}><span className="settings-menu-icon" aria-hidden="true">✧</span><span>Credits</span><span aria-hidden="true">›</span></button>
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('history')}><span className="settings-menu-icon" aria-hidden="true"><svg viewBox="0 0 640 640" fill="currentColor" focusable="false"><path d="M528 320C528 434.9 434.9 528 320 528C205.1 528 112 434.9 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320zM64 320C64 461.4 178.6 576 320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320zM296 184L296 320C296 328 300 335.5 306.7 340L402.7 404C413.7 411.4 428.6 408.4 436 397.3C443.4 386.2 440.4 371.4 429.3 364L344 307.2L344 184C344 170.7 333.3 160 320 160C306.7 160 296 170.7 296 184z"/></svg></span><span>Version History</span><span aria-hidden="true">›</span></button>
+      <button type="button" className="settings-menu-row" onClick={()=>setPage('credits')}><span className="settings-menu-icon" aria-hidden="true"><svg viewBox="0 0 640 640" fill="currentColor" focusable="false"><path d="M432.5 82.3L382.4 132.4L507.7 257.7L557.8 207.6C579.7 185.7 579.7 150.3 557.8 128.4L511.7 82.3C489.8 60.4 454.4 60.4 432.5 82.3zM343.3 161.2L342.8 161.3L198.7 204.5C178.8 210.5 163 225.7 156.4 245.5L67.8 509.8C64.9 518.5 65.9 528 70.3 535.8L225.7 380.4C224.6 376.4 224.1 372.3 224.1 368C224.1 341.5 245.6 320 272.1 320C298.6 320 320.1 341.5 320.1 368C320.1 394.5 298.6 416 272.1 416C267.8 416 263.6 415.4 259.7 414.4L104.3 569.7C112.1 574.1 121.5 575.1 130.3 572.2L394.6 483.6C414.3 477 429.6 461.2 435.6 441.3L478.8 297.2L478.9 296.7L343.4 161.2z"/></svg></span><span>Credits</span><span aria-hidden="true">›</span></button>
      </div>}
     </section>
    </div>,document.body)}

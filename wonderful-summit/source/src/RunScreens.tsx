@@ -4,7 +4,7 @@ import {resizeInkCanvas,inkPixelRatio} from './inkCanvas';
 import {playActIntro} from './actIntro';
 import {actOneOnly} from './actOneOnly';
 import {trailAct} from './trailActs';
-import {MapButton,ActTrail} from './TrailMap';
+import {PlayModeHeader,ActTrail} from './TrailMap';
 import {notifyPotionsFull} from './PotionFullNotice';
 import {SpellAcquireButton} from './SpellAcquireButton';
 import {SpellOfferCard} from './SpellOfferCard';
@@ -129,7 +129,7 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
   :run.screen==='camp'?{label:'Continue',disabled:!run.campUsed,action:()=>update(leaveNode)}
   :run.screen==='rewards'&&reward?{label:'Continue',disabled:!rewardsComplete(reward),action:()=>update(leaveNode)}:null;
 
- return <main className={`app run-app${run.screen==='map'?` trail-act-${trailAct(run.node).number}`:showTrailRelics&&trailAct(run.node).number===2?' trail-relics-act-2':''}${bottleReturning?' bottle-returned':''}${confirmation?' has-confirmation':''}`}><header className="topbar">{run.screen!=='map'?<MapButton run={run}/>:<span aria-hidden="true"/>}<div className="header-actions"><TravelSpellbook mindRune={run.relics.includes('mindRune')} wonderful={run.wonderfulSpells} known={run.spells} upgrades={run.upgrades}/><SettingsButton/><HelpButton/></div></header>{stats}<RunScreenBody run={run} contentRef={contentRef}>
+ return <main className={`app run-app${run.screen==='map'?` trail-act-${trailAct(run.node).number}`:showTrailRelics&&trailAct(run.node).number===2?' trail-relics-act-2':''}${bottleReturning?' bottle-returned':''}${confirmation?' has-confirmation':''}`}><header className="topbar"><PlayModeHeader run={run} showMap={run.screen!=='map'}/><div className="header-actions"><TravelSpellbook mindRune={run.relics.includes('mindRune')} wonderful={run.wonderfulSpells} known={run.spells} upgrades={run.upgrades}/><SettingsButton/><HelpButton/></div></header>{stats}<RunScreenBody run={run} contentRef={contentRef}>
  {run.screen==='sister'&&<section className="run-panel"><StarterRelic robesBonus={runRobesBonus(run)}/><h2>Choose a keepsake:</h2><div className="choice-list">{run.keepsakeOffers.map(id=><button key={id} className={`${rarityClass(RELICS[id].rarity)}${selectedRelic===id?' selected':''}`} aria-label={`${RELICS[id].name}, ${RELICS[id].rarity}`} onClick={()=>setRelic(id)}><b><RelicIcon relic={id}/> {RELICS[id].name}</b><em className="rarity-label">{RELICS[id].rarity}</em><small><RelicDescription text={RELICS[id].description}/></small></button>)}</div></section>}
  {run.screen==='map'&&<ActTrail run={run} highlightFinal={introAct===trailAct(run.node).number} onSelect={i=>update(r=>selectTrailNode(r,i))}/>}
  {run.screen==='rewards'&&reward&&<section className="run-panel">
