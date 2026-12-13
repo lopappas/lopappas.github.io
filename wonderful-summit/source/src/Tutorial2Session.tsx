@@ -62,7 +62,7 @@ function Tutorial2Content({Combat,onExit,onComplete,dialogueFont}:{Combat:Compon
  const returnFromTutorial=()=>{if(complete||step?.id==='final-complete')(onComplete??onExit)();else onExit();};
  const pause=()=>setState(s=>({...s,...pauseTutorial2(s)})),resume=()=>setState(s=>({...s,...resumeTutorial2(s)}));
  useLayoutEffect(()=>{
-  if(step?.kind!=='demonstration')return;let frame=0,last=performance.now(),elapsed=0;setDemoProgress(0);const token=state.token,duration=lessonSpec.duration,writing=createWritingAudio(getWritingMedia(),()=>audioChannelVolume('effects'));const silence=()=>writing.setWriting(false);window.addEventListener('blur',silence);document.addEventListener('visibilitychange',silence);
+  if(step?.kind!=='demonstration')return;let frame=0,last=performance.now(),elapsed=0;setDemoProgress(0);const token=state.token,duration=lessonSpec.duration/1.2,writing=createWritingAudio(getWritingMedia(),()=>audioChannelVolume('effects'));const silence=()=>writing.setWriting(false);window.addEventListener('blur',silence);document.addEventListener('visibilitychange',silence);
   const tick=(now:number)=>{writing.setWriting(latest.current.phase==='running'&&!document.hidden&&document.hasFocus()&&elapsed<duration);if(latest.current.phase!=='paused'&&!document.hidden)elapsed+=Math.max(0,now-last);last=now;setDemoProgress(Math.min(1,elapsed/duration));if(elapsed>=duration)setState(s=>transitionTutorial2Fire(s,{type:'demonstration-finished',completion:step.completion,token}));else frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);writing.dispose();window.removeEventListener('blur',silence);document.removeEventListener('visibilitychange',silence);};
  },[state.token]);
  useEffect(()=>{

@@ -1,0 +1,29 @@
+name: Validate credits and audio
+on:
+  push:
+    branches: [validate-credits-audio-0.6.02]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test and build
+        working-directory: wonderful-summit/source
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Stage matching GitHub Pages build
+        run: |
+          cp -a wonderful-summit/source/dist-pages/. wonderful-summit/
+          git add wonderful-summit/index.html wonderful-summit/assets wonderful-summit/relics
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Witch of Wonder 0.6.02-alpha"
+          git push origin HEAD:validate-credits-audio-0.6.02

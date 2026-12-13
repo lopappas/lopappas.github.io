@@ -80,7 +80,10 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
       </button>
       <p id="upgrade-details-description" className="settings-toggle-description">Show expanded numerical details when upgrading a spell.</p>
      </div></div>}
-     {page==='audio'&&<div className="audio-sliders">{([['master','Master volume'],['music','Music'],['effects','Sound effects']] as [keyof AudioPreferences,string][]).map(([key,label])=><label className="audio-slider" key={key}><span>{label}<output>{Math.round(preferences[key]*100)}%</output></span><input type="range" min="0" max="100" step="1" value={Math.round(preferences[key]*100)} aria-label={label} onChange={e=>audioPreferences.set(key,Number(e.currentTarget.value)/100)}/></label>)}</div>}
+     {page==='audio'&&<div className="audio-sliders"><div className="audio-mute-buttons" role="group" aria-label="Sound">
+      <button type="button" className="settings-toggle" aria-pressed={!preferences.muted} onClick={()=>audioPreferences.setMuted(false)}>Sound on</button>
+      <button type="button" className="settings-toggle" aria-pressed={preferences.muted} onClick={()=>audioPreferences.setMuted(true)}>Sound off</button>
+     </div>{([['master','Master volume'],['music','Music'],['effects','Sound effects']] as [Exclude<keyof AudioPreferences,'muted'>,string][]).map(([key,label])=><label className="audio-slider" key={key}><span>{label}<output>{Math.round(preferences[key]*100)}%</output></span><input type="range" min="0" max="100" step="1" value={Math.round(preferences[key]*100)} aria-label={label} onChange={e=>audioPreferences.set(key,Number(e.currentTarget.value)/100)}/></label>)}</div>}
      {page==='settings'&&<div className="settings-menu">
       <button type="button" className="settings-menu-row" onClick={()=>setPage('game')}><span className="settings-menu-icon settings-rook" aria-hidden="true"/><span>Game</span><span aria-hidden="true">›</span></button>
       <button type="button" className="settings-menu-row" onClick={()=>setPage('audio')}><span className="settings-menu-icon" aria-hidden="true">♫</span><span>Audio</span><span aria-hidden="true">›</span></button>

@@ -636,3 +636,14 @@
   user-select: none;
  }
 }
+
+.ending-spell-row button.ending-spell-wonderful {
+ border:3px solid transparent;
+ background:linear-gradient(#f0e4c9,#f0e4c9) padding-box,linear-gradient(135deg,#ff9aa9,#ffc57d,#f5ed8d,#a2efb2,#90dfff,#d1adff) border-box;
+}
+.ending-spell-row button.ending-spell-wonderful[aria-pressed=true] {
+ background:linear-gradient(#fff5dc,#fff5dc) padding-box,linear-gradient(135deg,#ff9aa9,#ffc57d,#f5ed8d,#a2efb2,#90dfff,#d1adff) border-box;
+}
+.audio-mute-buttons{display:flex;gap:8px}
+.audio-mute-buttons .settings-toggle{flex:1;justify-content:center;text-align:center;min-height:44px}
+.audio-mute-buttons button[aria-pressed=true]{background:#e5d6ec;border-color:#9678a3}
