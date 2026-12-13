@@ -104,7 +104,10 @@ test('element advantages require an explicit Continue after Water victory, befor
  assert.equal(elementLesson(s),2);
  assert.equal(transitionElement(s,{type:'tick',deltaMs:10000,token:s.token}),s);
  assert.equal(transitionElement(s,{type:'continue',token:s.token-1}),s);
- const continued=transitionElement(s,{type:'continue',token:s.token});assert.equal(continued.phase,'complete');
+ const tips=transitionElement(s,{type:'continue',token:s.token});
+ assert.deepEqual(elementStep(tips),{id:'water-casting-tips',kind:'dialogue',presentation:'screen',text:'Casting Tips'});
+ assert.equal(transitionElement(tips,{type:'continue',token:s.token}),tips);
+ const continued=transitionElement(tips,{type:'continue',token:tips.token});assert.equal(continued.phase,'complete');
  assert.equal(transitionElement(continued,{type:'continue',token:s.token}),continued);
 });
 

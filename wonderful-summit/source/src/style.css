@@ -653,3 +653,7 @@
 .reward-potion-description{display:grid}
 .reward-potion-description>small{grid-area:1/1}
 .reward-potion-description-reserve{visibility:hidden}
+
+.casting-tips-list{margin:0 0 16px;padding-inline-start:1.35em;text-align:start;line-height:1.5}
+.casting-tips-list li+li{margin-top:7px}
+.tips-casting-divider{border:0;border-top:1px solid #b8c2aa;margin:16px 0 0}

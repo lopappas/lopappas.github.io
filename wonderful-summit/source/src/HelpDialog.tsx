@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {CastingTips} from './CastingTips';
 import {TutorialElementalExplanation} from './TutorialElementalExplanation';
 import {TutorialQualityExplanation} from './TutorialQualityExplanation';
 
@@ -24,6 +25,8 @@ export function HelpDialog({practice=false,onClose,children}:{practice?:boolean;
  return createPortal(<div className="modal-backdrop" onClick={onClose}><section ref={ref} className="help-modal tips-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={e=>e.stopPropagation()}>
   <button className="close-modal" onClick={onClose} aria-label="Close tips">×</button>
   <h2 id="help-title">Tips</h2>
+  <section className="tips-section tips-casting"><h3>Casting Tips</h3><CastingTips/></section>
+  <hr className="tips-casting-divider"/>
   <section className="tips-section tips-elements"><h3>Elemental Advantage</h3><TutorialElementalExplanation/></section>
   <section className="tips-section tips-quality"><h3>Make Every Spell Count</h3><TutorialQualityExplanation/></section>
   {practice&&<p className="practice-help">The golden slime never attacks. Toggle movement to test slows and stops. Upgrade all switches eligible spells to their normal maximum upgrade; Ender has no upgrade. Reset clears damage totals, spell effects, and ink usage. Practice does not change your journey.</p>}

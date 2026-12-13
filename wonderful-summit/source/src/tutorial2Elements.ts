@@ -35,6 +35,7 @@ const authoredSteps:readonly Tutorial2Step[]=[
  {id:'water-recovered',kind:'dialogue',text:'Much better. You’ll pay for this water slime!'},
  ...castingSteps(2),{id:'water-victory',kind:'dialogue',text:"Don't mess with witches! Nature absorbs water."},
  {id:'water-elements',kind:'dialogue',presentation:'screen',text:ELEMENTAL_EXPLANATION},
+ {id:'water-casting-tips',kind:'dialogue',presentation:'screen',text:'Casting Tips'},
 ];
 export const ELEMENT_STEPS:readonly Tutorial2Step[]=authoredSteps.map(step=>step.kind==='dialogue'?step:{...step,text:step.text.replace(/\.$/,'')});
 export const newElementTutorial=():Tutorial2FireState=>({...newTutorial2(ELEMENT_STEPS),resetSerial:0,retry:false});
