@@ -217,6 +217,17 @@ a:focus-visible {
   border-radius: 0.5rem;
 }
 
+@media (min-width: 48rem) {
+  .project-actions {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .spell-preview {
+    width: 100%;
+    max-height: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spell-preview {
     display: none;
