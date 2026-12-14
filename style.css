@@ -63,6 +63,26 @@ a:focus-visible {
   text-decoration: none;
 }
 
+.wordmark span:nth-of-type(5n + 1) {
+  color: var(--home);
+}
+
+.wordmark span:nth-of-type(5n + 2) {
+  color: var(--resume);
+}
+
+.wordmark span:nth-of-type(5n + 3) {
+  color: var(--projects);
+}
+
+.wordmark span:nth-of-type(5n + 4) {
+  color: var(--blogs);
+}
+
+.wordmark span:nth-of-type(5n + 5) {
+  color: var(--ink);
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -70,6 +90,7 @@ a:focus-visible {
 }
 
 .tab {
+  color: #FBFCFE;
   display: grid;
   place-items: center;
   min-height: 2.75rem;
@@ -97,16 +118,19 @@ a:focus-visible {
 
 .tab--resume {
   background: var(--resume);
-  color: white;
 }
 
 .tab--projects {
   background: var(--projects);
 }
 
+.tab--home,
+.tab--projects {
+  text-shadow: -1px 0 var(--ink), 1px 0 var(--ink), 0 -1px var(--ink), 0 1px var(--ink);
+}
+
 .tab--blogs {
   background: var(--blogs);
-  color: white;
 }
 
 .page-content {
@@ -148,9 +172,9 @@ a:focus-visible {
 }
 
 .project-card {
-  background: var(--projects);
+  background: #FFFBF3;
   color: #000;
-  box-shadow: 0.5rem 0.5rem 0 var(--ink);
+  box-shadow: 0.5rem 0.5rem 0 var(--projects);
 }
 
 .project-card h1,
@@ -176,7 +200,7 @@ a:focus-visible {
   padding: 0.55rem 1rem;
   border: 1px solid #000;
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--projects);
   color: #000;
   font-weight: 700;
   text-decoration: none;
