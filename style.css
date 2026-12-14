@@ -63,6 +63,12 @@ a:focus-visible {
   text-decoration: none;
 }
 
+@media (min-width: 48rem) {
+  .wordmark {
+    font-size: 1.65rem;
+  }
+}
+
 .wordmark span:nth-of-type(5n + 1) {
   color: var(--home);
 }
@@ -191,6 +197,26 @@ a:focus-visible {
 .project-card p {
   margin: 0.75rem 0 1.5rem;
   font-size: 1.125rem;
+}
+
+.project-actions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 300px);
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 1.5rem);
+}
+
+.spell-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spell-preview {
+    display: none;
+  }
 }
 
 .play-link {
