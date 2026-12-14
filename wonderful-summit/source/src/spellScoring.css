@@ -73,14 +73,17 @@
  gap: 8px;
  justify-self: center;
  min-height: 44px;
- padding: 0;
- border: 0;
- background: transparent;
+ padding: 0 14px;
+ border: 1px solid #8b9573;
+ border-radius: 999px;
+ background: #2d4538;
  color: #eee0ba;
  font-size: 14px;
+ cursor: pointer;
 }
+.ending-review-icon { font-size: 18px; }
 .ending-review-letters .grade-letter { white-space: pre; }
-.ending-scoring-toggle[aria-expanded="true"] .theodora-reveal { background: #456451; }
+.ending-scoring-toggle[aria-expanded="true"] { background: #456451; }
 .drawing-pair .drawing-grade { display: contents; }
 .best-drawing .drawing-quality { font-size: 14px; color: #ddd2b6; }
 .credits-screen.ending-spell-review {
