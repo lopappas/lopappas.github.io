@@ -62,30 +62,24 @@ function field():Battle{
  const b=newBattle('active','slime',()=>0);
  return {...b,approachAt:Infinity,potions:{heal:0,freeze:0,ink:0},enemies:b.enemies.map(e=>({...e,element:'Neutral',hp:1000,maxHP:1000}))};
 }
-test('Ghost Hand uses the exact 79/20/1 distribution and uniform spellbook selection',()=>{
+test('Ghost Hand always casts at 70% and chooses uniformly from eligible spells',()=>{
  assert.equal(RELICS.ghostHand.rarity,'Legendary');assert.equal(GHOST_HAND_DRAW_SECONDS,.7);
- const counts={80:0,90:0,100:0};
- for(let i=0;i<100;i++){
-  const rolls=[.5,(i+.5)/100];
-  const ghost=scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand!;
-  assert.equal(ghost.spellId,'fire');counts[ghost.quality]++;
- }
- assert.deepEqual(counts,{80:79,90:20,100:1});
- for(const [roll,id] of [[0,'water'],[1/3,'fire'],[2/3,'nature']] as const){
-  const rolls=[roll,.79];assert.equal(scheduleGhostHand(field(),['water','fire','nature'],()=>rolls.shift()!).ghostHand?.spellId,id);
+ for(const [roll,id] of [[0,'water'],[1/3,'fire'],[2/3,'nature'],[.999,'nature']] as const){
+  const ghost=scheduleGhostHand(field(),['water','fire','nature'],()=>roll).ghostHand!;
+  assert.equal(ghost.spellId,id);assert.equal(ghost.quality,70);
  }
 });
 test('Ghost Hand releases once at 0.7 active seconds with the exact quality and ordinary spell effects',()=>{
  const run:Run={...newRun(),relics:['ghostHand']};
- const rolls=[0,0,.995];
+ const rolls=[0,0];
  const ready=battleForRun(run,()=>rolls.shift()!),b={...ready,approachAt:Infinity,enemies:field().enemies};
- assert.deepEqual(b.ghostHand,{spellId:'wave',quality:100,castAt:.7,cast:false});
+ assert.deepEqual(b.ghostHand,{spellId:'wave',quality:70,castAt:.7,cast:false});
  const before=advance(b,.699,.09);assert.equal(before.projectile,null);assert.equal(before.ghostHand?.cast,false);
  assert.equal(launchSpell(before,80,'orange','fire'),before);
- const released=advance(before,.7);assert.equal(released.ghostHand?.cast,true);assert.equal(released.projectile?.quality,100);assert.equal(released.projectile?.inkUsed,0);
+ const released=advance(before,.7);assert.equal(released.ghostHand?.cast,true);assert.equal(released.projectile?.quality,70);assert.equal(released.projectile?.inkUsed,0);
  assert.ok(Math.abs(released.projectile!.started-.7)<1e-9);
  const done=advance(released,3);
- const normal=advance(launchSpell(advance({...b,ghostHand:undefined},.7),100,'orange','wave'),3);
+ const normal=advance(launchSpell(advance({...b,ghostHand:undefined},.7),70,'orange','wave'),3);
  assert.equal(done.enemies[0].hp,normal.enemies[0].hp);assert.equal(done.casts,0);assert.equal(normal.casts,1);assert.equal(done.bestDrawing,b.bestDrawing);assert.equal(done.worstDrawing,b.worstDrawing);
  assert.equal(scheduleGhostHand(done,['water']),done);
  assert.equal(battleForRun({...run,relics:[]},()=>0).ghostHand,undefined);
@@ -95,7 +89,7 @@ test('Ghost Hand respects cooldowns, fixed quality, and preserves drawing-only b
  const b=field();b.stellarReady=true;b.furyReady=true;b.castingRelics={...b.castingRelics,calculus:true,clover:true,steadyCasts:6};b.robes={enabled:true,artisan:false,spells:[]};
  const hand=scheduleGhostHand(b,['snowman'],()=>.995);
  const next=advance(hand,.7);
- assert.equal(next.ghostHand?.quality,100);assert.ok(next.snowman);assert.ok(spellCooldownRemaining(next,'snowman')>0);
+ assert.equal(next.ghostHand?.quality,70);assert.ok(next.snowman);assert.ok(spellCooldownRemaining(next,'snowman')>0);
  assert.equal(next.stellarReady,true);assert.equal(next.furyReady,true);assert.equal(next.castingRelics.steadyCasts,6);assert.deepEqual(next.robes.spells,[]);
  assert.equal(stepBattle({...hand,phase:'ready'},.1).ghostHand?.cast,false);
 });
@@ -126,8 +120,8 @@ test('Ghost Hand rerolls per combat and cannot replace existing player records o
  const oldWorst=snapshotDrawing('fire',48,SPELLS.find(s=>s.id==='fire')!.strokes,100,100);
  const run:Run={...newRun(),relics:['ghostHand','filadoraRobes','sevenLeafClover'],bestDrawing:oldBest,worstDrawing:oldWorst,wonderfulSpells:['nature']};
  const first=battleForRun(run,()=>0),second=battleForRun({...run,node:1},()=>.995);
- assert.equal(first.ghostHand?.spellId,'wave');assert.equal(first.ghostHand?.quality,80);
- assert.equal(second.ghostHand?.spellId,'carve');assert.equal(second.ghostHand?.quality,100);
+ assert.equal(first.ghostHand?.spellId,'wave');assert.equal(first.ghostHand?.quality,70);
+ assert.equal(second.ghostHand?.spellId,'carve');assert.equal(second.ghostHand?.quality,70);
  const before={...field(),casts:4,bestDrawing:oldBest,worstDrawing:oldWorst,robes:{enabled:true,artisan:false,spells:['nature' as const]},staleSpellsEnabled:true,stale:{spellId:'fire' as const,count:3}};
  const hand=scheduleGhostHand(before,['water'],()=>.995);
  const after=advance(hand,1.2);
@@ -143,12 +137,12 @@ test('Ghost Hand displays its actual fixed quality and spell preview only on rel
  const hand=scheduleGhostHand(base,['water'],()=>.8);
  assert.equal(ghostHandResult(hand,advance(hand,.6)),null);
  const released=advance(hand,.7),display=ghostHandResult(hand,released)!;
- assert.equal(display.quality,90);assert.equal(display.power,Number((spellDamage(base.enemies[0],90,'water')*releaseMultiplier(base,'water','ghost')).toFixed(2)));
+ assert.equal(display.quality,70);assert.equal(display.power,Number((spellDamage(base.enemies[0],70,'water')*releaseMultiplier(base,'water','ghost')).toFixed(2)));
  assert.equal(display.assisted,true);assert.equal(display.goldGain,0);assert.equal(display.name,'Dewdrop');
  assert.equal(ghostHandResult(released,advance(released,1.2)),null);
  assert.equal(released.casts,0);assert.equal(released.bestDrawing,base.bestDrawing);assert.equal(released.furyReady,true);assert.equal(released.stellarReady,true);
  for(const spell of SPELLS){
   const before=scheduleGhostHand(field(),[spell.id],()=>0),after=advance(before,.7),result=ghostHandResult(before,after)!;
-  assert.equal(result.quality,80,spell.name);assert.ok(Number.isFinite(result.power)&&result.power>=0,spell.name);
+  assert.equal(result.quality,70,spell.name);assert.ok(Number.isFinite(result.power)&&result.power>=0,spell.name);
  }
 });

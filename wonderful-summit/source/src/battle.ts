@@ -63,7 +63,7 @@ export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
 type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultiplier:number;bonuses:TidalWave['bonuses'];amulets:Battle['amulets']};
 export const GHOST_HAND_DRAW_SECONDS=.7;
 export const GHOST_HAND_AFTERGLOW_SECONDS=.6;
-export type GhostHandCast={spellId:SpellId;quality:80|90|100;castAt:number;cast:boolean};
+export type GhostHandCast={spellId:SpellId;quality:70;castAt:number;cast:boolean};
 export type Battle={magicMissile?:MagicMissile;carvePulse?:CarvePulse;ghostHand?:GhostHandCast;kingRetreat?:{startedAt:number;victoryAt:number};staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;apprenticeCrowdSlow:boolean;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{
  const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?450:kind==='spider'?100:SLIME_MAX_HP;
@@ -654,8 +654,7 @@ export function scheduleGhostHand(state:Battle,spellbook:SpellId[],random:()=>nu
  const eligible=spellbook.filter(id=>!spellCastBlockReason(state,id));
  if(!eligible.length)return state;
  const spellId=eligible[Math.min(eligible.length-1,Math.floor(random()*eligible.length))];
- const roll=random(),quality=roll<.79?80:roll<.99?90:100;
- return {...state,ghostHand:{spellId,quality,castAt:state.time+GHOST_HAND_DRAW_SECONDS,cast:false}};
+ return {...state,ghostHand:{spellId,quality:70,castAt:state.time+GHOST_HAND_DRAW_SECONDS,cast:false}};
 }
 
 export function stepBattle(state:Battle,delta:number,random:()=>number=Math.random):Battle{

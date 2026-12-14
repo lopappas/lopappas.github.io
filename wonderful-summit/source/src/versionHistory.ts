@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.6.8-alpha","publishedAt":"2026-12-14T16:02:26.539Z","model":"GPT-6","changes":["Ghost Hand always casts at 70% spell quality."]},
  {"version":"0.6.7-alpha","publishedAt":"2026-12-14T13:32:28.584Z","model":"GPT-6","changes":["The spell review label is inside its button. Campsites have new text and a tent in a random color."]},
  {"version": "0.6.6-alpha", "publishedAt": "2026-12-14T10:12:39.339910+00:00", "model": "GPT-6", "changes": ["Spell drawing preserves early movement while still ignoring accidental taps."]},
  {"version": "0.6.5-alpha", "publishedAt": "2026-12-14T09:55:24.773664+00:00", "model": "GPT-6", "changes": ["Ghost Hand now chooses a spell the player has not learned."]},
