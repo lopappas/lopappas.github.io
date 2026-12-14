@@ -39,7 +39,7 @@ import {newPracticeBattle,restoreScarecrow,practiceDamage,stepPracticeBattle,pra
 import './practice.css';
 import {SettingsButton} from './Settings';
 import {worstDrawing,bestDrawing,snapshotDrawing} from './drawings';
-import {beginStroke} from './strokeInput';
+import {bufferStrokePoint} from './strokeInput';
 import {createPortal} from 'react-dom';
 import {BottleCapture} from './BottleCapture';
 import React,{useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
@@ -136,7 +136,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
 
  const settingsPauseRef=useRef(false);settingsPauseRef.current=pauseMenuOpen||resumeCount>0;
  useEffect(()=>{if(pauseMenuOpen||resumeCount<=0)return;let last=performance.now(),elapsed=0;const timer=setInterval(()=>{const now=performance.now();if(!document.hidden)elapsed+=now-last;last=now;setResumeCount(Math.max(0,3-Math.floor(elapsed/RESUME_STEP_MS)));},20);return()=>clearInterval(timer);},[pauseMenuOpen,resumeCount>0]);
- const canvas=useRef<HTMLCanvasElement>(null),strokes=useRef<Strokes>([]),inkSpent=useRef(0),active=useRef<number|null>(null),pendingStroke=useRef<Point|null>(null),inkRef=useRef(maxInk),hold=useRef<{start:number;id:number}|null>(null),reloadTimer=useRef<ReturnType<typeof setTimeout>|null>(null),launchTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const canvas=useRef<HTMLCanvasElement>(null),strokes=useRef<Strokes>([]),inkSpent=useRef(0),active=useRef<number|null>(null),pendingStroke=useRef<Point[]|null>(null),inkRef=useRef(maxInk),hold=useRef<{start:number;id:number}|null>(null),reloadTimer=useRef<ReturnType<typeof setTimeout>|null>(null),launchTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [ink,setInkState]=useState(maxInk),[reload,setReload]=useState(false),[charge,setChargeState]=useState(0),[launch,setLaunch]=useState(false),[hasDrawing,setHasDrawing]=useState(false),[book,setBook]=useState(false),[help,setHelp]=useState(false),[result,setResult]=useState<Result|null>(null),[burst,setBurst]=useState(0),[fizzles,setFizzles]=useState(0);
  const [midnightGlow,setMidnightGlow]=useState<ReturnType<typeof midnightGlowLevel>>(0);
  const scoringEnabled=useSpellScoringEnabled()&&!tutorial2;
@@ -282,31 +282,43 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  useEffect(()=>{if(battle.playerHits>0)playSpellSound('hurt',0);},[battle.playerHits]);
  useEffect(()=>{if(practice?.infiniteInk||battle.unlimitedUntil>battle.time){inkRef.current=maxInk;setInk(maxInk);if(reloadTimer.current)clearTimeout(reloadTimer.current);reloadTimer.current=null;refillSession.current=null;setReload(false);}},[battle.unlimitedUntil,practice?.infiniteInk]);
  function pos(e:React.PointerEvent):Point{const r=canvasLayout.get();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))};}
- function drawStart(e:React.PointerEvent<HTMLCanvasElement>){if(pausedRef.current||!canAct('draw')||battleRef.current.phase!=='active')return;if(!e.isPrimary||e.button!==0||statusRef.current.reload||statusRef.current.launch||statusRef.current.book||statusRef.current.help||hold.current||active.current!==null)return;e.preventDefault();if(inkRef.current<=0&&!unlimitedInk()){return;}canvasLayout.refresh();canvas.current!.setPointerCapture(e.pointerId);active.current=e.pointerId;pendingStroke.current=pos(e);}
+ function drawStart(e:React.PointerEvent<HTMLCanvasElement>){if(pausedRef.current||!canAct('draw')||battleRef.current.phase!=='active')return;if(!e.isPrimary||e.button!==0||statusRef.current.reload||statusRef.current.launch||statusRef.current.book||statusRef.current.help||hold.current||active.current!==null)return;e.preventDefault();if(inkRef.current<=0&&!unlimitedInk()){return;}canvasLayout.refresh();canvas.current!.setPointerCapture(e.pointerId);active.current=e.pointerId;pendingStroke.current=[pos(e)];}
  function drawMove(e:React.PointerEvent<HTMLCanvasElement>,completed=false){
   if(pausedRef.current||!canAct('draw')||active.current!==e.pointerId)return;
   e.preventDefault();
-  const point=pos(e),r=canvasLayout.get();
-  const last=pendingStroke.current??strokes.current.at(-1)!.at(-1)!;
-  const rawCost=inkCost(last,point,Math.min(r.width,r.height));
-  if(rawCost===0||(!completed&&rawCost<.015))return;
-  if(pendingStroke.current){
-   if(!beginStroke(strokes.current,pendingStroke.current,point))return;
+  const point=pos(e),r=canvasLayout.get(),shortSide=Math.min(r.width,r.height);
+  const pending=pendingStroke.current;
+  let stroke:Point[],points:Point[],first:number;
+  if(pending){
+   if(!bufferStrokePoint(pending,point))return;
+   stroke=[pending[0]];
+   strokes.current.push(stroke);
+   points=pending;
+   first=1;
    pendingStroke.current=null;
    setHasDrawing(true);
-  }
-  const stroke=strokes.current.at(-1)!;
-  if(scoringEnabled)scoring.dismiss();
-  const cost=unlimitedInk()?0:rawCost;
-  if(cost>inkRef.current){
-   inkSpent.current+=inkRef.current;
-   const fraction=inkRef.current/cost;
-   stroke.push({x:last.x+(point.x-last.x)*fraction,y:last.y+(point.y-last.y)*fraction});
-   inkRef.current=0;
-   active.current=null;pendingStroke.current=null;
   }else{
+   stroke=strokes.current.at(-1)!;
+   const cost=inkCost(stroke.at(-1)!,point,shortSide);
+   if(cost===0||(!completed&&cost<.015))return;
+   points=[point];
+   first=0;
+  }
+  if(scoringEnabled)scoring.dismiss();
+  const freeInk=unlimitedInk();
+  for(let i=first;i<points.length;i++){
+   const next=points[i],last=stroke.at(-1)!;
+   const cost=freeInk?0:inkCost(last,next,shortSide);
+   if(cost>inkRef.current){
+    inkSpent.current+=inkRef.current;
+    const fraction=inkRef.current/cost;
+    stroke.push({x:last.x+(next.x-last.x)*fraction,y:last.y+(next.y-last.y)*fraction});
+    inkRef.current=0;
+    active.current=null;
+    break;
+   }
    inkSpent.current+=cost;
-   stroke.push(point);
+   stroke.push(next);
    inkRef.current-=cost;
   }
   drawingBatch.schedule(()=>{setInk(inkRef.current);if(battleRef.current.midnightStone)setMidnightGlow(midnightGlowLevel(inkSpent.current));paint();scoring.paintLive();});

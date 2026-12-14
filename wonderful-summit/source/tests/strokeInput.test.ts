@@ -1,20 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {beginStroke,drawableStrokes} from '../src/strokeInput.ts';
+import {bufferStrokePoint,drawableStrokes} from '../src/strokeInput.ts';
 import {SPELLS,recognize,scoreDrawingAgainst,type Strokes} from '../src/magic.ts';
 import {snapshotDrawing} from '../src/drawings.ts';
 
-test('taps and minor pointer jitter do not create strokes, but real movement preserves the starting point',()=>{
- const strokes:Strokes=[];
+test('tap jitter stays pending while a real stroke keeps its touch-down and early curve points',()=>{
  const start={x:100,y:100};
- for(const point of [start,{x:101,y:101},{x:102.9,y:100}]){
-  assert.equal(beginStroke(strokes,start,point),false);
-  assert.deepEqual(strokes,[]);
+ const tap=[start];
+ for(const point of [start,{x:101,y:101},{x:102.9,y:100},start]){
+  assert.equal(bufferStrokePoint(tap,point),false);
  }
- const point={x:103,y:100};
- assert.equal(beginStroke(strokes,start,point),true);
- strokes[0].push(point);
- assert.deepEqual(strokes,[[start,point]]);
+ const strokes:Strokes=[];
+ const curve=[start],corner={x:101,y:101},bend={x:102,y:101},crossing={x:103,y:100};
+ for(const point of [corner,bend,bend])assert.equal(bufferStrokePoint(curve,point),false);
+ assert.deepEqual(strokes,[]);
+ assert.equal(bufferStrokePoint(curve,crossing),true);
+ strokes.push(curve);
+ assert.deepEqual(strokes,[[start,corner,bend,crossing]]);
 });
 
 test('scoring and drawing snapshots ignore stray taps even far outside a sigil',()=>{

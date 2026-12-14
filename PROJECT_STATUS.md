@@ -11,6 +11,8 @@ Updated: 2026-12-14
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.6.06-alpha: Combat, Practice, and Spell in a Bottle retain touch-down and early stroke samples after the existing 3px movement check. Taps remain uncommitted. All 858 tests and the production build passed. On-device touch behavior remains unverified.
+
 Version 0.6.04-alpha: Added a Casting Tips popup after elemental advantages in the tutorial, and the same three tips at the top of the Tips page. All 858 tests and the production build passed. Browser verification remains outstanding.
 
 Version 0.6.03-alpha: Shroomy has 80% of equivalent Scorchy health. Eruption initial hit is 1.6×/1.85× Hearthspark. Ghost Hand uses the non-starter spell catalog without Ender. Updated relic text, defeat resume timing, bottle title, campsite reactions and potion collection layout. All 858 tests and the production build passed. Browser verification remains outstanding.

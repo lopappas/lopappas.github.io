@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version": "0.6.6-alpha", "publishedAt": "2026-12-14T10:12:39.339910+00:00", "model": "GPT-6", "changes": ["Spell drawing preserves early movement while still ignoring accidental taps."]},
  {"version": "0.6.5-alpha", "publishedAt": "2026-12-14T09:55:24.773664+00:00", "model": "GPT-6", "changes": ["Ghost Hand now chooses a spell the player has not learned."]},
  {"version": "0.6.4-alpha", "publishedAt": "2026-12-13T22:46:02.841109+00:00", "model": "GPT-6", "changes": ["Added Casting Tips after the tutorial’s elemental advantages lesson and at the top of the Tips page."]},
  {"version": "0.6.3-alpha", "publishedAt": "2026-12-13T22:29:00.853152+00:00", "model": "GPT-6", "changes": ["Rebalanced Shroomy health and Eruption’s initial hit. Ghost Hand can cast unlearned spells from the non-starter catalog.", "Updated relic wording, removed the defeat resume countdown, and polished bottle capture, campsite reactions and potion collection."]},

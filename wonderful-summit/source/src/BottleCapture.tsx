@@ -8,7 +8,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {inkCost,strokeLength,recognize,gradeDrawnCast,castChargeProgress,castHoldMs,chargeColor,type SpellId,type Strokes,type Point} from './magic';
 import type {BottledSpell} from './battle';
 import {snapshotDrawing} from './drawings';
-import {beginStroke} from './strokeInput';
+import {bufferStrokePoint} from './strokeInput';
 import {spellScoringOptions} from './spellScoringBoost';
 import {SpellGrade} from './SpellGrade';
 import {grade} from './magic';
@@ -17,7 +17,7 @@ import {playSpellSound,unlockSpellAudio,spellCastSound} from './sound';
 
 /** A single canvas, with no erase or trace layer. Sealing consumes the attempt. */
 export function BottleCapture({known,upgrades,onSeal,stats,journey}:{known:SpellId[];upgrades:Partial<Record<SpellId,number>>;onSeal:(spell:BottledSpell)=>void;stats?:React.ReactNode;journey?:Run}){
- const canvas=useRef<HTMLCanvasElement>(null),strokes=useRef<Strokes>([]),pointer=useRef<number|null>(null),pending=useRef<Point|null>(null),committed=useRef(false),hold=useRef<{start:number;frame:number}|null>(null);
+ const canvas=useRef<HTMLCanvasElement>(null),strokes=useRef<Strokes>([]),pointer=useRef<number|null>(null),pending=useRef<Point[]|null>(null),committed=useRef(false),hold=useRef<{start:number;frame:number}|null>(null);
  const finishTimer=useRef<ReturnType<typeof setTimeout>|null>(null),finish=useRef(onSeal);finish.current=onSeal;
  const [sealed,setSealed]=useState<BottledSpell|null>(null);
  const [drawing,setDrawing]=useState(false),[charge,setCharge]=useState(0),[color,setColor]=useState<string|undefined>();
@@ -31,11 +31,18 @@ export function BottleCapture({known,upgrades,onSeal,stats,journey}:{known:Spell
   if(pointer.current!==e.pointerId)return;
   e.preventDefault();
   const point=pos(e);
-  if(pending.current){if(!beginStroke(strokes.current,pending.current,point))return;pending.current=null;}
+  if(pending.current){
+   if(!bufferStrokePoint(pending.current,point))return;
+   strokes.current.push(pending.current);
+   pending.current=null;
+   setDrawing(true);
+   paint();
+   return;
+  }
   const stroke=strokes.current.at(-1)!,last=stroke.at(-1)!;
   if(last.x===point.x&&last.y===point.y)return;
   stroke.push(point);setDrawing(true);paint();
  }
  function pos(e:React.PointerEvent){const r=canvas.current!.getBoundingClientRect();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))};}
- return <main className={`app bottle-capture${sealed?' bottle-finishing':''}`}><header className="topbar">{journey?<PlayModeHeader run={journey} onOpen={cancel}/>:<span className="brand">Spell in a Bottle</span>}<div className="header-actions"><TravelSpellbook mindRune={journey?.relics.includes('mindRune')} known={known} upgrades={upgrades}/><SettingsButton onOpen={cancel}/><HelpButton/></div></header>{stats}<section className="bottle-intro"><h1>Spell in a Bottle</h1><p>Paint a spell, then hold Cast to seal it.</p></section><section className="bottle-paper" aria-label="One-attempt spell canvas" style={{'--charge-color':chargeColor(charge,color),'--charge-progress':`${charge*100}%`} as React.CSSProperties}><canvas ref={canvas} aria-label="Draw the spell to store in your bottle" onPointerDown={e=>{if(committed.current||hold.current||pointer.current!==null||!e.isPrimary||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pointer.current=e.pointerId;pending.current=pos(e);}} onPointerMove={move} onPointerUp={e=>{if(pointer.current===e.pointerId){move(e);pointer.current=null;pending.current=null;}}} onPointerCancel={()=>{pointer.current=null;pending.current=null;}} onLostPointerCapture={()=>{pointer.current=null;pending.current=null;}}/>{sealed&&<div className="bottle-quality-reveal" role="status"><SpellGrade label={sealed.spellId?grade(sealed.quality):'Fizzle'}/></div>}<div className="bottle-charge" style={{opacity:charge?1:0,borderColor:chargeColor(charge,color)}} aria-hidden="true"/></section><footer><p>No clearing or perfect traces. A fizzle seals the attempt too.</p><button className="cast-button" disabled={!drawing||!!sealed} onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);start();}} onPointerUp={cancel} onPointerCancel={cancel} onLostPointerCapture={cancel} onKeyDown={e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start();}}} onKeyUp={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cancel();}}} onBlur={cancel}>Cast!</button></footer></main>;
+ return <main className={`app bottle-capture${sealed?' bottle-finishing':''}`}><header className="topbar">{journey?<PlayModeHeader run={journey} onOpen={cancel}/>:<span className="brand">Spell in a Bottle</span>}<div className="header-actions"><TravelSpellbook mindRune={journey?.relics.includes('mindRune')} known={known} upgrades={upgrades}/><SettingsButton onOpen={cancel}/><HelpButton/></div></header>{stats}<section className="bottle-intro"><h1>Spell in a Bottle</h1><p>Paint a spell, then hold Cast to seal it.</p></section><section className="bottle-paper" aria-label="One-attempt spell canvas" style={{'--charge-color':chargeColor(charge,color),'--charge-progress':`${charge*100}%`} as React.CSSProperties}><canvas ref={canvas} aria-label="Draw the spell to store in your bottle" onPointerDown={e=>{if(committed.current||hold.current||pointer.current!==null||!e.isPrimary||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pointer.current=e.pointerId;pending.current=[pos(e)];}} onPointerMove={move} onPointerUp={e=>{if(pointer.current===e.pointerId){move(e);pointer.current=null;pending.current=null;}}} onPointerCancel={()=>{pointer.current=null;pending.current=null;}} onLostPointerCapture={()=>{pointer.current=null;pending.current=null;}}/>{sealed&&<div className="bottle-quality-reveal" role="status"><SpellGrade label={sealed.spellId?grade(sealed.quality):'Fizzle'}/></div>}<div className="bottle-charge" style={{opacity:charge?1:0,borderColor:chargeColor(charge,color)}} aria-hidden="true"/></section><footer><p>No clearing or perfect traces. A fizzle seals the attempt too.</p><button className="cast-button" disabled={!drawing||!!sealed} onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);start();}} onPointerUp={cancel} onPointerCancel={cancel} onLostPointerCapture={cancel} onKeyDown={e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start();}}} onKeyUp={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cancel();}}} onBlur={cancel}>Cast!</button></footer></main>;
 }
