@@ -104,6 +104,9 @@ test('Ghost Hand selects every non-starter from the full catalog even when unlea
  const expected=PLAYER_SPELLS.filter(s=>!['water','fire','nature','ender'].includes(s.id)).map(s=>s.id);
  const chosen=expected.map((_,i)=>battleForRun(run,()=>(i+.5)/expected.length).ghostHand?.spellId);
  assert.deepEqual(chosen,expected);
+ const almostComplete={...run,spells:[...run.spells,...expected.filter(id=>id!=='carve')]};
+ assert.equal(battleForRun(almostComplete,()=>0).ghostHand?.spellId,'carve');
+ assert.equal(battleForRun({...almostComplete,spells:[...almostComplete.spells,'carve']},()=>0).ghostHand,undefined);
 });
 test('Ghost Hand cast handling supports all supplied spells, including special spells',()=>{
  for(const spell of SPELLS){
