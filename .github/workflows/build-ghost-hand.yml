@@ -36,7 +36,7 @@ jobs:
           cp -a dist-pages/. ../
           cd ../..
           git reset --soft "$BASE_SHA"
-          git add -A wonderful-summit .github
+          git add -A wonderful-summit
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Release Witch of Wonder: Ghost Hand casts at 70%'
