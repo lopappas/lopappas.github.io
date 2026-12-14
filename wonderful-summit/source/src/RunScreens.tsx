@@ -45,6 +45,32 @@ import {applyDeveloperCommand,developerGrantMessage} from './developerCommands';
 import type {CombatProps} from './combatTypes';
 function Icon({spell}:{spell:Spell}){return <svg className="run-sigil" viewBox="0 0 100 100" style={{color:spell.color}} aria-hidden="true"><path d={spell.path} fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"/></svg>}
 
+const CAMP_TENT_COLORS=[
+ '#a0b698', // Sage green
+ '#b8df8e', // Light green
+ '#ed9dbb', // Pink
+ '#ba9be4', // Purple
+ '#ef7272', // Red
+ '#79ace8', // Blue
+ '#63c7bb', // Teal
+ '#ffffff', // White
+ '#f2aa6b', // Orange
+ '#f7df76', // Yellow
+ '#d8aa4d', // Gold
+ '#c47a6b', // Brick red
+ '#c4cbd2', // Silver
+ '#b18b6d', // Brown
+] as const;
+
+// Tent path from Font Awesome Free 7.3.1, CC BY 4.0.
+// Copyright 2026 Fonticons, Inc. https://fontawesome.com/license/free
+function CampTent(){
+ const [color]=useState(()=>CAMP_TENT_COLORS[Math.floor(Math.random()*CAMP_TENT_COLORS.length)]);
+ return <svg className="camp-tent" viewBox="0 0 512 512" style={{color}} aria-hidden="true">
+  <path fill="currentColor" d="M26.9 206.9L3.7 444.9C1.8 463.7 16.6 480 35.5 480l172.7 0c26.5 0 48-21.5 48-48l0-129c0-8.3 6.7-15 15-15 5.5 0 10.6 3 13.2 7.9l86.1 159c8.4 15.5 24.6 25.1 42.2 25.1l64.1 0c18.9 0 33.7-16.3 31.8-35.1L485.6 207.1c-1.9-19.6-12.8-37.3-29.5-47.8L280.9 48.3c-15.7-10-35.8-9.9-51.5 .1L56.1 159.2c-16.5 10.6-27.3 28.2-29.2 47.7z"/>
+ </svg>;
+}
+
 function GoldIcon(){return <svg className="reward-coin-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#e9bd50" stroke="#9f732e" strokeWidth="3"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff0ad" strokeWidth="2"/><path d="m24 13 7 11-7 11-7-11z" fill="#9f732e"/></svg>}
 function Sister(){return <svg className="npc-art sister-art" viewBox="0 0 220 155" role="img" aria-label="Theodora, Filadora's older witch sister"><circle cx="110" cy="78" r="55" fill="#e3d0ac"/><path d="M78 65h63v55H78z" fill="#694b52"/><path d="M88 68h44v41H88z" fill="#e7be9c"/><path d="M79 109h62l16 38H63z" fill="#8ba792"/><path d="M61 60h99v13H61zM76 60l24-47h15l26 47z" fill="#7e6c9a"/><path d="M84 47h51v10H84z" fill="#cfb27a"/><circle cx="101" cy="86" r="2.5" fill="#33333c"/><circle cx="123" cy="86" r="2.5" fill="#33333c"/><path d="M106 97q7 7 13 0" stroke="#a46b75" strokeWidth="2" fill="none"/></svg>}
 function StarterRelic({robesBonus,apprentice}:{robesBonus:number;apprentice:boolean}){
@@ -151,7 +177,7 @@ export function RunGame({Combat}:{Combat:ComponentType<CombatProps>}){
  {run.screen==='shop'&&<section className="run-panel"><h1 className="merchant-name">Sea Merchant</h1><SeaMerchant purseExpanded={run.relics.includes('birkinStock')}/><p className="dialogue">“{merchantDialogue(run.node)}”</p>{run.pendingSpellOffers?.length?<SpellChoices mindRune={run.relics.includes('mindRune')} offers={run.pendingSpellOffers} onChoose={id=>update(r=>chooseShopSpell(r,id),'learn')} onSkip={()=>update(skipShopSpell)}/>:<div className="shop-stock">{run.stock.map(item=><SpellAcquireButton spell={item.kind==='spell'?SPELLS.find(s=>s.id===item.item):undefined} acquired={item.sold} key={item.id} className={`shop-item ${item.kind==='relic'?rarityClass(RELICS[item.item as RelicId].rarity):item.kind==='spell'?spellRarityClass(SPELLS.find(s=>s.id===item.item)!.rarity):''}`} aria-label={`${stockName(item)}${item.kind==='relic'?', '+RELICS[item.item as RelicId].rarity:item.kind==='spell'?', '+SPELLS.find(s=>s.id===item.item)!.rarity:''}, ${item.sold?'bought':item.price+' gold'}`} disabled={item.sold||stockOwned(run,item)||run.gold<item.price} onAcquire={()=>{if(item.kind==='potion'&&potionCount(run)>=potionCapacity(run)){notifyPotionsFull();return;}update(r=>buy(r,item.id),item.kind==='potion'?'bottle':item.kind==='spell'?'learn':'stone');}}>{item.kind==='spell'&&<em className="rarity-label">{SPELLS.find(s=>s.id===item.item)!.rarity}</em>}<span>{item.kind==='randomSpell'?'▤':item.kind==='spell'?<Icon spell={SPELLS.find(s=>s.id===item.item)!}/>:item.kind==='relic'?<RelicIcon relic={item.item as RelicId}/>:item.item==='stellar'?<PotionIcon potion="stellar"/>:POTIONS[item.item as Potion].icon}</span><strong><LessonText text={stockName(item)}/></strong>{item.kind==='relic'&&<em className="rarity-label">{RELICS[item.item as RelicId].rarity}</em>}<small><LessonText text={item.kind==='randomSpell'?'Roll two spells, then learn one or skip.':item.kind==='spell'?SPELLS.find(s=>s.id===item.item)!.description:item.kind==='relic'?RELICS[item.item as RelicId].description:POTIONS[item.item as Potion].detail}/></small><b>{item.sold?(item.item==='glitterPowder'&&run.glitterUpgradedSpell?<LessonText text={`Upgraded ${SPELLS.find(s=>s.id===run.glitterUpgradedSpell)!.name} ✓`}/>:'Bought'):stockOwned(run,item)?(item.kind==='randomSpell'?'All spells learned':'Already owned'):`${item.price} gold`}</b></SpellAcquireButton>)}</div>}</section>}
  {run.screen==='event'&&run.event?.id==='heartRock'&&<HeartRock event={run.event} onCast={quality=>update(r=>castHeartRock(r,quality))}/>}
  {run.screen==='event'&&run.event?.id==='forgottenCampsite'&&<ForgottenCampsite run={run} onCast={(id,quality,drawing)=>update(r=>castTrailEvent(r,id,quality,drawing))} onRest={()=>update(r=>camp(r),'rest')} onUpgrade={id=>update(r=>camp(r,id))}/>}
- {run.screen==='camp'&&<section className="run-panel"><span className="scene-emblem campfire">♨</span><h1>{ROUTE[run.node].name}</h1><p>The purse curls up by the fire. Take a breath.</p><button className="camp-choice" disabled={run.campUsed} onClick={()=>update(r=>camp(r),'rest')}><strong>Rest</strong><small>Restore 35% of max health ({campHealingAmount(run)} HP)</small></button><TravelSpellbook mindRune={run.relics.includes('mindRune')} wonderful={run.wonderfulSpells} known={run.spells} upgrades={run.upgrades} upgrade={{used:run.campUsed,damageBonus:runDamageBonus(run),onConfirm:id=>update(r=>camp(r,id))}}/>{run.campRestMessage&&<p className="collected">{run.campRestMessage}</p>}</section>}
+ {run.screen==='camp'&&<section className="run-panel"><CampTent/><h1>{ROUTE[run.node].name}</h1><p>Belladora lays down by the fire and takes a quick nap.</p><button className="camp-choice" disabled={run.campUsed} onClick={()=>update(r=>camp(r),'rest')}><strong>Rest</strong><small>Restore 35% of max health ({campHealingAmount(run)} HP)</small></button><TravelSpellbook mindRune={run.relics.includes('mindRune')} wonderful={run.wonderfulSpells} known={run.spells} upgrades={run.upgrades} upgrade={{used:run.campUsed,damageBonus:runDamageBonus(run),onConfirm:id=>update(r=>camp(r,id))}}/>{run.campRestMessage&&<p className="collected">{run.campRestMessage}</p>}</section>}
  {(run.screen==='complete'||run.screen==='defeat')&&<section className="run-panel ending" aria-label={run.screen==='complete'?'Climb complete':'Climb ended in defeat'}>{run.screen==='complete'&&run.actOneOnly&&<><h1>Victory!</h1><p role="status">Act 1 complete — The Summit Skirt</p></>}<EndingDrawingReview best={run.bestDrawing} worst={run.worstDrawing} known={run.spells} scope={run.screen==='complete'?'act':'run'}/><div className="ending-relics" aria-label="Relics collected this run"><h2 className="ending-collection-title">Relics</h2><CombatRelics bookWormDamageBonus={bookWormBonus(run)} relics={run.relics} glitterUpgradedSpell={run.glitterUpgradedSpell} variant="trail" robesBonus={runRobesBonus(run)} broken={run.shaleContacts>=3?['impossibleShale']:[]}/></div><EndingSpellCards known={run.spells} upgrades={run.upgrades} wonderful={run.wonderfulSpells}/><button className="primary-small" onClick={()=>{setRun(newRun());setRelic('amber');}}>New run</button></section>}
  </RunScreenBody>{confirmation&&<footer className="screen-confirmation" aria-label="Climb confirmation"><button className="primary-small" disabled={confirmation.disabled} onClick={()=>{confirmation.action();}}>{confirmation.label}</button></footer>}</main>;
 }

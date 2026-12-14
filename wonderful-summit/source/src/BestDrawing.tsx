@@ -65,7 +65,7 @@ export function EndingDrawingReview({best,worst,known,scope}:{best:PlayerDrawing
  },[]);
  return <div className="ending-drawing-review">
   {(best||worst)&&<button ref={trigger} type="button" className="ending-scoring-toggle" aria-label="Tap to review spells" aria-haspopup="dialog" aria-expanded={showScoring} onClick={()=>setShowScoring(true)}>
-   <span className="theodora-reveal" aria-hidden="true">🔮</span>
+   <span className="ending-review-icon" aria-hidden="true">🔮</span>
    <span className="grade-wonderful ending-review-letters" aria-hidden="true"><RainbowLetters text="Tap to review spells"/></span>
   </button>}
   <div className="drawing-pair">
