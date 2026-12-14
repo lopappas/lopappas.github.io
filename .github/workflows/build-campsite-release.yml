@@ -1,0 +1,44 @@
+name: Build campsite release
+on:
+  push:
+    branches: [codex/build-campsite-release]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and prepare release commit
+        shell: bash
+        env:
+          DRAFT_SHA: 3915d698280256a3baba0070b44458cb0b99da80
+          BASE_SHA: a718a2542bee24d1ff7b62589468beda245919cb
+        run: |
+          git checkout --detach "$DRAFT_SHA"
+          cd wonderful-summit/source
+          npm ci
+          npm run version:small
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const file = 'src/versionHistory.ts';
+          const source = fs.readFileSync(file, 'utf8');
+          const line = JSON.stringify({version, publishedAt: new Date().toISOString(), model: 'GPT-6', changes: ['The spell review label is inside its button. Campsites have new text and a tent in a random color.']});
+          fs.writeFileSync(file, source.replace('VERSION_HISTORY:Release[]=[\n', 'VERSION_HISTORY:Release[]=[\n '+line+',\n'));
+          JS
+          node --experimental-strip-types --test tests/gameVersion.test.ts
+          npm run build
+          cp -a dist-pages/. ../
+          cd ../..
+          git reset --soft "$BASE_SHA"
+          git add wonderful-summit
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Release Witch of Wonder: campsite tent and spell review'
+          git push origin HEAD:refs/heads/codex/campsite-release-built
