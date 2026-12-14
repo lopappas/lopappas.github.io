@@ -65,7 +65,7 @@ a:focus-visible {
 
 @media (min-width: 48rem) {
   .wordmark {
-    font-size: 1.65rem;
+    font-size: 1.8975rem;
   }
 }
 
@@ -200,6 +200,7 @@ a:focus-visible {
 }
 
 .project-actions {
+  --play-height: 2.75rem;
   display: grid;
   grid-template-columns: max-content minmax(0, 300px);
   align-items: center;
@@ -208,8 +209,9 @@ a:focus-visible {
 
 .spell-preview {
   display: block;
-  width: 100%;
-  height: auto;
+  justify-self: start;
+  max-width: 100%;
+  max-height: calc(3 * var(--play-height));
   border-radius: 0.5rem;
 }
 
@@ -222,7 +224,7 @@ a:focus-visible {
 .play-link {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--play-height);
   padding: 0.55rem 1rem;
   border: 1px solid #000;
   border-radius: 0.5rem;
