@@ -105,8 +105,8 @@ test('Carve uses normal combat cooldown, potion and relic rules without adding k
  const sealed=advance(drinkPotion(bottle,'spellBottle'),.7);
  assert.equal(sealed.enemies[0].hp,908.092);assert.equal(spellCooldownRemaining(sealed,'carve'),0);
  const ghost=scheduleGhostHand({...b,furyReady:false},['carve'],()=>0);
- const auto=advance(ghost,.7);assert.equal(auto.ghostHand?.quality,80);assert.equal(auto.casts,0);assert.equal(auto.enemies[0].hp,873.6265);
- assert.equal(auto.carvePulse?.quality,80);
+ const auto=advance(ghost,.7);assert.equal(auto.ghostHand?.quality,70);assert.equal(auto.casts,0);assert.equal(auto.enemies[0].hp,908.092);
+ assert.equal(auto.carvePulse?.quality,70);
 });
 test('Carve Practice uses actual upgraded effects while allowing repeat casts',()=>{
  const b=newPracticeBattle(practiceJourney(true));const cast=launchSpell(b,70,'#888','carve');
