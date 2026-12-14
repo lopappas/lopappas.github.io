@@ -210,6 +210,8 @@ a:focus-visible {
 .spell-preview {
   display: block;
   justify-self: start;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: calc(3 * var(--play-height));
   border-radius: 0.5rem;
