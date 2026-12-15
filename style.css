@@ -145,8 +145,20 @@ a:focus-visible {
   padding-block: clamp(1.75rem, 5vw, 4rem) 3rem;
 }
 
-.sunset {
+.photo-gallery {
+  display: grid;
+  gap: 1.5rem;
   width: min(100% - 0.5rem, 29rem);
+}
+
+@media (min-width: 54rem) {
+  .photo-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100% - 0.5rem, 66rem);
+  }
+}
+
+.photo-card {
   margin: 0;
   border: 1px solid var(--ink);
   border-radius: 0.875rem;
@@ -155,13 +167,13 @@ a:focus-visible {
   overflow: hidden;
 }
 
-.sunset img {
+.photo-card img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.sunset figcaption {
+.photo-card figcaption {
   padding: 0.7rem 0.9rem;
   border-block-start: 1px solid var(--ink);
   font-size: 0.875rem;
