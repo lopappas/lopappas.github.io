@@ -188,6 +188,7 @@ a:focus-visible {
 }
 
 .project-card {
+  --project-card-color: #C5ADDB;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -195,9 +196,8 @@ a:focus-visible {
   width: min(100% - 0.5rem, 22.5rem);
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: #304941;
-  color: #fff;
-  box-shadow: 0.5rem 0.5rem 0 var(--resume);
+  background: var(--project-card-color);
+  box-shadow: 0.5rem 0.5rem 0 var(--project-card-color);
 }
 
 .project-art {
@@ -231,6 +231,8 @@ a:focus-visible {
 
 .project-card-content p {
   margin: 0 0 0.75rem;
+  color: #F3E4BF;
+  font-family: Fredoka, Lato, sans-serif;
   font-size: 1.125rem;
   text-shadow: 0 1px 3px #0f1716;
 }
@@ -244,7 +246,7 @@ a:focus-visible {
   padding: 0.55rem 1rem;
   border: 1px solid #3c344a;
   border-radius: 0.5rem;
-  background: #C5ADDB;
+  background: var(--project-card-color);
   color: #3c344a;
   font-weight: 700;
   text-decoration: none;
