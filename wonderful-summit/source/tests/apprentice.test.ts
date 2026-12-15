@@ -10,11 +10,11 @@ test('both modes enter the same adventure, preserve mode across battles, and res
 });
 test('Apprentice scales enemy speed with live crowd size while Expert and legacy runs retain their curve',()=>{
  for(const [mode,slows] of [
-  ['apprentice',[.06,.12,.20,.30]],
+  ['apprentice',[.12,.24,.36]],
   ['expert',[0,.05,.10,.15]],
   [undefined,[0,.05,.10,.15]],
  ] as const){
-  const slow=(count:number)=>slows[Math.min(count,4)-1];
+  const slow=(count:number)=>slows[Math.min(count,slows.length)-1];
   const battle=battleForRun({...newRun(),playMode:mode,node:1},()=>0);
   const initial={...battle,approachAt:0};
   const enemies=Array.from({length:6},(_,i)=>({...initial.enemies[0],id:i+1,x:600-20*i,lane:(i%3) as 0|1|2,spawnAt:0}));
@@ -24,6 +24,11 @@ test('Apprentice scales enemy speed with live crowd size while Expert and legacy
    const expected=23*.1*(1-slow(count));
    for(const [i,e] of field.enemies.entries())assert.ok(Math.abs(e.x-moved.enemies[i].x-(i<count?expected:0))<1e-8);
   }
+  const beforeSpawn={...initial,enemies:enemies.slice(0,3).map((enemy,i)=>({...enemy,spawnAt:i===2?.2:0}))};
+  const approaching=stepBattle(beforeSpawn,.1);
+  const reinforced=stepBattle(approaching,.1);
+  assert.ok(Math.abs(beforeSpawn.enemies[0].x-approaching.enemies[0].x-23*.1*(1-slow(2)))<1e-8);
+  assert.ok(Math.abs(approaching.enemies[0].x-reinforced.enemies[0].x-23*.1*(1-slow(3)))<1e-8);
   let field={...initial,enemies:enemies.slice(0,4)};
   for(const living of [4,3,2,1]){
    field={...field,enemies:field.enemies.map((e,i)=>({...e,hp:i<living?120:0}))};
