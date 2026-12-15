@@ -168,7 +168,7 @@ export function bogSlow(state:Battle,e:Enemy,time:number){
  return bogEffect(portion.quality,portion.upgrade).slow*natureSlowMultiplier(e);
 }
 const MAX_SPELL_SLOW=.75;
-const APPRENTICE_CROWD_SLOWS=[0,.06,.12,.20,.30] as const;
+const APPRENTICE_CROWD_SLOWS=[0,.12,.24,.36] as const;
 // Distinct spells slow remaining movement speed. Recasts of one spell use its strongest active effect.
 export function spellSlow(state:Battle,e:Enemy,time:number){
  if(kingDefending(e))return 0;
@@ -732,7 +732,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  const live=presentEnemies(next);
  // Only living, already-spawned enemies contribute to the capped crowd penalty.
  const crowdSlow=state.apprenticeCrowdSlow
-  ? APPRENTICE_CROWD_SLOWS[Math.min(live.length,4)]
+  ? APPRENTICE_CROWD_SLOWS[Math.min(live.length,APPRENTICE_CROWD_SLOWS.length-1)]
   : Math.min(3,Math.max(0,live.length-1))*.05;
  const groupSpeed=1-crowdSlow;
  const marchOrder=live.length>1?live.sort((a,b)=>a.x-b.x||a.id-b.id):[];
