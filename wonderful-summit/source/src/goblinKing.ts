@@ -132,6 +132,6 @@ export function kingBonuses(enemy?:KingState){
 }
 
 export function kingMarchMultiplier(enemy:KingState){
- const stance=kingDefending(enemy)?.55:kingCharging(enemy)?2:1;
+ const stance=kingDefending(enemy)?.55:kingCharging(enemy)?1.5:1;
  return stance*(1+kingBonuses(enemy).speed/100);
 }
