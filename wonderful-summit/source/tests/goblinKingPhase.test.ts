@@ -176,20 +176,20 @@ test('Defense reduces spell knockback and stun duration, with normal potion free
  mathEqual(battle.enemies[0].push!.to-CONTACT_X,PLAYER_HIT_PUSH*.5);
 });
 
-test('Charge doubles current speed and half health has no special phase',()=>{
+test('Charge increases current speed by 50% and half health has no special phase',()=>{
  let battle=battleAt(7.95);
  battle.enemies[0].hp=380;
  assert.equal(kingMarchMultiplier(battle.enemies[0]),1);
  battle=advance(battle,8,()=>.65);
  assert.equal(kingDialogue(battle.enemies[0],8),'Charge!!!');
- assert.equal(kingMarchMultiplier(battle.enemies[0]),2);
+ assert.equal(kingMarchMultiplier(battle.enemies[0]),1.5);
  const king=battle.enemies[0];
  const boosted={...king,kingOrders:{...king.kingOrders!,boostCount:1}};
  const hit=hitWithSpell({...battle,enemies:[boosted]},80,'water');
  mathEqual(hit.enemies[0].push!.to-king.x,roundKnockback(rawSpellKnockback(80,'water')*.85*1.35));
- assert.equal(kingMarchMultiplier({...battle.enemies[0],kingOrders:{...battle.enemies[0].kingOrders!,boostCount:1}}),2.3);
+ mathEqual(kingMarchMultiplier(boosted),1.725);
  battle.approachAt=0;
- mathEqual(500-advance(battle,8.1).enemies[0].x,16*2*.1);
+ mathEqual(500-advance(battle,8.1).enemies[0].x,30*.1);
  assert.notEqual(advance({...battle,approachAt:1000},25,()=>.65).enemies[0].kingOrders!.command,'offense');
 });
 
