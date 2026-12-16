@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.6.11-alpha","publishedAt":"2026-12-16T17:08:57.850Z","model":"GPT-6","changes":["Opening instructions are larger, and Settings has a new gear icon."]},
  {"version":"0.6.10-alpha","publishedAt":"2026-12-15T20:27:00.370Z","model":"GPT-6","changes":["The Goblin King marches at 20 units per second and gains 50% speed while charging. Merchants now offer the Dusty Scroll."]},
  {"version":"0.6.9-alpha","publishedAt":"2026-12-15T13:59:18.910Z","model":"GPT-6","changes":["In Apprentice mode, each active enemy reduces movement speed by 12%, up to 36%."]},
  {"version":"0.6.8-alpha","publishedAt":"2026-12-14T16:02:26.539Z","model":"GPT-6","changes":["Ghost Hand always casts at 70% spell quality."]},
