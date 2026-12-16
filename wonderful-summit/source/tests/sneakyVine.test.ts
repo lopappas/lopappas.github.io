@@ -2,18 +2,22 @@ import {roundKnockback,starterKnockback} from '../src/magic.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SPELLS,PLAYER_SPELLS,recognize,spellPower,knockback} from '../src/magic.ts';
-import {newBattle,hitWithSpell,launchSpell,stepBattle,spellKnockback,spellDamage,spellTarget,spellCooldownRemaining,drinkPotion,ENEMY_BACK_X} from '../src/battle.ts';
+import {newBattle,hitWithSpell,launchSpell,stepBattle,spellKnockback,spellDamage,spellCooldownRemaining,drinkPotion,ENEMY_BACK_X} from '../src/battle.ts';
 import {spellUpgradePreview} from '../src/spellbook.ts';
 function field(){const b=newBattle('active','pack',()=>0);b.approachAt=1000;b.enemies=b.enemies.map((e,i)=>({...e,element:'Neutral',hp:1000,maxHP:1000,x:350+i*100}));return b;}
 test('Sneaky Vine is a learnable uncommon Nature spell with a recognizable single-stroke candy cane sigil',()=>{
  const s=PLAYER_SPELLS.find(s=>s.id==='sneakyVine')!;assert.equal(s.element,'Nature');assert.equal(s.rarity,'Uncommon');assert.equal(s.strokes.length,1);assert.equal((s.path.match(/M/g)??[]).length,1);assert.deepEqual(s.strokes[0][0],{x:70,y:90});assert.deepEqual(s.strokes[0].at(-1),{x:30,y:42});
  for(const strokes of [s.strokes,[...s.strokes].reverse().map(st=>[...st].reverse())]){const result=recognize(strokes);assert.equal(result.spell?.id,s.id);assert.ok(result.quality>=95);}
 });
-test('Sneaky Vine targets only the nearest living, present enemy and breaks ties by ID',()=>{
- const b=field();b.enemies.push({...b.enemies[1],id:3,x:320,spawnAt:10},{...b.enemies[1],id:4,x:330,hp:0});
- assert.equal(spellTarget(b,'sneakyVine')?.id,1);
- const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[0].hp,971);assert.equal(hit.enemies[1].hp,1000);assert.equal(hit.vineGrab?.targetId,1);assert.equal(hit.projectile,null);
- const tie={...b,enemies:b.enemies.slice(0,2).map(e=>({...e,x:450}))};assert.equal(spellTarget(tie,'sneakyVine')?.id,1);
+test('Sneaky Vine rolls a new living, present target for each cast',()=>{
+ const b=field();b.enemies.push({...b.enemies[1],id:3,x:320,spawnAt:100},{...b.enemies[1],id:4,x:330,hp:0});
+ const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);
+ assert.deepEqual(hit.enemies.map(enemy=>enemy.hp),[1000,971,1000,0]);
+ assert.equal(hit.vineGrab?.targetId,2);
+ assert.equal(hit.projectile,null);
+ const recast=launchSpell({...hit,time:12},60,'green','sneakyVine',0,()=>0);
+ assert.deepEqual(recast.enemies.map(enemy=>enemy.hp),[971,971,1000,0]);
+ assert.equal(recast.vineGrab?.targetId,1);
 });
 test('Sneaky Vine deals 29 at Steady, scales with accuracy and has upgrades to 2.25 times starter damage',()=>{
  assert.equal(spellDamage({element:'Neutral'},60,'sneakyVine'),29);assert.equal(spellPower('sneakyVine',44),0);
@@ -21,7 +25,7 @@ test('Sneaky Vine deals 29 at Steady, scales with accuracy and has upgrades to 2
  assert.equal(spellUpgradePreview('sneakyVine')?.nextDamage,34);
 });
 test('the vine drags backwards over 0.9 seconds, never exceeds the runway, and expires',()=>{
- let b=launchSpell(field(),60,'green','sneakyVine',0,()=>.99);const e=b.enemies[0];assert.equal(e.push?.ends,.9);assert.ok(e.push!.to>350);assert.ok(e.push!.to<=ENEMY_BACK_X);
+ let b=launchSpell(field(),60,'green','sneakyVine',0,()=>0);const e=b.enemies[0];assert.equal(e.push?.ends,.9);assert.ok(e.push!.to>350);assert.ok(e.push!.to<=ENEMY_BACK_X);
  b=stepBattle(b,.1);assert.ok(b.enemies[0].x>350);assert.ok(b.vineGrab);
  for(let i=0;i<12;i++)b=stepBattle(b,.1);assert.equal(b.vineGrab,null);assert.equal(b.enemies[0].push,null);
 });
@@ -29,9 +33,9 @@ test('the 12 second cooldown blocks repeat casts and becomes available at exactl
  let b=launchSpell(field(),60,'green','sneakyVine',0,()=>.99);assert.equal(spellCooldownRemaining(b,'sneakyVine'),12);assert.equal(launchSpell(b,60,'green','sneakyVine'),b);
  b={...b,time:12};assert.equal(spellCooldownRemaining(b,'sneakyVine'),0);assert.equal(launchSpell(b,60,'green','sneakyVine',0,()=>.99).casts,2);
 });
-test('bottled Sneaky Vine targets the nearest enemy without starting a cooldown',()=>{
- let b=field();b.potions.spellBottle=1;b.bottledSpells=[{spellId:'sneakyVine',quality:60}];b=drinkPotion(b,'spellBottle');for(let i=0;i<7;i++)b=stepBattle(b,.1);
- assert.equal(b.enemies[0].hp,971);assert.equal(b.enemies[1].hp,1000);assert.equal(spellCooldownRemaining(b,'sneakyVine'),0);assert.equal(b.vineGrab?.targetId,1);
+test('bottled Sneaky Vine rolls a target without starting a cooldown',()=>{
+ let b=field();b.potions.spellBottle=1;b.bottledSpells=[{spellId:'sneakyVine',quality:60}];b=drinkPotion(b,'spellBottle');for(let i=0;i<7;i++)b=stepBattle(b,.1,()=>.99);
+ assert.equal(b.enemies[0].hp,1000);assert.equal(b.enemies[1].hp,971);assert.equal(spellCooldownRemaining(b,'sneakyVine'),0);assert.equal(b.vineGrab?.targetId,2);
 });
 test('Sneaky Vine can Black Flash at Beautiful but not Steady, without changing other targets',()=>{
  const b=field();b.blackFlash.enabled=true;const flash=launchSpell(b,70,'green','sneakyVine',0,()=>0);assert.equal(flash.enemies[0].hp,908);assert.equal(flash.blackFlash.chain,true);assert.equal(flash.blackFlashBurst?.x,350);
@@ -44,7 +48,7 @@ test('fizzles and no living target do not spend the vine cooldown or create a gr
 
 test('Sneaky Vine uses 2.6 times starter knockback at every successful grade',()=>{
  for(const q of [45,59,60,69,70,79,80,100])assert.equal(spellKnockback(q,'sneakyVine'),roundKnockback(starterKnockback(q)*2.6*.65));
- const b=field();b.enemies[0].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>.99);assert.equal(hit.enemies[0].push!.to,Math.min(ENEMY_BACK_X,400+roundKnockback(starterKnockback(60)*2.6*.65)));
+ const b=field();b.enemies[0].x=400;const hit=launchSpell(b,60,'green','sneakyVine',0,()=>0);assert.equal(hit.enemies[0].push!.to,Math.min(ENEMY_BACK_X,400+roundKnockback(starterKnockback(60)*2.6*.65)));
 });
 
 test('Sneaky Vine ignores shield reductions at every grade while preserving elemental and rocky defenses',()=>{

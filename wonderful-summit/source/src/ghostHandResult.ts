@@ -8,7 +8,10 @@ export function ghostHandResult(before:Battle,after:Battle){
  const ghost=after.ghostHand;
  if(!ghost?.cast||!before.ghostHand||before.ghostHand.cast)return null;
  const {spellId:id,quality}=ghost,spell=SPELLS.find(s=>s.id===id)!;
- const target=spellTarget(before,id)??{element:'Neutral' as const};
+ const selected=id==='sneakyVine'
+  ? before.enemies.find(enemy=>enemy.id===ghost.targetId)??after.enemies.find(enemy=>enemy.id===ghost.targetId)
+  : spellTarget(before,id);
+ const target=selected??{element:'Neutral' as const};
  const upgrade=before.upgrades[id]??0,multiplier=releaseMultiplier(before,id,'ghost');
  const bonus=before.damageBonus*amuletDamageMultiplier(quality,id,before.amulets);
  let power:number;
