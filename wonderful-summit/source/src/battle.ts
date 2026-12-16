@@ -63,7 +63,7 @@ export const TIDAL_TRAVEL_SECONDS=.9,TIDAL_START_X=300;
 type NearCast={quality:number;multiplier:number;inkUsed:number;knockbackMultiplier:number;bonuses:TidalWave['bonuses'];amulets:Battle['amulets']};
 export const GHOST_HAND_DRAW_SECONDS=.7;
 export const GHOST_HAND_AFTERGLOW_SECONDS=.6;
-export type GhostHandCast={spellId:SpellId;quality:70;castAt:number;cast:boolean};
+export type GhostHandCast={spellId:SpellId;quality:70;castAt:number;cast:boolean;targetId?:number};
 export type Battle={magicMissile?:MagicMissile;carvePulse?:CarvePulse;ghostHand?:GhostHandCast;kingRetreat?:{startedAt:number;victoryAt:number};staleSpellsEnabled?:boolean;scorchyDeaths?:ScorchyDeath[];eruptionWarnings:EruptionWarning[];magma:Magma[];constellation:Constellation|null;snowman:Guardian|null;scorchy:Guardian|null;shroomy:Guardian|null;maxHealth?:number;torrent:Torrent|null;fireFriend:boolean;snaily:boolean;cooldownsDisabled?:boolean;repeatAlchemize?:boolean;vineGrab:{targetId:number;x:number;y:number;started:number}|null;blackFlashBurst:{serial:number;x:number}|null;blackFlash:{enabled:boolean;chain:boolean};alchemizeUsed:boolean;alchemizedPotions?:Potion[];potionFullSerial?:number;alchemizedPotion:Potion|null;alchemizeAt:number;potionCapacity:number;hazardousVials:boolean;flameSwing:{started:number}|null;puddle:{x:number;cast:NearCast}|null;puddleBurst:{x:number;started:number}|null;thistle:{started:number;range:number;budget:number;spent:number;nextTick:number;cast:NearCast}|null;stale:{spellId:SpellId|null;count:number};cooldowns:Partial<Record<SpellId,number>>;stellarReady:boolean;robes:{enabled:boolean;artisan:boolean;spells:SpellId[]};sphereShatteredAt:number|null;castingRelics:{sphere:boolean;calculus:boolean;stardust:boolean;clover:boolean;stardustUsed:boolean;steadyCasts:number};bog:Bog|null;tidalWaves:TidalWave[];tidalSerial:number;firestorm:Firestorm|null;bestDrawing:PlayerDrawing|null;worstDrawing:PlayerDrawing|null;lotus:boolean;lotusReady:boolean;colorful:boolean;lastElement:Element|null;shaleActive:boolean;shaleContacts:number;offspringOrder:Element[];phase:BattlePhase;encounter:Encounter;time:number;approachAt:number;playerHP:number;enemies:Enemy[];playerHurtUntil:number;playerHits:number;casts:number;projectile:Projectile|null;potions:PotionCounts;bottledSpells:BottledSpell[];rejectionUntil:number;furyReady:boolean;freezeUntil:number;unlimitedUntil:number;potionFlights:PotionFlight[];potionSerial:number;upgrades:Partial<Record<SpellId,number>>;midnightStone:boolean;damageBonus:number;pushBonus:number;firstHitPush:number;difficulty:number;apprenticeCrowdSlow:boolean;motherSplit:{at:number;x:number;element:Enemy['element'];spawned:boolean;snowmanX:number|null}|null;chronosFields:{quality:number;kind:'slow'|'stun';started:number;until:number}[];chronosPulse:{started:number;strong:boolean}|null;amulets:{sun:boolean;moon:boolean;twilight:boolean}};
 function enemy(id:number,element:Enemy['element'],x:number,kind:Enemy['kind']='slime',rocky=false):Enemy{
  const maxHP=rocky?165:kind==='goblin'?210:kind==='mother'?450:kind==='spider'?100:SLIME_MAX_HP;
@@ -86,7 +86,11 @@ export function newBattle(phase:BattlePhase='ready',encounter:Encounter='slime',
 }
 export function presentEnemies(state:Battle){return state.kingRetreat?[]:state.enemies.filter(e=>e.hp>0&&e.spawnAt<=state.time+1e-9);}
 export function nearestEnemy(state:Battle){return presentEnemies(state).sort((a,b)=>a.x-b.x||a.id-b.id)[0];}
-export function spellTarget(state:Battle,id?:SpellId){
+export function spellTarget(state:Battle,id?:SpellId,random:()=>number=Math.random){
+ if(id==='sneakyVine'){
+  const enemies=presentEnemies(state);
+  return enemies.length<2?enemies[0]:enemies[Math.min(enemies.length-1,Math.floor(random()*enemies.length))];
+ }
  if(id==='toxicTwig')return presentEnemies(state).filter(e=>!e.toxicTwig?.length).sort((a,b)=>b.hp-a.hp||a.x-b.x||a.id-b.id)[0];
  return nearestEnemy(state);
 }
@@ -423,7 +427,7 @@ export function hitWithSpell(state:Battle,quality:number,spellId:SpellId='water'
   const poison={started:state.time,ticks:0,quality,scale:scale*toxicTwigDamageBonus(state,quality,damageMultiplier,inkUsed)};
   return {...state,casts:state.casts+1,enemies:state.enemies.map(e=>e.id===target.id?{...e,toxicTwig:[poison]}:e)};
  }
- const target=presentEnemies(state).find(e=>e.id===targetId)??spellTarget(state,spellId);if(!target)return state;
+ const target=presentEnemies(state).find(e=>e.id===targetId)??spellTarget(state,spellId,random);if(!target)return state;
  if(spellId==='eruption'){
   if(!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return state;
   const upgrade=bonuses?.upgrade??state.upgrades.eruption??0;
@@ -502,7 +506,7 @@ export function releaseSpell(state:Battle,spellId:SpellId,source:'cast'|'bottle'
 export function launchSpell(state:Battle,quality:number,color:string,spellId:SpellId='water',inkUsed=0,random:()=>number=Math.random):Battle{
  return launchGradedSpell(state,{rawQuality:quality,quality:effectiveAccuracy(state,quality)},color,spellId,inkUsed,random);
 }
-export function launchGradedSpell(state:Battle,{rawQuality,quality}:{rawQuality:number;quality:number},color:string,spellId:SpellId,inkUsed=0,random:()=>number=Math.random,source:'cast'|'ghost'='cast'):Battle{if(source==='cast'&&state.ghostHand&&!state.ghostHand.cast||spellCastBlockReason(state,spellId))return state;const target=nearestEnemy(state);if(state.phase!=='active'||state.projectile||spellCooldownRemaining(state,spellId)>0)return state;if(!target&&!isGuardianSpell(spellId)&&!['constellation','torrent','alchemize','bog','firestorm','tidalcrest','flameBlade','puddleGuard','thistleBush'].includes(spellId))return fizzleSpell(state);if(!Number.isFinite(rawQuality)||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return fizzleSpell(state);const knockbackMultiplier=source==='cast'?staleMultiplier(state,spellId):1;if(source==='cast')state=prepareRelicCast(state,quality,spellId,rawQuality);if(!canBlackFlash(spellId,quality))state=resetBlackFlash(state);const released=releaseSpell(state,spellId,source);if(spellId==='tidalcrest')return beginTidalWave(released,quality,releaseMultiplier(state,spellId,source),inkUsed,knockbackMultiplier,random);if(isGuardianSpell(spellId))return beginGuardian(released,spellId,quality,guardianCastDamageBonus(state,spellId,quality,inkUsed,source));if(spellId==='torrent'||spellId==='sneakyVine'||spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='firestorm'||spellId==='eruption'||spellId==='carve'||isNearSpell(spellId))return hitWithSpell(released,quality,spellId,undefined,random,releaseMultiplier(state,spellId,source),inkUsed,undefined,knockbackMultiplier);if(!target)return fizzleSpell(state);const flash=rollBlackFlash(released,spellId,quality,random,target.x,false);return{...flash.state,projectile:{blackFlashMultiplier:flash.multiplier,...(source==='ghost'?{assisted:true}:{}),knockbackMultiplier,inkUsed,damageMultiplier:releaseMultiplier(state,spellId,source),started:state.time,duration:spellId==='leaf'?.32/.7:spellId==='wave'?.32/1.25:spellId==='bolt'?.16:.32,quality,color,spellId,targetId:target.id}};}
+export function launchGradedSpell(state:Battle,{rawQuality,quality}:{rawQuality:number;quality:number},color:string,spellId:SpellId,inkUsed=0,random:()=>number=Math.random,source:'cast'|'ghost'='cast',targetId?:number):Battle{if(source==='cast'&&state.ghostHand&&!state.ghostHand.cast||spellCastBlockReason(state,spellId))return state;const target=nearestEnemy(state);if(state.phase!=='active'||state.projectile||spellCooldownRemaining(state,spellId)>0)return state;if(!target&&!isGuardianSpell(spellId)&&!['constellation','torrent','alchemize','bog','firestorm','tidalcrest','flameBlade','puddleGuard','thistleBush'].includes(spellId))return fizzleSpell(state);if(!Number.isFinite(rawQuality)||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return fizzleSpell(state);const knockbackMultiplier=source==='cast'?staleMultiplier(state,spellId):1;if(source==='cast')state=prepareRelicCast(state,quality,spellId,rawQuality);if(!canBlackFlash(spellId,quality))state=resetBlackFlash(state);const released=releaseSpell(state,spellId,source);if(spellId==='tidalcrest')return beginTidalWave(released,quality,releaseMultiplier(state,spellId,source),inkUsed,knockbackMultiplier,random);if(isGuardianSpell(spellId))return beginGuardian(released,spellId,quality,guardianCastDamageBonus(state,spellId,quality,inkUsed,source));if(spellId==='torrent'||spellId==='sneakyVine'||spellId==='toxicTwig'||spellId==='constellation'||spellId==='alchemize'||spellId==='bog'||spellId==='firestorm'||spellId==='eruption'||spellId==='carve'||isNearSpell(spellId))return hitWithSpell(released,quality,spellId,targetId,random,releaseMultiplier(state,spellId,source),inkUsed,undefined,knockbackMultiplier);if(!target)return fizzleSpell(state);const flash=rollBlackFlash(released,spellId,quality,random,target.x,false);return{...flash.state,projectile:{blackFlashMultiplier:flash.multiplier,...(source==='ghost'?{assisted:true}:{}),knockbackMultiplier,inkUsed,damageMultiplier:releaseMultiplier(state,spellId,source),started:state.time,duration:spellId==='leaf'?.32/.7:spellId==='wave'?.32/1.25:spellId==='bolt'?.16:.32,quality,color,spellId,targetId:target.id}};}
 
 function castNearSpell(state:Battle,quality:number,id:NearSpell,multiplier:number,inkUsed:number,knockbackMultiplier:number,random:()=>number):Battle{
  if(state.phase!=='active'||!Number.isFinite(quality)||quality<MIN_CAST_QUALITY)return state;
@@ -664,10 +668,11 @@ export function stepBattle(state:Battle,delta:number,random:()=>number=Math.rand
  const ghost=state.ghostHand;
  if(ghost&&!ghost.cast&&ghost.castAt<=state.time+dt+1e-9){
   const elapsed=Math.max(0,Math.min(dt,ghost.castAt-state.time));
-  const before=elapsed>1e-9?stepBattleFrame(state,elapsed):state;
+  const before=elapsed>1e-9?stepBattleFrame(state,elapsed,random):state;
   if(before.phase!=='active')return before;
   const spell=SPELLS.find(s=>s.id===ghost.spellId)!;
-  const released=launchGradedSpell({...before,ghostHand:{...ghost,cast:true}},{rawQuality:ghost.quality,quality:ghost.quality},spell.color,ghost.spellId,0,random,'ghost');
+  const targetId=ghost.spellId==='sneakyVine'?spellTarget(before,ghost.spellId,random)?.id:undefined;
+  const released=launchGradedSpell({...before,ghostHand:{...ghost,cast:true,...(targetId===undefined?{}:{targetId})}},{rawQuality:ghost.quality,quality:ghost.quality},spell.color,ghost.spellId,0,random,'ghost',targetId);
   // Assisted casts use normal combat effects, but never advance the player cast counter.
   const after={...released,casts:before.casts};
   const left=dt-elapsed;
@@ -675,11 +680,11 @@ export function stepBattle(state:Battle,delta:number,random:()=>number=Math.rand
  }
  const king=state.encounter==='goblinKing'?state.enemies.find(enemy=>enemy.goblinKing&&enemy.hp>0):undefined;
  const orders=king?.kingOrders;
- if(!king||!orders)return stepBattleFrame(state,dt);
+ if(!king||!orders)return stepBattleFrame(state,dt,random);
  const at=nextKingEvent(orders);
- if(at>state.time+dt+1e-9)return stepBattleFrame(state,dt);
+ if(at>state.time+dt+1e-9)return stepBattleFrame(state,dt,random);
  const elapsed=Math.max(0,Math.min(dt,at-state.time));
- const before=elapsed>1e-9?stepBattleFrame(state,elapsed):state;
+ const before=elapsed>1e-9?stepBattleFrame(state,elapsed,random):state;
  const livingKing=before.enemies.find(enemy=>enemy.id===king.id&&enemy.hp>0);
  const currentOrders=livingKing?.kingOrders;
  if(before.phase!=='active'||!livingKing||!currentOrders)return before;
@@ -687,7 +692,7 @@ export function stepBattle(state:Battle,delta:number,random:()=>number=Math.rand
  // A bottled Chronos can land on the same step as a scheduled command.
  if(nextKingEvent(currentOrders)>before.time+1e-9)return left>1e-9?stepBattle(before,left,random):before;
  const after=applyKingEvent(before,livingKing,currentOrders,Math.max(at,state.time),random);
- return left>1e-9?stepBattleFrame(after,left):after;
+ return left>1e-9?stepBattleFrame(after,left,random):after;
 }
 
 // A relic shot is separate from player spell casts, damage multipliers and ink.
@@ -717,7 +722,7 @@ function advanceMagicMissile(state:Battle,dt:number):Battle{
  return resolveBattleOutcome({...state,enemies,magicMissile:{phase:'spent',burst:{x,y,at:state.time}}});
 }
 
-function stepBattleFrame(state:Battle,dt:number):Battle{
+function stepBattleFrame(state:Battle,dt:number,random:()=>number):Battle{
  const time=state.time+dt;
  let next=resolveBattleOutcome({...state,time,carvePulse:state.carvePulse&&time-state.carvePulse.started<CARVE_VISUAL_SECONDS?state.carvePulse:undefined,vineGrab:state.vineGrab&&time-state.vineGrab.started<1.1?state.vineGrab:null});
  if(next.kingRetreat||next.phase==='victory')return next;
@@ -725,7 +730,7 @@ function stepBattleFrame(state:Battle,dt:number):Battle{
  const potionFlights=state.potionFlights.map(f=>{if(!f.applied&&time-f.started>=POTION_FLIGHT_SECONDS){if(f.potion==='miasma'){
  const ids=new Set(presentEnemies(next).map(e=>e.id));
  next.enemies=next.enemies.map(e=>ids.has(e.id)?{...e,potionCurseTick:e.potionCurseTick??time+1,potionCurseUntil:time+MIASMA_SECONDS}:e);
- }if(f.potion==='heal'||f.potion==='theodoraHeal')next.playerHP=Math.min(playerMaxHealth(next),next.playerHP+healingPotionAmount(f.potion));if(f.potion==='freeze')next.freezeUntil=time+FREEZE_SECONDS;if(f.potion==='ink')next.unlimitedUntil=time+UNLIMITED_INK_SECONDS;if(f.potion==='rejection')next.rejectionUntil=time+15;if(f.potion==='fury')next.furyReady=true;if(f.potion==='stellar')next.stellarReady=true;if(f.potion==='spellBottle'&&f.spell?.spellId){const stellarReady=next.stellarReady;const drawStreak=next.castingRelics.steadyCasts;const bottleQuality=Math.min(100,f.spell.quality+(next.castingRelics.calculus?3:0));next=prepareRelicCast(next,bottleQuality,f.spell.spellId,f.spell.drawing?.quality??f.spell.quality);next={...next,stellarReady,castingRelics:{...next.castingRelics,steadyCasts:drawStreak}};const multiplier=releaseMultiplier(next,f.spell.spellId,'bottle');const released=releaseSpell(next,f.spell.spellId,'bottle');next=f.spell.spellId==='tidalcrest'?beginTidalWave(released,bottleQuality,multiplier,f.spell.inkUsed??0):hitWithSpell(released,bottleQuality,f.spell.spellId,undefined,Math.random,multiplier,f.spell.inkUsed??0);}if(next.hazardousVials){const live=new Set(presentEnemies(next).map(e=>e.id));next.enemies=next.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,10),hurtUntil:time+.25,attackAt:null,push:enemyKnockback(next,e,Math.max(25,(e.push?.to??e.x)-e.x))}:e);}return{...f,applied:true};}return f;}).filter(f=>time-f.started<POTION_FLIGHT_SECONDS+POTION_BREAK_SECONDS);
+ }if(f.potion==='heal'||f.potion==='theodoraHeal')next.playerHP=Math.min(playerMaxHealth(next),next.playerHP+healingPotionAmount(f.potion));if(f.potion==='freeze')next.freezeUntil=time+FREEZE_SECONDS;if(f.potion==='ink')next.unlimitedUntil=time+UNLIMITED_INK_SECONDS;if(f.potion==='rejection')next.rejectionUntil=time+15;if(f.potion==='fury')next.furyReady=true;if(f.potion==='stellar')next.stellarReady=true;if(f.potion==='spellBottle'&&f.spell?.spellId){const stellarReady=next.stellarReady;const drawStreak=next.castingRelics.steadyCasts;const bottleQuality=Math.min(100,f.spell.quality+(next.castingRelics.calculus?3:0));next=prepareRelicCast(next,bottleQuality,f.spell.spellId,f.spell.drawing?.quality??f.spell.quality);next={...next,stellarReady,castingRelics:{...next.castingRelics,steadyCasts:drawStreak}};const multiplier=releaseMultiplier(next,f.spell.spellId,'bottle');const released=releaseSpell(next,f.spell.spellId,'bottle');next=f.spell.spellId==='tidalcrest'?beginTidalWave(released,bottleQuality,multiplier,f.spell.inkUsed??0):hitWithSpell(released,bottleQuality,f.spell.spellId,undefined,random,multiplier,f.spell.inkUsed??0);}if(next.hazardousVials){const live=new Set(presentEnemies(next).map(e=>e.id));next.enemies=next.enemies.map(e=>live.has(e.id)?{...e,...enemyDamage(e,10),hurtUntil:time+.25,attackAt:null,push:enemyKnockback(next,e,Math.max(25,(e.push?.to??e.x)-e.x))}:e);}return{...f,applied:true};}return f;}).filter(f=>time-f.started<POTION_FLIGHT_SECONDS+POTION_BREAK_SECONDS);
  next.potionFlights=potionFlights;
  next=resolveBattleOutcome(bogRain(stormRain(next,time),time));if(next.kingRetreat||next.phase==='victory')return next;
  for(const id of GUARDIAN_SPELLS)next[id]=moveGuardian(next,id,next[id]===state[id]?dt:0);
