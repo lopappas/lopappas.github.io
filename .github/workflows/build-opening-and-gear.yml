@@ -1,0 +1,43 @@
+name: Build opening-and-gear release
+on:
+  push:
+    branches: [codex/build-opening-and-gear-release]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and prepare release commit
+        shell: bash
+        env:
+          BASE_SHA: 9fe1823df0cad92dc763bb0704159e9ebe0f1098
+        run: |
+          git rm .github/workflows/build-opening-and-gear.yml
+          cd wonderful-summit/source
+          npm ci
+          npm run version:small
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const file = 'src/versionHistory.ts';
+          const source = fs.readFileSync(file, 'utf8');
+          const line = JSON.stringify({version, publishedAt: new Date().toISOString(), model: 'GPT-6', changes: ['Opening instructions are larger, and Settings has a new gear icon.']});
+          fs.writeFileSync(file, source.replace('VERSION_HISTORY:Release[]=[\n', 'VERSION_HISTORY:Release[]=[\n '+line+',\n'));
+          JS
+          npm test
+          npm run build
+          cp -a dist-pages/. ../
+          cd ../..
+          git reset --soft "$BASE_SHA"
+          git add -A wonderful-summit
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Release Witch of Wonder: enlarge opening prompts and update settings gear'
+          git push origin HEAD:refs/heads/codex/opening-and-gear-release-built
