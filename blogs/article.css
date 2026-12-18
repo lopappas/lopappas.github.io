@@ -4,11 +4,11 @@
 }
 
 .blog-article {
-  width: min(100%, 46rem);
+  width: min(100%, clamp(46rem, 76vw, 58rem));
   padding: clamp(1rem, 4vw, 3.5rem);
-  background: #fff;
+  background: #F3EDDF;
   color: #000;
-  font: 400 16pt/1.5 "Open Sans", sans-serif;
+  font: 400 clamp(14pt, calc(13.5pt + .3vw), 15pt)/1.5 "Open Sans", sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -19,18 +19,22 @@
 
 .blog-article-header h1 {
   margin: 0;
-  font-size: 20pt;
+  font-size: 19pt;
   line-height: 1.15;
 }
 
 .blog-article-date {
   margin: .4rem 0 0;
-  font-size: 14pt;
+  font-size: 13.5pt;
   line-height: 1.15;
 }
 
 .blog-article-body p {
   margin: 0;
+}
+
+.blog-article-body > p + p {
+  margin-block-start: .8em;
 }
 
 .blog-article-body .article-break {
