@@ -137,6 +137,9 @@
 .opening-paper>.opening-canvas-instruction{position:absolute;top:20px;left:16px;right:16px;z-index:2;margin:0;text-align:center;font-size:16px;color:#796849;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease}
 .opening-paper>.check-example{opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease;pointer-events:none}
 .opening-ready .opening-canvas-instruction{opacity:1;transform:translateY(0)}
+.opening-tap-prompt .grade-letter,.opening-canvas-instruction .grade-letter{white-space:pre}
+.opening-canvas-instruction .grade-letter{text-shadow:-1px 0 #59482f,1px 0 #59482f,0 -1px #59482f,0 1px #59482f}
+.opening-instruction-reader{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .opening-ready .check-example{opacity:.45;transform:translateY(0)}
 .opening-waiting .opening-paper canvas{pointer-events:none}
 
