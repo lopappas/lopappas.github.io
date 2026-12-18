@@ -35,13 +35,15 @@
   color: #fbfcfe;
 }
 .blog-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-.blog-byline { padding: clamp(1.05rem, 4vw, 1.6rem); }
+.blog-byline { --blog-title-color: #FBFCFE; padding: clamp(1.05rem, 4vw, 1.6rem); }
 .blog-byline h2 {
+  color: var(--blog-title-color);
   margin: 0;
   font: 400 clamp(1.75rem, 6vw, 2.5rem)/1.08 Georgia, serif;
   overflow-wrap: anywhere;
 }
-.blog-byline p { margin: .55rem 0 0; font-size: .99rem; }
+.blog-byline p { margin: .55rem 0 0; color: #F3EDDF; font-size: .99rem; }
+.blog-byline .blog-date { margin-top: .3rem; color: var(--blog-title-color); font-size: .875rem; }
 .blog-cover a { color: inherit; text-decoration: none; }
 .blog-byline a:hover { text-decoration: underline; }
 .blog-author span:nth-of-type(5n + 1) { color: #E57739; }
@@ -63,7 +65,7 @@
 }
 .blog-highlight p {
   margin: auto 0;
-  font: 400 var(--highlight-font-size, 1.3rem)/1.5 var(--highlight-font, Georgia), serif;
+  font: 400 var(--highlight-font-size, 1.495rem)/1.5 var(--highlight-font, Georgia), serif;
   overflow-wrap: anywhere;
 }
 .blog-highlight[data-background-image] p {
