@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F3EDDF">
+  <title>There’s AI in this Vine? | Lorenzo Pappas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Open+Sans:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blogs/article.css">
+</head>
+<body class="page--blogs page--blog-article">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="wordmark" href="/" aria-label="Lorenzo Pappas"><span>L</span><span>o</span><span>r</span><span>e</span><span>n</span><span>z</span><span>o</span> <span>P</span><span>a</span><span>p</span><span>p</span><span>a</span><span>s</span></a>
+    <nav class="tabs" aria-label="Main navigation">
+      <a class="tab tab--home" href="/">Home</a>
+      <a class="tab tab--resume" href="/resume/">Resume</a>
+      <a class="tab tab--projects" href="/projects/">Projects</a>
+      <a class="tab tab--blogs" href="/blogs/" aria-current="location">Blogs</a>
+    </nav>
+  </header>
+  <main id="content" class="page-content" tabindex="-1">
+    <article class="blog-article" aria-labelledby="article-title">
+      <header class="blog-article-header">
+        <h1 id="article-title">There’s AI in this Vine?</h1>
+        <p class="blog-article-date">Lorenzo Pappas - Dec 18, 2026</p>
+      </header>
+      <div class="blog-article-body">
+        <p class="article-break">It was early November 2026, before bed, when I suddenly thought of a fun game idea. Lets combine the magic system of witch hat atelier (great show) with the roguelike system of slay the spire (great game). For those that don’t know, witch hat atelier is about a world where magic is cast by drawing. Slay the spire is a challenging video game where you choose powerful cards to face increasingly difficult turn-based combat encounter.<br>
+          <br>I spent two hours filling out a game design template to create the skeleton of the game (the template was given to me by ai, per my request). The result, after lots of prompt iterations, was the rough foundation of my game Witch of Wonder (formerly named Wonderful Summit).</p>
+        <p class="article-break">My philosophy for this game was:</p>
+        <ol>
+          <li>
+            <strong>Quality of quantity.</strong> You will make more progress in the game by casting deliberate, well-drawn spells. Memorizing spell shapes and rendering them precisely will be rewarded more than sloppy quick drawings.</li>
+          <li>
+            <strong>Strategy.</strong> Make optimal choices that boost your chances to win. Cast the right spell at the right time.</li>
+          <li>
+            <strong>Challenge</strong>. The game will be inherently challenging to reward players for their spell mastery. Apprentice mode will be a safe space for players to hone their skills and learn the fundamentals of the game in a less stressful environment. Expert mode gives passionate players the opportunity to overcome greater challenges.</li>
+        </ol>
+        <h2 id="balancing-witch-of-wonder">Balancing Witch of Wonder with the help of AI</h2>
+        <p>One of the biggest difficulties I faced was making battles feel <strong>challenging but fair</strong>. Although game difficulty should start off approachable, the heat needs to increase over time so players can be put to the test. This is where I believe the fun lives. However, the fun lives in a  very delicate place. Make the player too strong, and they won’t feel victorious. Make the enemies too strong, and player will start to believe that the fire isn’t worth the struggle. Balance is the process of caring for the flame of fun, and I quickly realized that finding the proper balance would require a lot of playtesting, experimentation, and iteration. Excellent balance would deliver my promise of challenging but fair battles, which would ultimately stoke the flame of fun!<br>
+        </p>
+        <p>The process of simple tuning (in my case, adjusting damage/knockback values) has always been simple for game developers. However, some balance changes require more. I like to think of game balance as a pilots cockpit, where you have hundreds of glowing buttons, levers, and dials that all do various things. AI gives developers easier access to more levers. One of my spells, sneaky vine, illustrates this advantage quickly.</p>
+        <figure>
+          <img src="/portfolio-assets/blogs/theres-ai-in-this-vine/sneaky-vine-spell.png" alt="The Sneaky Vine spell icon with a curved green trace." loading="lazy" decoding="async" width="229" height="272">
+        </figure>
+        <p class="article-break">The original sneaky vine was a nature spell that dealt high damage, high knockback, and was quick to cast. A thick vine would shoot out from the very back of the map and wrap around the nearest enemy to the player, dragging them far back. I almost named this spell sinister vine, for how sinister this whole interaction felt, especially if you were the monster being dragged by it.</p>
+        <figure>
+          <img src="/portfolio-assets/blogs/theres-ai-in-this-vine/sneaky-vine-gameplay.gif" alt="Witch of Wonder gameplay showing a player tracing and casting Sneaky Vine." loading="lazy" decoding="async" width="480" height="769">
+        </figure>
+        <figure>
+          <figcaption>(Sneaky vine details)</figcaption>
+          <img src="/portfolio-assets/blogs/theres-ai-in-this-vine/sneaky-vine-details.jpg" alt="The Sneaky Vine stats for cooldown, damage, knockback, and cast speed." loading="lazy" decoding="async" width="518" height="299">
+        </figure>
+        <p class="article-break">When I designed sneaky vine, I didn’t realize that its spell shape (a candy cane) would end up being relatively easier for players to draw quickly and accurately. This led to the spell becoming extremely effective, trivializing some combat experiences, disturbing the balance. Although this felt fun and powerful as a player, it could also become <strong>too </strong>useful by making this an overly desired spell. Additionally, overly desired spells sneakily erode player choice by making certain spells must-picks.</p>
+        <figure>
+          <img src="/portfolio-assets/blogs/theres-ai-in-this-vine/spell-choices.png" alt="The spell selection screen with Sneaky Vine and Firestorm side by side." loading="lazy" decoding="async" width="624" height="488">
+        </figure>
+        <p class="article-break">So, I had to come up with ways to handle this problem. I thought of many.</p>
+        <ol>
+          <li>
+            <strong>Simple tuning </strong>(Reduce damage, reduce knockback, increase cast time, etc)</li>
+          <li>
+            <strong>Redesigning the spell shape</strong>
+          </li>
+          <li>
+            <strong>Changing the design of the spell</strong>
+          </li>
+        </ol>
+        <p class="article-break">(1) <strong>Simple tuning</strong> is one of the easiest and most obvious choices when balancing combat systems. By reducing the power of the spell, it would become less desirable for players to choose. However, due to the ease of casting sneaky vine proficiently, nerfs would be challenging. Great casts would go from over-powered to strong but fair, not a problem. However, this would mean that steady and faint casts would need to also get nerfed, going from somewhat useful to barely useful. Although highly skilled players would still find value in sneaky vine, players with less consistency and accuracy would find it underwhelming. This would easily ruin the fun factor. </p>
+        <p class="article-break">(2) <strong>Redesigning the spell shape</strong> was another obvious solution. I have done this before when spells are:</p>
+        <ol type="A">
+          <li>
+            <strong>Too complicated for players to draw </strong>
+            <ol type="a">
+              <li>As a rule of thumb, I try to make spells feasible to cast at 80%+ when using a trace. If I myself can’t cast it well with a trace, it is back to the drawing boards.</li>
+            </ol>
+          </li>
+          <li>
+            <strong>Too unfair feeling for players</strong>
+            <ol type="a">
+              <li>This is similar to situation A, but is more concerned with player experience. Some spells in this category aren’t too difficult to cast wonderfully, but the way the scorer grades the scores can feel unpleasant and bewildering to players, who expect better scores. <ol type="i">
+                  <li>A famous example of this is an older version of the snowman spell. Players were upset when their beautiful drawings received poor scores despite “looking” good. Very frustrating!</li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+          <li>
+            <strong> Too similar to other spell shapes</strong>
+            <ol type="a">
+              <li>When spell shapes are too alike, the spell scorer can’t confidently determine which spell is trying to be cast. When this happens, the spell scoring algorithm counts the spell as a fizzle, or in some cases, casts a spell that the player never intended! </li>
+            </ol>
+          </li>
+        </ol>
+        <p class="article-break">The main reason I didn’t choose to adjust the spell shape is because I was very satisfied with the current one. Its good to have a diversity of spell shapes. Some spells should be more complex and longer to draw, rewarded with greater power ceilings. Other spells should be more simple and quick to draw, with lower power ceilings in exchange for consistency. Lastly, and most importantly, the current spell shape represented a vine really well. It is important for spell shapes to thematically represent the what the spell is. Clearly, sneaky vines spell shape was not going to change. </p>
+        <p class="article-break">(3) <strong>Changing the design of the spell </strong>was the right choice. There had to be another way to adjust the spell while still maintaining its core characteristics. At the time, all spells in the game either targeted the nearest enemy, or did area of effect damage. So, after thinking about it for a while, I realized that sneaky vine is… sneaky! It could target a <strong>random</strong> enemy instead of the nearest. This randomness would help balance the power of the spell with the loss of consistent targetting.</p>
+        <p class="article-break">How did AI help with this spell design change? Well, implementing a new target method would have taken me considerably more time to develop and test. With AI, this friction didn’t exist. In one prompt I was able to implement a robust random targeting spell system. This ease allowed me to be more creative and agile in how I solved the sneaky vine problem. Instead of taking the path of least resistance (simple tuning) or changing my beloved spell shape, I was empowered to make bigger changes.</p>
+        <p class="article-break">Although random spell targeting isn’t a huge technical challenge impossible to accomplish prior to AI, it would have meant I would have needed to write all of the code, discover that it had several bugs, fix those, then realize that there were a dozen edge cases that I hadn’t discovered. The amount of effort that it would take would be significant. This friction would naturally encourage me to think of more ways to use methods (1) or (2) to achieve my goals. This is where AI becomes extremely useful, especially for solo developers.</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

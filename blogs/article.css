@@ -1,0 +1,72 @@
+.page--blog-article .tab--blogs {
+  box-shadow: inset 0 -3px 0 var(--ink);
+  text-decoration: underline;
+}
+
+.blog-article {
+  width: min(100%, 46rem);
+  padding: clamp(1rem, 4vw, 3.5rem);
+  background: #fff;
+  color: #000;
+  font: 400 16pt/1.5 "Open Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.blog-article-header {
+  margin-block-end: 1.5rem;
+  text-align: center;
+}
+
+.blog-article-header h1 {
+  margin: 0;
+  font-size: 20pt;
+  line-height: 1.15;
+}
+
+.blog-article-date {
+  margin: .4rem 0 0;
+  font-size: 14pt;
+  line-height: 1.15;
+}
+
+.blog-article-body p {
+  margin: 0;
+}
+
+.blog-article-body .article-break {
+  margin-block-start: 1em;
+}
+
+.blog-article-body h2 {
+  margin: 1.35em 0 .45em;
+  font-size: 1em;
+}
+
+.blog-article-body ol {
+  margin: .6em 0;
+  padding-inline-start: clamp(1.35em, 4vw, 2em);
+}
+
+.blog-article-body li + li {
+  margin-block-start: .45em;
+}
+
+.blog-article-body li ol {
+  margin-block: .35em;
+}
+
+.blog-article-body figure {
+  margin: 1.125rem auto;
+  text-align: center;
+}
+
+.blog-article-body figcaption {
+  margin-block-end: .375rem;
+}
+
+.blog-article-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}

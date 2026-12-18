@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F3EDDF">
-  <title>Lopappas</title>
+  <title>Blogs | Lorenzo Pappas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&amp;family=Lato:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blogs/blog-cards.css">
+  <script src="/blogs/blog-cards.js" defer></script>
 </head>
-<body class="page--blogs">
+<body class="page--blogs page--blog-list">
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="masthead">
     <a class="wordmark" href="/" aria-label="Lorenzo Pappas"><span>L</span><span>o</span><span>r</span><span>e</span><span>n</span><span>z</span><span>o</span> <span>P</span><span>a</span><span>p</span><span>p</span><span>a</span><span>s</span></a>
@@ -22,7 +24,35 @@
     </nav>
   </header>
   <main id="content" class="page-content" tabindex="-1">
-    <h1 class="coming-soon">Coming Soon</h1>
+    <div class="blog-list">
+      <article class="blog-card" aria-labelledby="ai-in-this-vine-title">
+        <div class="blog-panels" tabindex="0" role="group" aria-label="Swipeable post preview">
+          <div class="blog-panel blog-cover">
+            <a class="blog-image" href="/blogs/theres-ai-in-this-vine/" aria-label="Read There’s AI in this Vine?">
+              <img src="/portfolio-assets/blogs/theres-ai-in-this-vine/cover.png" width="610" height="741" alt="Sneaky Vine Spell">
+            </a>
+            <header class="blog-byline">
+              <h2 id="ai-in-this-vine-title"><a href="/blogs/theres-ai-in-this-vine/">There’s AI in this Vine?</a></h2>
+              <p>By <span class="blog-status">Lorenzo Pappas</span><span class="blog-author" aria-hidden="true"><span>L</span><span>o</span><span>r</span><span>e</span><span>n</span><span>z</span><span>o</span> <span>P</span><span>a</span><span>p</span><span>p</span><span>a</span><span>s</span></span></p>
+            </header>
+          </div>
+          <div class="blog-panel blog-highlight" data-highlight-color="#A3BD7B" style="--highlight-color: #A3BD7B; --highlight-font: 'Gowun Batang'; --highlight-font-size: 14pt">
+            <p>“Game difficulty is a source of both player frustration, and joy. Fun is always hiding somewhere in the challenge. This place can be found where balance thrives.”</p>
+            <a class="blog-continue" href="/blogs/theres-ai-in-this-vine/">Continue reading</a>
+          </div>
+        </div>
+        <div class="blog-controls" hidden>
+          <button type="button" class="blog-arrow blog-prev" aria-label="Previous panel" aria-disabled="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M41.4 297.4C28.9 309.9 28.9 330.2 41.4 342.7L169.4 470.7C181.9 483.2 202.2 483.2 214.7 470.7C227.2 458.2 227.2 437.9 214.7 425.4L141.3 352L576 352C593.7 352 608 337.7 608 320C608 302.3 593.7 288 576 288L141.3 288L214.7 214.6C227.2 202.1 227.2 181.8 214.7 169.3C202.2 156.8 181.9 156.8 169.4 169.3L41.4 297.3z"/></svg></button>
+          <div class="blog-indicator">
+            <div class="blog-dots" aria-hidden="true">
+              <span class="blog-dot" data-active></span><span class="blog-dot"></span>
+            </div>
+            <span class="blog-status" role="status">Panel 1 of 2</span>
+          </div>
+          <button type="button" class="blog-arrow blog-next" aria-label="Next panel" aria-disabled="false"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M598.6 342.6C611.1 330.1 611.1 309.8 598.6 297.3L470.6 169.3C458.1 156.8 437.8 156.8 425.3 169.3C412.8 181.8 412.8 202.1 425.3 214.6L498.7 288L64 288C46.3 288 32 302.3 32 320C32 337.7 46.3 352 64 352L498.7 352L425.3 425.4C412.8 437.9 412.8 458.2 425.3 470.7C437.8 483.2 458.1 483.2 470.6 470.7L598.6 342.7z"/></svg></button>
+        </div>
+      </article>
+    </div>
   </main>
 </body>
 </html>
