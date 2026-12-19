@@ -6,10 +6,24 @@
   --projects: #4DC689;
   --blogs: #804D1D;
   --rule: #cec1ad;
-  color: var(--ink);
-  background: var(--paper);
+  --page-background: var(--paper);
+  --page-text: var(--ink);
+  --card-background: #fffbf3;
+  --card-border: var(--ink);
+  color: var(--page-text);
+  background: var(--page-background);
+  color-scheme: light;
   font-family: Lato, sans-serif;
   line-height: 1.5;
+}
+
+:root[data-theme="dark"] {
+  --page-background: var(--ink);
+  --page-text: var(--paper);
+  --card-background: var(--ink);
+  --card-border: #8e887d;
+  --rule: #615d54;
+  color-scheme: dark;
 }
 
 * {
@@ -26,7 +40,7 @@ a {
 }
 
 a:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--page-text);
   outline-offset: 4px;
 }
 
@@ -36,7 +50,7 @@ a:focus-visible {
   inset-block-start: 0.5rem;
   inset-inline-start: 1rem;
   padding: 0.5rem 1rem;
-  background: white;
+  background: var(--page-background);
   transform: translateY(-200%);
 }
 
@@ -55,6 +69,62 @@ a:focus-visible {
   padding-block: 1.25rem 1rem;
   border-block-end: 1px solid var(--rule);
 }
+
+.masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.theme-toggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--page-text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.theme-icon-frame {
+  position: relative;
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: hidden;
+}
+
+.theme-icon {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--theme-icon) center / contain no-repeat;
+  -webkit-mask: var(--theme-icon) center / contain no-repeat;
+}
+
+.theme-icon--moon {
+  --theme-icon: url("/portfolio-assets/moon-regular-full.svg");
+}
+
+.theme-icon--sun {
+  --theme-icon: url("/portfolio-assets/sun-regular-full.svg");
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon--moon { display: none; }
+:root[data-theme="dark"] .theme-icon--sun { display: block; }
 
 .wordmark {
   font-size: 1.375rem;
@@ -86,7 +156,7 @@ a:focus-visible {
 }
 
 .wordmark span:nth-of-type(5n + 5) {
-  color: var(--ink);
+  color: var(--page-text);
 }
 
 .tabs {
@@ -160,9 +230,9 @@ a:focus-visible {
 
 .photo-card {
   margin: 0;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--card-border);
   border-radius: 0.875rem;
-  background: #fffbf3;
+  background: var(--card-background);
   box-shadow: 0.5rem 0.5rem 0 var(--home);
   overflow: hidden;
 }
@@ -175,7 +245,7 @@ a:focus-visible {
 
 .photo-card figcaption {
   padding: 0.7rem 0.9rem;
-  border-block-start: 1px solid var(--ink);
+  border-block-start: 1px solid var(--card-border);
   font-size: 0.875rem;
   text-align: center;
 }
@@ -270,7 +340,7 @@ a:focus-visible {
 }
 
 .coming-soon {
-  background: #fffbf3;
+  background: var(--card-background);
   box-shadow: 0.5rem 0.5rem 0 var(--page-accent);
 }
 

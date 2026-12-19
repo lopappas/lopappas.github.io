@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F3EDDF">
+  <script src="/theme.js"></script>
   <title>Lopappas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,15 @@
 <body class="page--home">
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="masthead">
-    <a class="wordmark" href="/" aria-label="Lorenzo Pappas"><span>L</span><span>o</span><span>r</span><span>e</span><span>n</span><span>z</span><span>o</span> <span>P</span><span>a</span><span>p</span><span>p</span><span>a</span><span>s</span></a>
+    <div class="masthead-brand">
+      <a class="wordmark" href="/" aria-label="Lorenzo Pappas"><span>L</span><span>o</span><span>r</span><span>e</span><span>n</span><span>z</span><span>o</span> <span>P</span><span>a</span><span>p</span><span>p</span><span>a</span><span>s</span></a>
+      <button class="theme-toggle" type="button" aria-label="Switch to night mode" hidden>
+        <span class="theme-icon-frame" aria-hidden="true">
+          <span class="theme-icon theme-icon--moon"></span>
+          <span class="theme-icon theme-icon--sun"></span>
+        </span>
+      </button>
+    </div>
     <nav class="tabs" aria-label="Main navigation">
       <a class="tab tab--home" href="/" aria-current="page">Home</a>
       <a class="tab tab--resume" href="/resume/">Resume</a>
