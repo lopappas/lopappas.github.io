@@ -344,7 +344,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  function cast(){if(pausedRef.current||!canAct('cast')||battleRef.current.phase!=='active'){cancelCharge();return;}hold.current=null;setCharge(0);const t2=tutorial2Ref.current;const castToken=t2?.token;
  let analysis:SpellScoringAnalysis|undefined;
  const rawMatch=recognize(strokes.current,journey.spells,0,scoringEnabled?value=>{analysis=value;}:undefined);const rawQuality=rawMatch.quality;const recognized=applyRecognitionBonus(rawMatch,relicAccuracyBonus(battleRef.current,rawQuality));
- const scoringOptions=t2?.scriptedDrawing?undefined:spellScoringOptions();
+ const scoringOptions=t2?.scriptedDrawing?{scriptedDrawing:true,allSpells:false}:spellScoringOptions();
  const match=gradeDrawnCast(recognized,scoringOptions);
  const block=spellCastBlockReason(battleRef.current,match.spell?.id);
  const cooldown=!!match.spell&&spellCooldownRemaining(battleRef.current,match.spell.id)>0;

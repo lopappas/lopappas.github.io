@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {recognize,SPELLS,spellScoringOverlay,type SpellScoringAnalysis} from '../src/magic.ts';
+import {gradeDrawnCast,recognize,SPELLS,spellScoringOverlay,type SpellScoringAnalysis} from '../src/magic.ts';
 
 test('same Scorchy outline with a different starting point scores on the lines and the overlay reports the same distances',()=>{
  const scorchy=SPELLS.find(s=>s.id==='scorchy')!;
@@ -37,4 +37,24 @@ test('line scoring counts gaps across pen lifts, and stroke order leaves the res
  const result=recognize(gap,[fire.id],0,score);
  assert.ok(result.quality<80);
  assert.equal(recognize(gap.toReversed().map(stroke=>stroke.toReversed()),[fire.id],0).quality,result.quality);
+});
+
+test('recognized casts get distance-band forgiveness while scripted casts keep their original grade',()=>{
+ const spell=SPELLS.find(s=>s.id==='fire')!;
+ const drawing=spell.strokes.map(stroke=>stroke.map(({x,y})=>({x:x*.82,y})));
+ const match=recognize(drawing,[spell.id],0,analysis=>{
+  const overlay=spellScoringOverlay(analysis)!;
+  const {score}=analysis.matches[0];
+  const gaps=[...overlay.ink,...overlay.reference].map(sample=>sample.distance);
+  assert.ok(gaps.some(gap=>gap>.015&&gap<.045));
+  assert.ok(gaps.some(gap=>gap>.045));
+  const weightedMean=(samples:typeof overlay.ink)=>samples.reduce((sum,{distance})=>
+   sum+distance-.3*Math.max(0,Math.min(distance,.045)-.015)-.2*Math.max(0,distance-.045),0)/samples.length;
+  const weightedError=(weightedMean(overlay.ink)+weightedMean(overlay.reference))/2;
+  const expected=Math.round(100*Math.exp(-13*weightedError)*score.lengthPenalty);
+  assert.equal(score.offsetBonus,expected-score.quality);
+ });
+ assert.equal(match.spell?.id,spell.id);
+ assert.ok(gradeDrawnCast(match).quality>match.quality);
+ assert.equal(gradeDrawnCast(match,{scriptedDrawing:true}).quality,match.quality);
 });

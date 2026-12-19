@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject} from 'react';
-import {SPELL_SHAPE_CATEGORIES,distance,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
+import {CLOSE_OFFSET_LIMIT as CLOSE,SLIGHT_OFFSET_LIMIT as NEAR,SPELL_SHAPE_CATEGORIES,distance,spellScoringOverlay,type Point,type SpellId,type SpellScoringAnalysis,type Strokes} from './magic';
 import type {PlayerDrawing} from './drawings';
 import './spellScoring.css';
 
@@ -13,8 +13,6 @@ type ScoringReview={
 };
 type ScoringGeometry=ReturnType<typeof spellScoringOverlay>;
 type PointMatch=NonNullable<ScoringGeometry>['ink'][number];
-const CLOSE=.015;
-const NEAR=.045;
 const inkBand=(gap:number)=>gap<CLOSE?'close':gap<NEAR?'near':'far';
 const percent=(value:number)=>`${(value*100).toFixed(1)}%`;
 
@@ -78,6 +76,7 @@ export function SpellScoringControls({view}:{view:ScoringView}){
  const {review,match,selected,showReference,whileDrawing}=view;
  const best=review?.analysis.matches[0];
  const comparison=!!match&&match!==best;
+ const offsetBonus=review&&!review.message?Math.max(0,Math.min(best?.score.offsetBonus??0,review.finalQuality-review.recognizedQuality)):0;
  return <aside className="spell-scoring-tools" aria-label="Spell scoring controls">
   <button type="button" aria-pressed={whileDrawing} onClick={view.toggleWhileDrawing}>While Drawing</button>
   <button type="button" aria-pressed={showReference} onClick={view.toggleReference}>100% Reference</button>
@@ -103,7 +102,8 @@ export function SpellScoringControls({view}:{view:ScoringView}){
      </>}
      {comparison?<span>Reference match: {match.score.quality}%</span>:<>
       {review.recognizedQuality>review.drawing.quality&&<span>Relic bonus: +{review.recognizedQuality-review.drawing.quality} points</span>}
-      {review.finalQuality>review.recognizedQuality&&<span>{review.boostLabel}: +{review.finalQuality-review.recognizedQuality} points</span>}
+      {offsetBonus>0&&<span>Offset forgiveness: +{offsetBonus} points</span>}
+      {review.finalQuality>review.recognizedQuality+offsetBonus&&<span>{review.boostLabel}: +{review.finalQuality-review.recognizedQuality-offsetBonus} points</span>}
       <span>{review.message?'Score after bonuses':'Final quality'}: {review.finalQuality}%</span>
      </>}
     </>}</>:<span>Cast a spell to review its scored points.</span>}
