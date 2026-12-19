@@ -1,7 +1,7 @@
 .blog-list {
   display: grid;
   gap: 2.5rem;
-  width: min(100% - .45rem, 34rem);
+  width: calc(min(100% - .45rem, 34rem) * var(--card-width-scale, 1));
   margin-inline: auto;
 }
 .blog-card {
@@ -129,36 +129,4 @@
 :root[data-theme="dark"] .blog-card {
   background: var(--card-background);
   border-color: var(--card-border);
-}
-
-@media (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
-  .blog-cover {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    min-height: var(--landscape-card-height);
-  }
-
-  .blog-image {
-    aspect-ratio: auto;
-  }
-
-  .blog-byline {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0.85rem 1rem;
-  }
-
-  .blog-byline h2 {
-    font-size: clamp(1.25rem, 3.8vw, 1.8rem);
-  }
-
-  .blog-highlight {
-    gap: 0.65rem;
-    padding: 0.65rem 1rem;
-  }
-
-  .blog-highlight p {
-    line-height: 1.4;
-  }
 }

@@ -234,13 +234,13 @@ a:focus-visible {
 .photo-gallery {
   display: grid;
   gap: 1.5rem;
-  width: min(100% - 0.5rem, 29rem);
+  width: calc(min(100% - 0.5rem, 29rem) * var(--card-width-scale, 1));
 }
 
 @media (min-width: 54rem) {
   .photo-gallery {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100% - 0.5rem, 66rem);
+    width: calc(min(100% - 0.5rem, 66rem) * var(--card-width-scale, 1));
   }
 }
 
@@ -281,7 +281,7 @@ a:focus-visible {
   isolation: isolate;
   display: grid;
   align-items: end;
-  width: min(100% - 0.5rem, 22.5rem);
+  width: calc(min(100% - 0.5rem, 22.5rem) * var(--card-width-scale, 1));
   aspect-ratio: 2 / 3;
   overflow: hidden;
   background: var(--project-card-color);
@@ -371,55 +371,7 @@ a:focus-visible {
 }
 
 @media (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
-  body {
-    padding-inline: clamp(1rem, 3vw, 2rem);
-  }
-
-  .masthead {
-    gap: 0.3rem 1rem;
-    padding-block: 0.5rem;
-  }
-
   .page-content {
-    --landscape-card-height: clamp(8rem, calc(100svh - 8.5rem), 14rem);
-    padding-block: 0.9rem 1.5rem;
-  }
-
-  .photo-gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.875rem;
-    width: min(100% - 0.5rem, calc(var(--landscape-card-height) * 2.25 + 2rem));
-  }
-
-  .photo-card figcaption {
-    padding: 0.45rem;
-    font-size: 0.75rem;
-  }
-
-  .project-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: stretch;
-    width: min(100% - 0.5rem, 30rem);
-    aspect-ratio: auto;
-  }
-
-  .project-art {
-    position: static;
-    z-index: auto;
-    width: calc(var(--landscape-card-height) * 2 / 3);
-    height: var(--landscape-card-height);
-  }
-
-  .project-card-content {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 0.65rem;
-    padding: 0.75rem clamp(0.8rem, 4vw, 2rem);
-    background: #263c35;
-  }
-
-  .project-card-content p {
-    margin: 0;
+    --card-width-scale: 0.8;
   }
 }
