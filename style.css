@@ -369,3 +369,57 @@ a:focus-visible {
 .page--blogs {
   --page-accent: var(--blogs);
 }
+
+@media (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
+  body {
+    padding-inline: clamp(1rem, 3vw, 2rem);
+  }
+
+  .masthead {
+    gap: 0.3rem 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .page-content {
+    --landscape-card-height: clamp(8rem, calc(100svh - 8.5rem), 14rem);
+    padding-block: 0.9rem 1.5rem;
+  }
+
+  .photo-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem;
+    width: min(100% - 0.5rem, calc(var(--landscape-card-height) * 2.25 + 2rem));
+  }
+
+  .photo-card figcaption {
+    padding: 0.45rem;
+    font-size: 0.75rem;
+  }
+
+  .project-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+    width: min(100% - 0.5rem, 30rem);
+    aspect-ratio: auto;
+  }
+
+  .project-art {
+    position: static;
+    z-index: auto;
+    width: calc(var(--landscape-card-height) * 2 / 3);
+    height: var(--landscape-card-height);
+  }
+
+  .project-card-content {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem clamp(0.8rem, 4vw, 2rem);
+    background: #263c35;
+  }
+
+  .project-card-content p {
+    margin: 0;
+  }
+}
