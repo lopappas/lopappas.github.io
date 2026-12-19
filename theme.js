@@ -21,9 +21,15 @@
     toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to night mode');
   }
 
+  function showThemeIcon() {
+    if (toggle) toggle.dataset.icon = root.dataset.theme === 'dark' ? 'sun' : 'moon';
+  }
+
   applyTheme(preference || (deviceTheme.matches ? 'dark' : 'light'));
   deviceTheme.addEventListener('change', event => {
-    if (!preference) applyTheme(event.matches ? 'dark' : 'light');
+    if (preference) return;
+    applyTheme(event.matches ? 'dark' : 'light');
+    showThemeIcon();
   });
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -34,6 +40,7 @@
     const sun = toggle.querySelector('.theme-icon--sun');
     let animating = false;
     applyTheme(root.dataset.theme);
+    showThemeIcon();
     toggle.hidden = false;
 
     toggle.addEventListener('click', async () => {
@@ -47,8 +54,10 @@
         // Keep the manual choice for this page even without storage.
       }
 
+      applyTheme(preference);
+
       if (reducedMotion.matches || typeof sun.animate !== 'function') {
-        applyTheme(preference);
+        showThemeIcon();
         return;
       }
 
@@ -59,15 +68,15 @@
       const fall = outgoing.animate([
         { transform: 'translateY(0)', opacity: 1 },
         { transform: 'translateY(115%)', opacity: 0 },
-      ], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+      ], { duration: 340, easing: 'ease-in-out', fill: 'forwards' });
 
       try {
         await fall.finished;
-        applyTheme(preference);
+        showThemeIcon();
         rise = incoming.animate([
           { transform: 'translateY(115%)', opacity: 0 },
           { transform: 'translateY(0)', opacity: 1 },
-        ], { duration: 220, easing: 'ease-out' });
+        ], { duration: 420, easing: 'ease-out' });
         await rise.finished;
       } finally {
         fall.cancel();
