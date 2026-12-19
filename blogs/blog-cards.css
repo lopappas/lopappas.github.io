@@ -125,3 +125,8 @@
 }
 
 .blog-card .blog-image:focus-visible { outline-color: #212121; }
+
+:root[data-theme="dark"] .blog-card {
+  background: var(--card-background);
+  border-color: var(--card-border);
+}

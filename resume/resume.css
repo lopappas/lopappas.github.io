@@ -77,3 +77,18 @@
   .resume li { break-inside: avoid; }
   .resume a { color: inherit; }
 }
+
+@media screen {
+  :root[data-theme="dark"] .resume {
+    background: var(--page-background);
+    color: var(--page-text);
+  }
+
+  :root[data-theme="dark"] .resume :is(h1, h2, h3, .dates) {
+    color: var(--page-text);
+  }
+
+  :root[data-theme="dark"] .resume a {
+    color: #A8CCED;
+  }
+}
