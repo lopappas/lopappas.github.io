@@ -370,8 +370,10 @@ a:focus-visible {
   --page-accent: var(--blogs);
 }
 
-@media (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
+@media (max-width: 48rem) and (pointer: coarse),
+       (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
   .page-content {
     --card-width-scale: 0.8;
+    --blog-card-width-scale: 0.84;
   }
 }
