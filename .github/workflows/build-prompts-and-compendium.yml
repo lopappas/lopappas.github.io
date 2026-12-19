@@ -1,0 +1,43 @@
+name: Build prompts-and-compendium release
+on:
+  push:
+    branches: [codex/build-prompts-and-compendium-release]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and prepare release commit
+        shell: bash
+        env:
+          BASE_SHA: f3fc7d669d81f29a160fbb9ef63be230067e7f64
+        run: |
+          git rm .github/workflows/build-prompts-and-compendium.yml
+          cd wonderful-summit/source
+          npm ci
+          npm run version:small
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const file = 'src/versionHistory.ts';
+          const source = fs.readFileSync(file, 'utf8');
+          const line = JSON.stringify({version, publishedAt: new Date().toISOString(), model: 'GPT-6', changes: ['Updated the opening and clearing text and fixed touch gestures in the Compendium.']});
+          fs.writeFileSync(file, source.replace('VERSION_HISTORY:Release[]=[\n', 'VERSION_HISTORY:Release[]=[\n '+line+',\n'));
+          JS
+          npm test
+          npm run build
+          cp -a dist-pages/. ../
+          cd ../..
+          git reset --soft "$BASE_SHA"
+          git add -A wonderful-summit
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Release Witch of Wonder: update prompts and fix Compendium scrolling'
+          git push origin HEAD:refs/heads/codex/prompts-and-compendium-release-built

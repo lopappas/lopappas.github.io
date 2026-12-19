@@ -34,6 +34,7 @@ export function EncyclopediaButton({discoveries}:{discoveries:Discoveries}){
 export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:{discoveries:Discoveries;onClose:()=>void;preview?:boolean}){
  const [chapter,setChapter]=useState<Chapter>('spells'),[entry,setEntry]=useState<EncyclopediaEntry|null>(null);
  const modal=useRef<HTMLElement>(null),scroll=useRef<HTMLDivElement>(null),closeRef=useRef(onClose),lastEntry=useRef<string|null>(null),indexScroll=useRef(0);closeRef.current=onClose;
+ const backdropPress=useRef<{id:number;x:number;y:number;released:boolean}|null>(null);
  const groups=encyclopediaGroups(chapter),entries=groups.flatMap(g=>g.entries),revealed=entries.filter(e=>isEntryRevealed(e,discoveries,preview)).length;
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null,root=document.getElementById('root'),wasInert=root?.inert;
@@ -56,8 +57,29 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
  },[chapter,entry]);
  const known=entry&&isEntryRevealed(entry,discoveries,preview);
  const spellElement=known&&entry?.chapter==='spells'?entry.element:undefined;
- return createPortal(<div className="journal-backdrop" onClick={onClose}>
-  <section className="encyclopedia-journal" ref={modal} role="dialog" aria-modal="true" aria-labelledby="encyclopedia-title" onClick={e=>e.stopPropagation()}>
+ return createPortal(<div className="journal-backdrop"
+  onPointerDown={event=>{
+   if(!event.isPrimary)return;
+   backdropPress.current=event.button===0&&event.target===event.currentTarget
+    ?{id:event.pointerId,x:event.clientX,y:event.clientY,released:false}:null;
+  }}
+  onPointerMove={event=>{
+   const start=backdropPress.current;
+   if(start?.id===event.pointerId&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>10)backdropPress.current=null;
+  }}
+  onPointerCancel={event=>{if(backdropPress.current?.id===event.pointerId)backdropPress.current=null;}}
+  onPointerUp={event=>{
+   const start=backdropPress.current;
+   if(start?.id!==event.pointerId)return;
+   if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>10||document.elementFromPoint(event.clientX,event.clientY)!==event.currentTarget)backdropPress.current=null;
+   else start.released=true;
+  }}
+  onClick={event=>{
+   const start=backdropPress.current;
+   backdropPress.current=null;
+   if(start?.released&&event.target===event.currentTarget)onClose();
+  }}>
+  <section className="encyclopedia-journal" ref={modal} role="dialog" aria-modal="true" aria-labelledby="encyclopedia-title">
    <div className="journal-binding" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
    <header className="journal-header"><h1 id="encyclopedia-title">Compendium</h1><button className="journal-close" onClick={onClose} aria-label="Close compendium">×</button>
     <nav className="journal-chapters" aria-label="Compendium chapters">{CHAPTERS.map(id=><button key={id} data-chapter={id} aria-pressed={chapter===id} onClick={()=>{lastEntry.current=null;setChapter(id);setEntry(null);}}>{TITLES[id]}</button>)}</nav>
