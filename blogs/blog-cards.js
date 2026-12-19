@@ -12,6 +12,7 @@ for (const card of document.querySelectorAll('.blog-card')) {
   const highlight = card.querySelector('.blog-highlight');
   const link = highlight.querySelector('.blog-continue');
   const coverLinks = card.querySelectorAll('.blog-cover a');
+  const byline = card.querySelector('.blog-byline');
   const controls = card.querySelector('.blog-controls');
   const previous = controls.querySelector('.blog-prev');
   const next = controls.querySelector('.blog-next');
@@ -59,6 +60,16 @@ for (const card of document.querySelectorAll('.blog-card')) {
     event.preventDefault();
     goTo(event.key === 'ArrowLeft' ? 0 : 1);
   });
+
+  // Keep the full byline visible while reserving at least 70% of the panel for artwork.
+  function fitByline(height) {
+    track.style.minBlockSize = Math.ceil(height / 0.3) + 'px';
+  }
+  fitByline(byline.getBoundingClientRect().height);
+  const bylineObserver = new ResizeObserver(([entry]) => {
+    fitByline(entry.borderBoxSize[0].blockSize);
+  });
+  bylineObserver.observe(byline, { box: 'border-box' });
 
   card.dataset.enhanced = '';
   controls.hidden = false;
