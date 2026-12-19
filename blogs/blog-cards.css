@@ -52,8 +52,8 @@
   gap: 0.3rem;
   margin-top: 0.45rem;
 }
-.blog-byline p { margin: 0; color: #F3EDDF; font-size: .99rem; }
-.blog-byline .blog-date { color: var(--blog-title-color); font-size: clamp(0.75rem, 2.4vw, 0.875rem); white-space: nowrap; }
+.blog-byline p { margin: 0; font-size: 1.05rem; }
+.blog-byline .blog-date { color: var(--blog-title-color); font-size: 0.9375rem; white-space: nowrap; }
 .blog-cover a { color: inherit; text-decoration: none; }
 .blog-byline a:hover { text-decoration: underline; }
 .blog-author span:nth-of-type(5n + 1) { color: #E57739; }
@@ -139,4 +139,19 @@
 :root[data-theme="dark"] .blog-card {
   background: var(--card-background);
   border-color: var(--card-border);
+}
+
+@media (max-width: 48rem) and (pointer: coarse),
+       (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
+  .blog-byline h2 {
+    font-size: clamp(1.625rem, 5.6vw, 2.35rem);
+  }
+
+  .blog-byline p {
+    font-size: 0.9375rem;
+  }
+
+  .blog-byline .blog-date {
+    font-size: clamp(0.71875rem, 2.25vw, 0.825rem);
+  }
 }
