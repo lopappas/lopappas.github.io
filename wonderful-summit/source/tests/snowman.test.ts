@@ -41,7 +41,7 @@ test('the two-stroke crown and brim are the only Snowman reference and the Pract
  assert.equal(recognize(oldShape,['snowman']).spell,null);
  const rough=recognize(lesson.paths.map(path=>path.map(p=>({x:p.x*.9,y:p.y}))));
  assert.equal(rough.spell?.id,'snowman');
- assert.deepEqual(gradeDrawnCast(rough,{difficultSpells:true}),gradeDrawnCast(rough));
+ assert.strictEqual(gradeDrawnCast(rough,{difficultSpells:true}),rough);
 });
 
 test('Snowman advances at 15.5 units per second and stops 250 units ahead',()=>{

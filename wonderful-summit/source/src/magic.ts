@@ -245,33 +245,18 @@ function nearestLineDistance(point:Point,segments:ScoringSegment[],onNearest?:(p
  onNearest?.({x:nearestX,y:nearestY});
  return Math.sqrt(nearestSquared);
 }
-export const CLOSE_OFFSET_LIMIT=.015;
-export const SLIGHT_OFFSET_LIMIT=.045;
-
 function meanNearestLine(points:Point[],segments:ScoringSegment[]){
- let rawSum=0,weightedSum=0;
- for(const point of points){
-  const gap=nearestLineDistance(point,segments);
-  const close=Math.min(gap,CLOSE_OFFSET_LIMIT);
-  const slight=Math.min(gap,SLIGHT_OFFSET_LIMIT)-close;
-  const large=Math.max(0,gap-SLIGHT_OFFSET_LIMIT);
-  rawSum+=gap;
-  // Apply each rate to its distance band so the penalty grows smoothly.
-  weightedSum+=close+.7*slight+.8*large;
- }
- return {raw:rawSum/points.length,weighted:weightedSum/points.length};
+ let sum=0;
+ for(const point of points)sum+=nearestLineDistance(point,segments);
+ return sum/points.length;
 }
 function compareShapes(drawing:ReturnType<typeof prepareShape>,template:ReturnType<typeof prepareShape>,penalty=1){
- const ink=meanNearestLine(drawing.points,template.segments);
- const reference=meanNearestLine(template.points,drawing.segments);
- const error=(ink.raw+reference.raw)/2;
- const weightedError=(ink.weighted+reference.weighted)/2;
+ const error=(meanNearestLine(drawing.points,template.segments)+meanNearestLine(template.points,drawing.segments))/2;
  const ratio=drawing.length/template.length;
  const lengthPenalty=Math.exp(-Math.abs(Math.log(Math.max(.001,ratio)))*1.8);
  const shapeFactor=Math.exp(-error*13);
  const quality=Math.round(100*shapeFactor*lengthPenalty*penalty);
- const offsetAdjustedQuality=Math.round(100*Math.exp(-weightedError*13)*lengthPenalty*penalty);
- return {quality,error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty,offsetBonus:offsetAdjustedQuality-quality};
+ return {quality,error,shapeFactor,lengthPenalty,lengthRatio:ratio,specialFactor:penalty};
 }
 
 export function scoreDrawingAgainst(strokes:Strokes,reference:Strokes){
@@ -379,7 +364,7 @@ const RECOGNITION_TEMPLATES=SPELLS.map(spell=>{
  const components=spell.category==='C'&&!spell.developerOnly?variants.map(template=>logicalComponents(template.normalized.strokes.length>=2?template:variants[0])):[];
  return {spell,variants,components};
 });
-export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string;strokeScoring?:IndividualStrokeScoring;offsetBonus?:number};
+export type RecognitionResult={spell:Spell|null;quality:number;candidates:{spell:Spell;quality:number;error:number}[];reason:string;strokeScoring?:IndividualStrokeScoring};
 type ScoringMatch={spell:Spell;variant:number;template:(typeof RECOGNITION_TEMPLATES)[number]['variants'][number];score:ReturnType<typeof compareShapes>;strokeScoring?:IndividualStrokeScoring};
 export type SpellScoringAnalysis={drawing:ReturnType<typeof prepareShape>;matches:ScoringMatch[]};
 const RECOGNITION_MARGIN=7;
@@ -429,7 +414,7 @@ export function recognize(strokes:Strokes,known:SpellId[]=SPELLS.map(s=>s.id),ac
  }
  onScored?.({drawing,matches:scoringMatches});
  if(!top)return{spell:null,quality:0,candidates,reason:'No spells learned yet.'};
- return applyRecognitionBonus({spell:null,quality:0,candidates,reason:'',...(match.score.offsetBonus?{offsetBonus:match.score.offsetBonus}:{}),...(match.strokeScoring?{strokeScoring:match.strokeScoring}:{})},accuracyBonus);
+ return applyRecognitionBonus({spell:null,quality:0,candidates,reason:'',...(match.strokeScoring?{strokeScoring:match.strokeScoring}:{})},accuracyBonus);
 }
 
 export function spellScoringOverlay({drawing,matches}:SpellScoringAnalysis,spellId?:SpellId){
@@ -457,17 +442,15 @@ export function applyRecognitionBonus(raw:RecognitionResult,accuracyBonus=0):Rec
  const accepted=recognitionQuality>=MIN_CAST_QUALITY&&margin>=RECOGNITION_MARGIN;
  const strokeScoring=accepted&&top.quality>=MIN_CAST_QUALITY?raw.strokeScoring:undefined;
  const quality=Math.min(100,(strokeScoring?.quality??top.quality)+Math.max(0,accuracyBonus));
- return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.',...(strokeScoring?{strokeScoring}:{}),...(raw.offsetBonus?{offsetBonus:raw.offsetBonus}:{})};
+ return{spell:accepted?top.spell:null,quality,candidates,reason:accepted?'':margin<RECOGNITION_MARGIN?'The shape is between two sigils. Make its defining details clearer.':'The sigil is incomplete or its shape needs more care.',...(strokeScoring?{strokeScoring}:{})};
 }
 
 export const BOOSTED_SPELL_IDS:readonly SpellId[]=['bog','scorchy'];
 
-export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false,scriptedDrawing=false}={}):RecognitionResult{
- if(!match.spell||scriptedDrawing)return match;
- const quality=Math.min(100,match.quality+(match.offsetBonus??0));
- const boosted=allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id));
- const bonus=boosted?Math.min(5,Math.round((100-quality)*.15)):0;
- return quality+bonus===match.quality?match:{...match,quality:quality+bonus};
+export function gradeDrawnCast(match:RecognitionResult,{allSpells=false,difficultSpells=false}={}):RecognitionResult{
+ if(!match.spell||!(allSpells||(difficultSpells&&BOOSTED_SPELL_IDS.includes(match.spell.id))))return match;
+ const bonus=Math.min(5,Math.round((100-match.quality)*.15));
+ return {...match,quality:match.quality+bonus};
 }
 
 export function grade(quality:number){return quality>=80?'Wonderful':quality>=70?'Beautiful':quality>=60?'Steady':'Faint';}

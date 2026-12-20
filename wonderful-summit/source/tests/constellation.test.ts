@@ -49,7 +49,7 @@ test('Wish retains standard line recognition, gains Category C grading and has n
  assert.ok(result.quality<95);
  assert.equal(result.candidates[0].quality,scoreDrawingAgainst(narrow,spell.strokes));
  assert.ok(result.quality>result.candidates[0].quality);
- assert.deepEqual(gradeDrawnCast(result,{difficultSpells:true}),gradeDrawnCast(result));
+ assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
  assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
 

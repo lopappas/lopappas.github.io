@@ -52,7 +52,7 @@ test('Cursed Twig uses standard line scoring with no Difficult Spell Forgiveness
  assert.equal(result.spell,twig);
  assert.ok(result.quality<95);
  assert.equal(result.quality,scoreDrawingAgainst(rough,twig.strokes));
- assert.deepEqual(gradeDrawnCast(result,{difficultSpells:true}),gradeDrawnCast(result));
+ assert.strictEqual(gradeDrawnCast(result,{difficultSpells:true}),result);
  assert.ok(gradeDrawnCast(result,{allSpells:true}).quality>result.quality);
 });
 
