@@ -134,11 +134,11 @@
 .opening-tap-target{position:absolute;inset:0;z-index:5;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:pointer}
 .opening-mountain>.opening-tap-prompt{position:absolute;left:16px;right:16px;bottom:20px;margin:0;text-align:center;font-size:18px;color:#efe2bc;text-shadow:0 2px 8px #1c382c;pointer-events:none;transition:opacity .25s ease}
 .opening-ready .opening-tap-prompt{opacity:0}
-.opening-paper>.opening-canvas-instruction{position:absolute;top:20px;left:16px;right:16px;z-index:2;margin:0;text-align:center;font-size:16px;color:#796849;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease}
+.opening-paper>.opening-canvas-instruction{position:absolute;top:20px;left:16px;right:16px;z-index:2;margin:0;text-align:center;font-size:16px;color:#394a38;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease}
 .opening-paper>.check-example{opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease;pointer-events:none}
 .opening-ready .opening-canvas-instruction{opacity:1;transform:translateY(0)}
 .opening-tap-prompt .grade-letter{white-space:pre}
-.opening-canvas-instruction .spell-grade{font-size:inherit}
+.opening-canvas-instruction .spell-grade{display:block;min-width:0;font-size:inherit;color:inherit;text-align:center;white-space:normal}
 .opening-ready .check-example{opacity:.45;transform:translateY(0)}
 .opening-waiting .opening-paper canvas{pointer-events:none}
 

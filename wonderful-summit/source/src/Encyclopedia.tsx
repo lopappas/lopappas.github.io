@@ -1,7 +1,7 @@
 import {RelicIcon} from './RelicIcon';
 import {ElementIcon} from './ElementIcon';
 import {RelicDescription} from './LessonText';
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {CHAPTERS,ENCYCLOPEDIA_PREVIEW,encyclopediaGroups,isEntryRevealed,type Chapter,type Discoveries,type EncyclopediaEntry} from './encyclopedia';
 import {rarityClass,spellRarityClass} from './rarity';
@@ -10,6 +10,7 @@ import {SPELLS} from './magic';
 import {SpellStatTable} from './SpellDetails';
 import {MonsterArt} from './MonsterArt';
 import type {Potion} from './battle';
+import {lockCompendiumScroll} from './compendiumScroll';
 import './encyclopedia.css';
 
 const TITLES:Record<Chapter,string>={spells:'Spells',relics:'Relics',potions:'Potions',monsters:'Monsters'};
@@ -33,10 +34,11 @@ export function EncyclopediaButton({discoveries}:{discoveries:Discoveries}){
 }
 export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:{discoveries:Discoveries;onClose:()=>void;preview?:boolean}){
  const [chapter,setChapter]=useState<Chapter>('spells'),[entry,setEntry]=useState<EncyclopediaEntry|null>(null);
- const modal=useRef<HTMLElement>(null),scroll=useRef<HTMLDivElement>(null),closeRef=useRef(onClose),lastEntry=useRef<string|null>(null),indexScroll=useRef(0);closeRef.current=onClose;
+ const backdrop=useRef<HTMLDivElement>(null),modal=useRef<HTMLElement>(null),scroll=useRef<HTMLDivElement>(null),closeRef=useRef(onClose),lastEntry=useRef<string|null>(null),indexScroll=useRef(0);closeRef.current=onClose;
  const backdropPress=useRef<{id:number;x:number;y:number;released:boolean}|null>(null);
  const groups=encyclopediaGroups(chapter),entries=groups.flatMap(g=>g.entries),revealed=entries.filter(e=>isEntryRevealed(e,discoveries,preview)).length;
- useEffect(()=>{
+ useLayoutEffect(()=>lockCompendiumScroll(backdrop.current!,scroll.current!),[]);
+ useLayoutEffect(()=>{
   const previous=document.activeElement as HTMLElement|null,root=document.getElementById('root'),wasInert=root?.inert;
   if(root)root.inert=true;
   const key=(e:KeyboardEvent)=>{
@@ -57,7 +59,7 @@ export function Encyclopedia({discoveries,onClose,preview=ENCYCLOPEDIA_PREVIEW}:
  },[chapter,entry]);
  const known=entry&&isEntryRevealed(entry,discoveries,preview);
  const spellElement=known&&entry?.chapter==='spells'?entry.element:undefined;
- return createPortal(<div className="journal-backdrop"
+ return createPortal(<div ref={backdrop} className="journal-backdrop"
   onPointerDown={event=>{
    if(!event.isPrimary)return;
    backdropPress.current=event.button===0&&event.target===event.currentTarget

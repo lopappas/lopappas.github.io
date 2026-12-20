@@ -7,6 +7,7 @@ type Release={
 
 // Keep newest first. Record the specific model when confirmed.
 export const VERSION_HISTORY:Release[]=[
+ {"version":"0.6.17-alpha","publishedAt":"2026-12-20T13:43:36.000Z","model":"gpt-6-2-chat-thinking","changes":["Centered the opening checkmark prompts and improved mobile Compendium scrolling."]},
  {"version":"0.6.15-alpha","publishedAt":"2026-12-19T21:11:34.282Z","model":"GPT-6","changes":["Updated the opening and clearing text and fixed touch gestures in the Compendium."]},
  {"version":"0.6.14-alpha","publishedAt":"2026-12-18T08:50:54.824Z","model":"GPT-6","changes":["The opening tap and draw prompts use Wonderful lettering."]},
  {"version":"0.6.13-alpha","publishedAt":"2026-12-16T17:42:27.524Z","model":"GPT-6","changes":["Sneaky Vine chooses a random enemy each cast."]},
