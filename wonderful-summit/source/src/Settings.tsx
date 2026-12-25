@@ -10,6 +10,7 @@ import {upgradeDetails} from './upgradeDetails';
 import {DEFAULT_GAMEPLAY_TIPS,gameplayTips} from './gameplayTips';
 import {BOOSTED_SPELL_IDS,SPELLS} from './magic';
 import {LessonText} from './LessonText';
+import {DEFAULT_WEIGHTED_PEN,weightedPen} from './weightedPen';
 
 type SettingsPage='settings'|'game'|'audio'|'history'|'credits';
 const pageTitles={settings:'Settings',game:'Game Settings',audio:'Audio'};
@@ -25,6 +26,7 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
  const actOne=useSyncExternalStore(actOneOnly.subscribe,actOneOnly.getSnapshot,()=>true);
  const expandedUpgrades=useSyncExternalStore(upgradeDetails.subscribe,upgradeDetails.getSnapshot,()=>false);
  const tips=useSyncExternalStore(gameplayTips.subscribe,gameplayTips.getSnapshot,()=>DEFAULT_GAMEPLAY_TIPS);
+ const weighted=useSyncExternalStore(weightedPen.subscribe,weightedPen.getSnapshot,()=>DEFAULT_WEIGHTED_PEN);
  const stale=useSyncExternalStore(staleSpellCasts.subscribe,staleSpellCasts.getSnapshot,()=>false);
  useEffect(()=>loadAudioPreferences(),[]);
  function close(){setOpen(false);onClose?.();trigger.current?.focus({preventScroll:true});}
@@ -50,6 +52,11 @@ export function SettingsButton({onOpen,onClose,combat=false}:{onOpen?:()=>void;o
      <h2 id="settings-title">{pageTitles[page]}</h2>
      {page!=='settings'&&<button className="settings-back" onClick={back}>← Settings</button>}
      {page==='game'&&<div className="game-settings-options"><div>
+      <button type="button" className="settings-toggle" role="switch" aria-checked={weighted} aria-describedby="weighted-pen-description" onClick={()=>weightedPen.setEnabled(!weighted)}>
+       Weighted Pen <span aria-hidden="true">{weighted?'On':'Off'}</span>
+      </button>
+      <p id="weighted-pen-description" className="settings-toggle-description">Draw with a smoother, weightier pen that adjusts its thickness to your drawing speed.</p>
+     </div><div>
       <button type="button" className="settings-toggle" role="switch" aria-checked={tips} aria-describedby="gameplay-tips-description" onClick={()=>gameplayTips.setEnabled(!tips)}>
        Gameplay tips <span aria-hidden="true">{tips?'On':'Off'}</span>
       </button>

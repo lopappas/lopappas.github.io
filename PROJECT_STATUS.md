@@ -1,6 +1,6 @@
 # Witch of Wonder — Project Status
 
-Updated: 2026-12-14
+Updated: 2026-12-25
 
 ## Start here
 - Repository: https://github.com/lopappas/lopappas.github.io — branch master.
@@ -11,6 +11,8 @@ Updated: 2026-12-14
 - Publish the contents of source/dist-pages/ under wonderful-summit/.
 
 ## Current state
+Version 0.6.20-alpha: Game Settings offers Weighted Pen, on by default and persisted locally. All player ink canvases use a bounded, critically damped visual pen with speed-sensitive thickness, corner protection, and immediate stroke settling; switching it off restores the original fixed-width renderer. Recognition points, ink cost, cast timing and audio are unchanged. All 864 automated tests and the production build passed. Physical iPhone brush feel remains to be verified.
+
 Version 0.6.06-alpha: Combat, Practice, and Spell in a Bottle retain touch-down and early stroke samples after the existing 3px movement check. Taps remain uncommitted. All 858 tests and the production build passed. On-device touch behavior remains unverified.
 
 Version 0.6.04-alpha: Added a Casting Tips popup after elemental advantages in the tutorial, and the same three tips at the top of the Tips page. All 858 tests and the production build passed. Browser verification remains outstanding.

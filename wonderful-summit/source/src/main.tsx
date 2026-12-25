@@ -27,6 +27,7 @@ import {PracticeLesson} from './PracticeLesson';
 import {practiceLesson} from './practiceLessons';
 import {HelpDialog} from './HelpDialog';
 import {useSpellInk} from './useSpellInk';
+import {penSample,preservePenTiming,finishPenStroke} from './weightedPen';
 import {rarityClass} from './rarity';
 import {OpeningSpellReview} from './OpeningSpellReview';
 import {EnemyIntroduction} from './EnemyIntroduction';
@@ -231,14 +232,14 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
   setLearningDemo(true);
  }
 
- const paint=useSpellInk(canvas,strokes,charge,chargingSpell.current?.color,launch,paused,true,drawingSignals.getCharge);
+ const paint=useSpellInk(canvas,strokes,charge,chargingSpell.current?.color,launch,paused,true,drawingSignals.getCharge,()=>active.current!==null&&!pendingStroke.current?strokes.current.at(-1):undefined);
  const statusRef=useRef({reload,launch,book,help});statusRef.current={reload,launch,book,help};
 
  useEffect(()=>{if(tutorial2){cancelCharge();active.current=null;pendingStroke.current=null;}},[tutorial2?.token,tutorial2?.paused,tutorial2?.blocking]);
  function cancelCharge(){if(hold.current)cancelAnimationFrame(hold.current.id);hold.current=null;setCharge(0);}
 
  function clear(manual=false){drawingBatch.clear();if(manual&&!canAct('clear'))return;const hadDrawing=strokes.current.some(st=>st.length>1);cancelCharge();active.current=null;pendingStroke.current=null;strokes.current=[];inkSpent.current=0;setMidnightGlow(0);setHasDrawing(false);paint();scoring.paintLive();if(manual){scoring.dismiss();const t2=tutorial2Ref.current;if(hadDrawing)t2?.onAction('clear',t2.token);}}
- useEffect(()=>{const el=canvas.current!;let oldW=0,oldH=0;const ro=new ResizeObserver(()=>{const {width,height}=canvasLayout.refresh();if(oldW&&oldH&&(width!==oldW||height!==oldH)){const s=Math.min(width/oldW,height/oldH);strokes.current=strokes.current.map(st=>st.map(p=>({x:(p.x-oldW/2)*s+width/2,y:(p.y-oldH/2)*s+height/2})));}resizeInkCanvas(el,width,height,window.devicePixelRatio);oldW=width;oldH=height;paint(true);scoring.paintLive();});ro.observe(el);window.addEventListener('resize',canvasLayout.invalidate);document.addEventListener('scroll',canvasLayout.invalidate,true);window.visualViewport?.addEventListener('resize',canvasLayout.invalidate);window.visualViewport?.addEventListener('scroll',canvasLayout.invalidate);const cancel=()=>{active.current=null;pendingStroke.current=null;cancelCharge();};const visibility=()=>{if(document.hidden)cancel();};window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',visibility);return()=>{ro.disconnect();window.removeEventListener('resize',canvasLayout.invalidate);document.removeEventListener('scroll',canvasLayout.invalidate,true);window.visualViewport?.removeEventListener('resize',canvasLayout.invalidate);window.visualViewport?.removeEventListener('scroll',canvasLayout.invalidate);cancel();window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',visibility);if(reloadTimer.current)clearTimeout(reloadTimer.current);if(launchTimer.current)clearTimeout(launchTimer.current);};},[]);
+ useEffect(()=>{const el=canvas.current!;let oldW=0,oldH=0;const ro=new ResizeObserver(()=>{const {width,height}=canvasLayout.refresh();if(oldW&&oldH&&(width!==oldW||height!==oldH)){const s=Math.min(width/oldW,height/oldH);strokes.current=strokes.current.map(st=>st.map(p=>preservePenTiming(p,{x:(p.x-oldW/2)*s+width/2,y:(p.y-oldH/2)*s+height/2})));}resizeInkCanvas(el,width,height,window.devicePixelRatio);oldW=width;oldH=height;paint(true);scoring.paintLive();});ro.observe(el);window.addEventListener('resize',canvasLayout.invalidate);document.addEventListener('scroll',canvasLayout.invalidate,true);window.visualViewport?.addEventListener('resize',canvasLayout.invalidate);window.visualViewport?.addEventListener('scroll',canvasLayout.invalidate);const cancel=()=>{active.current=null;pendingStroke.current=null;cancelCharge();paint();};const visibility=()=>{if(document.hidden)cancel();};window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',visibility);return()=>{ro.disconnect();window.removeEventListener('resize',canvasLayout.invalidate);document.removeEventListener('scroll',canvasLayout.invalidate,true);window.visualViewport?.removeEventListener('resize',canvasLayout.invalidate);window.visualViewport?.removeEventListener('scroll',canvasLayout.invalidate);cancel();window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',visibility);if(reloadTimer.current)clearTimeout(reloadTimer.current);if(launchTimer.current)clearTimeout(launchTimer.current);};},[]);
  function stopTransient(keepTrace=false){setCooldownFeedback(null);setTracePulse(null);if(!keepTrace){trace.current=new CombatTrace();traceReadyRef.current=true;setTraceReady(true);setGuide(null);}drawingBatch.clear();setLearning(null);setLearningDemo(false);refillSession.current=null;cancelCharge();active.current=null;pendingStroke.current=null;for(const timer of [reloadTimer,launchTimer]){if(timer.current)clearTimeout(timer.current);timer.current=null;}setReload(false);setLaunch(false);setBook(false);setHelp(false);strokes.current=[];inkSpent.current=0;setMidnightGlow(0);setHasDrawing(false);paint();scoring.paintLive();}
 
  const resetSerial=useRef(tutorial2?.resetSerial??0);
@@ -282,11 +283,11 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
  useEffect(()=>{if(battle.playerHits>0)playSpellSound('hurt',0);},[battle.playerHits]);
  useEffect(()=>{if(practice?.infiniteInk||battle.unlimitedUntil>battle.time){inkRef.current=maxInk;setInk(maxInk);if(reloadTimer.current)clearTimeout(reloadTimer.current);reloadTimer.current=null;refillSession.current=null;setReload(false);}},[battle.unlimitedUntil,practice?.infiniteInk]);
  function pos(e:React.PointerEvent):Point{const r=canvasLayout.get();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))};}
- function drawStart(e:React.PointerEvent<HTMLCanvasElement>){if(pausedRef.current||!canAct('draw')||battleRef.current.phase!=='active')return;if(!e.isPrimary||e.button!==0||statusRef.current.reload||statusRef.current.launch||statusRef.current.book||statusRef.current.help||hold.current||active.current!==null)return;e.preventDefault();if(inkRef.current<=0&&!unlimitedInk()){return;}canvasLayout.refresh();canvas.current!.setPointerCapture(e.pointerId);active.current=e.pointerId;pendingStroke.current=[pos(e)];}
+ function drawStart(e:React.PointerEvent<HTMLCanvasElement>){if(pausedRef.current||!canAct('draw')||battleRef.current.phase!=='active')return;if(!e.isPrimary||e.button!==0||statusRef.current.reload||statusRef.current.launch||statusRef.current.book||statusRef.current.help||hold.current||active.current!==null)return;e.preventDefault();if(inkRef.current<=0&&!unlimitedInk()){return;}canvasLayout.refresh();canvas.current!.setPointerCapture(e.pointerId);active.current=e.pointerId;pendingStroke.current=[penSample(pos(e),e.timeStamp)];}
  function drawMove(e:React.PointerEvent<HTMLCanvasElement>,completed=false){
   if(pausedRef.current||!canAct('draw')||active.current!==e.pointerId)return;
   e.preventDefault();
-  const point=pos(e),r=canvasLayout.get(),shortSide=Math.min(r.width,r.height);
+  const point=penSample(pos(e),e.timeStamp),r=canvasLayout.get(),shortSide=Math.min(r.width,r.height);
   const pending=pendingStroke.current;
   let stroke:Point[],points:Point[],first:number;
   if(pending){
@@ -312,7 +313,7 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
    if(cost>inkRef.current){
     inkSpent.current+=inkRef.current;
     const fraction=inkRef.current/cost;
-    stroke.push({x:last.x+(next.x-last.x)*fraction,y:last.y+(next.y-last.y)*fraction});
+    stroke.push(preservePenTiming(next,{x:last.x+(next.x-last.x)*fraction,y:last.y+(next.y-last.y)*fraction}));
     inkRef.current=0;
     active.current=null;
     break;
@@ -338,6 +339,8 @@ export function Combat({journey,onFinish,onDeveloperCommand,practice,onReviewRea
    }
    return;
   }
+  finishPenStroke(strokes.current.at(-1),e.timeStamp);
+  paint(); // Settle the visual ink even when pointer-up adds no new point.
   const t2=tutorial2Ref.current;
   if(completed&&canAct('draw')&&strokes.current.some(st=>st.length>1))t2?.onAction('draw',t2.token);
  }

@@ -2,6 +2,7 @@ import {HEART_TRACE_PATH,heartRockQuality,heartRockReward} from './events';
 import {resizeInkCanvas} from './inkCanvas';
 import {INK_FADE_MS} from './inkVisuals';
 import {useSpellInk} from './useSpellInk';
+import {penSample,preservePenTiming,finishPenStroke} from './weightedPen';
 import React,{useEffect,useRef,useState} from 'react';
 import {castChargeProgress,castHoldMs,chargeColor,recognize,gradeDrawnCast,type SpellId,type Strokes} from './magic';
 import {snapshotDrawing,type PlayerDrawing} from './drawings';
@@ -22,10 +23,10 @@ export function EventCanvas(props:EventCanvasProps){
  const finishTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [released,setReleased]=useState(false),[ready,setReady]=useState(!heart);
  const [hasDrawing,setHasDrawing]=useState(false),[charge,setCharge]=useState(0),[color,setColor]=useState<string|undefined>();
- const paint=useSpellInk(canvas,strokes,charge,color,released);
+ const paint=useSpellInk(canvas,strokes,charge,color,released,false,false,undefined,()=>pointer.current!==null?strokes.current.at(-1):undefined);
 
  function cancel(){if(committed.current)return;if(hold.current)cancelAnimationFrame(hold.current.frame);hold.current=null;setCharge(0);}
- useEffect(()=>{const el=canvas.current!;let w=0,h=0;const ro=new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(w&&h){const scale=Math.min(r.width/w,r.height/h);strokes.current=strokes.current.map(st=>st.map(p=>({x:(p.x-w/2)*scale+r.width/2,y:(p.y-h/2)*scale+r.height/2})));}w=r.width;h=r.height;resizeInkCanvas(el,w,h,devicePixelRatio);paint();});ro.observe(el);const blur=()=>{pointer.current=null;cancel();};const visibility=()=>{if(document.hidden)blur();};window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);return()=>{ro.disconnect();if(finishTimer.current)clearTimeout(finishTimer.current);if(hold.current)cancelAnimationFrame(hold.current.frame);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};},[]);
+ useEffect(()=>{const el=canvas.current!;let w=0,h=0;const ro=new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(w&&h){const scale=Math.min(r.width/w,r.height/h);strokes.current=strokes.current.map(st=>st.map(p=>preservePenTiming(p,{x:(p.x-w/2)*scale+r.width/2,y:(p.y-h/2)*scale+r.height/2})));}w=r.width;h=r.height;resizeInkCanvas(el,w,h,devicePixelRatio);paint();});ro.observe(el);const blur=()=>{pointer.current=null;cancel();paint();};const visibility=()=>{if(document.hidden)blur();};window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);return()=>{ro.disconnect();if(finishTimer.current)clearTimeout(finishTimer.current);if(hold.current)cancelAnimationFrame(hold.current.frame);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};},[]);
  function start(){
   if(!ready||committed.current||hold.current||pointer.current!==null||!hasDrawing)return;
   unlockSpellAudio();
@@ -69,24 +70,25 @@ export function EventCanvas(props:EventCanvasProps){
      e.preventDefault();
      e.currentTarget.setPointerCapture(e.pointerId);
      pointer.current=e.pointerId;
-     strokes.current.push([pos(e)]);
+     strokes.current.push([penSample(pos(e),e.timeStamp)]);
      paint();
     }}
     onPointerMove={e=>{
      if(pointer.current!==e.pointerId)return;
      e.preventDefault();
-     strokes.current.at(-1)!.push(pos(e));
+     strokes.current.at(-1)!.push(penSample(pos(e),e.timeStamp));
      setHasDrawing(true);
      paint();
     }}
     onPointerUp={e=>{
      if(pointer.current!==e.pointerId)return;
-     strokes.current.at(-1)!.push(pos(e));
+     strokes.current.at(-1)!.push(penSample(pos(e),e.timeStamp));
+     finishPenStroke(strokes.current.at(-1),e.timeStamp);
      pointer.current=null;
      setHasDrawing(true);
      paint();
     }}
-    onPointerCancel={()=>{pointer.current=null;}} onLostPointerCapture={()=>{pointer.current=null;}}
+    onPointerCancel={()=>{pointer.current=null;paint();}} onLostPointerCapture={()=>{if(pointer.current!==null){pointer.current=null;paint();}}}
    />
    {heart&&!ready&&<button type="button" className="cast-button heart-rock-ready" onClick={()=>setReady(true)}>Ready</button>}
    {heart&&ready&&<svg className="heart-rock-trace" viewBox="8.3333333333 8.3333333333 83.3333333333 83.3333333333" aria-hidden="true">
