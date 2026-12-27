@@ -362,14 +362,9 @@ a:focus-visible {
   text-underline-offset: 0.25em;
 }
 
-/* Temporary Coloral artwork, until the gameplay GIF is supplied. */
 .project-card--coloral {
   --project-card-color: #4DC689;
-  background:
-    radial-gradient(ellipse at 18% 8%, #ff70b8 0%, transparent 42%),
-    radial-gradient(ellipse at 95% 28%, #278fdd 0%, transparent 49%),
-    radial-gradient(ellipse at 15% 80%, #4DC689 0%, transparent 52%),
-    #20223b;
+  background: #43bfe9;
 }
 
 .project-card--coloral .project-title {
@@ -380,13 +375,16 @@ a:focus-visible {
   clip-path: none;
   white-space: normal;
   transform: translateY(-50%);
-  color: #FBFCFE;
-  font-family: Fredoka, Lato, sans-serif;
+  color: #FF5C41;
+  font-family: "Tomorrow", sans-serif;
   font-size: clamp(2rem, 6vw, 3.25rem);
-  font-weight: 400;
+  font-weight: 600;
+  font-style: normal;
   line-height: 1.1;
   text-align: center;
-  text-shadow: 0 2px 6px #212121, 0 0 18px #212121;
+  -webkit-text-stroke: 1px #212121;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 6px #212121, 0 0 12px #212121;
 }
 
 .project-card--coloral .play-link {
