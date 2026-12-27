@@ -438,3 +438,11 @@ a:focus-visible {
     --blog-card-width-scale: 0.84;
   }
 }
+
+/* Remove the title shadow on mobile, while keeping desktop styling. */
+@media (max-width: 48rem),
+       (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
+  .project-card--coloral .project-title {
+    text-shadow: none;
+  }
+}
