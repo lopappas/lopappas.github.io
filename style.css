@@ -275,13 +275,34 @@ a:focus-visible {
   border-radius: 0.875rem;
 }
 
+.project-gallery {
+  display: grid;
+  gap: 1.75rem;
+  width: calc(min(100% - 0.5rem, 22.5rem) * var(--card-width-scale, 1));
+}
+
+@media (min-width: 54rem) {
+  .project-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: calc(min(100% - 0.5rem, 46.75rem) * var(--card-width-scale, 1));
+  }
+}
+
+/* Keep phone landscape layouts single-column, even on wider phones. */
+@media (orientation: landscape) and (max-height: 34rem) and (pointer: coarse) {
+  .project-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(min(100% - 0.5rem, 22.5rem) * var(--card-width-scale, 1));
+  }
+}
+
 .project-card {
   --project-card-color: #C5ADDB;
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: end;
-  width: calc(min(100% - 0.5rem, 22.5rem) * var(--card-width-scale, 1));
+  width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   background: var(--project-card-color);
@@ -339,6 +360,38 @@ a:focus-visible {
   font-weight: 700;
   text-decoration: none;
   text-underline-offset: 0.25em;
+}
+
+/* Temporary Coloral artwork, until the gameplay GIF is supplied. */
+.project-card--coloral {
+  --project-card-color: #4DC689;
+  background:
+    radial-gradient(ellipse at 18% 8%, #ff70b8 0%, transparent 42%),
+    radial-gradient(ellipse at 95% 28%, #278fdd 0%, transparent 49%),
+    radial-gradient(ellipse at 15% 80%, #4DC689 0%, transparent 52%),
+    #20223b;
+}
+
+.project-card--coloral .project-title {
+  top: 37%;
+  inset-inline: 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  transform: translateY(-50%);
+  color: #FBFCFE;
+  font-family: Fredoka, Lato, sans-serif;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 2px 6px #212121, 0 0 18px #212121;
+}
+
+.project-card--coloral .play-link {
+  color: #212121;
+  border-color: #212121;
 }
 
 .play-link:hover {
