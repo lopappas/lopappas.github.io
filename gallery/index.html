@@ -13,14 +13,14 @@
   <script type="module" src="./gallery.js"></script>
 </head>
 <body>
-  <header class="toolbar">
-    <a class="home-link" href="/">← <span>Home</span></a>
-    <h1>Gallery</h1>
+  <header class="toolbar" id="toolbar" aria-label="Gallery controls">
+    <a class="home-link" href="/">Home</a>
     <div class="toolbar-actions">
       <button id="reset" type="button" disabled aria-label="Reset to the starting position" title="Reset position">Reset</button>
       <button id="help" type="button" disabled aria-label="Show controls for 12 seconds" title="Show controls">?</button>
     </div>
   </header>
+  <button type="button" class="toolbar-toggle" id="toolbar-toggle" aria-controls="toolbar" aria-expanded="false" aria-label="Show gallery toolbar" title="Show gallery toolbar" hidden></button>
   <main id="viewer" aria-label="Interactive 3D gallery">
     <div id="viewport" class="viewport"></div>
     <div class="hud" id="hud" hidden>

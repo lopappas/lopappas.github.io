@@ -11,6 +11,8 @@ const status = $('status');
 const progress = $('progress');
 const instructions = $('instructions');
 const hint = $('hint');
+const toolbar = $('toolbar');
+const toolbarToggle = $('toolbar-toggle');
 const joystick = $('joystick');
 const thumb = joystick.querySelector('.joystick-thumb');
 const touchMode = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(hover: hover)').matches);
@@ -21,16 +23,27 @@ const moveKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'
 let renderer, scene, camera, octree, spawn, floorBounds, floorY;
 let ready = false, started = false, failed = false, yaw = 1.08, pitch = 0;
 let moveX = 0, moveY = 0, joyPointer = null, lookPointer = null, lastX = 0, lastY = 0;
-let prevTime = 0, needsRender = true, lookLockTime = 0, hintTimer;
+let prevTime = 0, needsRender = true, lookLockTime = 0, hintTimer, toolbarTimer;
 const capsule = new Capsule(new Vector3(), new Vector3(), radius);
 document.body.classList.toggle('touch', touchMode);
 joystick.hidden = !touchMode;
+// Do not cancel touchstart/pointerdown on the controls: normal taps and drags
+// must continue to work. Suppress only selection and long-press context menus.
+document.addEventListener('selectstart', e => {
+  if (touchMode || matchMedia('(any-pointer: coarse)').matches) e.preventDefault();
+});
+document.addEventListener('contextmenu', e => {
+  if (touchMode || e.pointerType === 'touch') e.preventDefault();
+});
 
 function showError(message) {
   failed = true;
   started = false;
   clearInput();
   clearTimeout(hintTimer);
+  clearTimeout(toolbarTimer);
+  toolbar.hidden = false;
+  toolbarToggle.hidden = true;
   hint.classList.remove('is-visible');
   overlay.hidden = false;
   status.hidden = false;
@@ -44,13 +57,34 @@ function showError(message) {
   $('help').disabled = true;
 }
 
+const displayTime = 12000;
+
+function collapseToolbar() {
+  if (!started || failed) return;
+  if (toolbar.contains(document.activeElement)) renderer.domElement.focus({preventScroll: true});
+  toolbar.hidden = true;
+  toolbarToggle.hidden = false;
+  toolbarToggle.setAttribute('aria-expanded', 'false');
+}
+
+function showToolbar() {
+  if (!started || failed) return;
+  toolbar.hidden = false;
+  toolbarToggle.hidden = true;
+  toolbarToggle.setAttribute('aria-expanded', 'true');
+  renderer.domElement.focus({preventScroll: true});
+  clearTimeout(toolbarTimer);
+  toolbarTimer = setTimeout(collapseToolbar, displayTime);
+}
+
 function showHint() {
   hint.textContent = touchMode
     ? 'Use the joystick to walk. Drag to look around.'
     : 'WASD or ←↑→↓ to walk. Click or drag to look.';
   clearTimeout(hintTimer);
   hint.classList.add('is-visible');
-  hintTimer = setTimeout(() => hint.classList.remove('is-visible'), 12000);
+  hintTimer = setTimeout(() => hint.classList.remove('is-visible'), displayTime);
+  showToolbar();
 }
 
 function showHelp() {
@@ -156,6 +190,7 @@ function bindControls() {
   const canvas = renderer.domElement;
   $('enter').addEventListener('click', enter);
   $('help').addEventListener('click', showHelp);
+  toolbarToggle.addEventListener('click', showToolbar);
   $('reset').addEventListener('click', resetView);
   addEventListener('keydown', e => {
     if (!started || !moveKeys.has(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
