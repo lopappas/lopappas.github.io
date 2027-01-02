@@ -18,13 +18,13 @@
     <h1>Gallery</h1>
     <div class="toolbar-actions">
       <button id="reset" type="button" disabled aria-label="Reset to the starting position" title="Reset position">Reset</button>
-      <button id="help" type="button" disabled aria-label="Show controls" title="Show controls">?</button>
+      <button id="help" type="button" disabled aria-label="Show controls for 12 seconds" title="Show controls">?</button>
     </div>
   </header>
   <main id="viewer" aria-label="Interactive 3D gallery">
     <div id="viewport" class="viewport"></div>
     <div class="hud" id="hud" hidden>
-      <p class="hint" id="hint"></p>
+      <p class="hint" id="hint" role="status"></p>
       <div id="joystick" class="joystick" aria-label="Move" hidden>
         <span class="joystick-thumb"></span>
       </div>
@@ -35,8 +35,8 @@
         <p id="status" role="status" aria-live="polite">Preparing the museum…</p>
         <progress id="progress" max="100" aria-label="Loading gallery"></progress>
         <div id="instructions" hidden>
-          <p id="control-guide"></p>
-          <button type="button" id="enter" class="primary">Enter gallery</button>
+          <p>Admission is free! All 2D and 3D art is human made by Lorenzo <span class="heart">&lt;3</span></p>
+          <button type="button" id="enter" class="primary">Play</button>
         </div>
         <button type="button" id="retry" class="primary" hidden>Try again</button>
       </div>

@@ -21,7 +21,7 @@ const moveKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'
 let renderer, scene, camera, octree, spawn, floorBounds, floorY;
 let ready = false, started = false, failed = false, yaw = 1.08, pitch = 0;
 let moveX = 0, moveY = 0, joyPointer = null, lookPointer = null, lastX = 0, lastY = 0;
-let prevTime = 0, needsRender = true, lookLockTime = 0;
+let prevTime = 0, needsRender = true, lookLockTime = 0, hintTimer;
 const capsule = new Capsule(new Vector3(), new Vector3(), radius);
 document.body.classList.toggle('touch', touchMode);
 joystick.hidden = !touchMode;
@@ -30,7 +30,10 @@ function showError(message) {
   failed = true;
   started = false;
   clearInput();
+  clearTimeout(hintTimer);
+  hint.classList.remove('is-visible');
   overlay.hidden = false;
+  status.hidden = false;
   $('overlay-title').textContent = 'Gallery unavailable';
   status.textContent = message;
   progress.hidden = true;
@@ -41,32 +44,19 @@ function showError(message) {
   $('help').disabled = true;
 }
 
-function guideText() {
-  return touchMode
-    ? 'Use the joystick to walk. Drag elsewhere in the gallery to look around.'
-    : 'Walk with WASD or the arrow keys. Move the mouse to look around (Esc releases it). You can also drag to look.';
-}
-
-function setHint() {
-  hint.textContent = touchMode ? 'Drag to look around' :
-    document.pointerLockElement === renderer?.domElement
-      ? 'WASD / arrows to walk · Esc to release mouse'
-      : 'WASD / arrows to walk · Click or drag to look';
+function showHint() {
+  hint.textContent = touchMode
+    ? 'Use the joystick to walk. Drag to look around.'
+    : 'WASD or ←↑→↓ to walk. Click or drag to look.';
+  clearTimeout(hintTimer);
+  hint.classList.add('is-visible');
+  hintTimer = setTimeout(() => hint.classList.remove('is-visible'), 12000);
 }
 
 function showHelp() {
-  if (!ready || failed) return;
-  if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
-  started = false;
-  clearInput();
-  $('hud').hidden = true;
-  overlay.hidden = false;
-  $('overlay-title').textContent = 'Explore the gallery';
-  status.hidden = true;
-  progress.hidden = true;
-  $('control-guide').textContent = guideText();
-  instructions.hidden = false;
-  $('enter').textContent = 'Continue';
+  if (!ready || !started || failed) return;
+  showHint();
+  renderer.domElement.focus({preventScroll: true});
 }
 
 function requestLookLock() {
@@ -75,10 +65,9 @@ function requestLookLock() {
   try {
     lookLockTime = performance.now();
     const result = renderer.domElement.requestPointerLock();
-    if (result?.catch) result.catch(() => setHint());
+    if (result?.catch) result.catch(() => {});
   } catch {
     // Drag-to-look stays available when pointer lock is not supported.
-    setHint();
   }
 }
 
@@ -88,7 +77,8 @@ function enter() {
   $('hud').hidden = false;
   started = true;
   renderer.domElement.focus({preventScroll: true});
-  setHint();
+  $('help').disabled = false;
+  showHint();
   requestLookLock();
 }
 
@@ -179,9 +169,7 @@ function bindControls() {
   document.addEventListener('pointerlockchange', () => {
     lookLockTime = performance.now();
     clearInput();
-    setHint();
   });
-  document.addEventListener('pointerlockerror', setHint);
   document.addEventListener('mousemove', e => {
     // Some browsers recenter the cursor on lock, generating an artificial jump.
     if (started && document.pointerLockElement === canvas && performance.now() - lookLockTime > 250 &&
@@ -300,13 +288,11 @@ async function init() {
     bindControls();
     renderer.render(scene, camera);
     renderer.setAnimationLoop(frame);
-    $('overlay-title').textContent = 'Explore the gallery';
+    $('overlay-title').textContent = 'Welcome to my gallery';
     status.hidden = true;
     progress.hidden = true;
-    $('control-guide').textContent = guideText();
     instructions.hidden = false;
     $('reset').disabled = false;
-    $('help').disabled = false;
   } catch (error) {
     console.error('Gallery initialization failed', error);
     showError('The 3D museum could not be loaded. Check your connection or try a browser that supports WebGL 2.');
